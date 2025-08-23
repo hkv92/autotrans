@@ -1,0 +1,133 @@
+======================================== 
+   UNIT TEST LOG FOR AI ANALYSIS 
+======================================== 
+Test Run Time: 21/08/2025 21:10:53,04 
+Test Type: Unit Tests (Safe, No System Impact) 
+Target: Master-Slave Pattern Fix Verification 
+======================================== 
+ 
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  autoTrans -> C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.dll
+  AutoTrans.UnitTests -> C:\Users\Administrator\Desktop\autoTrans\Unit-Tests\bin\Debug\net8.0-windows\AutoTrans.UnitTests.dll
+Test run for C:\Users\Administrator\Desktop\autoTrans\Unit-Tests\bin\Debug\net8.0-windows\AutoTrans.UnitTests.dll (.NETCoreApp,Version=v8.0)
+VSTest version 17.11.1 (x64)
+
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+C:\Users\Administrator\Desktop\autoTrans\Unit-Tests\bin\Debug\net8.0-windows\AutoTrans.UnitTests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 8.0.18)
+[xUnit.net 00:00:00.08]   Discovering: AutoTrans.UnitTests
+[xUnit.net 00:00:00.11]   Discovered:  AutoTrans.UnitTests
+[xUnit.net 00:00:00.12]   Starting:    AutoTrans.UnitTests
+[21:10:59.423] ? LANGUAGE LOAD ERROR: Object reference not set to an instance of an object.
+[21:10:59.427] ? SETTINGS ERROR: Object reference not set to an instance of an object.
+[21:10:59.427] ?? SERVICES: Starting services...
+[21:10:59.429] ?? SHORTCUT SERVICE: ? Failed
+[21:10:59.429] ? SERVICES: All started successfully
+[21:10:59.437] ?? RE-REGISTER: Replace shortcut changing to 'Ctrl+R'
+[21:10:59.438] ? RE-REGISTER: Replace shortcut = False
+[21:10:59.439] ? SAVE ERROR: Object reference not set to an instance of an object.
+[21:10:59.440] ?? RE-REGISTER: Replace shortcut changing to 'Nh?n ph�m t?t...'
+[21:10:59.441] ? RE-REGISTER: Replace shortcut = False
+[21:10:59.441] ? SAVE ERROR: Object reference not set to an instance of an object.
+[21:10:59.441] ?? CAPTURE: Started replace shortcut capture - press key combination
+[21:10:59.447] ?? CAPTURE: Started replace shortcut capture - press key combination
+[21:10:59.450] ? LANGUAGE LOAD ERROR: Object reference not set to an instance of an object.
+[21:10:59.451] ? SETTINGS ERROR: Object reference not set to an instance of an object.
+[21:10:59.451] ?? SERVICES: Starting services...
+[21:10:59.451] ?? SHORTCUT SERVICE: ? Failed
+[21:10:59.451] ? SERVICES: All started successfully
+[21:10:59.452] ?? RE-REGISTER: Translation shortcut changing to 'Ctrl+Shift+T'
+[21:10:59.453] ? RE-REGISTER: Translation shortcut = False
+[21:10:59.453] ? SAVE ERROR: Object reference not set to an instance of an object.
+[21:10:59.458] ?? RE-REGISTER: Translation shortcut changing to 'Nh?n ph�m t?t...'
+[21:10:59.458] ? RE-REGISTER: Translation shortcut = False
+[21:10:59.458] ? SAVE ERROR: Object reference not set to an instance of an object.
+[21:10:59.458] ?? CAPTURE: Started translation shortcut capture - press key combination
+[21:10:59.458] ?? CAPTURE: Started translation shortcut capture - press key combination
+=== DETAILED TEST LOG ===
+Original shortcut: Ctrl+Shift+T
+Initial IsCapturing: False
+After 1st click - Text: 'Nh?n ph�m t?t...', IsCapturing: True
+After 2nd click - Text: 'Nh?n ph�m t?t...', IsCapturing: True
+=== END LOG ===
+[21:10:59.458] ? LANGUAGE LOAD ERROR: Object reference not set to an instance of an object.
+[21:10:59.458] ? SETTINGS ERROR: Object reference not set to an instance of an object.
+[21:10:59.458] ?? SERVICES: Starting services...
+[21:10:59.458] ?? SHORTCUT SERVICE: ? Failed
+[21:10:59.458] ? SERVICES: All started successfully
+[21:10:59.459] ?? RE-REGISTER: Translation shortcut changing to 'Nh?n ph�m t?t...'
+[21:10:59.459] ? RE-REGISTER: Translation shortcut = False
+[21:10:59.459] ? SAVE ERROR: Object reference not set to an instance of an object.
+[21:10:59.459] ?? CAPTURE: Started translation shortcut capture - press key combination
+[21:10:59.459] ?? CAPTURE: Started translation shortcut capture - press key combination
+[21:10:59.459] ? LANGUAGE LOAD ERROR: Object reference not set to an instance of an object.
+[21:10:59.459] ? SETTINGS ERROR: Object reference not set to an instance of an object.
+[21:10:59.459] ?? SERVICES: Starting services...
+[21:10:59.459] ?? SHORTCUT SERVICE: ? Failed
+[21:10:59.459] ? SERVICES: All started successfully
+[21:10:59.460] ?? RE-REGISTER: Translation shortcut changing to 'Ctrl+Shift+T'
+[21:10:59.460] ? RE-REGISTER: Translation shortcut = False
+[21:10:59.460] ? SAVE ERROR: Object reference not set to an instance of an object.
+[21:10:59.460] ?? RE-REGISTER: Translation shortcut changing to 'Nh?n ph�m t?t...'
+[21:10:59.460] ? RE-REGISTER: Translation shortcut = False
+[21:10:59.460] ? SAVE ERROR: Object reference not set to an instance of an object.
+[21:10:59.460] ?? CAPTURE: Started translation shortcut capture - press key combination
+[21:10:59.460] ?? CAPTURE: Started translation shortcut capture - press key combination
+[21:10:59.460] ?? CAPTURE: Started translation shortcut capture - press key combination
+[21:10:59.460] ?? CAPTURE: Started translation shortcut capture - press key combination
+[21:10:59.460] ?? CAPTURE: Started translation shortcut capture - press key combination
+[21:10:59.460] ? LANGUAGE LOAD ERROR: Object reference not set to an instance of an object.
+[21:10:59.460] ? SETTINGS ERROR: Object reference not set to an instance of an object.
+[21:10:59.460] ?? SERVICES: Starting services...
+[21:10:59.460] ?? SHORTCUT SERVICE: ? Failed
+[21:10:59.460] ? SERVICES: All started successfully
+[21:10:59.460] ?? RE-REGISTER: Translation shortcut changing to 'Nh?n ph�m t?t...'
+[21:10:59.460] ? RE-REGISTER: Translation shortcut = False
+[21:10:59.460] ? SAVE ERROR: Object reference not set to an instance of an object.
+[21:10:59.461] ?? CAPTURE: Stopped translation shortcut capture
+[21:10:59.461] ? LANGUAGE LOAD ERROR: Object reference not set to an instance of an object.
+[21:10:59.462] ? SETTINGS ERROR: Object reference not set to an instance of an object.
+[21:10:59.462] ?? SERVICES: Starting services...
+[21:10:59.462] ?? SHORTCUT SERVICE: ? Failed
+[21:10:59.462] ? SERVICES: All started successfully
+[21:10:59.462] ?? RE-REGISTER: Translation shortcut changing to 'Ctrl+T'
+[21:10:59.462] ? RE-REGISTER: Translation shortcut = False
+[21:10:59.462] ? SAVE ERROR: Object reference not set to an instance of an object.
+[21:10:59.462] ?? RE-REGISTER: Translation shortcut changing to 'Nh?n ph�m t?t...'
+[21:10:59.462] ? RE-REGISTER: Translation shortcut = False
+[21:10:59.462] ? SAVE ERROR: Object reference not set to an instance of an object.
+[21:10:59.462] ?? CAPTURE: Started translation shortcut capture - press key combination
+[21:10:59.462] ? LANGUAGE LOAD ERROR: Object reference not set to an instance of an object.
+[21:10:59.462] ? SETTINGS ERROR: Object reference not set to an instance of an object.
+[21:10:59.462] ?? SERVICES: Starting services...
+[21:10:59.463] ?? SHORTCUT SERVICE: ? Failed
+[21:10:59.463] ? SERVICES: All started successfully
+[21:10:59.463] ?? RE-REGISTER: Translation shortcut changing to 'Nh?n ph�m t?t...'
+[21:10:59.463] ? RE-REGISTER: Translation shortcut = False
+[21:10:59.463] ? SAVE ERROR: Object reference not set to an instance of an object.
+[21:10:59.463] ?? CAPTURE: Started translation shortcut capture - press key combination
+[21:10:59.463] ?? CAPTURE: Started translation shortcut capture - press key combination
+[xUnit.net 00:00:00.29]   Finished:    AutoTrans.UnitTests
+  Passed AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.CaptureReplaceShortcut_ShouldWorkSimilarToTranslation [104 ms]
+  Passed AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.DetailedDebugTest_CaptureTranslationShortcut_StepByStep [8 ms]
+  Passed AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.CaptureTranslationShortcut_ClickLần2_ShouldShowPlaceholderAgain [< 1 ms]
+  Passed AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.CaptureTranslationShortcut_MultipleClicks_ShouldAlwaysShowPlaceholder [< 1 ms]
+  Passed AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.StopTranslationShortcutCapture_ShouldResetState [1 ms]
+  Passed AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.CaptureTranslationShortcut_ClickLần1_ShouldShowPlaceholder [< 1 ms]
+  Passed AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.CaptureTranslationShortcut_WhenAlreadyCapturing_ShouldResetAndStartFresh [9 ms]
+
+Test Run Successful.
+Total tests: 7
+     Passed: 7
+ Total time: 5,2200 Seconds
+WARNING: Overwriting results file: C:\Users\Administrator\Desktop\autoTrans\Unit-Tests\TestResults\test-results.trx
+Results File: C:\Users\Administrator\Desktop\autoTrans\Unit-Tests\TestResults\test-results.trx
+
+Attachments:
+  C:\Users\Administrator\Desktop\autoTrans\Unit-Tests\TestResults\d5360041-dc43-4996-96d8-107ed5017ddc\coverage.cobertura.xml
+ 
+======== FINAL RESULT ======== 
+STATUS: ALL TESTS PASSED 
+CONCLUSION: Master-Slave pattern fix is working correctly 

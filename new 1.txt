@@ -1,0 +1,1459 @@
+tôi thấy có rất nhiều dialog thông báo runtime .net lỗi autotrans hiên lên và tắt đi liên tục. log:
+
+[CHẠY] Đang chạy UI Tests...
+[THÔNG TIN] Kết quả test sẽ được lưu tại: TestResults\test-results-20251808-060830.trx
+
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  AutoTrans.UITests -> C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll
+Test run for C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll (.NETCoreApp,Version=v8.0)
+VSTest version 17.11.1 (x64)
+
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll
+Data collection : Unable to find a datacollector with friendly name 'XPlat code coverage'.
+Data collection : Could not find data collector 'XPlat code coverage'
+Data collection : Unable to find a datacollector with friendly name 'Screenshot'.
+Data collection : Could not find data collector 'Screenshot'
+NUnit Adapter 4.5.0.0: Test execution started
+Running selected tests in C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll
+   NUnit3TestExecutor discovered 32 of 32 NUnit test cases using Current Discovery mode, Non-Explicit run
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+[06:08:33 INF] 🧪 Starting test: TestApplicationCleanupOnExit
+[06:08:33 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:33 INF] ✅ Application launched successfully
+[06:08:33 INF] ⏳ Waiting for main window...
+[06:08:33 INF] ✅ Main window found: autoTrans.exe
+[06:08:33 INF] 🧪 Testing application cleanup on exit
+[06:08:33 INF] 🔄 Closing application...
+[06:08:33 INF] ✅ Application closed
+[06:08:34 INF] ✅ Process terminated successfully
+[06:08:34 INF] ✅ Application cleanup test passed
+[06:08:34 INF] 🏁 Test completed: TestApplicationCleanupOnExit - Passed
+
+[06:08:34 INF] 🧪 Starting test: TestApplicationReadyState
+[06:08:34 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:34 INF] ✅ Application launched successfully
+[06:08:34 INF] ⏳ Waiting for main window...
+[06:08:34 INF] ✅ Main window found: autoTrans.exe
+[06:08:34 INF] 🧪 Testing application ready state
+[06:08:34 INF] ⏳ Waiting for application to be ready...
+[06:08:34 DBG] 🔍 Start button enabled: True
+[06:08:34 INF] ✅ Application is ready
+[06:08:34 DBG] 🔍 Start button enabled: True
+[06:08:35 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+[06:08:35 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestApplicationReadyState.png
+[06:08:35 INF] 🔄 Closing application...
+[06:08:35 INF] ✅ Application closed
+[06:08:35 INF] 🏁 Test completed: TestApplicationReadyState - Failed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+[06:08:35 INF] 🧪 Starting test: TestApplicationStartup
+[06:08:35 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:35 INF] ✅ Application launched successfully
+[06:08:35 INF] ⏳ Waiting for main window...
+[06:08:35 INF] ✅ Main window found: autoTrans.exe
+[06:08:35 INF] 🧪 Testing application startup
+[06:08:35 INF] ✅ Application startup test passed
+[06:08:35 INF] 🔄 Closing application...
+[06:08:35 INF] ✅ Application closed
+[06:08:35 INF] 🏁 Test completed: TestApplicationStartup - Passed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+[06:08:35 INF] 🧪 Starting test: TestApplicationStartupPerformance
+[06:08:35 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:35 INF] ✅ Application launched successfully
+[06:08:35 INF] ⏳ Waiting for main window...
+[06:08:35 INF] ✅ Main window found: autoTrans.exe
+[06:08:35 INF] 🧪 Testing application startup performance
+[06:08:35 INF] ⏳ Waiting for application to be ready...
+[06:08:35 DBG] 🔍 Start button enabled: True
+[06:08:35 INF] ✅ Application is ready
+[06:08:35 INF] ✅ Application startup performance test passed: 5s
+[06:08:35 INF] 🔄 Closing application...
+[06:08:35 INF] ✅ Application closed
+[06:08:35 INF] 🏁 Test completed: TestApplicationStartupPerformance - Passed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+  Passed TestApplicationCleanupOnExit [1 s]
+  Standard Output Messages:
+ [06:08:33 INF] 🧪 Starting test: TestApplicationCleanupOnExit
+ [06:08:33 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:33 INF] ✅ Application launched successfully
+ [06:08:33 INF] ⏳ Waiting for main window...
+ [06:08:33 INF] ✅ Main window found: autoTrans.exe
+ [06:08:33 INF] 🧪 Testing application cleanup on exit
+ [06:08:33 INF] 🔄 Closing application...
+ [06:08:33 INF] ✅ Application closed
+ [06:08:34 INF] ✅ Process terminated successfully
+ [06:08:34 INF] ✅ Application cleanup test passed
+ [06:08:34 INF] 🏁 Test completed: TestApplicationCleanupOnExit - Passed
+
+
+  Failed TestApplicationReadyState [800 ms]
+  Error Message:
+   Did not expect any exception because Translation shortcut textbox should be available, but found AutoTrans.UITests.PageObjects.ElementNotAvailableException: Translation Shortcut TextBox not found
+   at AutoTrans.UITests.PageObjects.MainWindowPage.get_TranslationShortcutTextBox() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 45
+   at AutoTrans.UITests.Tests.ApplicationLifecycleTests.<TestApplicationReadyState>b__4_0() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ApplicationLifecycleTests.cs:line 78
+   at FluentAssertions.Specialized.ActionAssertions.InvokeSubject()
+   at FluentAssertions.Specialized.DelegateAssertions`2.InvokeSubjectWithInterception().
+  Stack Trace:
+     at FluentAssertions.Execution.LateBoundTestFramework.Throw(String message)
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)
+   at FluentAssertions.Specialized.DelegateAssertionsBase`2.NotThrowInternal(Exception exception, String because, Object[] becauseArgs)
+   at FluentAssertions.Specialized.DelegateAssertions`2.NotThrow(String because, Object[] becauseArgs)
+   at AutoTrans.UITests.Tests.ApplicationLifecycleTests.TestApplicationReadyState() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ApplicationLifecycleTests.cs:line 79
+
+
+  Standard Output Messages:
+ [06:08:34 INF] 🧪 Starting test: TestApplicationReadyState
+ [06:08:34 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:34 INF] ✅ Application launched successfully
+ [06:08:34 INF] ⏳ Waiting for main window...
+ [06:08:34 INF] ✅ Main window found: autoTrans.exe
+ [06:08:34 INF] 🧪 Testing application ready state
+ [06:08:34 INF] ⏳ Waiting for application to be ready...
+ [06:08:34 DBG] 🔍 Start button enabled: True
+ [06:08:34 INF] ✅ Application is ready
+ [06:08:34 DBG] 🔍 Start button enabled: True
+ [06:08:35 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+ [06:08:35 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestApplicationReadyState.png
+ [06:08:35 INF] 🔄 Closing application...
+ [06:08:35 INF] ✅ Application closed
+ [06:08:35 INF] 🏁 Test completed: TestApplicationReadyState - Failed
+
+
+  Passed TestApplicationStartup [185 ms]
+  Standard Output Messages:
+ [06:08:35 INF] 🧪 Starting test: TestApplicationStartup
+ [06:08:35 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:35 INF] ✅ Application launched successfully
+ [06:08:35 INF] ⏳ Waiting for main window...
+ [06:08:35 INF] ✅ Main window found: autoTrans.exe
+ [06:08:35 INF] 🧪 Testing application startup
+ [06:08:35 INF] ✅ Application startup test passed
+ [06:08:35 INF] 🔄 Closing application...
+ [06:08:35 INF] ✅ Application closed
+ [06:08:35 INF] 🏁 Test completed: TestApplicationStartup - Passed
+
+
+  Passed TestApplicationStartupPerformance [391 ms]
+  Standard Output Messages:
+ [06:08:35 INF] 🧪 Starting test: TestApplicationStartupPerformance
+ [06:08:35 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:35 INF] ✅ Application launched successfully
+ [06:08:35 INF] ⏳ Waiting for main window...
+ [06:08:35 INF] ✅ Main window found: autoTrans.exe
+ [06:08:35 INF] 🧪 Testing application startup performance
+ [06:08:35 INF] ⏳ Waiting for application to be ready...
+ [06:08:35 DBG] 🔍 Start button enabled: True
+ [06:08:35 INF] ✅ Application is ready
+ [06:08:35 INF] ✅ Application startup performance test passed: 5s
+ [06:08:35 INF] 🔄 Closing application...
+ [06:08:35 INF] ✅ Application closed
+ [06:08:35 INF] 🏁 Test completed: TestApplicationStartupPerformance - Passed
+
+
+[06:08:35 INF] 🧪 Starting test: TestApplicationStateTransitions
+[06:08:35 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:35 INF] ✅ Application launched successfully
+[06:08:35 INF] ⏳ Waiting for main window...
+[06:08:35 INF] ✅ Main window found: autoTrans.exe
+[06:08:35 INF] 🧪 Testing application state transitions
+[06:08:35 INF] ⏳ Waiting for application to be ready...
+[06:08:36 DBG] 🔍 Start button enabled: True
+[06:08:36 INF] ✅ Application is ready
+[06:08:36 DBG] 🔍 Start button enabled: True
+[06:08:36 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestApplicationStateTransitions.png
+[06:08:36 INF] 🔄 Closing application...
+[06:08:36 INF] ✅ Application closed
+[06:08:36 INF] 🏁 Test completed: TestApplicationStateTransitions - Failed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+[06:08:36 INF] 🧪 Starting test: TestInvalidShortcutScenarios
+[06:08:36 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:36 INF] ✅ Application launched successfully
+[06:08:36 INF] ⏳ Waiting for main window...
+[06:08:36 INF] ✅ Main window found: autoTrans.exe
+[06:08:36 INF] 🧪 Testing invalid shortcut scenarios
+[06:08:36 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+[06:08:36 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestInvalidShortcutScenarios.png
+[06:08:36 INF] 🔄 Closing application...
+[06:08:37 INF] ✅ Application closed
+[06:08:37 INF] 🏁 Test completed: TestInvalidShortcutScenarios - Failed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+[06:08:37 INF] 🧪 Starting test: TestMainWindowProperties
+[06:08:37 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:37 INF] ✅ Application launched successfully
+[06:08:37 INF] ⏳ Waiting for main window...
+[06:08:37 INF] ✅ Main window found: autoTrans.exe
+[06:08:37 INF] 🧪 Testing main window properties
+[06:08:37 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestMainWindowProperties.png
+[06:08:37 INF] 🔄 Closing application...
+[06:08:37 INF] ✅ Application closed
+[06:08:37 INF] 🏁 Test completed: TestMainWindowProperties - Failed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+  Failed TestApplicationStateTransitions [837 ms]
+  Error Message:
+   AutoTrans.UITests.PageObjects.ElementNotAvailableException : Stop Button not found
+  Stack Trace:
+     at AutoTrans.UITests.PageObjects.MainWindowPage.get_StopButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 102
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStopButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 289
+   at AutoTrans.UITests.Tests.ApplicationLifecycleTests.TestApplicationStateTransitions() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ApplicationLifecycleTests.cs:line 99
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:35 INF] 🧪 Starting test: TestApplicationStateTransitions
+ [06:08:35 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:35 INF] ✅ Application launched successfully
+ [06:08:35 INF] ⏳ Waiting for main window...
+ [06:08:35 INF] ✅ Main window found: autoTrans.exe
+ [06:08:35 INF] 🧪 Testing application state transitions
+ [06:08:35 INF] ⏳ Waiting for application to be ready...
+ [06:08:36 DBG] 🔍 Start button enabled: True
+ [06:08:36 INF] ✅ Application is ready
+ [06:08:36 DBG] 🔍 Start button enabled: True
+ [06:08:36 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestApplicationStateTransitions.png
+ [06:08:36 INF] 🔄 Closing application...
+ [06:08:36 INF] ✅ Application closed
+ [06:08:36 INF] 🏁 Test completed: TestApplicationStateTransitions - Failed
+
+
+  Failed TestInvalidShortcutScenarios [427 ms]
+  Error Message:
+   AutoTrans.UITests.PageObjects.ElementNotAvailableException : Translation Shortcut TextBox not found
+  Stack Trace:
+     at AutoTrans.UITests.PageObjects.MainWindowPage.get_TranslationShortcutTextBox() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 45
+   at AutoTrans.UITests.PageObjects.MainWindowPage.GetTranslationShortcutText() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 225
+   at AutoTrans.UITests.Tests.ApplicationLifecycleTests.TestInvalidShortcutScenarios() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ApplicationLifecycleTests.cs:line 171
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:36 INF] 🧪 Starting test: TestInvalidShortcutScenarios
+ [06:08:36 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:36 INF] ✅ Application launched successfully
+ [06:08:36 INF] ⏳ Waiting for main window...
+ [06:08:36 INF] ✅ Main window found: autoTrans.exe
+ [06:08:36 INF] 🧪 Testing invalid shortcut scenarios
+ [06:08:36 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+ [06:08:36 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestInvalidShortcutScenarios.png
+ [06:08:36 INF] 🔄 Closing application...
+ [06:08:37 INF] ✅ Application closed
+ [06:08:37 INF] 🏁 Test completed: TestInvalidShortcutScenarios - Failed
+
+
+  Failed TestMainWindowProperties [279 ms]
+  Error Message:
+   FlaUI.Core.Exceptions.PropertyNotSupportedException : The requested property 'IsOffscreen [#30022]' is not supported
+  Stack Trace:
+     at FlaUI.Core.FrameworkAutomationElementBase.GetPropertyValue[T](PropertyId property)
+   at FlaUI.Core.AutomationProperty`1.get_Value()
+   at FlaUI.Core.AutomationElements.AutomationElement.get_IsOffscreen()
+   at AutoTrans.UITests.Tests.ApplicationLifecycleTests.TestMainWindowProperties() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ApplicationLifecycleTests.cs:line 55
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:37 INF] 🧪 Starting test: TestMainWindowProperties
+ [06:08:37 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:37 INF] ✅ Application launched successfully
+ [06:08:37 INF] ⏳ Waiting for main window...
+ [06:08:37 INF] ✅ Main window found: autoTrans.exe
+ [06:08:37 INF] 🧪 Testing main window properties
+ [06:08:37 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestMainWindowProperties.png
+ [06:08:37 INF] 🔄 Closing application...
+ [06:08:37 INF] ✅ Application closed
+ [06:08:37 INF] 🏁 Test completed: TestMainWindowProperties - Failed
+
+
+[06:08:37 INF] 🧪 Starting test: TestMemoryUsageStability
+[06:08:37 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:37 INF] ✅ Application launched successfully
+[06:08:37 INF] ⏳ Waiting for main window...
+[06:08:37 INF] ✅ Main window found: autoTrans.exe
+[06:08:37 INF] 🧪 Testing memory usage stability
+[06:08:37 INF] ⏳ Waiting for application to be ready...
+[06:08:37 DBG] 🔍 Start button enabled: True
+[06:08:37 INF] ✅ Application is ready
+[06:08:37 INF] 🎯 Starting translation shortcut capture
+[06:08:37 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+[06:08:37 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestMemoryUsageStability.png
+[06:08:37 INF] 🔄 Closing application...
+[06:08:37 INF] ✅ Application closed
+[06:08:37 INF] 🏁 Test completed: TestMemoryUsageStability - Failed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+  Failed TestMemoryUsageStability [642 ms]
+  Error Message:
+   AutoTrans.UITests.PageObjects.ElementNotAvailableException : Translation Shortcut TextBox not found
+  Stack Trace:
+     at AutoTrans.UITests.PageObjects.MainWindowPage.get_TranslationShortcutTextBox() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 45
+   at AutoTrans.UITests.PageObjects.MainWindowPage.StartTranslationShortcutCapture() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 119
+   at AutoTrans.UITests.Tests.ApplicationLifecycleTests.TestMemoryUsageStability() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ApplicationLifecycleTests.cs:line 255
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:37 INF] 🧪 Starting test: TestMemoryUsageStability
+ [06:08:37 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:37 INF] ✅ Application launched successfully
+ [06:08:37 INF] ⏳ Waiting for main window...
+ [06:08:37 INF] ✅ Main window found: autoTrans.exe
+ [06:08:37 INF] 🧪 Testing memory usage stability
+ [06:08:37 INF] ⏳ Waiting for application to be ready...
+ [06:08:37 DBG] 🔍 Start button enabled: True
+ [06:08:37 INF] ✅ Application is ready
+ [06:08:37 INF] 🎯 Starting translation shortcut capture
+ [06:08:37 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+ [06:08:37 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestMemoryUsageStability.png
+ [06:08:37 INF] 🔄 Closing application...
+ [06:08:37 INF] ✅ Application closed
+ [06:08:37 INF] 🏁 Test completed: TestMemoryUsageStability - Failed
+
+
+[06:08:37 INF] 🧪 Starting test: TestRapidStartStopCycles
+[06:08:37 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:37 INF] ✅ Application launched successfully
+[06:08:37 INF] ⏳ Waiting for main window...
+[06:08:38 INF] ✅ Main window found: autoTrans.exe
+[06:08:38 INF] 🧪 Testing rapid start/stop cycles
+[06:08:38 INF] ⏳ Waiting for application to be ready...
+[06:08:38 DBG] 🔍 Start button enabled: True
+[06:08:38 INF] ✅ Application is ready
+[06:08:38 DBG] Cycle 1: Starting service
+[06:08:38 INF] 🚀 Clicking Start button
+[06:08:39 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestRapidStartStopCycles.png
+[06:08:39 INF] 🏁 Test completed: TestRapidStartStopCycles - Failed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+[06:08:39 INF] 🧪 Starting test: TestShortcutCaptureStateManagement
+[06:08:39 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:39 INF] ✅ Application launched successfully
+[06:08:39 INF] ⏳ Waiting for main window...
+[06:08:39 INF] ✅ Main window found: autoTrans.exe
+[06:08:39 INF] 🧪 Testing shortcut capture state management
+[06:08:39 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+[06:08:39 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestShortcutCaptureStateManagement.png
+[06:08:39 INF] 🔄 Closing application...
+[06:08:39 INF] ✅ Application closed
+[06:08:39 INF] 🏁 Test completed: TestShortcutCaptureStateManagement - Failed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+[06:08:39 INF] 🧪 Starting test: TestUIResponsivenessUnderLoad
+[06:08:39 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:39 INF] ✅ Application launched successfully
+[06:08:39 INF] ⏳ Waiting for main window...
+[06:08:39 INF] ✅ Main window found: autoTrans.exe
+[06:08:39 INF] 🧪 Testing UI responsiveness under load
+[06:08:39 INF] ⏳ Waiting for application to be ready...
+[06:08:39 DBG] 🔍 Start button enabled: True
+[06:08:39 INF] ✅ Application is ready
+[06:08:39 INF] 🎯 Starting translation shortcut capture
+[06:08:40 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+[06:08:40 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestUIResponsivenessUnderLoad.png
+[06:08:40 INF] 🔄 Closing application...
+[06:08:40 INF] ✅ Application closed
+[06:08:40 INF] 🏁 Test completed: TestUIResponsivenessUnderLoad - Failed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+  Failed TestRapidStartStopCycles [1 s]
+  Error Message:
+   AutoTrans.UITests.PageObjects.ElementNotAvailableException : Stop Button not found
+  Stack Trace:
+     at AutoTrans.UITests.PageObjects.MainWindowPage.get_StopButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 102
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStopButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 289
+   at AutoTrans.UITests.Tests.ApplicationLifecycleTests.TestRapidStartStopCycles() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ApplicationLifecycleTests.cs:line 151
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:37 INF] 🧪 Starting test: TestRapidStartStopCycles
+ [06:08:37 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:37 INF] ✅ Application launched successfully
+ [06:08:37 INF] ⏳ Waiting for main window...
+ [06:08:38 INF] ✅ Main window found: autoTrans.exe
+ [06:08:38 INF] 🧪 Testing rapid start/stop cycles
+ [06:08:38 INF] ⏳ Waiting for application to be ready...
+ [06:08:38 DBG] 🔍 Start button enabled: True
+ [06:08:38 INF] ✅ Application is ready
+ [06:08:38 DBG] Cycle 1: Starting service
+ [06:08:38 INF] 🚀 Clicking Start button
+ [06:08:39 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestRapidStartStopCycles.png
+ [06:08:39 INF] 🏁 Test completed: TestRapidStartStopCycles - Failed
+
+
+  Failed TestShortcutCaptureStateManagement [487 ms]
+  Error Message:
+   AutoTrans.UITests.PageObjects.ElementNotAvailableException : Translation Shortcut TextBox not found
+  Stack Trace:
+     at AutoTrans.UITests.PageObjects.MainWindowPage.get_TranslationShortcutTextBox() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 45
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsTranslationShortcutFocused() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 246
+   at AutoTrans.UITests.Tests.ApplicationLifecycleTests.TestShortcutCaptureStateManagement() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ApplicationLifecycleTests.cs:line 122
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:39 INF] 🧪 Starting test: TestShortcutCaptureStateManagement
+ [06:08:39 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:39 INF] ✅ Application launched successfully
+ [06:08:39 INF] ⏳ Waiting for main window...
+ [06:08:39 INF] ✅ Main window found: autoTrans.exe
+ [06:08:39 INF] 🧪 Testing shortcut capture state management
+ [06:08:39 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+ [06:08:39 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestShortcutCaptureStateManagement.png
+ [06:08:39 INF] 🔄 Closing application...
+ [06:08:39 INF] ✅ Application closed
+ [06:08:39 INF] 🏁 Test completed: TestShortcutCaptureStateManagement - Failed
+
+
+  Failed TestUIResponsivenessUnderLoad [560 ms]
+  Error Message:
+   AutoTrans.UITests.PageObjects.ElementNotAvailableException : Translation Shortcut TextBox not found
+  Stack Trace:
+     at AutoTrans.UITests.PageObjects.MainWindowPage.get_TranslationShortcutTextBox() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 45
+   at AutoTrans.UITests.PageObjects.MainWindowPage.StartTranslationShortcutCapture() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 119
+   at AutoTrans.UITests.Tests.ApplicationLifecycleTests.TestUIResponsivenessUnderLoad() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ApplicationLifecycleTests.cs:line 221
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:39 INF] 🧪 Starting test: TestUIResponsivenessUnderLoad
+ [06:08:39 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:39 INF] ✅ Application launched successfully
+ [06:08:39 INF] ⏳ Waiting for main window...
+ [06:08:39 INF] ✅ Main window found: autoTrans.exe
+ [06:08:39 INF] 🧪 Testing UI responsiveness under load
+ [06:08:39 INF] ⏳ Waiting for application to be ready...
+ [06:08:39 DBG] 🔍 Start button enabled: True
+ [06:08:39 INF] ✅ Application is ready
+ [06:08:39 INF] 🎯 Starting translation shortcut capture
+ [06:08:40 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+ [06:08:40 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestUIResponsivenessUnderLoad.png
+ [06:08:40 INF] 🔄 Closing application...
+ [06:08:40 INF] ✅ Application closed
+ [06:08:40 INF] 🏁 Test completed: TestUIResponsivenessUnderLoad - Failed
+
+
+[06:08:40 INF] 🧪 Starting test: DebugDiscoverAllElements
+[06:08:40 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:40 INF] ✅ Application launched successfully
+[06:08:40 INF] ⏳ Waiting for main window...
+[06:08:40 INF] ✅ Main window found: autoTrans.exe
+[06:08:40 INF] 🔍 DEBUG: Discovering all UI elements in AutoTrans
+[06:08:40 INF] 📋 MAIN WINDOW INFO:
+[06:08:40 INF]    Title: autoTrans.exe
+[06:08:40 INF]    Name: autoTrans.exe
+[06:08:40 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_DebugDiscoverAllElements.png
+[06:08:40 INF] 🔄 Closing application...
+[06:08:40 INF] ✅ Application closed
+[06:08:40 INF] 🏁 Test completed: DebugDiscoverAllElements - Failed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+[06:08:40 INF] 🧪 Starting test: TestBackgroundClickRestoresOriginal
+[06:08:40 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:40 INF] ✅ Application launched successfully
+[06:08:40 INF] ⏳ Waiting for main window...
+[06:08:40 INF] ✅ Main window found: autoTrans.exe
+[06:08:40 INF] ⏳ Waiting for application to be ready...
+[06:08:40 ERR] ❌ Start button not found. Available buttons:
+[06:08:40 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestBackgroundClickRestoresOriginal.png
+[06:08:40 INF] 🏁 Test completed: TestBackgroundClickRestoresOriginal - Failed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+[06:08:40 INF] 🧪 Starting test: TestCapturePerformanceUnderLoad
+[06:08:40 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:40 INF] ✅ Application launched successfully
+[06:08:40 INF] ⏳ Waiting for main window...
+[06:08:40 INF] ✅ Main window found: autoTrans.exe
+[06:08:40 INF] ⏳ Waiting for application to be ready...
+[06:08:41 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestCapturePerformanceUnderLoad.png
+[06:08:41 INF] 🏁 Test completed: TestCapturePerformanceUnderLoad - Failed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+[06:08:41 INF] 🧪 Starting test: TestClickOutsideConfirmsShortcut
+[06:08:41 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:41 INF] ✅ Application launched successfully
+[06:08:41 INF] ⏳ Waiting for main window...
+[06:08:41 INF] ✅ Main window found: autoTrans.exe
+[06:08:41 INF] ⏳ Waiting for application to be ready...
+[06:08:41 DBG] 🔍 Start button enabled: True
+[06:08:41 INF] ✅ Application is ready
+[06:08:41 INF] 🧪 Testing click outside app confirms new shortcut
+[06:08:41 INF] 🎯 Starting translation shortcut capture
+[06:08:41 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestClickOutsideConfirmsShortcut.png
+[06:08:41 INF] 🏁 Test completed: TestClickOutsideConfirmsShortcut - Failed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+  Failed DebugDiscoverAllElements [259 ms]
+  Error Message:
+   FlaUI.Core.Exceptions.PropertyNotSupportedException : The requested property 'AutomationId [#30011]' is not supported
+  Stack Trace:
+     at FlaUI.Core.FrameworkAutomationElementBase.GetPropertyValue[T](PropertyId property)
+   at FlaUI.Core.AutomationProperty`1.get_Value()
+   at FlaUI.Core.AutomationElements.AutomationElement.get_AutomationId()
+   at AutoTrans.UITests.Tests.DebugUIElementsTest.DebugDiscoverAllElements() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\DebugUIElementsTest.cs:line 28
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:40 INF] 🧪 Starting test: DebugDiscoverAllElements
+ [06:08:40 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:40 INF] ✅ Application launched successfully
+ [06:08:40 INF] ⏳ Waiting for main window...
+ [06:08:40 INF] ✅ Main window found: autoTrans.exe
+ [06:08:40 INF] 🔍 DEBUG: Discovering all UI elements in AutoTrans
+ [06:08:40 INF] 📋 MAIN WINDOW INFO:
+ [06:08:40 INF]    Title: autoTrans.exe
+ [06:08:40 INF]    Name: autoTrans.exe
+ [06:08:40 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_DebugDiscoverAllElements.png
+ [06:08:40 INF] 🔄 Closing application...
+ [06:08:40 INF] ✅ Application closed
+ [06:08:40 INF] 🏁 Test completed: DebugDiscoverAllElements - Failed
+
+
+  Failed TestBackgroundClickRestoresOriginal [331 ms]
+  Error Message:
+   AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found
+  Stack Trace:
+     at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 94
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 279
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 328
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.SetUp() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 27
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:40 INF] 🧪 Starting test: TestBackgroundClickRestoresOriginal
+ [06:08:40 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:40 INF] ✅ Application launched successfully
+ [06:08:40 INF] ⏳ Waiting for main window...
+ [06:08:40 INF] ✅ Main window found: autoTrans.exe
+ [06:08:40 INF] ⏳ Waiting for application to be ready...
+ [06:08:40 ERR] ❌ Start button not found. Available buttons:
+ [06:08:40 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestBackgroundClickRestoresOriginal.png
+ [06:08:40 INF] 🏁 Test completed: TestBackgroundClickRestoresOriginal - Failed
+
+
+  Failed TestCapturePerformanceUnderLoad [379 ms]
+  Error Message:
+   System.Runtime.InteropServices.COMException : The callee (server [not server application]) is not available and disappeared; all connections are invalid. The call did not execute. (0x80010012 (RPC_E_SERVER_DIED_DNE))
+  Stack Trace:
+     at Interop.UIAutomationClient.IUIAutomationElement.FindFirst(TreeScope scope, IUIAutomationCondition condition)
+   at FlaUI.UIA3.UIA3FrameworkAutomationElement.FindFirst(TreeScope treeScope, ConditionBase condition)
+   at FlaUI.Core.AutomationElements.AutomationElement.FindFirst(TreeScope treeScope, ConditionBase condition)
+   at FlaUI.Core.AutomationElements.AutomationElement.FindFirstDescendant(ConditionBase condition)
+   at FlaUI.Core.AutomationElements.AutomationElement.FindFirstDescendant(Func`2 conditionFunc)
+   at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 80
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 279
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 328
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.SetUp() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 27
+   at InvokeStub_ShortcutCaptureTests.SetUp(Object, Object, IntPtr*)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:40 INF] 🧪 Starting test: TestCapturePerformanceUnderLoad
+ [06:08:40 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:40 INF] ✅ Application launched successfully
+ [06:08:40 INF] ⏳ Waiting for main window...
+ [06:08:40 INF] ✅ Main window found: autoTrans.exe
+ [06:08:40 INF] ⏳ Waiting for application to be ready...
+ [06:08:41 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestCapturePerformanceUnderLoad.png
+ [06:08:41 INF] 🏁 Test completed: TestCapturePerformanceUnderLoad - Failed
+
+
+  Failed TestClickOutsideConfirmsShortcut [475 ms]
+  Error Message:
+   System.Runtime.InteropServices.COMException : The callee (server [not server application]) is not available and disappeared; all connections are invalid. The call did not execute. (0x80010012 (RPC_E_SERVER_DIED_DNE))
+  Stack Trace:
+     at Interop.UIAutomationClient.IUIAutomationElement.FindFirst(TreeScope scope, IUIAutomationCondition condition)
+   at FlaUI.UIA3.UIA3FrameworkAutomationElement.FindFirst(TreeScope treeScope, ConditionBase condition)
+   at FlaUI.Core.AutomationElements.AutomationElement.FindFirst(TreeScope treeScope, ConditionBase condition)
+   at FlaUI.Core.AutomationElements.AutomationElement.FindFirstDescendant(ConditionBase condition)
+   at FlaUI.Core.AutomationElements.AutomationElement.FindFirstDescendant(Func`2 conditionFunc)
+   at AutoTrans.UITests.PageObjects.MainWindowPage.get_TranslationShortcutTextBox() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 33
+   at AutoTrans.UITests.PageObjects.MainWindowPage.StartTranslationShortcutCapture() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 119
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.TestClickOutsideConfirmsShortcut() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 203
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:41 INF] 🧪 Starting test: TestClickOutsideConfirmsShortcut
+ [06:08:41 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:41 INF] ✅ Application launched successfully
+ [06:08:41 INF] ⏳ Waiting for main window...
+ [06:08:41 INF] ✅ Main window found: autoTrans.exe
+ [06:08:41 INF] ⏳ Waiting for application to be ready...
+ [06:08:41 DBG] 🔍 Start button enabled: True
+ [06:08:41 INF] ✅ Application is ready
+ [06:08:41 INF] 🧪 Testing click outside app confirms new shortcut
+ [06:08:41 INF] 🎯 Starting translation shortcut capture
+ [06:08:41 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestClickOutsideConfirmsShortcut.png
+ [06:08:41 INF] 🏁 Test completed: TestClickOutsideConfirmsShortcut - Failed
+
+
+[06:08:41 INF] 🧪 Starting test: TestCompleteShortcutSetupWorkflow
+[06:08:41 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:41 INF] ✅ Application launched successfully
+[06:08:41 INF] ⏳ Waiting for main window...
+[06:08:41 INF] ✅ Main window found: autoTrans.exe
+[06:08:41 INF] ⏳ Waiting for application to be ready...
+[06:08:42 DBG] 🔍 Start button enabled: True
+[06:08:42 INF] ✅ Application is ready
+[06:08:42 INF] 🧪 Testing complete UX workflow
+[06:08:42 INF] ⏳ Waiting for application to be ready...
+[06:08:42 ERR] ❌ Start button not found. Available buttons:
+[06:08:42 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestCompleteShortcutSetupWorkflow.png
+[06:08:42 INF] 🏁 Test completed: TestCompleteShortcutSetupWorkflow - Failed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+[06:08:42 INF] 🧪 Starting test: TestDuplicateCtrlCapture
+[06:08:42 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:42 INF] ✅ Application launched successfully
+[06:08:42 INF] ⏳ Waiting for main window...
+[06:08:42 INF] ✅ Main window found: autoTrans.exe
+[06:08:42 INF] ⏳ Waiting for application to be ready...
+[06:08:42 DBG] 🔍 Start button enabled: True
+[06:08:42 INF] ✅ Application is ready
+[06:08:42 INF] 🧪 Testing FOCUS-BASED duplicate Ctrl capture: Ctrl+Ctrl
+[06:08:42 INF] 🎯 Starting translation shortcut capture
+[06:08:42 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+[06:08:42 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestDuplicateCtrlCapture.png
+[06:08:42 INF] 🔄 Closing application...
+[06:08:42 INF] ✅ Application closed
+[06:08:42 INF] 🏁 Test completed: TestDuplicateCtrlCapture - Failed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+  Failed TestCompleteShortcutSetupWorkflow [684 ms]
+  Error Message:
+   AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found
+  Stack Trace:
+     at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 94
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 279
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 328
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.TestCompleteShortcutSetupWorkflow() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 415
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:41 INF] 🧪 Starting test: TestCompleteShortcutSetupWorkflow
+ [06:08:41 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:41 INF] ✅ Application launched successfully
+ [06:08:41 INF] ⏳ Waiting for main window...
+ [06:08:41 INF] ✅ Main window found: autoTrans.exe
+ [06:08:41 INF] ⏳ Waiting for application to be ready...
+ [06:08:42 DBG] 🔍 Start button enabled: True
+ [06:08:42 INF] ✅ Application is ready
+ [06:08:42 INF] 🧪 Testing complete UX workflow
+ [06:08:42 INF] ⏳ Waiting for application to be ready...
+ [06:08:42 ERR] ❌ Start button not found. Available buttons:
+ [06:08:42 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestCompleteShortcutSetupWorkflow.png
+ [06:08:42 INF] 🏁 Test completed: TestCompleteShortcutSetupWorkflow - Failed
+
+
+  Failed TestDuplicateCtrlCapture [580 ms]
+  Error Message:
+   AutoTrans.UITests.PageObjects.ElementNotAvailableException : Translation Shortcut TextBox not found
+  Stack Trace:
+     at AutoTrans.UITests.PageObjects.MainWindowPage.get_TranslationShortcutTextBox() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 45
+   at AutoTrans.UITests.PageObjects.MainWindowPage.StartTranslationShortcutCapture() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 119
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.TestDuplicateCtrlCapture() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 99
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:42 INF] 🧪 Starting test: TestDuplicateCtrlCapture
+ [06:08:42 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:42 INF] ✅ Application launched successfully
+ [06:08:42 INF] ⏳ Waiting for main window...
+ [06:08:42 INF] ✅ Main window found: autoTrans.exe
+ [06:08:42 INF] ⏳ Waiting for application to be ready...
+ [06:08:42 DBG] 🔍 Start button enabled: True
+ [06:08:42 INF] ✅ Application is ready
+ [06:08:42 INF] 🧪 Testing FOCUS-BASED duplicate Ctrl capture: Ctrl+Ctrl
+ [06:08:42 INF] 🎯 Starting translation shortcut capture
+ [06:08:42 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+ [06:08:42 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestDuplicateCtrlCapture.png
+ [06:08:42 INF] 🔄 Closing application...
+ [06:08:42 INF] ✅ Application closed
+ [06:08:42 INF] 🏁 Test completed: TestDuplicateCtrlCapture - Failed
+
+
+[06:08:42 INF] 🧪 Starting test: TestDuplicateShiftCapture
+[06:08:42 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:42 INF] ✅ Application launched successfully
+[06:08:42 INF] ⏳ Waiting for main window...
+[06:08:43 INF] ✅ Main window found: autoTrans.exe
+[06:08:43 INF] ⏳ Waiting for application to be ready...
+[06:08:43 DBG] 🔍 Start button enabled: True
+[06:08:43 INF] ✅ Application is ready
+[06:08:43 INF] 🧪 Testing duplicate Shift capture: Shift+Shift
+[06:08:43 INF] 🎯 Starting translation shortcut capture
+[06:08:43 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+[06:08:43 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestDuplicateShiftCapture.png
+[06:08:43 INF] 🔄 Closing application...
+[06:08:43 INF] ✅ Application closed
+[06:08:43 INF] 🏁 Test completed: TestDuplicateShiftCapture - Failed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+[06:08:43 INF] 🧪 Starting test: TestEmptyCapture
+[06:08:43 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:43 INF] ✅ Application launched successfully
+[06:08:43 INF] ⏳ Waiting for main window...
+[06:08:43 INF] ✅ Main window found: autoTrans.exe
+[06:08:43 INF] ⏳ Waiting for application to be ready...
+[06:08:43 DBG] 🔍 Start button enabled: True
+[06:08:43 INF] ✅ Application is ready
+[06:08:43 INF] 🧪 Testing empty capture (no keys pressed)
+[06:08:44 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+[06:08:44 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestEmptyCapture.png
+[06:08:44 INF] 🔄 Closing application...
+[06:08:44 INF] ✅ Application closed
+[06:08:44 INF] 🏁 Test completed: TestEmptyCapture - Failed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+[06:08:44 INF] 🧪 Starting test: TestEscapeCancellation
+[06:08:44 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:44 INF] ✅ Application launched successfully
+[06:08:44 INF] ⏳ Waiting for main window...
+[06:08:44 INF] ✅ Main window found: autoTrans.exe
+[06:08:44 INF] ⏳ Waiting for application to be ready...
+[06:08:44 DBG] 🔍 Start button enabled: True
+[06:08:44 INF] ✅ Application is ready
+[06:08:44 INF] 🧪 Testing escape key cancellation
+[06:08:44 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+[06:08:44 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestEscapeCancellation.png
+[06:08:44 INF] 🔄 Closing application...
+[06:08:44 INF] ✅ Application closed
+[06:08:44 INF] 🏁 Test completed: TestEscapeCancellation - Failed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+  Failed TestDuplicateShiftCapture [609 ms]
+  Error Message:
+   AutoTrans.UITests.PageObjects.ElementNotAvailableException : Translation Shortcut TextBox not found
+  Stack Trace:
+     at AutoTrans.UITests.PageObjects.MainWindowPage.get_TranslationShortcutTextBox() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 45
+   at AutoTrans.UITests.PageObjects.MainWindowPage.StartTranslationShortcutCapture() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 119
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.TestDuplicateShiftCapture() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 118
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:42 INF] 🧪 Starting test: TestDuplicateShiftCapture
+ [06:08:42 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:42 INF] ✅ Application launched successfully
+ [06:08:42 INF] ⏳ Waiting for main window...
+ [06:08:43 INF] ✅ Main window found: autoTrans.exe
+ [06:08:43 INF] ⏳ Waiting for application to be ready...
+ [06:08:43 DBG] 🔍 Start button enabled: True
+ [06:08:43 INF] ✅ Application is ready
+ [06:08:43 INF] 🧪 Testing duplicate Shift capture: Shift+Shift
+ [06:08:43 INF] 🎯 Starting translation shortcut capture
+ [06:08:43 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+ [06:08:43 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestDuplicateShiftCapture.png
+ [06:08:43 INF] 🔄 Closing application...
+ [06:08:43 INF] ✅ Application closed
+ [06:08:43 INF] 🏁 Test completed: TestDuplicateShiftCapture - Failed
+
+
+  Failed TestEmptyCapture [680 ms]
+  Error Message:
+   AutoTrans.UITests.PageObjects.ElementNotAvailableException : Translation Shortcut TextBox not found
+  Stack Trace:
+     at AutoTrans.UITests.PageObjects.MainWindowPage.get_TranslationShortcutTextBox() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 45
+   at AutoTrans.UITests.PageObjects.MainWindowPage.GetTranslationShortcutText() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 225
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.TestEmptyCapture() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 314
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:43 INF] 🧪 Starting test: TestEmptyCapture
+ [06:08:43 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:43 INF] ✅ Application launched successfully
+ [06:08:43 INF] ⏳ Waiting for main window...
+ [06:08:43 INF] ✅ Main window found: autoTrans.exe
+ [06:08:43 INF] ⏳ Waiting for application to be ready...
+ [06:08:43 DBG] 🔍 Start button enabled: True
+ [06:08:43 INF] ✅ Application is ready
+ [06:08:43 INF] 🧪 Testing empty capture (no keys pressed)
+ [06:08:44 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+ [06:08:44 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestEmptyCapture.png
+ [06:08:44 INF] 🔄 Closing application...
+ [06:08:44 INF] ✅ Application closed
+ [06:08:44 INF] 🏁 Test completed: TestEmptyCapture - Failed
+
+
+  Failed TestEscapeCancellation [544 ms]
+  Error Message:
+   AutoTrans.UITests.PageObjects.ElementNotAvailableException : Translation Shortcut TextBox not found
+  Stack Trace:
+     at AutoTrans.UITests.PageObjects.MainWindowPage.get_TranslationShortcutTextBox() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 45
+   at AutoTrans.UITests.PageObjects.MainWindowPage.GetTranslationShortcutText() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 225
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.TestEscapeCancellation() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 334
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:44 INF] 🧪 Starting test: TestEscapeCancellation
+ [06:08:44 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:44 INF] ✅ Application launched successfully
+ [06:08:44 INF] ⏳ Waiting for main window...
+ [06:08:44 INF] ✅ Main window found: autoTrans.exe
+ [06:08:44 INF] ⏳ Waiting for application to be ready...
+ [06:08:44 DBG] 🔍 Start button enabled: True
+ [06:08:44 INF] ✅ Application is ready
+ [06:08:44 INF] 🧪 Testing escape key cancellation
+ [06:08:44 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+ [06:08:44 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestEscapeCancellation.png
+ [06:08:44 INF] 🔄 Closing application...
+ [06:08:44 INF] ✅ Application closed
+ [06:08:44 INF] 🏁 Test completed: TestEscapeCancellation - Failed
+
+
+[06:08:44 INF] 🧪 Starting test: TestFocusBasedSessionIsolation
+[06:08:44 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:44 INF] ✅ Application launched successfully
+[06:08:44 INF] ⏳ Waiting for main window...
+[06:08:44 INF] ✅ Main window found: autoTrans.exe
+[06:08:44 INF] ⏳ Waiting for application to be ready...
+[06:08:45 DBG] 🔍 Start button enabled: True
+[06:08:45 INF] ✅ Application is ready
+[06:08:45 INF] 🧪 Testing focus-based session isolation
+[06:08:45 INF] 🎯 Starting translation shortcut capture
+[06:08:45 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+[06:08:45 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestFocusBasedSessionIsolation.png
+[06:08:45 INF] 🔄 Closing application...
+[06:08:45 INF] ✅ Application closed
+[06:08:45 INF] 🏁 Test completed: TestFocusBasedSessionIsolation - Failed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+[06:08:45 INF] 🧪 Starting test: TestFocusStateVerification
+[06:08:45 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:45 INF] ✅ Application launched successfully
+[06:08:45 INF] ⏳ Waiting for main window...
+[06:08:45 INF] ✅ Main window found: autoTrans.exe
+[06:08:45 INF] ⏳ Waiting for application to be ready...
+[06:08:45 DBG] 🔍 Start button enabled: True
+[06:08:45 INF] ✅ Application is ready
+[06:08:45 INF] 🧪 Testing focus state verification
+[06:08:45 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+[06:08:45 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestFocusStateVerification.png
+[06:08:45 INF] 🔄 Closing application...
+[06:08:45 INF] ✅ Application closed
+[06:08:45 INF] 🏁 Test completed: TestFocusStateVerification - Failed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+  Failed TestFocusBasedSessionIsolation [622 ms]
+  Error Message:
+   AutoTrans.UITests.PageObjects.ElementNotAvailableException : Translation Shortcut TextBox not found
+  Stack Trace:
+     at AutoTrans.UITests.PageObjects.MainWindowPage.get_TranslationShortcutTextBox() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 45
+   at AutoTrans.UITests.PageObjects.MainWindowPage.StartTranslationShortcutCapture() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 119
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.TestFocusBasedSessionIsolation() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 248
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:44 INF] 🧪 Starting test: TestFocusBasedSessionIsolation
+ [06:08:44 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:44 INF] ✅ Application launched successfully
+ [06:08:44 INF] ⏳ Waiting for main window...
+ [06:08:44 INF] ✅ Main window found: autoTrans.exe
+ [06:08:44 INF] ⏳ Waiting for application to be ready...
+ [06:08:45 DBG] 🔍 Start button enabled: True
+ [06:08:45 INF] ✅ Application is ready
+ [06:08:45 INF] 🧪 Testing focus-based session isolation
+ [06:08:45 INF] 🎯 Starting translation shortcut capture
+ [06:08:45 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+ [06:08:45 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestFocusBasedSessionIsolation.png
+ [06:08:45 INF] 🔄 Closing application...
+ [06:08:45 INF] ✅ Application closed
+ [06:08:45 INF] 🏁 Test completed: TestFocusBasedSessionIsolation - Failed
+
+
+  Failed TestFocusStateVerification [549 ms]
+  Error Message:
+   AutoTrans.UITests.PageObjects.ElementNotAvailableException : Translation Shortcut TextBox not found
+  Stack Trace:
+     at AutoTrans.UITests.PageObjects.MainWindowPage.get_TranslationShortcutTextBox() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 45
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsTranslationShortcutFocused() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 246
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.TestFocusStateVerification() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 295
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:45 INF] 🧪 Starting test: TestFocusStateVerification
+ [06:08:45 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:45 INF] ✅ Application launched successfully
+ [06:08:45 INF] ⏳ Waiting for main window...
+ [06:08:45 INF] ✅ Main window found: autoTrans.exe
+ [06:08:45 INF] ⏳ Waiting for application to be ready...
+ [06:08:45 DBG] 🔍 Start button enabled: True
+ [06:08:45 INF] ✅ Application is ready
+ [06:08:45 INF] 🧪 Testing focus state verification
+ [06:08:45 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+ [06:08:45 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestFocusStateVerification.png
+ [06:08:45 INF] 🔄 Closing application...
+ [06:08:45 INF] ✅ Application closed
+ [06:08:45 INF] 🏁 Test completed: TestFocusStateVerification - Failed
+
+
+[06:08:45 INF] 🧪 Starting test: TestKeyCombinationCapture
+[06:08:45 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:45 INF] ✅ Application launched successfully
+[06:08:45 INF] ⏳ Waiting for main window...
+[06:08:46 INF] ✅ Main window found: autoTrans.exe
+[06:08:46 INF] ⏳ Waiting for application to be ready...
+[06:08:46 DBG] 🔍 Start button enabled: True
+[06:08:46 INF] ✅ Application is ready
+[06:08:46 INF] 🧪 Testing key combination capture: Ctrl+Shift
+[06:08:46 INF] 🎯 Starting translation shortcut capture
+[06:08:46 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+[06:08:46 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestKeyCombinationCapture.png
+[06:08:46 INF] 🔄 Closing application...
+[06:08:46 INF] ✅ Application closed
+[06:08:46 INF] 🏁 Test completed: TestKeyCombinationCapture - Failed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+[06:08:46 INF] 🧪 Starting test: TestMixedDuplicateAndRegularKeys
+[06:08:46 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:46 INF] ✅ Application launched successfully
+[06:08:46 INF] ⏳ Waiting for main window...
+[06:08:46 INF] ✅ Main window found: autoTrans.exe
+[06:08:46 INF] ⏳ Waiting for application to be ready...
+[06:08:47 DBG] 🔍 Start button enabled: True
+[06:08:47 INF] ✅ Application is ready
+[06:08:47 INF] 🧪 Testing mixed keys: Ctrl+Shift+Ctrl
+[06:08:47 INF] 🎯 Starting translation shortcut capture
+[06:08:47 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+[06:08:47 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestMixedDuplicateAndRegularKeys.png
+[06:08:47 INF] 🔄 Closing application...
+[06:08:47 INF] ✅ Application closed
+[06:08:47 INF] 🏁 Test completed: TestMixedDuplicateAndRegularKeys - Failed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+  Failed TestKeyCombinationCapture [673 ms]
+  Error Message:
+   AutoTrans.UITests.PageObjects.ElementNotAvailableException : Translation Shortcut TextBox not found
+  Stack Trace:
+     at AutoTrans.UITests.PageObjects.MainWindowPage.get_TranslationShortcutTextBox() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 45
+   at AutoTrans.UITests.PageObjects.MainWindowPage.StartTranslationShortcutCapture() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 119
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.TestKeyCombinationCapture() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 59
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:45 INF] 🧪 Starting test: TestKeyCombinationCapture
+ [06:08:45 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:45 INF] ✅ Application launched successfully
+ [06:08:45 INF] ⏳ Waiting for main window...
+ [06:08:46 INF] ✅ Main window found: autoTrans.exe
+ [06:08:46 INF] ⏳ Waiting for application to be ready...
+ [06:08:46 DBG] 🔍 Start button enabled: True
+ [06:08:46 INF] ✅ Application is ready
+ [06:08:46 INF] 🧪 Testing key combination capture: Ctrl+Shift
+ [06:08:46 INF] 🎯 Starting translation shortcut capture
+ [06:08:46 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+ [06:08:46 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestKeyCombinationCapture.png
+ [06:08:46 INF] 🔄 Closing application...
+ [06:08:46 INF] ✅ Application closed
+ [06:08:46 INF] 🏁 Test completed: TestKeyCombinationCapture - Failed
+
+
+  Failed TestMixedDuplicateAndRegularKeys [729 ms]
+  Error Message:
+   AutoTrans.UITests.PageObjects.ElementNotAvailableException : Translation Shortcut TextBox not found
+  Stack Trace:
+     at AutoTrans.UITests.PageObjects.MainWindowPage.get_TranslationShortcutTextBox() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 45
+   at AutoTrans.UITests.PageObjects.MainWindowPage.StartTranslationShortcutCapture() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 119
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.TestMixedDuplicateAndRegularKeys() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 156
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:46 INF] 🧪 Starting test: TestMixedDuplicateAndRegularKeys
+ [06:08:46 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:46 INF] ✅ Application launched successfully
+ [06:08:46 INF] ⏳ Waiting for main window...
+ [06:08:46 INF] ✅ Main window found: autoTrans.exe
+ [06:08:46 INF] ⏳ Waiting for application to be ready...
+ [06:08:47 DBG] 🔍 Start button enabled: True
+ [06:08:47 INF] ✅ Application is ready
+ [06:08:47 INF] 🧪 Testing mixed keys: Ctrl+Shift+Ctrl
+ [06:08:47 INF] 🎯 Starting translation shortcut capture
+ [06:08:47 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+ [06:08:47 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestMixedDuplicateAndRegularKeys.png
+ [06:08:47 INF] 🔄 Closing application...
+ [06:08:47 INF] ✅ Application closed
+ [06:08:47 INF] 🏁 Test completed: TestMixedDuplicateAndRegularKeys - Failed
+
+
+[06:08:47 INF] 🧪 Starting test: TestMultipleFocusCycles
+[06:08:47 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:47 INF] ✅ Application launched successfully
+[06:08:47 INF] ⏳ Waiting for main window...
+[06:08:47 INF] ✅ Main window found: autoTrans.exe
+[06:08:47 INF] ⏳ Waiting for application to be ready...
+[06:08:47 DBG] 🔍 Start button enabled: True
+[06:08:47 INF] ✅ Application is ready
+[06:08:47 INF] 🧪 Testing multiple focus cycles
+[06:08:47 INF] 🎯 Starting translation shortcut capture
+[06:08:47 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+[06:08:47 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestMultipleFocusCycles.png
+[06:08:47 INF] 🔄 Closing application...
+[06:08:48 INF] ✅ Application closed
+[06:08:48 INF] 🏁 Test completed: TestMultipleFocusCycles - Failed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+[06:08:48 INF] 🧪 Starting test: TestRaceConditionPrevention
+[06:08:48 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:48 INF] ✅ Application launched successfully
+[06:08:48 INF] ⏳ Waiting for main window...
+[06:08:48 INF] ✅ Main window found: autoTrans.exe
+[06:08:48 INF] ⏳ Waiting for application to be ready...
+[06:08:48 DBG] 🔍 Start button enabled: True
+[06:08:48 INF] ✅ Application is ready
+[06:08:48 INF] 🧪 Testing race condition prevention
+[06:08:48 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+[06:08:48 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestRaceConditionPrevention.png
+[06:08:48 INF] 🔄 Closing application...
+[06:08:48 INF] ✅ Application closed
+[06:08:48 INF] 🏁 Test completed: TestRaceConditionPrevention - Failed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+[06:08:48 INF] 🧪 Starting test: TestRapidKeyPresses
+[06:08:48 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:48 INF] ✅ Application launched successfully
+[06:08:48 INF] ⏳ Waiting for main window...
+[06:08:48 INF] ✅ Main window found: autoTrans.exe
+[06:08:48 INF] ⏳ Waiting for application to be ready...
+[06:08:49 DBG] 🔍 Start button enabled: True
+[06:08:49 INF] ✅ Application is ready
+[06:08:49 INF] 🧪 Testing rapid key presses
+[06:08:49 INF] 🎯 Starting translation shortcut capture
+[06:08:49 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+[06:08:49 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestRapidKeyPresses.png
+[06:08:49 INF] 🔄 Closing application...
+[06:08:49 INF] ✅ Application closed
+[06:08:49 INF] 🏁 Test completed: TestRapidKeyPresses - Failed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+  Failed TestMultipleFocusCycles [627 ms]
+  Error Message:
+   AutoTrans.UITests.PageObjects.ElementNotAvailableException : Translation Shortcut TextBox not found
+  Stack Trace:
+     at AutoTrans.UITests.PageObjects.MainWindowPage.get_TranslationShortcutTextBox() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 45
+   at AutoTrans.UITests.PageObjects.MainWindowPage.StartTranslationShortcutCapture() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 119
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.TestMultipleFocusCycles() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 274
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:47 INF] 🧪 Starting test: TestMultipleFocusCycles
+ [06:08:47 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:47 INF] ✅ Application launched successfully
+ [06:08:47 INF] ⏳ Waiting for main window...
+ [06:08:47 INF] ✅ Main window found: autoTrans.exe
+ [06:08:47 INF] ⏳ Waiting for application to be ready...
+ [06:08:47 DBG] 🔍 Start button enabled: True
+ [06:08:47 INF] ✅ Application is ready
+ [06:08:47 INF] 🧪 Testing multiple focus cycles
+ [06:08:47 INF] 🎯 Starting translation shortcut capture
+ [06:08:47 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+ [06:08:47 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestMultipleFocusCycles.png
+ [06:08:47 INF] 🔄 Closing application...
+ [06:08:48 INF] ✅ Application closed
+ [06:08:48 INF] 🏁 Test completed: TestMultipleFocusCycles - Failed
+
+
+  Failed TestRaceConditionPrevention [669 ms]
+  Error Message:
+   AutoTrans.UITests.PageObjects.ElementNotAvailableException : Translation Shortcut TextBox not found
+  Stack Trace:
+     at AutoTrans.UITests.PageObjects.MainWindowPage.get_TranslationShortcutTextBox() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 45
+   at AutoTrans.UITests.PageObjects.MainWindowPage.GetTranslationShortcutText() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 225
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.TestRaceConditionPrevention() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 222
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:48 INF] 🧪 Starting test: TestRaceConditionPrevention
+ [06:08:48 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:48 INF] ✅ Application launched successfully
+ [06:08:48 INF] ⏳ Waiting for main window...
+ [06:08:48 INF] ✅ Main window found: autoTrans.exe
+ [06:08:48 INF] ⏳ Waiting for application to be ready...
+ [06:08:48 DBG] 🔍 Start button enabled: True
+ [06:08:48 INF] ✅ Application is ready
+ [06:08:48 INF] 🧪 Testing race condition prevention
+ [06:08:48 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+ [06:08:48 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestRaceConditionPrevention.png
+ [06:08:48 INF] 🔄 Closing application...
+ [06:08:48 INF] ✅ Application closed
+ [06:08:48 INF] 🏁 Test completed: TestRaceConditionPrevention - Failed
+
+
+  Failed TestRapidKeyPresses [646 ms]
+  Error Message:
+   AutoTrans.UITests.PageObjects.ElementNotAvailableException : Translation Shortcut TextBox not found
+  Stack Trace:
+     at AutoTrans.UITests.PageObjects.MainWindowPage.get_TranslationShortcutTextBox() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 45
+   at AutoTrans.UITests.PageObjects.MainWindowPage.StartTranslationShortcutCapture() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 119
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.TestRapidKeyPresses() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 356
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:48 INF] 🧪 Starting test: TestRapidKeyPresses
+ [06:08:48 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:48 INF] ✅ Application launched successfully
+ [06:08:48 INF] ⏳ Waiting for main window...
+ [06:08:48 INF] ✅ Main window found: autoTrans.exe
+ [06:08:48 INF] ⏳ Waiting for application to be ready...
+ [06:08:49 DBG] 🔍 Start button enabled: True
+ [06:08:49 INF] ✅ Application is ready
+ [06:08:49 INF] 🧪 Testing rapid key presses
+ [06:08:49 INF] 🎯 Starting translation shortcut capture
+ [06:08:49 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+ [06:08:49 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestRapidKeyPresses.png
+ [06:08:49 INF] 🔄 Closing application...
+ [06:08:49 INF] ✅ Application closed
+ [06:08:49 INF] 🏁 Test completed: TestRapidKeyPresses - Failed
+
+
+[06:08:49 INF] 🧪 Starting test: TestSingleKeyCapture
+[06:08:49 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:49 INF] ✅ Application launched successfully
+[06:08:49 INF] ⏳ Waiting for main window...
+[06:08:49 INF] ✅ Main window found: autoTrans.exe
+[06:08:49 INF] ⏳ Waiting for application to be ready...
+[06:08:49 DBG] 🔍 Start button enabled: True
+[06:08:49 INF] ✅ Application is ready
+[06:08:49 INF] 🧪 Testing single key capture: Ctrl
+[06:08:49 INF] 🎯 Starting translation shortcut capture
+[06:08:49 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+[06:08:50 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestSingleKeyCapture.png
+[06:08:50 INF] 🔄 Closing application...
+[06:08:50 INF] ✅ Application closed
+[06:08:50 INF] 🏁 Test completed: TestSingleKeyCapture - Failed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+[06:08:50 INF] 🧪 Starting test: TestTripleDuplicateKeyCapture
+[06:08:50 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:50 INF] ✅ Application launched successfully
+[06:08:50 INF] ⏳ Waiting for main window...
+[06:08:50 INF] ✅ Main window found: autoTrans.exe
+[06:08:50 INF] ⏳ Waiting for application to be ready...
+[06:08:50 DBG] 🔍 Start button enabled: True
+[06:08:50 INF] ✅ Application is ready
+[06:08:50 INF] 🧪 Testing triple duplicate key capture: Ctrl+Ctrl+Ctrl
+[06:08:50 INF] 🎯 Starting translation shortcut capture
+[06:08:50 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+[06:08:50 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestTripleDuplicateKeyCapture.png
+[06:08:50 INF] 🔄 Closing application...
+[06:08:51 INF] ✅ Application closed
+[06:08:51 INF] 🏁 Test completed: TestTripleDuplicateKeyCapture - Failed
+
+  Failed TestSingleKeyCapture [787 ms]
+  Error Message:
+   AutoTrans.UITests.PageObjects.ElementNotAvailableException : Translation Shortcut TextBox not found
+  Stack Trace:
+     at AutoTrans.UITests.PageObjects.MainWindowPage.get_TranslationShortcutTextBox() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 45
+   at AutoTrans.UITests.PageObjects.MainWindowPage.StartTranslationShortcutCapture() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 119
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.TestSingleKeyCapture() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 40
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:49 INF] 🧪 Starting test: TestSingleKeyCapture
+ [06:08:49 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:49 INF] ✅ Application launched successfully
+ [06:08:49 INF] ⏳ Waiting for main window...
+ [06:08:49 INF] ✅ Main window found: autoTrans.exe
+ [06:08:49 INF] ⏳ Waiting for application to be ready...
+ [06:08:49 DBG] 🔍 Start button enabled: True
+ [06:08:49 INF] ✅ Application is ready
+ [06:08:49 INF] 🧪 Testing single key capture: Ctrl
+ [06:08:49 INF] 🎯 Starting translation shortcut capture
+ [06:08:49 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+ [06:08:50 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestSingleKeyCapture.png
+ [06:08:50 INF] 🔄 Closing application...
+ [06:08:50 INF] ✅ Application closed
+ [06:08:50 INF] 🏁 Test completed: TestSingleKeyCapture - Failed
+
+
+  Failed TestTripleDuplicateKeyCapture [899 ms]
+  Error Message:
+   AutoTrans.UITests.PageObjects.ElementNotAvailableException : Translation Shortcut TextBox not found
+  Stack Trace:
+     at AutoTrans.UITests.PageObjects.MainWindowPage.get_TranslationShortcutTextBox() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 45
+   at AutoTrans.UITests.PageObjects.MainWindowPage.StartTranslationShortcutCapture() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 119
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.TestTripleDuplicateKeyCapture() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 137
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:50 INF] 🧪 Starting test: TestTripleDuplicateKeyCapture
+ [06:08:50 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:50 INF] ✅ Application launched successfully
+ [06:08:50 INF] ⏳ Waiting for main window...
+ [06:08:50 INF] ✅ Main window found: autoTrans.exe
+ [06:08:50 INF] ⏳ Waiting for application to be ready...
+ [06:08:50 DBG] 🔍 Start button enabled: True
+ [06:08:50 INF] ✅ Application is ready
+ [06:08:50 INF] 🧪 Testing triple duplicate key capture: Ctrl+Ctrl+Ctrl
+ [06:08:50 INF] 🎯 Starting translation shortcut capture
+ [06:08:50 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+ [06:08:50 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestTripleDuplicateKeyCapture.png
+ [06:08:50 INF] 🔄 Closing application...
+ [06:08:51 INF] ✅ Application closed
+ [06:08:51 INF] 🏁 Test completed: TestTripleDuplicateKeyCapture - Failed
+
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+[06:08:51 INF] 🧪 Starting test: TestTripleKeyCombinationCapture
+[06:08:51 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:51 INF] ✅ Application launched successfully
+[06:08:51 INF] ⏳ Waiting for main window...
+[06:08:51 INF] ✅ Main window found: autoTrans.exe
+[06:08:51 INF] ⏳ Waiting for application to be ready...
+[06:08:51 DBG] 🔍 Start button enabled: True
+[06:08:51 INF] ✅ Application is ready
+[06:08:51 INF] 🧪 Testing triple key combination capture: Ctrl+Shift+Alt
+[06:08:51 INF] 🎯 Starting translation shortcut capture
+[06:08:51 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+[06:08:51 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestTripleKeyCombinationCapture.png
+[06:08:51 INF] 🔄 Closing application...
+[06:08:51 INF] ✅ Application closed
+[06:08:51 INF] 🏁 Test completed: TestTripleKeyCombinationCapture - Failed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+[06:08:51 INF] 🧪 Starting test: TestUIResponsivenessDuringCapture
+[06:08:51 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:51 INF] ✅ Application launched successfully
+[06:08:51 INF] ⏳ Waiting for main window...
+[06:08:51 INF] ✅ Main window found: autoTrans.exe
+[06:08:51 INF] ⏳ Waiting for application to be ready...
+[06:08:52 DBG] 🔍 Start button enabled: True
+[06:08:52 INF] ✅ Application is ready
+[06:08:52 INF] 🧪 Testing UI responsiveness during capture
+[06:08:52 INF] 🎯 Starting translation shortcut capture
+[06:08:52 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+[06:08:52 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestUIResponsivenessDuringCapture.png
+[06:08:52 INF] 🔄 Closing application...
+[06:08:52 INF] ✅ Application closed
+[06:08:52 INF] 🏁 Test completed: TestUIResponsivenessDuringCapture - Failed
+
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.
+Failed to run as a self-contained app.
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.
+  Failed TestTripleKeyCombinationCapture [728 ms]
+  Error Message:
+   AutoTrans.UITests.PageObjects.ElementNotAvailableException : Translation Shortcut TextBox not found
+  Stack Trace:
+     at AutoTrans.UITests.PageObjects.MainWindowPage.get_TranslationShortcutTextBox() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 45
+   at AutoTrans.UITests.PageObjects.MainWindowPage.StartTranslationShortcutCapture() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 119
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.TestTripleKeyCombinationCapture() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 78
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:51 INF] 🧪 Starting test: TestTripleKeyCombinationCapture
+ [06:08:51 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:51 INF] ✅ Application launched successfully
+ [06:08:51 INF] ⏳ Waiting for main window...
+ [06:08:51 INF] ✅ Main window found: autoTrans.exe
+ [06:08:51 INF] ⏳ Waiting for application to be ready...
+ [06:08:51 DBG] 🔍 Start button enabled: True
+ [06:08:51 INF] ✅ Application is ready
+ [06:08:51 INF] 🧪 Testing triple key combination capture: Ctrl+Shift+Alt
+ [06:08:51 INF] 🎯 Starting translation shortcut capture
+ [06:08:51 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+ [06:08:51 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestTripleKeyCombinationCapture.png
+ [06:08:51 INF] 🔄 Closing application...
+ [06:08:51 INF] ✅ Application closed
+ [06:08:51 INF] 🏁 Test completed: TestTripleKeyCombinationCapture - Failed
+
+
+  Failed TestUIResponsivenessDuringCapture [600 ms]
+  Error Message:
+   AutoTrans.UITests.PageObjects.ElementNotAvailableException : Translation Shortcut TextBox not found
+  Stack Trace:
+     at AutoTrans.UITests.PageObjects.MainWindowPage.get_TranslationShortcutTextBox() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 45
+   at AutoTrans.UITests.PageObjects.MainWindowPage.StartTranslationShortcutCapture() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 119
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.TestUIResponsivenessDuringCapture() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 448
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:51 INF] 🧪 Starting test: TestUIResponsivenessDuringCapture
+ [06:08:51 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:51 INF] ✅ Application launched successfully
+ [06:08:51 INF] ⏳ Waiting for main window...
+ [06:08:51 INF] ✅ Main window found: autoTrans.exe
+ [06:08:51 INF] ⏳ Waiting for application to be ready...
+ [06:08:52 DBG] 🔍 Start button enabled: True
+ [06:08:52 INF] ✅ Application is ready
+ [06:08:52 INF] 🧪 Testing UI responsiveness during capture
+ [06:08:52 INF] 🎯 Starting translation shortcut capture
+ [06:08:52 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+ [06:08:52 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestUIResponsivenessDuringCapture.png
+ [06:08:52 INF] 🔄 Closing application...
+ [06:08:52 INF] ✅ Application closed
+ [06:08:52 INF] 🏁 Test completed: TestUIResponsivenessDuringCapture - Failed
+
+
+[06:08:52 INF] 🧪 Starting test: TestVisualFeedbackDuringCapture
+[06:08:52 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[06:08:52 INF] ✅ Application launched successfully
+[06:08:52 INF] ⏳ Waiting for main window...
+[06:08:52 INF] ✅ Main window found: autoTrans.exe
+[06:08:52 INF] ⏳ Waiting for application to be ready...
+[06:08:52 DBG] 🔍 Start button enabled: True
+[06:08:52 INF] ✅ Application is ready
+[06:08:52 INF] 🧪 Testing visual feedback during capture
+[06:08:52 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+[06:08:52 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestVisualFeedbackDuringCapture.png
+[06:08:52 INF] 🔄 Closing application...
+[06:08:52 INF] ✅ Application closed
+[06:08:52 INF] 🏁 Test completed: TestVisualFeedbackDuringCapture - Failed
+
+NUnit Adapter 4.5.0.0: Test execution complete
+  Failed TestVisualFeedbackDuringCapture [616 ms]
+  Error Message:
+   AutoTrans.UITests.PageObjects.ElementNotAvailableException : Translation Shortcut TextBox not found
+  Stack Trace:
+     at AutoTrans.UITests.PageObjects.MainWindowPage.get_TranslationShortcutTextBox() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 45
+   at AutoTrans.UITests.PageObjects.MainWindowPage.GetTranslationShortcutText() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 225
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.TestVisualFeedbackDuringCapture() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 474
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  Standard Output Messages:
+ [06:08:52 INF] 🧪 Starting test: TestVisualFeedbackDuringCapture
+ [06:08:52 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+ [06:08:52 INF] ✅ Application launched successfully
+ [06:08:52 INF] ⏳ Waiting for main window...
+ [06:08:52 INF] ✅ Main window found: autoTrans.exe
+ [06:08:52 INF] ⏳ Waiting for application to be ready...
+ [06:08:52 DBG] 🔍 Start button enabled: True
+ [06:08:52 INF] ✅ Application is ready
+ [06:08:52 INF] 🧪 Testing visual feedback during capture
+ [06:08:52 ERR] ❌ Translation shortcut textbox not found. Available textboxes:
+ [06:08:52 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestVisualFeedbackDuringCapture.png
+ [06:08:52 INF] 🔄 Closing application...
+ [06:08:52 INF] ✅ Application closed
+ [06:08:52 INF] 🏁 Test completed: TestVisualFeedbackDuringCapture - Failed
+
+
+Html test results file : C:\Users\Administrator\Desktop\autoTrans\FlaUI\TestResults\UITestResults.html
+Results File: C:\Users\Administrator\Desktop\autoTrans\FlaUI\TestResults\TestResults\test-results-20251808-060830.trx
+
+Test Run Failed.
+Total tests: 32
+     Passed: 3
+     Failed: 29
+ Total time: 20,9322 Seconds

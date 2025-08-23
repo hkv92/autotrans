@@ -1,0 +1,33 @@
+# ========================================================================
+# GITIGNORE CHO DỰ ÁN AUTOTRANS - CHÚ THÍCH TIẾNG VIỆT
+# ========================================================================
+
+# Các file kích thước lớn
+lid.176.bin
+test-FastText/lid.176.bin
+augment-vip-windows-x86_64.exe
+
+# các thư mục
+test-pioneer/
+test-google/
+test-FastText/
+1old/
+2old/
+logs/
+.vs/
+
+# Các file được tạo sau khi build
+bin/
+obj/
+*.exe
+*.pdb
+**/Debug/
+**/Release/
+apphost.exe
+
+# Các file khác
+*.user
+*.suo
+*.cache
+*.log
+*.tmp

@@ -1,0 +1,1546 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="80041dc7-397c-4096-9f6b-1bc11a27c18c" name="Administrator@WIN-F0BB8H33HUS 2025-08-18 01:35:29" runUser="WIN-F0BB8H33HUS\Administrator" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2025-08-18T01:35:29.6834035+07:00" queuing="2025-08-18T01:35:29.6834038+07:00" start="2025-08-18T01:35:25.9649068+07:00" finish="2025-08-18T01:35:38.1544759+07:00" />
+  <TestSettings name="default" id="7eee2503-ec19-41b8-9144-e13715be7395">
+    <Deployment runDeploymentRoot="Administrator_WIN-F0BB8H33HUS_2025-08-18_01_35_29" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="335a54eb-e215-4c9a-8851-6cf548c9f356" testId="9d7673b6-df71-5d7b-755e-724c1ce5d5d9" testName="TestUIResponsivenessUnderLoad" computerName="WIN-F0BB8H33HUS" duration="00:00:00.3502900" startTime="2025-08-18T01:35:30.9699633+07:00" endTime="2025-08-18T01:35:31.3202525+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="335a54eb-e215-4c9a-8851-6cf548c9f356">
+      <Output>
+        <StdOut>[01:35:30 INF] \ud83e\uddea Starting test: TestUIResponsivenessUnderLoad&#xD;
+[01:35:30 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:30 INF] ✅ Application launched successfully&#xD;
+[01:35:30 INF] ⏳ Waiting for main window...&#xD;
+[01:35:31 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:31 INF] \ud83e\uddea Testing UI responsiveness under load&#xD;
+[01:35:31 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:31 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestUIResponsivenessUnderLoad.png&#xD;
+[01:35:31 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:31 INF] ✅ Application closed&#xD;
+[01:35:31 INF] \ud83c\udfc1 Test completed: TestUIResponsivenessUnderLoad - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 38&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 219&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 268&#xD;
+   at AutoTrans.UITests.Tests.ApplicationLifecycleTests.TestUIResponsivenessUnderLoad() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ApplicationLifecycleTests.cs:line 217&#xD;
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestUIResponsivenessUnderLoad.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="51e29d29-6860-45b1-bb49-bfd4a09d5a0e" testId="0b074cc1-6e36-d588-15d4-48198b7ad6a9" testName="TestFocusBasedSessionIsolation" computerName="WIN-F0BB8H33HUS" duration="00:00:00.3128160" startTime="2025-08-18T01:35:33.8736948+07:00" endTime="2025-08-18T01:35:34.1865105+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="51e29d29-6860-45b1-bb49-bfd4a09d5a0e">
+      <Output>
+        <StdOut>[01:35:33 INF] \ud83e\uddea Starting test: TestFocusBasedSessionIsolation&#xD;
+[01:35:33 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:33 INF] ✅ Application launched successfully&#xD;
+[01:35:33 INF] ⏳ Waiting for main window...&#xD;
+[01:35:34 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:34 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:34 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestFocusBasedSessionIsolation.png&#xD;
+[01:35:34 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:34 INF] ✅ Application closed&#xD;
+[01:35:34 INF] \ud83c\udfc1 Test completed: TestFocusBasedSessionIsolation - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 38&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 219&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 268&#xD;
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.SetUp() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 27&#xD;
+   at InvokeStub_ShortcutCaptureTests.SetUp(Object, Object, IntPtr*)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestFocusBasedSessionIsolation.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="88238232-55e9-42f2-80c8-b0aed0ff5192" testId="ba97861a-36a6-72dc-455c-da23b1ce5aa3" testName="TestApplicationCleanupOnExit" computerName="WIN-F0BB8H33HUS" duration="00:00:01.2756430" startTime="2025-08-18T01:35:26.9358446+07:00" endTime="2025-08-18T01:35:28.2114086+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="88238232-55e9-42f2-80c8-b0aed0ff5192">
+      <Output>
+        <StdOut>[01:35:26 INF] \ud83e\uddea Starting test: TestApplicationCleanupOnExit&#xD;
+[01:35:26 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:26 INF] ✅ Application launched successfully&#xD;
+[01:35:26 INF] ⏳ Waiting for main window...&#xD;
+[01:35:27 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:27 INF] \ud83e\uddea Testing application cleanup on exit&#xD;
+[01:35:27 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:27 INF] ✅ Application closed&#xD;
+[01:35:28 INF] ✅ Process terminated successfully&#xD;
+[01:35:28 INF] ✅ Application cleanup test passed&#xD;
+[01:35:28 INF] \ud83c\udfc1 Test completed: TestApplicationCleanupOnExit - Passed</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="e1cc6f6c-5503-4608-b171-2b0d7b82f504" testId="564d06e4-ea45-774d-04b1-e2371341fc19" testName="TestApplicationStartupPerformance" computerName="WIN-F0BB8H33HUS" duration="00:00:00.3369960" startTime="2025-08-18T01:35:28.7683939+07:00" endTime="2025-08-18T01:35:29.1053894+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e1cc6f6c-5503-4608-b171-2b0d7b82f504">
+      <Output>
+        <StdOut>[01:35:28 INF] \ud83e\uddea Starting test: TestApplicationStartupPerformance&#xD;
+[01:35:28 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:28 INF] ✅ Application launched successfully&#xD;
+[01:35:28 INF] ⏳ Waiting for main window...&#xD;
+[01:35:28 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:28 INF] \ud83e\uddea Testing application startup performance&#xD;
+[01:35:28 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:29 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestApplicationStartupPerformance.png&#xD;
+[01:35:29 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:29 INF] ✅ Application closed&#xD;
+[01:35:29 INF] \ud83c\udfc1 Test completed: TestApplicationStartupPerformance - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 38&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 219&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 268&#xD;
+   at AutoTrans.UITests.Tests.ApplicationLifecycleTests.TestApplicationStartupPerformance() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ApplicationLifecycleTests.cs:line 203&#xD;
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestApplicationStartupPerformance.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="731d20b8-cbce-48b7-94ea-c1f87c13ce54" testId="b6cc77ac-ae13-353c-02e2-364c9e7e7d0a" testName="TestApplicationReadyState" computerName="WIN-F0BB8H33HUS" duration="00:00:00.3554550" startTime="2025-08-18T01:35:28.2131293+07:00" endTime="2025-08-18T01:35:28.5685841+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="731d20b8-cbce-48b7-94ea-c1f87c13ce54">
+      <Output>
+        <StdOut>[01:35:28 INF] \ud83e\uddea Starting test: TestApplicationReadyState&#xD;
+[01:35:28 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:28 INF] ✅ Application launched successfully&#xD;
+[01:35:28 INF] ⏳ Waiting for main window...&#xD;
+[01:35:28 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:28 INF] \ud83e\uddea Testing application ready state&#xD;
+[01:35:28 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:28 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestApplicationReadyState.png&#xD;
+[01:35:28 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:28 INF] ✅ Application closed&#xD;
+[01:35:28 INF] \ud83c\udfc1 Test completed: TestApplicationReadyState - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 38&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 219&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 268&#xD;
+   at AutoTrans.UITests.Tests.ApplicationLifecycleTests.TestApplicationReadyState() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ApplicationLifecycleTests.cs:line 74&#xD;
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestApplicationReadyState.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="5f0d33f4-7627-4378-8796-276c25febefb" testId="e0a47acb-51ee-c6fa-b6cf-5052bb88f98b" testName="TestMainWindowProperties" computerName="WIN-F0BB8H33HUS" duration="00:00:00.3040560" startTime="2025-08-18T01:35:29.7252508+07:00" endTime="2025-08-18T01:35:30.0293064+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5f0d33f4-7627-4378-8796-276c25febefb">
+      <Output>
+        <StdOut>[01:35:29 INF] \ud83e\uddea Starting test: TestMainWindowProperties&#xD;
+[01:35:29 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:29 INF] ✅ Application launched successfully&#xD;
+[01:35:29 INF] ⏳ Waiting for main window...&#xD;
+[01:35:29 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:29 INF] \ud83e\uddea Testing main window properties&#xD;
+[01:35:29 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestMainWindowProperties.png&#xD;
+[01:35:29 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:30 INF] ✅ Application closed&#xD;
+[01:35:30 INF] \ud83c\udfc1 Test completed: TestMainWindowProperties - Failed</StdOut>
+        <ErrorInfo>
+          <Message>FlaUI.Core.Exceptions.PropertyNotSupportedException : The requested property 'IsOffscreen [#30022]' is not supported</Message>
+          <StackTrace>   at FlaUI.Core.FrameworkAutomationElementBase.GetPropertyValue[T](PropertyId property)&#xD;
+   at FlaUI.Core.AutomationProperty`1.get_Value()&#xD;
+   at FlaUI.Core.AutomationElements.AutomationElement.get_IsOffscreen()&#xD;
+   at AutoTrans.UITests.Tests.ApplicationLifecycleTests.TestMainWindowProperties() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ApplicationLifecycleTests.cs:line 55&#xD;
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestMainWindowProperties.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="92dacc6b-7a88-4b08-abfb-41d3ed3c78c3" testId="84626595-e80d-7934-1eca-30cd4505f1ec" testName="TestRaceConditionPrevention" computerName="WIN-F0BB8H33HUS" duration="00:00:00.3962970" startTime="2025-08-18T01:35:35.5302238+07:00" endTime="2025-08-18T01:35:35.9265201+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="92dacc6b-7a88-4b08-abfb-41d3ed3c78c3">
+      <Output>
+        <StdOut>[01:35:35 INF] \ud83e\uddea Starting test: TestRaceConditionPrevention&#xD;
+[01:35:35 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:35 INF] ✅ Application launched successfully&#xD;
+[01:35:35 INF] ⏳ Waiting for main window...&#xD;
+[01:35:35 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:35 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:35 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestRaceConditionPrevention.png&#xD;
+[01:35:35 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:35 INF] ✅ Application closed&#xD;
+[01:35:35 INF] \ud83c\udfc1 Test completed: TestRaceConditionPrevention - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 38&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 219&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 268&#xD;
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.SetUp() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 27&#xD;
+   at InvokeStub_ShortcutCaptureTests.SetUp(Object, Object, IntPtr*)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestRaceConditionPrevention.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="b63b2a0d-c0f5-431c-b7d2-ab8e1120fa26" testId="01d2dbc0-8742-f540-7092-7261a2a5ad5c" testName="TestRapidStartStopCycles" computerName="WIN-F0BB8H33HUS" duration="00:00:00.3106129" startTime="2025-08-18T01:35:30.3540921+07:00" endTime="2025-08-18T01:35:30.6647042+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b63b2a0d-c0f5-431c-b7d2-ab8e1120fa26">
+      <Output>
+        <StdOut>[01:35:30 INF] \ud83e\uddea Starting test: TestRapidStartStopCycles&#xD;
+[01:35:30 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:30 INF] ✅ Application launched successfully&#xD;
+[01:35:30 INF] ⏳ Waiting for main window...&#xD;
+[01:35:30 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:30 INF] \ud83e\uddea Testing rapid start/stop cycles&#xD;
+[01:35:30 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:30 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestRapidStartStopCycles.png&#xD;
+[01:35:30 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:30 INF] ✅ Application closed&#xD;
+[01:35:30 INF] \ud83c\udfc1 Test completed: TestRapidStartStopCycles - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 38&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 219&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 268&#xD;
+   at AutoTrans.UITests.Tests.ApplicationLifecycleTests.TestRapidStartStopCycles() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ApplicationLifecycleTests.cs:line 145&#xD;
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestRapidStartStopCycles.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="b54f80e1-9980-4b7d-bd17-a05d5fd6e2c4" testId="e105ead3-89ea-39a2-01bb-0e9966c57b4a" testName="TestRapidKeyPresses" computerName="WIN-F0BB8H33HUS" duration="00:00:00.3225310" startTime="2025-08-18T01:35:35.9265733+07:00" endTime="2025-08-18T01:35:36.2491042+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b54f80e1-9980-4b7d-bd17-a05d5fd6e2c4">
+      <Output>
+        <StdOut>[01:35:35 INF] \ud83e\uddea Starting test: TestRapidKeyPresses&#xD;
+[01:35:35 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:35 INF] ✅ Application launched successfully&#xD;
+[01:35:35 INF] ⏳ Waiting for main window...&#xD;
+[01:35:36 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:36 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:36 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestRapidKeyPresses.png&#xD;
+[01:35:36 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:36 INF] ✅ Application closed&#xD;
+[01:35:36 INF] \ud83c\udfc1 Test completed: TestRapidKeyPresses - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 38&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 219&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 268&#xD;
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.SetUp() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 27&#xD;
+   at InvokeStub_ShortcutCaptureTests.SetUp(Object, Object, IntPtr*)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestRapidKeyPresses.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="fb590c81-02db-4149-bcdc-587929d6eeb7" testId="ac03f27f-20c8-728e-577d-c97d20a684dc" testName="TestCapturePerformanceUnderLoad" computerName="WIN-F0BB8H33HUS" duration="00:00:00.3105760" startTime="2025-08-18T01:35:31.6561265+07:00" endTime="2025-08-18T01:35:31.9667020+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="fb590c81-02db-4149-bcdc-587929d6eeb7">
+      <Output>
+        <StdOut>[01:35:31 INF] \ud83e\uddea Starting test: TestCapturePerformanceUnderLoad&#xD;
+[01:35:31 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:31 INF] ✅ Application launched successfully&#xD;
+[01:35:31 INF] ⏳ Waiting for main window...&#xD;
+[01:35:31 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:31 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:31 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestCapturePerformanceUnderLoad.png&#xD;
+[01:35:31 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:31 INF] ✅ Application closed&#xD;
+[01:35:31 INF] \ud83c\udfc1 Test completed: TestCapturePerformanceUnderLoad - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 38&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 219&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 268&#xD;
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.SetUp() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 27&#xD;
+   at InvokeStub_ShortcutCaptureTests.SetUp(Object, Object, IntPtr*)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestCapturePerformanceUnderLoad.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="29795b75-97b5-4344-938b-f5c514817fc4" testId="5c6887f3-f66c-dde5-78e7-0531c8ecd2ba" testName="TestShortcutCaptureStateManagement" computerName="WIN-F0BB8H33HUS" duration="00:00:00.3051360" startTime="2025-08-18T01:35:30.6647639+07:00" endTime="2025-08-18T01:35:30.9698996+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="29795b75-97b5-4344-938b-f5c514817fc4">
+      <Output>
+        <StdOut>[01:35:30 INF] \ud83e\uddea Starting test: TestShortcutCaptureStateManagement&#xD;
+[01:35:30 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:30 INF] ✅ Application launched successfully&#xD;
+[01:35:30 INF] ⏳ Waiting for main window...&#xD;
+[01:35:30 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:30 INF] \ud83e\uddea Testing shortcut capture state management&#xD;
+[01:35:30 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestShortcutCaptureStateManagement.png&#xD;
+[01:35:30 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:30 INF] ✅ Application closed&#xD;
+[01:35:30 INF] \ud83c\udfc1 Test completed: TestShortcutCaptureStateManagement - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Translation Shortcut TextBox not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_TranslationShortcutTextBox() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 30&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsTranslationShortcutFocused() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 186&#xD;
+   at AutoTrans.UITests.Tests.ApplicationLifecycleTests.TestShortcutCaptureStateManagement() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ApplicationLifecycleTests.cs:line 122&#xD;
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestShortcutCaptureStateManagement.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="7c38dde6-5f2b-4820-8715-deed4c636739" testId="38c3b9e3-f6a5-4013-80a0-1c19b18dfe2d" testName="TestEmptyCapture" computerName="WIN-F0BB8H33HUS" duration="00:00:00.3035700" startTime="2025-08-18T01:35:33.2577353+07:00" endTime="2025-08-18T01:35:33.5613049+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7c38dde6-5f2b-4820-8715-deed4c636739">
+      <Output>
+        <StdOut>[01:35:33 INF] \ud83e\uddea Starting test: TestEmptyCapture&#xD;
+[01:35:33 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:33 INF] ✅ Application launched successfully&#xD;
+[01:35:33 INF] ⏳ Waiting for main window...&#xD;
+[01:35:33 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:33 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:33 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestEmptyCapture.png&#xD;
+[01:35:33 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:33 INF] ✅ Application closed&#xD;
+[01:35:33 INF] \ud83c\udfc1 Test completed: TestEmptyCapture - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 38&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 219&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 268&#xD;
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.SetUp() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 27&#xD;
+   at InvokeStub_ShortcutCaptureTests.SetUp(Object, Object, IntPtr*)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestEmptyCapture.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="53c94ce2-e3ad-4119-ba1d-e0363f262d74" testId="e29057ce-d7a1-f9c7-28ad-daa053293397" testName="TestEscapeCancellation" computerName="WIN-F0BB8H33HUS" duration="00:00:00.3122610" startTime="2025-08-18T01:35:33.5613557+07:00" endTime="2025-08-18T01:35:33.8736169+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="53c94ce2-e3ad-4119-ba1d-e0363f262d74">
+      <Output>
+        <StdOut>[01:35:33 INF] \ud83e\uddea Starting test: TestEscapeCancellation&#xD;
+[01:35:33 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:33 INF] ✅ Application launched successfully&#xD;
+[01:35:33 INF] ⏳ Waiting for main window...&#xD;
+[01:35:33 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:33 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:33 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestEscapeCancellation.png&#xD;
+[01:35:33 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:33 INF] ✅ Application closed&#xD;
+[01:35:33 INF] \ud83c\udfc1 Test completed: TestEscapeCancellation - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 38&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 219&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 268&#xD;
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.SetUp() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 27&#xD;
+   at InvokeStub_ShortcutCaptureTests.SetUp(Object, Object, IntPtr*)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestEscapeCancellation.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="eb21f2b0-b065-493e-9d3a-41abeb8b5b52" testId="14b10305-b6ab-662f-4ff6-e9bc31ffa9f2" testName="TestKeyCombinationCapture" computerName="WIN-F0BB8H33HUS" duration="00:00:00.3011840" startTime="2025-08-18T01:35:34.6101676+07:00" endTime="2025-08-18T01:35:34.9113511+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="eb21f2b0-b065-493e-9d3a-41abeb8b5b52">
+      <Output>
+        <StdOut>[01:35:34 INF] \ud83e\uddea Starting test: TestKeyCombinationCapture&#xD;
+[01:35:34 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:34 INF] ✅ Application launched successfully&#xD;
+[01:35:34 INF] ⏳ Waiting for main window...&#xD;
+[01:35:34 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:34 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:34 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestKeyCombinationCapture.png&#xD;
+[01:35:34 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:34 INF] ✅ Application closed&#xD;
+[01:35:34 INF] \ud83c\udfc1 Test completed: TestKeyCombinationCapture - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 38&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 219&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 268&#xD;
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.SetUp() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 27&#xD;
+   at InvokeStub_ShortcutCaptureTests.SetUp(Object, Object, IntPtr*)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestKeyCombinationCapture.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="8bbe17aa-4c91-4256-9db6-345b4ede143b" testId="be44d3e0-e18a-673e-a097-6151ec49bff4" testName="TestApplicationStateTransitions" computerName="WIN-F0BB8H33HUS" duration="00:00:00.2949590" startTime="2025-08-18T01:35:29.1054472+07:00" endTime="2025-08-18T01:35:29.4004057+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8bbe17aa-4c91-4256-9db6-345b4ede143b">
+      <Output>
+        <StdOut>[01:35:29 INF] \ud83e\uddea Starting test: TestApplicationStateTransitions&#xD;
+[01:35:29 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:29 INF] ✅ Application launched successfully&#xD;
+[01:35:29 INF] ⏳ Waiting for main window...&#xD;
+[01:35:29 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:29 INF] \ud83e\uddea Testing application state transitions&#xD;
+[01:35:29 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:29 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestApplicationStateTransitions.png&#xD;
+[01:35:29 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:29 INF] ✅ Application closed&#xD;
+[01:35:29 INF] \ud83c\udfc1 Test completed: TestApplicationStateTransitions - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 38&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 219&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 268&#xD;
+   at AutoTrans.UITests.Tests.ApplicationLifecycleTests.TestApplicationStateTransitions() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ApplicationLifecycleTests.cs:line 97&#xD;
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestApplicationStateTransitions.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="562d5803-cc67-4ec3-8f81-758b01031c4d" testId="f37ed10e-d173-4e99-31b7-6d702fe10021" testName="TestDuplicateShiftCapture" computerName="WIN-F0BB8H33HUS" duration="00:00:00.3172270" startTime="2025-08-18T01:35:32.9404498+07:00" endTime="2025-08-18T01:35:33.2576769+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="562d5803-cc67-4ec3-8f81-758b01031c4d">
+      <Output>
+        <StdOut>[01:35:32 INF] \ud83e\uddea Starting test: TestDuplicateShiftCapture&#xD;
+[01:35:32 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:32 INF] ✅ Application launched successfully&#xD;
+[01:35:32 INF] ⏳ Waiting for main window...&#xD;
+[01:35:33 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:33 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:33 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestDuplicateShiftCapture.png&#xD;
+[01:35:33 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:33 INF] ✅ Application closed&#xD;
+[01:35:33 INF] \ud83c\udfc1 Test completed: TestDuplicateShiftCapture - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 38&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 219&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 268&#xD;
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.SetUp() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 27&#xD;
+   at InvokeStub_ShortcutCaptureTests.SetUp(Object, Object, IntPtr*)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestDuplicateShiftCapture.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="1a2fbdf6-4b23-4b12-85b1-8d6b52705712" testId="a55d221e-c280-f123-f565-8c85a1dd6950" testName="TestDuplicateCtrlCapture" computerName="WIN-F0BB8H33HUS" duration="00:00:00.3703040" startTime="2025-08-18T01:35:32.5700872+07:00" endTime="2025-08-18T01:35:32.9403910+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1a2fbdf6-4b23-4b12-85b1-8d6b52705712">
+      <Output>
+        <StdOut>[01:35:32 INF] \ud83e\uddea Starting test: TestDuplicateCtrlCapture&#xD;
+[01:35:32 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:32 INF] ✅ Application launched successfully&#xD;
+[01:35:32 INF] ⏳ Waiting for main window...&#xD;
+[01:35:32 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:32 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:32 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestDuplicateCtrlCapture.png&#xD;
+[01:35:32 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:32 INF] ✅ Application closed&#xD;
+[01:35:32 INF] \ud83c\udfc1 Test completed: TestDuplicateCtrlCapture - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 38&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 219&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 268&#xD;
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.SetUp() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 27&#xD;
+   at InvokeStub_ShortcutCaptureTests.SetUp(Object, Object, IntPtr*)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestDuplicateCtrlCapture.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="d7637f09-174b-44bb-8eb0-f914d3247d47" testId="5f835e29-2ea3-dde4-e5ff-f73b4e879cc5" testName="TestInvalidShortcutScenarios" computerName="WIN-F0BB8H33HUS" duration="00:00:00.3246740" startTime="2025-08-18T01:35:29.4004599+07:00" endTime="2025-08-18T01:35:29.7251331+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d7637f09-174b-44bb-8eb0-f914d3247d47">
+      <Output>
+        <StdOut>[01:35:29 INF] \ud83e\uddea Starting test: TestInvalidShortcutScenarios&#xD;
+[01:35:29 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:29 INF] ✅ Application launched successfully&#xD;
+[01:35:29 INF] ⏳ Waiting for main window...&#xD;
+[01:35:29 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:29 INF] \ud83e\uddea Testing invalid shortcut scenarios&#xD;
+[01:35:29 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestInvalidShortcutScenarios.png&#xD;
+[01:35:29 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:29 INF] ✅ Application closed&#xD;
+[01:35:29 INF] \ud83c\udfc1 Test completed: TestInvalidShortcutScenarios - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Translation Shortcut TextBox not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_TranslationShortcutTextBox() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 30&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.GetTranslationShortcutText() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 165&#xD;
+   at AutoTrans.UITests.Tests.ApplicationLifecycleTests.TestInvalidShortcutScenarios() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ApplicationLifecycleTests.cs:line 171&#xD;
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestInvalidShortcutScenarios.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="6949fc56-4358-413a-8e76-fbd80c853386" testId="8f193616-7895-e7f3-0104-ed0fec885566" testName="TestSingleKeyCapture" computerName="WIN-F0BB8H33HUS" duration="00:00:00.3166740" startTime="2025-08-18T01:35:36.2491578+07:00" endTime="2025-08-18T01:35:36.5658319+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6949fc56-4358-413a-8e76-fbd80c853386">
+      <Output>
+        <StdOut>[01:35:36 INF] \ud83e\uddea Starting test: TestSingleKeyCapture&#xD;
+[01:35:36 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:36 INF] ✅ Application launched successfully&#xD;
+[01:35:36 INF] ⏳ Waiting for main window...&#xD;
+[01:35:36 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:36 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:36 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestSingleKeyCapture.png&#xD;
+[01:35:36 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:36 INF] ✅ Application closed&#xD;
+[01:35:36 INF] \ud83c\udfc1 Test completed: TestSingleKeyCapture - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 38&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 219&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 268&#xD;
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.SetUp() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 27&#xD;
+   at InvokeStub_ShortcutCaptureTests.SetUp(Object, Object, IntPtr*)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestSingleKeyCapture.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="dfabda4b-09bd-4bbb-94be-1ee1d8eb9f4e" testId="ba60bf5d-f9da-461c-5c73-23d43a1d5019" testName="TestTripleDuplicateKeyCapture" computerName="WIN-F0BB8H33HUS" duration="00:00:00.3062579" startTime="2025-08-18T01:35:36.5659187+07:00" endTime="2025-08-18T01:35:36.8721769+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="dfabda4b-09bd-4bbb-94be-1ee1d8eb9f4e">
+      <Output>
+        <StdOut>[01:35:36 INF] \ud83e\uddea Starting test: TestTripleDuplicateKeyCapture&#xD;
+[01:35:36 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:36 INF] ✅ Application launched successfully&#xD;
+[01:35:36 INF] ⏳ Waiting for main window...&#xD;
+[01:35:36 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:36 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:36 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestTripleDuplicateKeyCapture.png&#xD;
+[01:35:36 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:36 INF] ✅ Application closed&#xD;
+[01:35:36 INF] \ud83c\udfc1 Test completed: TestTripleDuplicateKeyCapture - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 38&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 219&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 268&#xD;
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.SetUp() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 27&#xD;
+   at InvokeStub_ShortcutCaptureTests.SetUp(Object, Object, IntPtr*)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestTripleDuplicateKeyCapture.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="7d4dfafe-e59c-4f70-97cc-da306e97097e" testId="47a86b28-4558-d325-7a0a-c18fd91cef56" testName="TestMultipleFocusCycles" computerName="WIN-F0BB8H33HUS" duration="00:00:00.3159110" startTime="2025-08-18T01:35:35.2142620+07:00" endTime="2025-08-18T01:35:35.5301728+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7d4dfafe-e59c-4f70-97cc-da306e97097e">
+      <Output>
+        <StdOut>[01:35:35 INF] \ud83e\uddea Starting test: TestMultipleFocusCycles&#xD;
+[01:35:35 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:35 INF] ✅ Application launched successfully&#xD;
+[01:35:35 INF] ⏳ Waiting for main window...&#xD;
+[01:35:35 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:35 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:35 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestMultipleFocusCycles.png&#xD;
+[01:35:35 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:35 INF] ✅ Application closed&#xD;
+[01:35:35 INF] \ud83c\udfc1 Test completed: TestMultipleFocusCycles - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 38&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 219&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 268&#xD;
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.SetUp() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 27&#xD;
+   at InvokeStub_ShortcutCaptureTests.SetUp(Object, Object, IntPtr*)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestMultipleFocusCycles.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="c32fd1a8-f433-4461-ad08-da59cf7dc1a5" testId="1ab69a7f-d562-3e5a-5b5f-52c40b61555b" testName="TestTripleKeyCombinationCapture" computerName="WIN-F0BB8H33HUS" duration="00:00:00.3704680" startTime="2025-08-18T01:35:36.8722522+07:00" endTime="2025-08-18T01:35:37.2427193+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c32fd1a8-f433-4461-ad08-da59cf7dc1a5">
+      <Output>
+        <StdOut>[01:35:36 INF] \ud83e\uddea Starting test: TestTripleKeyCombinationCapture&#xD;
+[01:35:36 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:36 INF] ✅ Application launched successfully&#xD;
+[01:35:36 INF] ⏳ Waiting for main window...&#xD;
+[01:35:37 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:37 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:37 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestTripleKeyCombinationCapture.png&#xD;
+[01:35:37 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:37 INF] ✅ Application closed&#xD;
+[01:35:37 INF] \ud83c\udfc1 Test completed: TestTripleKeyCombinationCapture - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 38&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 219&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 268&#xD;
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.SetUp() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 27&#xD;
+   at InvokeStub_ShortcutCaptureTests.SetUp(Object, Object, IntPtr*)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestTripleKeyCombinationCapture.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="41873388-08eb-4f6e-ab2e-13b564599b4d" testId="c4b60f18-4084-393f-eaf4-54332e7f769f" testName="TestApplicationStartup" computerName="WIN-F0BB8H33HUS" duration="00:00:00.1995650" startTime="2025-08-18T01:35:28.5687738+07:00" endTime="2025-08-18T01:35:28.7683391+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="41873388-08eb-4f6e-ab2e-13b564599b4d">
+      <Output>
+        <StdOut>[01:35:28 INF] \ud83e\uddea Starting test: TestApplicationStartup&#xD;
+[01:35:28 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:28 INF] ✅ Application launched successfully&#xD;
+[01:35:28 INF] ⏳ Waiting for main window...&#xD;
+[01:35:28 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:28 INF] \ud83e\uddea Testing application startup&#xD;
+[01:35:28 INF] ✅ Application startup test passed&#xD;
+[01:35:28 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:28 INF] ✅ Application closed&#xD;
+[01:35:28 INF] \ud83c\udfc1 Test completed: TestApplicationStartup - Passed</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="bb278019-0708-4610-856f-8b24dcc1c828" testId="a9a0703d-b799-f292-d231-def4d2a4c2b1" testName="TestMixedDuplicateAndRegularKeys" computerName="WIN-F0BB8H33HUS" duration="00:00:00.3028010" startTime="2025-08-18T01:35:34.9114083+07:00" endTime="2025-08-18T01:35:35.2142094+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="bb278019-0708-4610-856f-8b24dcc1c828">
+      <Output>
+        <StdOut>[01:35:34 INF] \ud83e\uddea Starting test: TestMixedDuplicateAndRegularKeys&#xD;
+[01:35:34 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:34 INF] ✅ Application launched successfully&#xD;
+[01:35:34 INF] ⏳ Waiting for main window...&#xD;
+[01:35:35 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:35 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:35 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestMixedDuplicateAndRegularKeys.png&#xD;
+[01:35:35 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:35 INF] ✅ Application closed&#xD;
+[01:35:35 INF] \ud83c\udfc1 Test completed: TestMixedDuplicateAndRegularKeys - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 38&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 219&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 268&#xD;
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.SetUp() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 27&#xD;
+   at InvokeStub_ShortcutCaptureTests.SetUp(Object, Object, IntPtr*)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestMixedDuplicateAndRegularKeys.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="3a51af16-f71c-4e7e-8653-cf5681a539ef" testId="3cc12900-5b54-d6af-de35-4fce7161befc" testName="TestFocusStateVerification" computerName="WIN-F0BB8H33HUS" duration="00:00:00.4235550" startTime="2025-08-18T01:35:34.1865722+07:00" endTime="2025-08-18T01:35:34.6101261+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3a51af16-f71c-4e7e-8653-cf5681a539ef">
+      <Output>
+        <StdOut>[01:35:34 INF] \ud83e\uddea Starting test: TestFocusStateVerification&#xD;
+[01:35:34 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:34 INF] ✅ Application launched successfully&#xD;
+[01:35:34 INF] ⏳ Waiting for main window...&#xD;
+[01:35:34 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:34 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:34 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestFocusStateVerification.png&#xD;
+[01:35:34 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:34 INF] ✅ Application closed&#xD;
+[01:35:34 INF] \ud83c\udfc1 Test completed: TestFocusStateVerification - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 38&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 219&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 268&#xD;
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.SetUp() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 27&#xD;
+   at InvokeStub_ShortcutCaptureTests.SetUp(Object, Object, IntPtr*)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestFocusStateVerification.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="53e0adb5-6565-42e6-8354-2d7385973e79" testId="61cc35ff-20b3-c742-8955-0c40624836aa" testName="TestBackgroundClickRestoresOriginal" computerName="WIN-F0BB8H33HUS" duration="00:00:00.3134920" startTime="2025-08-18T01:35:31.3425464+07:00" endTime="2025-08-18T01:35:31.6560386+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="53e0adb5-6565-42e6-8354-2d7385973e79">
+      <Output>
+        <StdOut>[01:35:31 INF] \ud83e\uddea Starting test: TestBackgroundClickRestoresOriginal&#xD;
+[01:35:31 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:31 INF] ✅ Application launched successfully&#xD;
+[01:35:31 INF] ⏳ Waiting for main window...&#xD;
+[01:35:31 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:31 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:31 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestBackgroundClickRestoresOriginal.png&#xD;
+[01:35:31 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:31 INF] ✅ Application closed&#xD;
+[01:35:31 INF] \ud83c\udfc1 Test completed: TestBackgroundClickRestoresOriginal - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 38&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 219&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 268&#xD;
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.SetUp() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 27&#xD;
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestBackgroundClickRestoresOriginal.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="baaf418b-e610-4a09-b4a3-f93d18909d02" testId="c7f78e1e-9e41-b34f-01a3-ba736d3671ed" testName="TestUIResponsivenessDuringCapture" computerName="WIN-F0BB8H33HUS" duration="00:00:00.3279470" startTime="2025-08-18T01:35:37.2428791+07:00" endTime="2025-08-18T01:35:37.5708263+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="baaf418b-e610-4a09-b4a3-f93d18909d02">
+      <Output>
+        <StdOut>[01:35:37 INF] \ud83e\uddea Starting test: TestUIResponsivenessDuringCapture&#xD;
+[01:35:37 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:37 INF] ✅ Application launched successfully&#xD;
+[01:35:37 INF] ⏳ Waiting for main window...&#xD;
+[01:35:37 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:37 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:37 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestUIResponsivenessDuringCapture.png&#xD;
+[01:35:37 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:37 INF] ✅ Application closed&#xD;
+[01:35:37 INF] \ud83c\udfc1 Test completed: TestUIResponsivenessDuringCapture - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 38&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 219&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 268&#xD;
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.SetUp() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 27&#xD;
+   at InvokeStub_ShortcutCaptureTests.SetUp(Object, Object, IntPtr*)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestUIResponsivenessDuringCapture.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="e9c535b8-7b76-41d9-8449-748d08470622" testId="31b212b0-f44a-a25f-204a-77b524336596" testName="TestVisualFeedbackDuringCapture" computerName="WIN-F0BB8H33HUS" duration="00:00:00.3350410" startTime="2025-08-18T01:35:37.5709034+07:00" endTime="2025-08-18T01:35:37.9059440+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e9c535b8-7b76-41d9-8449-748d08470622">
+      <Output>
+        <StdOut>[01:35:37 INF] \ud83e\uddea Starting test: TestVisualFeedbackDuringCapture&#xD;
+[01:35:37 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:37 INF] ✅ Application launched successfully&#xD;
+[01:35:37 INF] ⏳ Waiting for main window...&#xD;
+[01:35:37 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:37 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:37 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestVisualFeedbackDuringCapture.png&#xD;
+[01:35:37 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:37 INF] ✅ Application closed&#xD;
+[01:35:37 INF] \ud83c\udfc1 Test completed: TestVisualFeedbackDuringCapture - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 38&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 219&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 268&#xD;
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.SetUp() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 27&#xD;
+   at InvokeStub_ShortcutCaptureTests.SetUp(Object, Object, IntPtr*)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestVisualFeedbackDuringCapture.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="4e777ed5-8ce4-463a-ba28-ec25e0ba4141" testId="0447903a-f7f3-2074-b26d-5eb84a66d933" testName="TestCompleteShortcutSetupWorkflow" computerName="WIN-F0BB8H33HUS" duration="00:00:00.2871710" startTime="2025-08-18T01:35:32.2828175+07:00" endTime="2025-08-18T01:35:32.5699879+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4e777ed5-8ce4-463a-ba28-ec25e0ba4141">
+      <Output>
+        <StdOut>[01:35:32 INF] \ud83e\uddea Starting test: TestCompleteShortcutSetupWorkflow&#xD;
+[01:35:32 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:32 INF] ✅ Application launched successfully&#xD;
+[01:35:32 INF] ⏳ Waiting for main window...&#xD;
+[01:35:32 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:32 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:32 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestCompleteShortcutSetupWorkflow.png&#xD;
+[01:35:32 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:32 INF] ✅ Application closed&#xD;
+[01:35:32 INF] \ud83c\udfc1 Test completed: TestCompleteShortcutSetupWorkflow - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 38&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 219&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 268&#xD;
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.SetUp() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 27&#xD;
+   at InvokeStub_ShortcutCaptureTests.SetUp(Object, Object, IntPtr*)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestCompleteShortcutSetupWorkflow.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="d0f78b21-3e44-4712-aaea-08dd99b75f29" testId="48fede67-18c6-ca11-056a-a6a2272512a9" testName="TestClickOutsideConfirmsShortcut" computerName="WIN-F0BB8H33HUS" duration="00:00:00.3160040" startTime="2025-08-18T01:35:31.9667550+07:00" endTime="2025-08-18T01:35:32.2827583+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d0f78b21-3e44-4712-aaea-08dd99b75f29">
+      <Output>
+        <StdOut>[01:35:31 INF] \ud83e\uddea Starting test: TestClickOutsideConfirmsShortcut&#xD;
+[01:35:31 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:31 INF] ✅ Application launched successfully&#xD;
+[01:35:31 INF] ⏳ Waiting for main window...&#xD;
+[01:35:32 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:32 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:32 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestClickOutsideConfirmsShortcut.png&#xD;
+[01:35:32 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:32 INF] ✅ Application closed&#xD;
+[01:35:32 INF] \ud83c\udfc1 Test completed: TestClickOutsideConfirmsShortcut - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 38&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 219&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 268&#xD;
+   at AutoTrans.UITests.Tests.ShortcutCaptureTests.SetUp() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ShortcutCaptureTests.cs:line 27&#xD;
+   at InvokeStub_ShortcutCaptureTests.SetUp(Object, Object, IntPtr*)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestClickOutsideConfirmsShortcut.png" />
+      </ResultFiles>
+    </UnitTestResult>
+    <UnitTestResult executionId="4281eabe-9054-44c4-bf58-b5b149aada30" testId="07b52249-4190-d319-971a-391139ba454d" testName="TestMemoryUsageStability" computerName="WIN-F0BB8H33HUS" duration="00:00:00.3246620" startTime="2025-08-18T01:35:30.0293737+07:00" endTime="2025-08-18T01:35:30.3540352+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4281eabe-9054-44c4-bf58-b5b149aada30">
+      <Output>
+        <StdOut>[01:35:30 INF] \ud83e\uddea Starting test: TestMemoryUsageStability&#xD;
+[01:35:30 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:30 INF] ✅ Application launched successfully&#xD;
+[01:35:30 INF] ⏳ Waiting for main window...&#xD;
+[01:35:30 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:30 INF] \ud83e\uddea Testing memory usage stability&#xD;
+[01:35:30 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:30 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestMemoryUsageStability.png&#xD;
+[01:35:30 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:30 INF] ✅ Application closed&#xD;
+[01:35:30 INF] \ud83c\udfc1 Test completed: TestMemoryUsageStability - Failed</StdOut>
+        <ErrorInfo>
+          <Message>AutoTrans.UITests.PageObjects.ElementNotAvailableException : Start Button not found</Message>
+          <StackTrace>   at AutoTrans.UITests.PageObjects.MainWindowPage.get_StartButton() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 38&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.IsStartButtonEnabled() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 219&#xD;
+   at AutoTrans.UITests.PageObjects.MainWindowPage.WaitForReady(Int32 timeoutSeconds) in C:\Users\Administrator\Desktop\autoTrans\FlaUI\PageObjects\MainWindowPage.cs:line 268&#xD;
+   at AutoTrans.UITests.Tests.ApplicationLifecycleTests.TestMemoryUsageStability() in C:\Users\Administrator\Desktop\autoTrans\FlaUI\Tests\ApplicationLifecycleTests.cs:line 251&#xD;
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+</StackTrace>
+        </ErrorInfo>
+      </Output>
+      <ResultFiles>
+        <ResultFile path="WIN-F0BB8H33HUS\FAILED_TestMemoryUsageStability.png" />
+      </ResultFiles>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="TestUIResponsivenessDuringCapture" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="c7f78e1e-9e41-b34f-01a3-ba736d3671ed">
+      <Execution id="baaf418b-e610-4a09-b4a3-f93d18909d02" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ShortcutCaptureTests" name="TestUIResponsivenessDuringCapture" />
+    </UnitTest>
+    <UnitTest name="TestFocusStateVerification" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="3cc12900-5b54-d6af-de35-4fce7161befc">
+      <Execution id="3a51af16-f71c-4e7e-8653-cf5681a539ef" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ShortcutCaptureTests" name="TestFocusStateVerification" />
+    </UnitTest>
+    <UnitTest name="TestEscapeCancellation" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="e29057ce-d7a1-f9c7-28ad-daa053293397">
+      <Execution id="53c94ce2-e3ad-4119-ba1d-e0363f262d74" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ShortcutCaptureTests" name="TestEscapeCancellation" />
+    </UnitTest>
+    <UnitTest name="TestBackgroundClickRestoresOriginal" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="61cc35ff-20b3-c742-8955-0c40624836aa">
+      <Execution id="53e0adb5-6565-42e6-8354-2d7385973e79" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ShortcutCaptureTests" name="TestBackgroundClickRestoresOriginal" />
+    </UnitTest>
+    <UnitTest name="TestApplicationStartupPerformance" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="564d06e4-ea45-774d-04b1-e2371341fc19">
+      <Execution id="e1cc6f6c-5503-4608-b171-2b0d7b82f504" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ApplicationLifecycleTests" name="TestApplicationStartupPerformance" />
+    </UnitTest>
+    <UnitTest name="TestUIResponsivenessUnderLoad" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="9d7673b6-df71-5d7b-755e-724c1ce5d5d9">
+      <Execution id="335a54eb-e215-4c9a-8851-6cf548c9f356" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ApplicationLifecycleTests" name="TestUIResponsivenessUnderLoad" />
+    </UnitTest>
+    <UnitTest name="TestMemoryUsageStability" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="07b52249-4190-d319-971a-391139ba454d">
+      <Execution id="4281eabe-9054-44c4-bf58-b5b149aada30" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ApplicationLifecycleTests" name="TestMemoryUsageStability" />
+    </UnitTest>
+    <UnitTest name="TestTripleDuplicateKeyCapture" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="ba60bf5d-f9da-461c-5c73-23d43a1d5019">
+      <Execution id="dfabda4b-09bd-4bbb-94be-1ee1d8eb9f4e" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ShortcutCaptureTests" name="TestTripleDuplicateKeyCapture" />
+    </UnitTest>
+    <UnitTest name="TestRaceConditionPrevention" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="84626595-e80d-7934-1eca-30cd4505f1ec">
+      <Execution id="92dacc6b-7a88-4b08-abfb-41d3ed3c78c3" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ShortcutCaptureTests" name="TestRaceConditionPrevention" />
+    </UnitTest>
+    <UnitTest name="TestShortcutCaptureStateManagement" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="5c6887f3-f66c-dde5-78e7-0531c8ecd2ba">
+      <Execution id="29795b75-97b5-4344-938b-f5c514817fc4" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ApplicationLifecycleTests" name="TestShortcutCaptureStateManagement" />
+    </UnitTest>
+    <UnitTest name="TestInvalidShortcutScenarios" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="5f835e29-2ea3-dde4-e5ff-f73b4e879cc5">
+      <Execution id="d7637f09-174b-44bb-8eb0-f914d3247d47" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ApplicationLifecycleTests" name="TestInvalidShortcutScenarios" />
+    </UnitTest>
+    <UnitTest name="TestMainWindowProperties" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="e0a47acb-51ee-c6fa-b6cf-5052bb88f98b">
+      <Execution id="5f0d33f4-7627-4378-8796-276c25febefb" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ApplicationLifecycleTests" name="TestMainWindowProperties" />
+    </UnitTest>
+    <UnitTest name="TestRapidStartStopCycles" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="01d2dbc0-8742-f540-7092-7261a2a5ad5c">
+      <Execution id="b63b2a0d-c0f5-431c-b7d2-ab8e1120fa26" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ApplicationLifecycleTests" name="TestRapidStartStopCycles" />
+    </UnitTest>
+    <UnitTest name="TestClickOutsideConfirmsShortcut" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="48fede67-18c6-ca11-056a-a6a2272512a9">
+      <Execution id="d0f78b21-3e44-4712-aaea-08dd99b75f29" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ShortcutCaptureTests" name="TestClickOutsideConfirmsShortcut" />
+    </UnitTest>
+    <UnitTest name="TestRapidKeyPresses" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="e105ead3-89ea-39a2-01bb-0e9966c57b4a">
+      <Execution id="b54f80e1-9980-4b7d-bd17-a05d5fd6e2c4" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ShortcutCaptureTests" name="TestRapidKeyPresses" />
+    </UnitTest>
+    <UnitTest name="TestMultipleFocusCycles" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="47a86b28-4558-d325-7a0a-c18fd91cef56">
+      <Execution id="7d4dfafe-e59c-4f70-97cc-da306e97097e" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ShortcutCaptureTests" name="TestMultipleFocusCycles" />
+    </UnitTest>
+    <UnitTest name="TestMixedDuplicateAndRegularKeys" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="a9a0703d-b799-f292-d231-def4d2a4c2b1">
+      <Execution id="bb278019-0708-4610-856f-8b24dcc1c828" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ShortcutCaptureTests" name="TestMixedDuplicateAndRegularKeys" />
+    </UnitTest>
+    <UnitTest name="TestKeyCombinationCapture" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="14b10305-b6ab-662f-4ff6-e9bc31ffa9f2">
+      <Execution id="eb21f2b0-b065-493e-9d3a-41abeb8b5b52" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ShortcutCaptureTests" name="TestKeyCombinationCapture" />
+    </UnitTest>
+    <UnitTest name="TestEmptyCapture" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="38c3b9e3-f6a5-4013-80a0-1c19b18dfe2d">
+      <Execution id="7c38dde6-5f2b-4820-8715-deed4c636739" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ShortcutCaptureTests" name="TestEmptyCapture" />
+    </UnitTest>
+    <UnitTest name="TestDuplicateShiftCapture" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="f37ed10e-d173-4e99-31b7-6d702fe10021">
+      <Execution id="562d5803-cc67-4ec3-8f81-758b01031c4d" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ShortcutCaptureTests" name="TestDuplicateShiftCapture" />
+    </UnitTest>
+    <UnitTest name="TestSingleKeyCapture" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="8f193616-7895-e7f3-0104-ed0fec885566">
+      <Execution id="6949fc56-4358-413a-8e76-fbd80c853386" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ShortcutCaptureTests" name="TestSingleKeyCapture" />
+    </UnitTest>
+    <UnitTest name="TestCompleteShortcutSetupWorkflow" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="0447903a-f7f3-2074-b26d-5eb84a66d933">
+      <Execution id="4e777ed5-8ce4-463a-ba28-ec25e0ba4141" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ShortcutCaptureTests" name="TestCompleteShortcutSetupWorkflow" />
+    </UnitTest>
+    <UnitTest name="TestCapturePerformanceUnderLoad" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="ac03f27f-20c8-728e-577d-c97d20a684dc">
+      <Execution id="fb590c81-02db-4149-bcdc-587929d6eeb7" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ShortcutCaptureTests" name="TestCapturePerformanceUnderLoad" />
+    </UnitTest>
+    <UnitTest name="TestVisualFeedbackDuringCapture" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="31b212b0-f44a-a25f-204a-77b524336596">
+      <Execution id="e9c535b8-7b76-41d9-8449-748d08470622" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ShortcutCaptureTests" name="TestVisualFeedbackDuringCapture" />
+    </UnitTest>
+    <UnitTest name="TestTripleKeyCombinationCapture" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="1ab69a7f-d562-3e5a-5b5f-52c40b61555b">
+      <Execution id="c32fd1a8-f433-4461-ad08-da59cf7dc1a5" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ShortcutCaptureTests" name="TestTripleKeyCombinationCapture" />
+    </UnitTest>
+    <UnitTest name="TestApplicationStateTransitions" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="be44d3e0-e18a-673e-a097-6151ec49bff4">
+      <Execution id="8bbe17aa-4c91-4256-9db6-345b4ede143b" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ApplicationLifecycleTests" name="TestApplicationStateTransitions" />
+    </UnitTest>
+    <UnitTest name="TestApplicationCleanupOnExit" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="ba97861a-36a6-72dc-455c-da23b1ce5aa3">
+      <Execution id="88238232-55e9-42f2-80c8-b0aed0ff5192" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ApplicationLifecycleTests" name="TestApplicationCleanupOnExit" />
+    </UnitTest>
+    <UnitTest name="TestApplicationStartup" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="c4b60f18-4084-393f-eaf4-54332e7f769f">
+      <Execution id="41873388-08eb-4f6e-ab2e-13b564599b4d" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ApplicationLifecycleTests" name="TestApplicationStartup" />
+    </UnitTest>
+    <UnitTest name="TestDuplicateCtrlCapture" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="a55d221e-c280-f123-f565-8c85a1dd6950">
+      <Execution id="1a2fbdf6-4b23-4b12-85b1-8d6b52705712" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ShortcutCaptureTests" name="TestDuplicateCtrlCapture" />
+    </UnitTest>
+    <UnitTest name="TestFocusBasedSessionIsolation" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="0b074cc1-6e36-d588-15d4-48198b7ad6a9">
+      <Execution id="51e29d29-6860-45b1-bb49-bfd4a09d5a0e" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ShortcutCaptureTests" name="TestFocusBasedSessionIsolation" />
+    </UnitTest>
+    <UnitTest name="TestApplicationReadyState" storage="c:\users\administrator\desktop\autotrans\flaui\bin\debug\net8.0-windows\autotrans.uitests.dll" id="b6cc77ac-ae13-353c-02e2-364c9e7e7d0a">
+      <Execution id="731d20b8-cbce-48b7-94ea-c1f87c13ce54" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll" adapterTypeName="executor://nunit3testexecutor/" className="AutoTrans.UITests.Tests.ApplicationLifecycleTests" name="TestApplicationReadyState" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="9d7673b6-df71-5d7b-755e-724c1ce5d5d9" executionId="335a54eb-e215-4c9a-8851-6cf548c9f356" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0b074cc1-6e36-d588-15d4-48198b7ad6a9" executionId="51e29d29-6860-45b1-bb49-bfd4a09d5a0e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ba97861a-36a6-72dc-455c-da23b1ce5aa3" executionId="88238232-55e9-42f2-80c8-b0aed0ff5192" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="564d06e4-ea45-774d-04b1-e2371341fc19" executionId="e1cc6f6c-5503-4608-b171-2b0d7b82f504" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b6cc77ac-ae13-353c-02e2-364c9e7e7d0a" executionId="731d20b8-cbce-48b7-94ea-c1f87c13ce54" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e0a47acb-51ee-c6fa-b6cf-5052bb88f98b" executionId="5f0d33f4-7627-4378-8796-276c25febefb" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="84626595-e80d-7934-1eca-30cd4505f1ec" executionId="92dacc6b-7a88-4b08-abfb-41d3ed3c78c3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="01d2dbc0-8742-f540-7092-7261a2a5ad5c" executionId="b63b2a0d-c0f5-431c-b7d2-ab8e1120fa26" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e105ead3-89ea-39a2-01bb-0e9966c57b4a" executionId="b54f80e1-9980-4b7d-bd17-a05d5fd6e2c4" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ac03f27f-20c8-728e-577d-c97d20a684dc" executionId="fb590c81-02db-4149-bcdc-587929d6eeb7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5c6887f3-f66c-dde5-78e7-0531c8ecd2ba" executionId="29795b75-97b5-4344-938b-f5c514817fc4" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="38c3b9e3-f6a5-4013-80a0-1c19b18dfe2d" executionId="7c38dde6-5f2b-4820-8715-deed4c636739" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e29057ce-d7a1-f9c7-28ad-daa053293397" executionId="53c94ce2-e3ad-4119-ba1d-e0363f262d74" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="14b10305-b6ab-662f-4ff6-e9bc31ffa9f2" executionId="eb21f2b0-b065-493e-9d3a-41abeb8b5b52" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="be44d3e0-e18a-673e-a097-6151ec49bff4" executionId="8bbe17aa-4c91-4256-9db6-345b4ede143b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f37ed10e-d173-4e99-31b7-6d702fe10021" executionId="562d5803-cc67-4ec3-8f81-758b01031c4d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a55d221e-c280-f123-f565-8c85a1dd6950" executionId="1a2fbdf6-4b23-4b12-85b1-8d6b52705712" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5f835e29-2ea3-dde4-e5ff-f73b4e879cc5" executionId="d7637f09-174b-44bb-8eb0-f914d3247d47" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="8f193616-7895-e7f3-0104-ed0fec885566" executionId="6949fc56-4358-413a-8e76-fbd80c853386" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ba60bf5d-f9da-461c-5c73-23d43a1d5019" executionId="dfabda4b-09bd-4bbb-94be-1ee1d8eb9f4e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="47a86b28-4558-d325-7a0a-c18fd91cef56" executionId="7d4dfafe-e59c-4f70-97cc-da306e97097e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1ab69a7f-d562-3e5a-5b5f-52c40b61555b" executionId="c32fd1a8-f433-4461-ad08-da59cf7dc1a5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c4b60f18-4084-393f-eaf4-54332e7f769f" executionId="41873388-08eb-4f6e-ab2e-13b564599b4d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a9a0703d-b799-f292-d231-def4d2a4c2b1" executionId="bb278019-0708-4610-856f-8b24dcc1c828" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3cc12900-5b54-d6af-de35-4fce7161befc" executionId="3a51af16-f71c-4e7e-8653-cf5681a539ef" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="61cc35ff-20b3-c742-8955-0c40624836aa" executionId="53e0adb5-6565-42e6-8354-2d7385973e79" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c7f78e1e-9e41-b34f-01a3-ba736d3671ed" executionId="baaf418b-e610-4a09-b4a3-f93d18909d02" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="31b212b0-f44a-a25f-204a-77b524336596" executionId="e9c535b8-7b76-41d9-8449-748d08470622" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0447903a-f7f3-2074-b26d-5eb84a66d933" executionId="4e777ed5-8ce4-463a-ba28-ec25e0ba4141" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="48fede67-18c6-ca11-056a-a6a2272512a9" executionId="d0f78b21-3e44-4712-aaea-08dd99b75f29" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="07b52249-4190-d319-971a-391139ba454d" executionId="4281eabe-9054-44c4-bf58-b5b149aada30" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="31" executed="31" passed="2" failed="29" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>NUnit Adapter 4.5.0.0: Test execution started&#xD;
+Running selected tests in C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\AutoTrans.UITests.dll&#xD;
+   NUnit3TestExecutor discovered 31 of 31 NUnit test cases using Current Discovery mode, Non-Explicit run&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+A fatal error was encountered. The library 'hostpolicy.dll' required to execute the application was not found in 'C:\Program Files\dotnet'.&#xD;
+Failed to run as a self-contained app.&#xD;
+  - The application was run as a self-contained app because 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' was not found.&#xD;
+  - If this should be a framework-dependent app, add the 'C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json' file and specify the appropriate framework.&#xD;
+NUnit Adapter 4.5.0.0: Test execution complete&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:26.5185995+07:00">
+        <Text>Data collection : Unable to find a datacollector with friendly name 'XPlat code coverage'.</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:26.5200843+07:00">
+        <Text>Data collection : Could not find data collector 'XPlat code coverage'</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:26.5213411+07:00">
+        <Text>Data collection : Unable to find a datacollector with friendly name 'Screenshot'.</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:26.5225613+07:00">
+        <Text>Data collection : Could not find data collector 'Screenshot'</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:28.2304882+07:00">
+        <Text>[01:35:26 INF] \ud83e\uddea Starting test: TestApplicationCleanupOnExit&#xD;
+[01:35:26 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:26 INF] ✅ Application launched successfully&#xD;
+[01:35:26 INF] ⏳ Waiting for main window...&#xD;
+[01:35:27 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:27 INF] \ud83e\uddea Testing application cleanup on exit&#xD;
+[01:35:27 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:27 INF] ✅ Application closed&#xD;
+[01:35:28 INF] ✅ Process terminated successfully&#xD;
+[01:35:28 INF] ✅ Application cleanup test passed&#xD;
+[01:35:28 INF] \ud83c\udfc1 Test completed: TestApplicationCleanupOnExit - Passed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:28.5719747+07:00">
+        <Text>[01:35:28 INF] \ud83e\uddea Starting test: TestApplicationReadyState&#xD;
+[01:35:28 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:28 INF] ✅ Application launched successfully&#xD;
+[01:35:28 INF] ⏳ Waiting for main window...&#xD;
+[01:35:28 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:28 INF] \ud83e\uddea Testing application ready state&#xD;
+[01:35:28 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:28 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestApplicationReadyState.png&#xD;
+[01:35:28 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:28 INF] ✅ Application closed&#xD;
+[01:35:28 INF] \ud83c\udfc1 Test completed: TestApplicationReadyState - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:28.7691354+07:00">
+        <Text>[01:35:28 INF] \ud83e\uddea Starting test: TestApplicationStartup&#xD;
+[01:35:28 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:28 INF] ✅ Application launched successfully&#xD;
+[01:35:28 INF] ⏳ Waiting for main window...&#xD;
+[01:35:28 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:28 INF] \ud83e\uddea Testing application startup&#xD;
+[01:35:28 INF] ✅ Application startup test passed&#xD;
+[01:35:28 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:28 INF] ✅ Application closed&#xD;
+[01:35:28 INF] \ud83c\udfc1 Test completed: TestApplicationStartup - Passed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:29.1064005+07:00">
+        <Text>[01:35:28 INF] \ud83e\uddea Starting test: TestApplicationStartupPerformance&#xD;
+[01:35:28 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:28 INF] ✅ Application launched successfully&#xD;
+[01:35:28 INF] ⏳ Waiting for main window...&#xD;
+[01:35:28 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:28 INF] \ud83e\uddea Testing application startup performance&#xD;
+[01:35:28 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:29 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestApplicationStartupPerformance.png&#xD;
+[01:35:29 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:29 INF] ✅ Application closed&#xD;
+[01:35:29 INF] \ud83c\udfc1 Test completed: TestApplicationStartupPerformance - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:29.4015738+07:00">
+        <Text>[01:35:29 INF] \ud83e\uddea Starting test: TestApplicationStateTransitions&#xD;
+[01:35:29 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:29 INF] ✅ Application launched successfully&#xD;
+[01:35:29 INF] ⏳ Waiting for main window...&#xD;
+[01:35:29 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:29 INF] \ud83e\uddea Testing application state transitions&#xD;
+[01:35:29 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:29 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestApplicationStateTransitions.png&#xD;
+[01:35:29 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:29 INF] ✅ Application closed&#xD;
+[01:35:29 INF] \ud83c\udfc1 Test completed: TestApplicationStateTransitions - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:29.8547180+07:00">
+        <Text>[01:35:29 INF] \ud83e\uddea Starting test: TestInvalidShortcutScenarios&#xD;
+[01:35:29 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:29 INF] ✅ Application launched successfully&#xD;
+[01:35:29 INF] ⏳ Waiting for main window...&#xD;
+[01:35:29 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:29 INF] \ud83e\uddea Testing invalid shortcut scenarios&#xD;
+[01:35:29 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestInvalidShortcutScenarios.png&#xD;
+[01:35:29 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:29 INF] ✅ Application closed&#xD;
+[01:35:29 INF] \ud83c\udfc1 Test completed: TestInvalidShortcutScenarios - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:30.0304247+07:00">
+        <Text>[01:35:29 INF] \ud83e\uddea Starting test: TestMainWindowProperties&#xD;
+[01:35:29 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:29 INF] ✅ Application launched successfully&#xD;
+[01:35:29 INF] ⏳ Waiting for main window...&#xD;
+[01:35:29 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:29 INF] \ud83e\uddea Testing main window properties&#xD;
+[01:35:29 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestMainWindowProperties.png&#xD;
+[01:35:29 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:30 INF] ✅ Application closed&#xD;
+[01:35:30 INF] \ud83c\udfc1 Test completed: TestMainWindowProperties - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:30.3549506+07:00">
+        <Text>[01:35:30 INF] \ud83e\uddea Starting test: TestMemoryUsageStability&#xD;
+[01:35:30 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:30 INF] ✅ Application launched successfully&#xD;
+[01:35:30 INF] ⏳ Waiting for main window...&#xD;
+[01:35:30 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:30 INF] \ud83e\uddea Testing memory usage stability&#xD;
+[01:35:30 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:30 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestMemoryUsageStability.png&#xD;
+[01:35:30 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:30 INF] ✅ Application closed&#xD;
+[01:35:30 INF] \ud83c\udfc1 Test completed: TestMemoryUsageStability - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:30.6656840+07:00">
+        <Text>[01:35:30 INF] \ud83e\uddea Starting test: TestRapidStartStopCycles&#xD;
+[01:35:30 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:30 INF] ✅ Application launched successfully&#xD;
+[01:35:30 INF] ⏳ Waiting for main window...&#xD;
+[01:35:30 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:30 INF] \ud83e\uddea Testing rapid start/stop cycles&#xD;
+[01:35:30 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:30 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestRapidStartStopCycles.png&#xD;
+[01:35:30 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:30 INF] ✅ Application closed&#xD;
+[01:35:30 INF] \ud83c\udfc1 Test completed: TestRapidStartStopCycles - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:30.9709515+07:00">
+        <Text>[01:35:30 INF] \ud83e\uddea Starting test: TestShortcutCaptureStateManagement&#xD;
+[01:35:30 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:30 INF] ✅ Application launched successfully&#xD;
+[01:35:30 INF] ⏳ Waiting for main window...&#xD;
+[01:35:30 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:30 INF] \ud83e\uddea Testing shortcut capture state management&#xD;
+[01:35:30 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestShortcutCaptureStateManagement.png&#xD;
+[01:35:30 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:30 INF] ✅ Application closed&#xD;
+[01:35:30 INF] \ud83c\udfc1 Test completed: TestShortcutCaptureStateManagement - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:31.3211968+07:00">
+        <Text>[01:35:30 INF] \ud83e\uddea Starting test: TestUIResponsivenessUnderLoad&#xD;
+[01:35:30 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:30 INF] ✅ Application launched successfully&#xD;
+[01:35:30 INF] ⏳ Waiting for main window...&#xD;
+[01:35:31 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:31 INF] \ud83e\uddea Testing UI responsiveness under load&#xD;
+[01:35:31 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:31 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestUIResponsivenessUnderLoad.png&#xD;
+[01:35:31 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:31 INF] ✅ Application closed&#xD;
+[01:35:31 INF] \ud83c\udfc1 Test completed: TestUIResponsivenessUnderLoad - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:31.6568932+07:00">
+        <Text>[01:35:31 INF] \ud83e\uddea Starting test: TestBackgroundClickRestoresOriginal&#xD;
+[01:35:31 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:31 INF] ✅ Application launched successfully&#xD;
+[01:35:31 INF] ⏳ Waiting for main window...&#xD;
+[01:35:31 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:31 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:31 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestBackgroundClickRestoresOriginal.png&#xD;
+[01:35:31 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:31 INF] ✅ Application closed&#xD;
+[01:35:31 INF] \ud83c\udfc1 Test completed: TestBackgroundClickRestoresOriginal - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:31.9675786+07:00">
+        <Text>[01:35:31 INF] \ud83e\uddea Starting test: TestCapturePerformanceUnderLoad&#xD;
+[01:35:31 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:31 INF] ✅ Application launched successfully&#xD;
+[01:35:31 INF] ⏳ Waiting for main window...&#xD;
+[01:35:31 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:31 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:31 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestCapturePerformanceUnderLoad.png&#xD;
+[01:35:31 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:31 INF] ✅ Application closed&#xD;
+[01:35:31 INF] \ud83c\udfc1 Test completed: TestCapturePerformanceUnderLoad - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:32.2842012+07:00">
+        <Text>[01:35:31 INF] \ud83e\uddea Starting test: TestClickOutsideConfirmsShortcut&#xD;
+[01:35:31 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:31 INF] ✅ Application launched successfully&#xD;
+[01:35:31 INF] ⏳ Waiting for main window...&#xD;
+[01:35:32 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:32 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:32 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestClickOutsideConfirmsShortcut.png&#xD;
+[01:35:32 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:32 INF] ✅ Application closed&#xD;
+[01:35:32 INF] \ud83c\udfc1 Test completed: TestClickOutsideConfirmsShortcut - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:32.5708684+07:00">
+        <Text>[01:35:32 INF] \ud83e\uddea Starting test: TestCompleteShortcutSetupWorkflow&#xD;
+[01:35:32 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:32 INF] ✅ Application launched successfully&#xD;
+[01:35:32 INF] ⏳ Waiting for main window...&#xD;
+[01:35:32 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:32 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:32 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestCompleteShortcutSetupWorkflow.png&#xD;
+[01:35:32 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:32 INF] ✅ Application closed&#xD;
+[01:35:32 INF] \ud83c\udfc1 Test completed: TestCompleteShortcutSetupWorkflow - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:32.9411511+07:00">
+        <Text>[01:35:32 INF] \ud83e\uddea Starting test: TestDuplicateCtrlCapture&#xD;
+[01:35:32 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:32 INF] ✅ Application launched successfully&#xD;
+[01:35:32 INF] ⏳ Waiting for main window...&#xD;
+[01:35:32 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:32 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:32 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestDuplicateCtrlCapture.png&#xD;
+[01:35:32 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:32 INF] ✅ Application closed&#xD;
+[01:35:32 INF] \ud83c\udfc1 Test completed: TestDuplicateCtrlCapture - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:33.2587168+07:00">
+        <Text>[01:35:32 INF] \ud83e\uddea Starting test: TestDuplicateShiftCapture&#xD;
+[01:35:32 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:32 INF] ✅ Application launched successfully&#xD;
+[01:35:32 INF] ⏳ Waiting for main window...&#xD;
+[01:35:33 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:33 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:33 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestDuplicateShiftCapture.png&#xD;
+[01:35:33 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:33 INF] ✅ Application closed&#xD;
+[01:35:33 INF] \ud83c\udfc1 Test completed: TestDuplicateShiftCapture - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:33.5621246+07:00">
+        <Text>[01:35:33 INF] \ud83e\uddea Starting test: TestEmptyCapture&#xD;
+[01:35:33 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:33 INF] ✅ Application launched successfully&#xD;
+[01:35:33 INF] ⏳ Waiting for main window...&#xD;
+[01:35:33 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:33 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:33 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestEmptyCapture.png&#xD;
+[01:35:33 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:33 INF] ✅ Application closed&#xD;
+[01:35:33 INF] \ud83c\udfc1 Test completed: TestEmptyCapture - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:33.8742883+07:00">
+        <Text>[01:35:33 INF] \ud83e\uddea Starting test: TestEscapeCancellation&#xD;
+[01:35:33 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:33 INF] ✅ Application launched successfully&#xD;
+[01:35:33 INF] ⏳ Waiting for main window...&#xD;
+[01:35:33 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:33 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:33 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestEscapeCancellation.png&#xD;
+[01:35:33 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:33 INF] ✅ Application closed&#xD;
+[01:35:33 INF] \ud83c\udfc1 Test completed: TestEscapeCancellation - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:34.5147865+07:00">
+        <Text>[01:35:33 INF] \ud83e\uddea Starting test: TestFocusBasedSessionIsolation&#xD;
+[01:35:33 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:33 INF] ✅ Application launched successfully&#xD;
+[01:35:33 INF] ⏳ Waiting for main window...&#xD;
+[01:35:34 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:34 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:34 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestFocusBasedSessionIsolation.png&#xD;
+[01:35:34 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:34 INF] ✅ Application closed&#xD;
+[01:35:34 INF] \ud83c\udfc1 Test completed: TestFocusBasedSessionIsolation - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:34.6106712+07:00">
+        <Text>[01:35:34 INF] \ud83e\uddea Starting test: TestFocusStateVerification&#xD;
+[01:35:34 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:34 INF] ✅ Application launched successfully&#xD;
+[01:35:34 INF] ⏳ Waiting for main window...&#xD;
+[01:35:34 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:34 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:34 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestFocusStateVerification.png&#xD;
+[01:35:34 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:34 INF] ✅ Application closed&#xD;
+[01:35:34 INF] \ud83c\udfc1 Test completed: TestFocusStateVerification - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:34.9129388+07:00">
+        <Text>[01:35:34 INF] \ud83e\uddea Starting test: TestKeyCombinationCapture&#xD;
+[01:35:34 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:34 INF] ✅ Application launched successfully&#xD;
+[01:35:34 INF] ⏳ Waiting for main window...&#xD;
+[01:35:34 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:34 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:34 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestKeyCombinationCapture.png&#xD;
+[01:35:34 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:34 INF] ✅ Application closed&#xD;
+[01:35:34 INF] \ud83c\udfc1 Test completed: TestKeyCombinationCapture - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:35.2148260+07:00">
+        <Text>[01:35:34 INF] \ud83e\uddea Starting test: TestMixedDuplicateAndRegularKeys&#xD;
+[01:35:34 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:34 INF] ✅ Application launched successfully&#xD;
+[01:35:34 INF] ⏳ Waiting for main window...&#xD;
+[01:35:35 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:35 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:35 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestMixedDuplicateAndRegularKeys.png&#xD;
+[01:35:35 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:35 INF] ✅ Application closed&#xD;
+[01:35:35 INF] \ud83c\udfc1 Test completed: TestMixedDuplicateAndRegularKeys - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:35.5308152+07:00">
+        <Text>[01:35:35 INF] \ud83e\uddea Starting test: TestMultipleFocusCycles&#xD;
+[01:35:35 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:35 INF] ✅ Application launched successfully&#xD;
+[01:35:35 INF] ⏳ Waiting for main window...&#xD;
+[01:35:35 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:35 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:35 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestMultipleFocusCycles.png&#xD;
+[01:35:35 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:35 INF] ✅ Application closed&#xD;
+[01:35:35 INF] \ud83c\udfc1 Test completed: TestMultipleFocusCycles - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:35.9271339+07:00">
+        <Text>[01:35:35 INF] \ud83e\uddea Starting test: TestRaceConditionPrevention&#xD;
+[01:35:35 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:35 INF] ✅ Application launched successfully&#xD;
+[01:35:35 INF] ⏳ Waiting for main window...&#xD;
+[01:35:35 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:35 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:35 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestRaceConditionPrevention.png&#xD;
+[01:35:35 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:35 INF] ✅ Application closed&#xD;
+[01:35:35 INF] \ud83c\udfc1 Test completed: TestRaceConditionPrevention - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:36.2497216+07:00">
+        <Text>[01:35:35 INF] \ud83e\uddea Starting test: TestRapidKeyPresses&#xD;
+[01:35:35 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:35 INF] ✅ Application launched successfully&#xD;
+[01:35:35 INF] ⏳ Waiting for main window...&#xD;
+[01:35:36 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:36 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:36 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestRapidKeyPresses.png&#xD;
+[01:35:36 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:36 INF] ✅ Application closed&#xD;
+[01:35:36 INF] \ud83c\udfc1 Test completed: TestRapidKeyPresses - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:36.5664856+07:00">
+        <Text>[01:35:36 INF] \ud83e\uddea Starting test: TestSingleKeyCapture&#xD;
+[01:35:36 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:36 INF] ✅ Application launched successfully&#xD;
+[01:35:36 INF] ⏳ Waiting for main window...&#xD;
+[01:35:36 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:36 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:36 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestSingleKeyCapture.png&#xD;
+[01:35:36 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:36 INF] ✅ Application closed&#xD;
+[01:35:36 INF] \ud83c\udfc1 Test completed: TestSingleKeyCapture - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:36.8728525+07:00">
+        <Text>[01:35:36 INF] \ud83e\uddea Starting test: TestTripleDuplicateKeyCapture&#xD;
+[01:35:36 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:36 INF] ✅ Application launched successfully&#xD;
+[01:35:36 INF] ⏳ Waiting for main window...&#xD;
+[01:35:36 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:36 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:36 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestTripleDuplicateKeyCapture.png&#xD;
+[01:35:36 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:36 INF] ✅ Application closed&#xD;
+[01:35:36 INF] \ud83c\udfc1 Test completed: TestTripleDuplicateKeyCapture - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:37.3415982+07:00">
+        <Text>[01:35:36 INF] \ud83e\uddea Starting test: TestTripleKeyCombinationCapture&#xD;
+[01:35:36 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:36 INF] ✅ Application launched successfully&#xD;
+[01:35:36 INF] ⏳ Waiting for main window...&#xD;
+[01:35:37 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:37 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:37 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestTripleKeyCombinationCapture.png&#xD;
+[01:35:37 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:37 INF] ✅ Application closed&#xD;
+[01:35:37 INF] \ud83c\udfc1 Test completed: TestTripleKeyCombinationCapture - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:37.5714936+07:00">
+        <Text>[01:35:37 INF] \ud83e\uddea Starting test: TestUIResponsivenessDuringCapture&#xD;
+[01:35:37 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:37 INF] ✅ Application launched successfully&#xD;
+[01:35:37 INF] ⏳ Waiting for main window...&#xD;
+[01:35:37 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:37 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:37 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestUIResponsivenessDuringCapture.png&#xD;
+[01:35:37 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:37 INF] ✅ Application closed&#xD;
+[01:35:37 INF] \ud83c\udfc1 Test completed: TestUIResponsivenessDuringCapture - Failed&#xD;
+</Text>
+      </RunInfo>
+      <RunInfo computerName="WIN-F0BB8H33HUS" outcome="Warning" timestamp="2025-08-18T01:35:37.9064968+07:00">
+        <Text>[01:35:37 INF] \ud83e\uddea Starting test: TestVisualFeedbackDuringCapture&#xD;
+[01:35:37 INF] \ud83d\ude80 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe&#xD;
+[01:35:37 INF] ✅ Application launched successfully&#xD;
+[01:35:37 INF] ⏳ Waiting for main window...&#xD;
+[01:35:37 INF] ✅ Main window found: autoTrans.exe&#xD;
+[01:35:37 INF] ⏳ Waiting for application to be ready...&#xD;
+[01:35:37 INF] \ud83d\udcf8 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestVisualFeedbackDuringCapture.png&#xD;
+[01:35:37 INF] \ud83d\udd04 Closing application...&#xD;
+[01:35:37 INF] ✅ Application closed&#xD;
+[01:35:37 INF] \ud83c\udfc1 Test completed: TestVisualFeedbackDuringCapture - Failed&#xD;
+</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>
