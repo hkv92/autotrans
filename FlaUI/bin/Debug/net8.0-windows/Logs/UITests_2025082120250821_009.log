@@ -1,0 +1,97 @@
+[2025-08-21 08:45:38.196 +07:00 INF] 🚀 UI Test Suite Starting
+[2025-08-21 08:45:38.201 +07:00 INF] 🧪 Starting test: TestMultipleFocusCycles
+[2025-08-21 08:45:38.201 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-21 08:45:38.203 +07:00 INF] ✅ Application launched successfully
+[2025-08-21 08:45:38.203 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-21 08:45:39.526 +07:00 DBG] Found window: Title='autoTrans', ClassName='Window'
+[2025-08-21 08:45:39.527 +07:00 INF] Found potential WPF window: autoTrans (Window)
+[2025-08-21 08:45:39.527 +07:00 INF] ✅ Main window found: autoTrans
+[2025-08-21 08:45:39.527 +07:00 INF] ⏳ Waiting for application to be ready...
+[2025-08-21 08:45:40.076 +07:00 DBG] 🔍 Start button enabled: true
+[2025-08-21 08:45:40.076 +07:00 INF] ✅ Application is ready
+[2025-08-21 08:45:40.077 +07:00 INF] 🧪 Testing multiple focus cycles for consistency
+[2025-08-21 08:45:40.405 +07:00 DBG] 📖 Translation shortcut text: 'Ctrl+Shift+T'
+[2025-08-21 08:45:40.406 +07:00 INF] 🔄 CYCLE 1: Testing focus management
+[2025-08-21 08:45:40.406 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 08:45:41.552 +07:00 DBG] 🔍 Translation shortcut focused: true
+[2025-08-21 08:45:41.834 +07:00 DBG] 📖 Translation shortcut text: 'Ctrl+Shift+T'
+[2025-08-21 08:45:41.835 +07:00 INF] 📝 Cycle 1 - Text during capture: 'Ctrl+Shift+T'
+[2025-08-21 08:45:41.835 +07:00 INF] 🖱️ Completing shortcut capture by clicking background
+[2025-08-21 08:45:42.680 +07:00 DBG] 🔍 Translation shortcut focused: false
+[2025-08-21 08:45:42.937 +07:00 DBG] 📖 Translation shortcut text: 'Ctrl+Shift+T'
+[2025-08-21 08:45:42.937 +07:00 INF] 📝 Cycle 1 - Text after background: 'Ctrl+Shift+T'
+[2025-08-21 08:45:43.039 +07:00 INF] 🔄 CYCLE 2: Testing focus management
+[2025-08-21 08:45:43.039 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 08:45:44.088 +07:00 DBG] 🔍 Translation shortcut focused: true
+[2025-08-21 08:45:44.355 +07:00 DBG] 📖 Translation shortcut text: 'Ctrl+Shift+T'
+[2025-08-21 08:45:44.355 +07:00 INF] 📝 Cycle 2 - Text during capture: 'Ctrl+Shift+T'
+[2025-08-21 08:45:44.355 +07:00 INF] 🖱️ Completing shortcut capture by clicking background
+[2025-08-21 08:45:45.201 +07:00 DBG] 🔍 Translation shortcut focused: false
+[2025-08-21 08:45:45.455 +07:00 DBG] 📖 Translation shortcut text: 'Ctrl+Shift+T'
+[2025-08-21 08:45:45.455 +07:00 INF] 📝 Cycle 2 - Text after background: 'Ctrl+Shift+T'
+[2025-08-21 08:45:45.557 +07:00 INF] 🔄 CYCLE 3: Testing focus management
+[2025-08-21 08:45:45.557 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 08:45:46.591 +07:00 DBG] 🔍 Translation shortcut focused: true
+[2025-08-21 08:45:46.853 +07:00 DBG] 📖 Translation shortcut text: 'Ctrl+Shift+T'
+[2025-08-21 08:45:46.853 +07:00 INF] 📝 Cycle 3 - Text during capture: 'Ctrl+Shift+T'
+[2025-08-21 08:45:46.853 +07:00 INF] 🖱️ Completing shortcut capture by clicking background
+[2025-08-21 08:45:47.685 +07:00 DBG] 🔍 Translation shortcut focused: false
+[2025-08-21 08:45:47.944 +07:00 DBG] 📖 Translation shortcut text: 'Ctrl+Shift+T'
+[2025-08-21 08:45:47.944 +07:00 INF] 📝 Cycle 3 - Text after background: 'Ctrl+Shift+T'
+[2025-08-21 08:45:48.055 +07:00 INF] 🔄 CYCLE 4: Testing focus management
+[2025-08-21 08:45:48.055 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 08:45:49.100 +07:00 DBG] 🔍 Translation shortcut focused: true
+[2025-08-21 08:45:49.374 +07:00 DBG] 📖 Translation shortcut text: 'Ctrl+Shift+T'
+[2025-08-21 08:45:49.374 +07:00 INF] 📝 Cycle 4 - Text during capture: 'Ctrl+Shift+T'
+[2025-08-21 08:45:49.374 +07:00 INF] 🖱️ Completing shortcut capture by clicking background
+[2025-08-21 08:45:50.246 +07:00 DBG] 🔍 Translation shortcut focused: false
+[2025-08-21 08:45:50.508 +07:00 DBG] 📖 Translation shortcut text: 'Ctrl+Shift+T'
+[2025-08-21 08:45:50.508 +07:00 INF] 📝 Cycle 4 - Text after background: 'Ctrl+Shift+T'
+[2025-08-21 08:45:50.619 +07:00 INF] 🔄 CYCLE 5: Testing focus management
+[2025-08-21 08:45:50.619 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 08:45:51.631 +07:00 DBG] 🔍 Translation shortcut focused: true
+[2025-08-21 08:45:51.893 +07:00 DBG] 📖 Translation shortcut text: 'Ctrl+Shift+T'
+[2025-08-21 08:45:51.893 +07:00 INF] 📝 Cycle 5 - Text during capture: 'Ctrl+Shift+T'
+[2025-08-21 08:45:51.893 +07:00 INF] 🖱️ Completing shortcut capture by clicking background
+[2025-08-21 08:45:52.730 +07:00 DBG] 🔍 Translation shortcut focused: false
+[2025-08-21 08:45:52.990 +07:00 DBG] 📖 Translation shortcut text: 'Ctrl+Shift+T'
+[2025-08-21 08:45:52.990 +07:00 INF] 📝 Cycle 5 - Text after background: 'Ctrl+Shift+T'
+[2025-08-21 08:45:53.103 +07:00 INF] ✅ Multiple focus cycles test completed
+[2025-08-21 08:45:53.103 +07:00 INF] 🔄 Closing application...
+[2025-08-21 08:45:58.129 +07:00 INF] ✅ Application closed
+[2025-08-21 08:45:58.129 +07:00 INF] 🏁 Test completed: TestMultipleFocusCycles - "Passed"
+[2025-08-21 08:45:58.130 +07:00 INF] 🧪 Starting test: TestShortcutInputFocusManagementCycle
+[2025-08-21 08:45:58.130 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-21 08:45:58.132 +07:00 INF] ✅ Application launched successfully
+[2025-08-21 08:45:58.132 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-21 08:45:59.481 +07:00 DBG] Found window: Title='autoTrans', ClassName='Window'
+[2025-08-21 08:45:59.481 +07:00 INF] Found potential WPF window: autoTrans (Window)
+[2025-08-21 08:45:59.481 +07:00 INF] ✅ Main window found: autoTrans
+[2025-08-21 08:45:59.481 +07:00 INF] ⏳ Waiting for application to be ready...
+[2025-08-21 08:46:00.031 +07:00 DBG] 🔍 Start button enabled: true
+[2025-08-21 08:46:00.031 +07:00 INF] ✅ Application is ready
+[2025-08-21 08:46:00.031 +07:00 INF] 🧪 Testing shortcut input focus management cycle
+[2025-08-21 08:46:00.383 +07:00 DBG] 📖 Translation shortcut text: 'Ctrl+Shift+T'
+[2025-08-21 08:46:00.383 +07:00 INF] 📝 Original shortcut: 'Ctrl+Shift+T'
+[2025-08-21 08:46:00.383 +07:00 INF] 🔄 CYCLE 1: Starting first focus cycle
+[2025-08-21 08:46:00.383 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 08:46:01.519 +07:00 DBG] 🔍 Translation shortcut focused: true
+[2025-08-21 08:46:01.789 +07:00 DBG] 📖 Translation shortcut text: 'Ctrl+Shift+T'
+[2025-08-21 08:46:01.789 +07:00 INF] 📝 Text after focus (Cycle 1): 'Ctrl+Shift+T'
+[2025-08-21 08:46:01.789 +07:00 INF] 🖱️ Completing shortcut capture by clicking background
+[2025-08-21 08:46:02.645 +07:00 DBG] 🔍 Translation shortcut focused: false
+[2025-08-21 08:46:02.897 +07:00 DBG] 📖 Translation shortcut text: 'Ctrl+Shift+T'
+[2025-08-21 08:46:02.897 +07:00 INF] 📝 Text after background click (Cycle 1): 'Ctrl+Shift+T'
+[2025-08-21 08:46:02.897 +07:00 INF] 🔄 CYCLE 2: Starting second focus cycle
+[2025-08-21 08:46:02.897 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 08:46:03.918 +07:00 DBG] 🔍 Translation shortcut focused: true
+[2025-08-21 08:46:04.196 +07:00 DBG] 📖 Translation shortcut text: 'Ctrl+Shift+T'
+[2025-08-21 08:46:04.197 +07:00 INF] 📝 Text after focus (Cycle 2): 'Ctrl+Shift+T'
+[2025-08-21 08:46:04.197 +07:00 INF] 🖱️ Completing shortcut capture by clicking background
+[2025-08-21 08:46:05.027 +07:00 DBG] 🔍 Translation shortcut focused: false
+[2025-08-21 08:46:05.300 +07:00 DBG] 📖 Translation shortcut text: 'Ctrl+Shift+T'
+[2025-08-21 08:46:05.300 +07:00 INF] 📝 Text after background click (Cycle 2): 'Ctrl+Shift+T'
+[2025-08-21 08:46:05.301 +07:00 INF] 🔄 Closing application...
+[2025-08-21 08:46:10.315 +07:00 INF] ✅ Application closed
+[2025-08-21 08:46:10.315 +07:00 INF] 🏁 Test completed: TestShortcutInputFocusManagementCycle - "Failed"
+[2025-08-21 08:46:10.315 +07:00 INF] 🛑 UI Test Suite Completed

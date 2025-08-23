@@ -1,0 +1,227 @@
+<Window x:Class="AutoTrans.Presentation.Views.TranslationPopup"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:emoji="clr-namespace:Emoji.Wpf;assembly=Emoji.Wpf"
+        Title="Kết quả dịch"
+        WindowStyle="None" AllowsTransparency="True"
+        Topmost="{Binding IsPinned}" ShowInTaskbar="False"
+        SizeToContent="Height" ResizeMode="CanResize"
+        MinWidth="100" MaxWidth="1200" Width="{Binding WindowWidth, Mode=TwoWay}"
+        MinHeight="20" MaxHeight="600"
+        Left="{Binding WindowLeft, Mode=TwoWay}" Top="{Binding WindowTop, Mode=TwoWay}"
+        Visibility="Hidden"
+        Background="Transparent">
+
+    <Window.Resources>
+        <!-- Built-in Converters -->
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+
+        <!-- Enhanced emoji button style với 2old patterns -->
+        <Style x:Key="EmojiButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Width" Value="18"/>
+            <Setter Property="Height" Value="18"/>
+            <Setter Property="Margin" Value="2,0,2,1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="4"
+                                Padding="0,1,0,0">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            Margin="0,-1,0,0"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#e0e0e0"/>
+                                <Setter Property="Margin" Value="2,-1,2,2"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Enhanced close button style với 2old red hover -->
+        <Style x:Key="CloseButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="18"/>
+            <Setter Property="Height" Value="18"/>
+            <Setter Property="Margin" Value="2,0,2,1"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="4"
+                                Padding="0,1,0,0">
+                            <TextBlock x:Name="CloseIcon"
+                                       Text="✕"
+                                       FontSize="14"
+                                       FontWeight="Bold"
+                                       FontFamily="Segoe UI"
+                                       Foreground="#333333"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Top"
+                                       Margin="0,-1,0,0"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#e81123"/>
+                                <Setter TargetName="CloseIcon" Property="Foreground" Value="White"/>
+                                <Setter Property="Margin" Value="2,-1,2,2"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Enhanced content TextBox style theo 2old -->
+        <Style x:Key="ContentTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="Foreground" Value="#333333"/>
+            <Setter Property="AcceptsReturn" Value="True"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="SelectionBrush" Value="#3399FF"/>
+        </Style>
+    </Window.Resources>
+
+    <!-- Main Border với rounded corners và theme colors từ 2old -->
+    <Border x:Name="MainBorder"
+            Background="#e8e8e8"
+            CornerRadius="8"
+            BorderBrush="#d0d0d0"
+            BorderThickness="1">
+
+        <Border.Effect>
+            <DropShadowEffect Color="Black" Opacity="0.3" ShadowDepth="3" BlurRadius="8"/>
+        </Border.Effect>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Content Widget (fills remaining space) như 2old -->
+            <Border Grid.Row="0"
+                    x:Name="ContentWidget"
+                    Background="#e8e8e8"
+                    Margin="5,5,5,0"
+                    CornerRadius="8,8,0,0">
+
+                <Grid>
+                    <!-- Translation Text Display -->
+                    <TextBox x:Name="TranslationTextBox"
+                             Text="{Binding TranslatedText}"
+                             Style="{StaticResource ContentTextBoxStyle}"
+                             MinHeight="40"
+                             MaxHeight="400"
+                             Padding="10"
+                             MouseEnter="OnContentMouseEnter"
+                             MouseLeave="OnContentMouseLeave"/>
+
+                    <!-- Drag overlay khi locked -->
+                    <Rectangle x:Name="DragOverlay"
+                               Fill="Transparent"
+                               Visibility="{Binding IsLocked, Converter={StaticResource BooleanToVisibilityConverter}}"
+                               MouseLeftButtonDown="OnDragOverlayMouseDown"/>
+                </Grid>
+            </Border>
+
+            <!-- Custom Title Bar ở bottom (như 2old) -->
+            <Border Grid.Row="1"
+                    Background="#d8d8d8"
+                    BorderBrush="#d0d0d0"
+                    BorderThickness="0,1,0,0"
+                    CornerRadius="0,0,8,8"
+                    Height="22"
+                    MouseLeftButtonDown="OnTitleBarMouseDown">
+                
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Language info -->
+                    <TextBlock Grid.Column="0" 
+                               Text="{Binding LanguageInfo}"
+                               VerticalAlignment="Center"
+                               Margin="8,0"
+                               FontSize="11"
+                               Foreground="#666666"/>
+
+                    <!-- Emoji Buttons -->
+                    <StackPanel Grid.Column="1"
+                                Orientation="Horizontal"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Margin="2,1,2,1">
+                        
+                        <!-- Copy Button với Emoji.Wpf -->
+                        <Button Style="{StaticResource EmojiButtonStyle}"
+                                Command="{Binding CopyCommand}"
+                                ToolTip="Copy toàn bộ văn bản">
+                            <emoji:TextBlock Text="📋" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-1,0,0">
+                                <emoji:TextBlock.Effect>
+                                    <DropShadowEffect Color="Black" Direction="315" ShadowDepth="1" Opacity="0.3" BlurRadius="1"/>
+                                </emoji:TextBlock.Effect>
+                            </emoji:TextBlock>
+                        </Button>
+
+                        <!-- Lock Button với Emoji.Wpf -->
+                        <Button Style="{StaticResource EmojiButtonStyle}"
+                                Command="{Binding LockCommand}"
+                                ToolTip="{Binding LockTooltip}">
+                            <emoji:TextBlock Text="{Binding LockIcon}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-1,0,0">
+                                <emoji:TextBlock.Effect>
+                                    <DropShadowEffect Color="Black" Direction="315" ShadowDepth="1" Opacity="0.3" BlurRadius="1"/>
+                                </emoji:TextBlock.Effect>
+                            </emoji:TextBlock>
+                        </Button>
+
+                        <!-- Pin Button với Emoji.Wpf -->
+                        <Button Style="{StaticResource EmojiButtonStyle}"
+                                Command="{Binding PinCommand}"
+                                ToolTip="{Binding PinTooltip}">
+                            <emoji:TextBlock Text="{Binding PinIcon}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-1,0,0">
+                                <emoji:TextBlock.Effect>
+                                    <DropShadowEffect Color="Black" Direction="315" ShadowDepth="1" Opacity="0.3" BlurRadius="1"/>
+                                </emoji:TextBlock.Effect>
+                            </emoji:TextBlock>
+                        </Button>
+
+                        <!-- Close Button với enhanced styling -->
+                        <Button Style="{StaticResource CloseButtonStyle}"
+                                Command="{Binding CloseCommand}"
+                                ToolTip="Đóng popup"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Resize Grip ở right edge -->
+            <Rectangle x:Name="ResizeGrip"
+                       Grid.Row="0" Grid.RowSpan="2"
+                       Width="4"
+                       HorizontalAlignment="Right"
+                       Fill="Transparent"
+                       Cursor="SizeWE"
+                       MouseLeftButtonDown="OnResizeGripMouseDown"/>
+        </Grid>
+    </Border>
+</Window>

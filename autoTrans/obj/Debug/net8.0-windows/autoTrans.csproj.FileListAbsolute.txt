@@ -1,0 +1,321 @@
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\appsettings.json
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.deps.json
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.pdb
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\CommunityToolkit.Mvvm.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Emoji.Wpf.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Typography.GlyphLayout.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Typography.OpenFont.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\FluentValidation.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Caching.Abstractions.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Caching.Memory.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.Abstractions.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.Binder.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.CommandLine.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.EnvironmentVariables.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.FileExtensions.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.Json.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.UserSecrets.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.DependencyInjection.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.DependencyInjection.Abstractions.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.DependencyModel.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Diagnostics.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Diagnostics.Abstractions.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Diagnostics.HealthChecks.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.FileProviders.Abstractions.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.FileProviders.Physical.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.FileSystemGlobbing.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Hosting.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Hosting.Abstractions.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Http.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.Abstractions.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.Configuration.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.Console.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.Debug.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.EventLog.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.EventSource.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Options.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Options.ConfigurationExtensions.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Primitives.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Serilog.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Serilog.Extensions.Hosting.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Serilog.Extensions.Logging.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Serilog.Settings.Configuration.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Serilog.Sinks.Console.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Serilog.Sinks.File.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Stfu.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\System.Diagnostics.DiagnosticSource.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\System.IO.Pipelines.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\System.Text.Encodings.Web.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\System.Text.Json.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\runtimes\browser\lib\net8.0\System.Text.Encodings.Web.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\autoTrans.csproj.AssemblyReference.cache
+E:\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\Presentation\Views\MainWindow.baml
+E:\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\Presentation\Views\TranslationPopup.baml
+E:\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\Presentation\Views\MainWindow.g.cs
+E:\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\Presentation\Views\TranslationPopup.g.cs
+E:\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\App.g.cs
+E:\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\GeneratedInternalTypeHelper.g.cs
+E:\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\autoTrans_MarkupCompile.cache
+E:\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\autoTrans_MarkupCompile.lref
+E:\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\App.baml
+E:\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\autoTrans.g.resources
+E:\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\autoTrans.GeneratedMSBuildEditorConfig.editorconfig
+E:\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\autoTrans.AssemblyInfoInputs.cache
+E:\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\autoTrans.AssemblyInfo.cs
+E:\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\autoTrans.csproj.CoreCompileInputs.cache
+E:\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\autoTrans.sourcelink.json
+E:\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\autoTrans.csproj.Up2Date
+E:\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\autoTrans.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\refint\autoTrans.dll
+E:\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\autoTrans.pdb
+E:\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\autoTrans.genruntimeconfig.cache
+E:\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\ref\autoTrans.dll
+C:\Users\Administrator\Desktop\autoTrans-duplicate-pt\autoTrans\obj\Debug\net8.0-windows\autoTrans.csproj.AssemblyReference.cache
+C:\Users\Administrator\Desktop\autoTrans-duplicate-pt\autoTrans\obj\Debug\net8.0-windows\Presentation\Controls\ShortcutInputBox.baml
+C:\Users\Administrator\Desktop\autoTrans-duplicate-pt\autoTrans\obj\Debug\net8.0-windows\Presentation\Views\TranslationPopup.baml
+C:\Users\Administrator\Desktop\autoTrans-duplicate-pt\autoTrans\obj\Debug\net8.0-windows\Presentation\Controls\ShortcutInputBox.g.cs
+C:\Users\Administrator\Desktop\autoTrans-duplicate-pt\autoTrans\obj\Debug\net8.0-windows\Presentation\Views\MainWindow.g.cs
+C:\Users\Administrator\Desktop\autoTrans-duplicate-pt\autoTrans\obj\Debug\net8.0-windows\Presentation\Views\TranslationPopup.g.cs
+C:\Users\Administrator\Desktop\autoTrans-duplicate-pt\autoTrans\obj\Debug\net8.0-windows\App.g.cs
+C:\Users\Administrator\Desktop\autoTrans-duplicate-pt\autoTrans\obj\Debug\net8.0-windows\GeneratedInternalTypeHelper.g.cs
+C:\Users\Administrator\Desktop\autoTrans-duplicate-pt\autoTrans\obj\Debug\net8.0-windows\autoTrans_MarkupCompile.cache
+C:\Users\Administrator\Desktop\autoTrans-duplicate-pt\autoTrans\obj\Debug\net8.0-windows\autoTrans_MarkupCompile.lref
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\appsettings.json
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.deps.json
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.pdb
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\CommunityToolkit.Mvvm.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Emoji.Wpf.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Typography.GlyphLayout.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Typography.OpenFont.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\FluentValidation.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Caching.Abstractions.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Caching.Memory.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.Abstractions.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.Binder.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.CommandLine.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.EnvironmentVariables.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.FileExtensions.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.Json.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.UserSecrets.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.DependencyInjection.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.DependencyInjection.Abstractions.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.DependencyModel.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Diagnostics.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Diagnostics.Abstractions.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Diagnostics.HealthChecks.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.FileProviders.Abstractions.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.FileProviders.Physical.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.FileSystemGlobbing.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Hosting.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Hosting.Abstractions.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Http.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.Abstractions.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.Configuration.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.Console.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.Debug.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.EventLog.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.EventSource.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Options.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Options.ConfigurationExtensions.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Primitives.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Serilog.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Serilog.Extensions.Hosting.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Serilog.Extensions.Logging.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Serilog.Settings.Configuration.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Serilog.Sinks.Console.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Serilog.Sinks.File.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\Stfu.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\System.Diagnostics.DiagnosticSource.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\System.IO.Pipelines.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\System.Text.Encodings.Web.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\System.Text.Json.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\runtimes\browser\lib\net8.0\System.Text.Encodings.Web.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\obj\Debug\net8.0-windows\autoTrans.csproj.AssemblyReference.cache
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\obj\Debug\net8.0-windows\Presentation\Views\MainWindow.baml
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\obj\Debug\net8.0-windows\Presentation\Views\TranslationPopup.baml
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\obj\Debug\net8.0-windows\Presentation\Views\MainWindow.g.cs
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\obj\Debug\net8.0-windows\Presentation\Views\TranslationPopup.g.cs
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\obj\Debug\net8.0-windows\App.g.cs
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\obj\Debug\net8.0-windows\GeneratedInternalTypeHelper.g.cs
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\obj\Debug\net8.0-windows\autoTrans_MarkupCompile.cache
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\obj\Debug\net8.0-windows\autoTrans_MarkupCompile.lref
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\obj\Debug\net8.0-windows\App.baml
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\obj\Debug\net8.0-windows\autoTrans.g.resources
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\obj\Debug\net8.0-windows\autoTrans.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\obj\Debug\net8.0-windows\autoTrans.AssemblyInfoInputs.cache
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\obj\Debug\net8.0-windows\autoTrans.AssemblyInfo.cs
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\obj\Debug\net8.0-windows\autoTrans.csproj.CoreCompileInputs.cache
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\obj\Debug\net8.0-windows\autoTrans.sourcelink.json
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\obj\Debug\net8.0-windows\autoTrans.csproj.Up2Date
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\obj\Debug\net8.0-windows\autoTrans.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\obj\Debug\net8.0-windows\refint\autoTrans.dll
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\obj\Debug\net8.0-windows\autoTrans.pdb
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\obj\Debug\net8.0-windows\autoTrans.genruntimeconfig.cache
+C:\Users\Administrator\Desktop\autoTrans\autoTrans\obj\Debug\net8.0-windows\ref\autoTrans.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\appsettings.json
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\autoTrans.deps.json
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\autoTrans.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\autoTrans.pdb
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\CommunityToolkit.Mvvm.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Emoji.Wpf.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Typography.GlyphLayout.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Typography.OpenFont.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\FluentValidation.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Caching.Abstractions.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Caching.Memory.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.Abstractions.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.Binder.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.CommandLine.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.EnvironmentVariables.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.FileExtensions.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.Json.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.UserSecrets.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.DependencyInjection.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.DependencyInjection.Abstractions.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.DependencyModel.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Diagnostics.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Diagnostics.Abstractions.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Diagnostics.HealthChecks.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.FileProviders.Abstractions.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.FileProviders.Physical.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.FileSystemGlobbing.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Hosting.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Hosting.Abstractions.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Http.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.Abstractions.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.Configuration.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.Console.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.Debug.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.EventLog.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.EventSource.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Options.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Options.ConfigurationExtensions.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Primitives.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Serilog.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Serilog.Extensions.Hosting.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Serilog.Extensions.Logging.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Serilog.Settings.Configuration.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Serilog.Sinks.Console.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Serilog.Sinks.File.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\Stfu.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\System.Diagnostics.DiagnosticSource.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\System.IO.Pipelines.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\System.Text.Encodings.Web.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\System.Text.Json.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\bin\Debug\net8.0-windows\runtimes\browser\lib\net8.0\System.Text.Encodings.Web.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\obj\Debug\net8.0-windows\autoTrans.csproj.AssemblyReference.cache
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\obj\Debug\net8.0-windows\Presentation\Views\MainWindow.baml
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\obj\Debug\net8.0-windows\Presentation\Views\TranslationPopup.baml
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\obj\Debug\net8.0-windows\Presentation\Views\MainWindow.g.cs
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\obj\Debug\net8.0-windows\Presentation\Views\TranslationPopup.g.cs
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\obj\Debug\net8.0-windows\App.g.cs
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\obj\Debug\net8.0-windows\GeneratedInternalTypeHelper.g.cs
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\obj\Debug\net8.0-windows\autoTrans_MarkupCompile.cache
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\obj\Debug\net8.0-windows\autoTrans_MarkupCompile.lref
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\obj\Debug\net8.0-windows\App.baml
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\obj\Debug\net8.0-windows\autoTrans.g.resources
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\obj\Debug\net8.0-windows\autoTrans.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\obj\Debug\net8.0-windows\autoTrans.AssemblyInfoInputs.cache
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\obj\Debug\net8.0-windows\autoTrans.AssemblyInfo.cs
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\obj\Debug\net8.0-windows\autoTrans.csproj.CoreCompileInputs.cache
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\obj\Debug\net8.0-windows\autoTrans.csproj.Up2Date
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\obj\Debug\net8.0-windows\autoTrans.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\obj\Debug\net8.0-windows\refint\autoTrans.dll
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\obj\Debug\net8.0-windows\autoTrans.pdb
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\obj\Debug\net8.0-windows\autoTrans.genruntimeconfig.cache
+C:\Users\hokha\Máy tính\autotrans-2\autoTrans\obj\Debug\net8.0-windows\ref\autoTrans.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\appsettings.json
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\autoTrans.deps.json
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\autoTrans.runtimeconfig.json
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\autoTrans.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\autoTrans.pdb
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\CommunityToolkit.Mvvm.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Emoji.Wpf.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Typography.GlyphLayout.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Typography.OpenFont.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\FluentValidation.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Caching.Abstractions.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Caching.Memory.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.Abstractions.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.Binder.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.CommandLine.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.EnvironmentVariables.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.FileExtensions.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.Json.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Configuration.UserSecrets.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.DependencyInjection.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.DependencyInjection.Abstractions.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.DependencyModel.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Diagnostics.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Diagnostics.Abstractions.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Diagnostics.HealthChecks.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.FileProviders.Abstractions.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.FileProviders.Physical.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.FileSystemGlobbing.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Hosting.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Hosting.Abstractions.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Http.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.Abstractions.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.Configuration.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.Console.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.Debug.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.EventLog.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.EventSource.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Options.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Options.ConfigurationExtensions.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Microsoft.Extensions.Primitives.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Serilog.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Serilog.Extensions.Hosting.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Serilog.Extensions.Logging.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Serilog.Settings.Configuration.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Serilog.Sinks.Console.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Serilog.Sinks.File.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\Stfu.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\System.Diagnostics.DiagnosticSource.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\System.IO.Pipelines.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\System.Text.Encodings.Web.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\System.Text.Json.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\bin\Debug\net8.0-windows\runtimes\browser\lib\net8.0\System.Text.Encodings.Web.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\obj\Debug\net8.0-windows\autoTrans.csproj.AssemblyReference.cache
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\obj\Debug\net8.0-windows\Presentation\Views\MainWindow.baml
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\obj\Debug\net8.0-windows\Presentation\Views\TranslationPopup.baml
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\obj\Debug\net8.0-windows\Presentation\Views\MainWindow.g.cs
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\obj\Debug\net8.0-windows\Presentation\Views\TranslationPopup.g.cs
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\obj\Debug\net8.0-windows\App.g.cs
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\obj\Debug\net8.0-windows\GeneratedInternalTypeHelper.g.cs
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\obj\Debug\net8.0-windows\autoTrans_MarkupCompile.cache
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\obj\Debug\net8.0-windows\autoTrans_MarkupCompile.lref
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\obj\Debug\net8.0-windows\App.baml
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\obj\Debug\net8.0-windows\autoTrans.g.resources
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\obj\Debug\net8.0-windows\autoTrans.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\obj\Debug\net8.0-windows\autoTrans.AssemblyInfoInputs.cache
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\obj\Debug\net8.0-windows\autoTrans.AssemblyInfo.cs
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\obj\Debug\net8.0-windows\autoTrans.csproj.CoreCompileInputs.cache
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\obj\Debug\net8.0-windows\autoTrans.sourcelink.json
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\obj\Debug\net8.0-windows\autoTrans.csproj.Up2Date
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\obj\Debug\net8.0-windows\autoTrans.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\obj\Debug\net8.0-windows\refint\autoTrans.dll
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\obj\Debug\net8.0-windows\autoTrans.pdb
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\obj\Debug\net8.0-windows\autoTrans.genruntimeconfig.cache
+C:\Users\Administrator\Desktop\autotrans2\autoTrans\obj\Debug\net8.0-windows\ref\autoTrans.dll

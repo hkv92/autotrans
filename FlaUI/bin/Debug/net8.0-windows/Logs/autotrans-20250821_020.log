@@ -1,0 +1,768 @@
+[2025-08-21 07:35:27.560 +07:00 INF] ✅ ShortcutService initialized with GlobalKeyboardHook {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:27.607 +07:00 INF] 🔍 POPUP LOAD: Starting LoadSavedStatesAsync - Current AutoCloseSeconds=10 {"SourceContext":"AutoTrans.Presentation.ViewModels.TranslationPopupViewModel"}
+[2025-08-21 07:35:27.684 +07:00 INF] 🔍 POPUP LOAD: Settings loaded via SettingsManager - PopupAutoCloseSeconds=10 {"SourceContext":"AutoTrans.Presentation.ViewModels.TranslationPopupViewModel"}
+[2025-08-21 07:35:27.685 +07:00 INF] 🔍 POPUP LOAD: About to set AutoCloseSeconds from 10 to 10 {"SourceContext":"AutoTrans.Presentation.ViewModels.TranslationPopupViewModel"}
+[2025-08-21 07:35:27.686 +07:00 INF] 🔍 POPUP LOAD: AutoCloseSeconds set to 10 {"SourceContext":"AutoTrans.Presentation.ViewModels.TranslationPopupViewModel"}
+[2025-08-21 07:35:27.686 +07:00 INF] TranslationPopupViewModel initialized with settings loaded {"SourceContext":"AutoTrans.Presentation.ViewModels.TranslationPopupViewModel"}
+[2025-08-21 07:35:28.241 +07:00 INF] TranslationPopup initialized with focus tracking {"SourceContext":"AutoTrans.Presentation.Views.TranslationPopup"}
+[2025-08-21 07:35:28.242 +07:00 INF] 🔍 EVENT SUBSCRIPTION: ShortcutCaptured, ShortcutCleared and ShortcutPressed events subscribed {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.242 +07:00 INF] 🔍 SERVICES: SettingsManager=SettingsManager, ShortcutService=ShortcutService, TranslationService=TranslationService {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.243 +07:00 INF] 🚀 STARTUP: Initializing MainWindowViewModel... {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.274 +07:00 INF] MainWindow initialized successfully {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:28.431 +07:00 INF] 🎯 MASTER-SLAVE: Shortcut capture system initialized successfully with ViewModel state checking {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:28.431 +07:00 INF] Initializing UI service integration... {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-21 07:35:28.432 +07:00 INF] Service events wired up successfully {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-21 07:35:28.432 +07:00 INF] 🔧 Starting enterprise services... {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-21 07:35:28.433 +07:00 INF] ⏳ Waiting for window to be fully loaded... {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-21 07:35:28.448 +07:00 INF] ⚙️ STARTUP: Loading user settings... {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.450 +07:00 INF] 🔄 LOAD START: Beginning settings load sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.451 +07:00 INF] 📁 SETTINGS LOADED: Retrieved via SettingsManager (Cache: HIT) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.451 +07:00 INF] 📊 LOADED VALUES: AutoTranslation=false, Language1=vi, Language2=en, PopupAutoClose=10s {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.451 +07:00 INF] 🔍 SHORTCUTS LOADED: Translation='Ctrl+Shift+T', Replace='Ctrl+Shift+R' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.453 +07:00 INF] 🔄 BATCH UPDATE: Applying settings to backing fields {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.453 +07:00 INF] 🔍 BACKING FIELDS: _translationShortcut='Ctrl+Shift+T', _replaceShortcut='Ctrl+Shift+R' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.453 +07:00 INF] 🌐 LANGUAGE: Setting Language1 from vi {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.453 +07:00 INF] 🌐 LANGUAGE: SelectedLanguage1 = Tiếng Việt (vi) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.454 +07:00 INF] 🌐 LANGUAGE: Setting Language2 from en {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.454 +07:00 INF] 🌐 LANGUAGE: SelectedLanguage2 = Tiếng Anh (en) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.454 +07:00 INF] 🎯 UI UPDATE: Translation shortcut updated to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:28.454 +07:00 INF] 🎯 UI UPDATE: Replace shortcut updated to 'Ctrl+Shift+R' {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:28.456 +07:00 INF] ✅ LOAD SUCCESS: All settings applied to ViewModel properties {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.456 +07:00 INF] 📊 FINAL STATE: AutoTranslation=false, Language1=vi, Language2=en, PopupAutoClose=10s {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.456 +07:00 INF] 🏁 LOAD COMPLETE: Settings loading sequence finished {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.456 +07:00 INF] ⚙️ STARTUP: User settings loading completed {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.457 +07:00 INF] 🔍 SERVICES: Starting all services... {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.457 +07:00 INF] 🔍 SHORTCUT SERVICE: Starting... {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.458 +07:00 INF] Starting ShortcutService... {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:28.458 +07:00 INF] Starting global keyboard hook... {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:28.460 +07:00 INF] ✅ Global keyboard hook started successfully {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:28.460 +07:00 INF] ✅ ShortcutService started successfully {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:28.461 +07:00 INF] 🔍 SHORTCUT SERVICE: Started = true, IsRunning = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.461 +07:00 INF] 🔍 SERVICES: All services started - Shortcut=true, Translation=true, Clipboard=true, Language=true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.462 +07:00 INF] 🔍 STARTUP: Registering shortcuts... {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.463 +07:00 INF] 🔍 REGISTER: Starting shortcut registration {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.464 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Ctrl+Shift+T' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:28.465 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:28.467 +07:00 INF] 🔍 PARSE: Successfully parsed 'Ctrl+Shift+T' → 3 key codes: [0xA2, 0xA0, 0x54] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:28.467 +07:00 INF] 🔍 REGISTER PARSE: Parsed 3 key codes for 'translation': [0xA2, 0xA0, 0x54] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:28.467 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:28.468 +07:00 INF] 🔍 REGISTER: Translation shortcut 'Ctrl+Shift+T' registration = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.468 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Ctrl+Shift+R' for 'replace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:28.468 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Ctrl+Shift+R' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:28.468 +07:00 INF] 🔍 PARSE: Successfully parsed 'Ctrl+Shift+R' → 3 key codes: [0xA2, 0xA0, 0x52] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:28.469 +07:00 INF] 🔍 REGISTER PARSE: Parsed 3 key codes for 'replace': [0xA2, 0xA0, 0x52] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:28.469 +07:00 INF] 📝 SHORTCUT REGISTERED: 'replace' -> 'Ctrl+Shift+R' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:28.469 +07:00 INF] 🔍 REGISTER: Replace shortcut 'Ctrl+Shift+R' registration = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.469 +07:00 INF] 🔍 REGISTER: Shortcut registration completed {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.469 +07:00 INF] 🔍 STARTUP: Shortcuts registered {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.469 +07:00 INF] ✅ STARTUP: MainWindowViewModel initialized successfully {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:28.542 +07:00 INF] Clipboard monitoring started successfully {"SourceContext":"AutoTrans.Infrastructure.Services.ClipboardService"}
+[2025-08-21 07:35:28.543 +07:00 INF] ✅ Auto-translation setting loaded from ViewModel: false {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-21 07:35:28.543 +07:00 INF] ✅ Auto-translation setting loaded: DISABLED {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-21 07:35:31.541 +07:00 INF] 🎯 TEXTBOX FOCUS: Translation shortcut textbox got focus - starting ViewModel capture {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:31.542 +07:00 INF] 🎯 CAPTURE START: Translation shortcut capture requested - Current state: IsCapturing=false, CurrentValue='Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:31.543 +07:00 INF] 🔧 CAPTURE: State reset completed - starting fresh capture {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:31.543 +07:00 INF] 🔄 CAPTURE: Stored original value: 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:31.543 +07:00 INF] 🔒 Pausing shortcut processing: Translation shortcut capture {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:31.544 +07:00 INF] 🔄 SESSION RESET: Capture session key counter cleared {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:31.544 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:31.545 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:31.546 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Ctrl+Shift+T') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:31.546 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:31.546 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Nhấn phím tắt...' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:31.546 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:31.546 +07:00 WRN] 🔍 PARSE: Unknown key part 'Nhấn phím tắt...' - skipping {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:31.547 +07:00 INF] 🔍 PARSE: Successfully parsed 'Nhấn phím tắt...' → 0 key codes: [] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:31.547 +07:00 INF] 🔍 REGISTER PARSE: Parsed 0 key codes for 'translation': [] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:31.547 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:31.547 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Nhấn phím tắt...' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:31.548 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:31.548 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:31.565 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 15.9872ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:31.566 +07:00 INF] 🎯 CAPTURE: Placeholder set - UI updated to capture mode (Master controls UI) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:31.566 +07:00 INF] 🔒 Started translation shortcut capture - blocking normal shortcuts {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:31.566 +07:00 INF] 🔄 VIEWMODEL START: Translation shortcut capture started via focus event {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:31.692 +07:00 INF] 🎯 UI UPDATE: Translation shortcut updated to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:31.692 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:31.692 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:31.693 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Nhấn phím tắt...') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:31.693 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:31.693 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Ctrl+Shift+T' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:31.693 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:31.693 +07:00 INF] 🔍 PARSE: Successfully parsed 'Ctrl+Shift+T' → 3 key codes: [0xA2, 0xA0, 0x54] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:31.694 +07:00 INF] 🔍 REGISTER PARSE: Parsed 3 key codes for 'translation': [0xA2, 0xA0, 0x54] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:31.694 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:31.694 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Ctrl+Shift+T' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:31.694 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:31.694 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:31.695 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.4928ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:31.695 +07:00 INF] 🔄 IMMEDIATE RESTORE: Translation shortcut restored to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:31.696 +07:00 INF] 🔓 Resuming shortcut processing: Translation shortcut capture stopped {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:31.696 +07:00 INF] 🔄 SESSION CLEANUP: Capture session key counter cleared on resume {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:31.696 +07:00 INF] 🔓 Stopped translation shortcut capture - shortcuts enabled {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:31.697 +07:00 INF] 🔄 WINDOW DEACTIVATED: Translation shortcut capture stopped and restored {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:31.697 +07:00 INF] 🎯 APP DEACTIVATED: Applying comprehensive focus reset {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:31.700 +07:00 INF] 🔧 COMPREHENSIVE RESET: All focus clearing approaches applied {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:31.701 +07:00 INF] 📊 FOCUS STATE AFTER RESET: {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:31.701 +07:00 INF]    Translation IsFocused: false {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:31.701 +07:00 INF]    Replace IsFocused: false {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:31.701 +07:00 INF]    Keyboard Focus: null {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:31.701 +07:00 INF]    Logical Focus: null {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:31.701 +07:00 INF] ✅ FOCUS RESET: Successfully cleared all focus states {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:31.820 +07:00 INF] 🔄 DOUBLE-PRESS: Ctrl double-press detected in normal mode (time: 60.1496ms) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:31.820 +07:00 INF] 🔄 DOUBLE-PRESS NORMAL: Ctrl+Ctrl detected {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:31.821 +07:00 INF] 🔍 DOUBLE-PRESS MATCH: Checking 'Ctrl+Ctrl' against registered shortcuts {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:31.821 +07:00 INF] 🔍 DOUBLE-PRESS CHECK: Comparing 'Ctrl+Ctrl' vs 'Ctrl+Shift+T' (translation) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:31.821 +07:00 INF] 🔍 DOUBLE-PRESS CHECK: Comparing 'Ctrl+Ctrl' vs 'Ctrl+Shift+R' (replace) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:31.980 +07:00 INF] 🔄 DOUBLE-PRESS: Ctrl double-press detected in normal mode (time: 64.6977ms) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:31.981 +07:00 INF] 🔄 DOUBLE-PRESS NORMAL: Ctrl+Ctrl detected {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:31.981 +07:00 INF] 🔍 DOUBLE-PRESS MATCH: Checking 'Ctrl+Ctrl' against registered shortcuts {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:31.981 +07:00 INF] 🔍 DOUBLE-PRESS CHECK: Comparing 'Ctrl+Ctrl' vs 'Ctrl+Shift+T' (translation) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:31.981 +07:00 INF] 🔍 DOUBLE-PRESS CHECK: Comparing 'Ctrl+Ctrl' vs 'Ctrl+Shift+R' (replace) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.412 +07:00 INF] 🎯 TEXTBOX FOCUS: Translation shortcut textbox got focus - starting ViewModel capture {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:32.412 +07:00 INF] 🎯 CAPTURE START: Translation shortcut capture requested - Current state: IsCapturing=false, CurrentValue='Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.412 +07:00 INF] 🔧 CAPTURE: State reset completed - starting fresh capture {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.412 +07:00 INF] 🔄 CAPTURE: Stored original value: 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.412 +07:00 INF] 🔒 Pausing shortcut processing: Translation shortcut capture {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.412 +07:00 INF] 🔄 SESSION RESET: Capture session key counter cleared {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.412 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.413 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.413 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Ctrl+Shift+T') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.413 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.413 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Nhấn phím tắt...' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.413 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.413 +07:00 WRN] 🔍 PARSE: Unknown key part 'Nhấn phím tắt...' - skipping {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.414 +07:00 INF] 🔍 PARSE: Successfully parsed 'Nhấn phím tắt...' → 0 key codes: [] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.414 +07:00 INF] 🔍 REGISTER PARSE: Parsed 0 key codes for 'translation': [] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.414 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.414 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Nhấn phím tắt...' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.414 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.414 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.415 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.3845ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.415 +07:00 INF] 🎯 CAPTURE: Placeholder set - UI updated to capture mode (Master controls UI) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.415 +07:00 INF] 🔒 Started translation shortcut capture - blocking normal shortcuts {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.415 +07:00 INF] 🔄 VIEWMODEL START: Translation shortcut capture started via focus event {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:32.626 +07:00 INF] 🔄 SESSION COUNT: Ctrl pressed 1 times in current capture session {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.688 +07:00 INF] 🔄 SESSION COUNT: Ctrl pressed 2 times in current capture session {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.688 +07:00 INF] 🔄 SESSION DOUBLE-PRESS: Ctrl+Ctrl detected (session-based) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.689 +07:00 INF] 🔄 DISPLAY UPDATE: Received update with 2 accumulated keys {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.692 +07:00 INF] 🔄 CONVERT: Duplicate marker detected - Ctrl+Ctrl {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.692 +07:00 INF] 🔄 CONVERT VM: Delegated to ShortcutService - Result: 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.692 +07:00 INF] 🔄 DISPLAY: Updating translation shortcut display to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.693 +07:00 INF] 🎯 UI UPDATE: Translation shortcut updated to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:32.693 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.694 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.694 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Nhấn phím tắt...') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.694 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.694 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Ctrl+Ctrl' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.694 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.694 +07:00 INF] 🔄 PARSE DUPLICATE: Detected duplicate key 'Ctrl+Ctrl' → VK 162+162 {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.694 +07:00 INF] 🔍 REGISTER PARSE: Parsed 2 key codes for 'translation': [0xA2, 0xA2] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.694 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.694 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Ctrl+Ctrl' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.695 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.695 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.695 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.5382ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.696 +07:00 INF] 🎯 SESSION ACCUMULATION: Double-press accumulated - Ctrl+Ctrl with 2 keys {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.796 +07:00 INF] 🎯 UI UPDATE: Translation shortcut updated to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:32.796 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.796 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.797 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Ctrl+Ctrl') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.797 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.797 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Ctrl+Shift+T' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.797 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.797 +07:00 INF] 🔍 PARSE: Successfully parsed 'Ctrl+Shift+T' → 3 key codes: [0xA2, 0xA0, 0x54] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.797 +07:00 INF] 🔍 REGISTER PARSE: Parsed 3 key codes for 'translation': [0xA2, 0xA0, 0x54] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.797 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.797 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Ctrl+Shift+T' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.797 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.797 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.798 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.504ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.798 +07:00 INF] 🔄 IMMEDIATE RESTORE: Translation shortcut restored to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.798 +07:00 INF] 🔓 Resuming shortcut processing: Translation shortcut capture stopped {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.799 +07:00 INF] 🔄 SESSION CLEANUP: Capture session key counter cleared on resume {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:32.799 +07:00 INF] 🔓 Stopped translation shortcut capture - shortcuts enabled {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:32.799 +07:00 INF] 🔄 WINDOW DEACTIVATED: Translation shortcut capture stopped and restored {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:32.799 +07:00 INF] 🎯 APP DEACTIVATED: Applying comprehensive focus reset {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:32.800 +07:00 INF] 🔧 COMPREHENSIVE RESET: All focus clearing approaches applied {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:32.800 +07:00 INF] 📊 FOCUS STATE AFTER RESET: {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:32.800 +07:00 INF]    Translation IsFocused: false {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:32.800 +07:00 INF]    Replace IsFocused: false {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:32.800 +07:00 INF]    Keyboard Focus: null {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:32.801 +07:00 INF]    Logical Focus: null {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:32.801 +07:00 INF] ✅ FOCUS RESET: Successfully cleared all focus states {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:33.332 +07:00 INF] 🎯 TEXTBOX FOCUS: Translation shortcut textbox got focus - starting ViewModel capture {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:33.332 +07:00 INF] 🎯 CAPTURE START: Translation shortcut capture requested - Current state: IsCapturing=false, CurrentValue='Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.332 +07:00 INF] 🔧 CAPTURE: State reset completed - starting fresh capture {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.332 +07:00 INF] 🔄 CAPTURE: Stored original value: 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.332 +07:00 INF] 🔒 Pausing shortcut processing: Translation shortcut capture {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.332 +07:00 INF] 🔄 SESSION RESET: Capture session key counter cleared {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.333 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.333 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.333 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Ctrl+Shift+T') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.333 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.333 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Nhấn phím tắt...' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.333 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.333 +07:00 WRN] 🔍 PARSE: Unknown key part 'Nhấn phím tắt...' - skipping {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.333 +07:00 INF] 🔍 PARSE: Successfully parsed 'Nhấn phím tắt...' → 0 key codes: [] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.333 +07:00 INF] 🔍 REGISTER PARSE: Parsed 0 key codes for 'translation': [] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.333 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.333 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Nhấn phím tắt...' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.334 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.334 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.334 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.4203ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.334 +07:00 INF] 🎯 CAPTURE: Placeholder set - UI updated to capture mode (Master controls UI) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.335 +07:00 INF] 🔒 Started translation shortcut capture - blocking normal shortcuts {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.335 +07:00 INF] 🔄 VIEWMODEL START: Translation shortcut capture started via focus event {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:33.546 +07:00 INF] 🔄 SESSION COUNT: Ctrl pressed 1 times in current capture session {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.609 +07:00 INF] 🔄 SESSION COUNT: Ctrl pressed 2 times in current capture session {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.609 +07:00 INF] 🔄 SESSION DOUBLE-PRESS: Ctrl+Ctrl detected (session-based) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.609 +07:00 INF] 🔄 DISPLAY UPDATE: Received update with 2 accumulated keys {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.609 +07:00 INF] 🔄 CONVERT: Duplicate marker detected - Ctrl+Ctrl {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.609 +07:00 INF] 🔄 CONVERT VM: Delegated to ShortcutService - Result: 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.609 +07:00 INF] 🔄 DISPLAY: Updating translation shortcut display to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.610 +07:00 INF] 🎯 UI UPDATE: Translation shortcut updated to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:33.610 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.610 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.610 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Nhấn phím tắt...') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.610 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.610 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Ctrl+Ctrl' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.610 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.611 +07:00 INF] 🔄 PARSE DUPLICATE: Detected duplicate key 'Ctrl+Ctrl' → VK 162+162 {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.611 +07:00 INF] 🔍 REGISTER PARSE: Parsed 2 key codes for 'translation': [0xA2, 0xA2] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.611 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.611 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Ctrl+Ctrl' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.611 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.611 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.612 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.5261ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.612 +07:00 INF] 🎯 SESSION ACCUMULATION: Double-press accumulated - Ctrl+Ctrl with 2 keys {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.685 +07:00 INF] 🎯 UI UPDATE: Translation shortcut updated to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:33.685 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.685 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.686 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Ctrl+Ctrl') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.686 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.686 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Ctrl+Shift+T' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.686 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.686 +07:00 INF] 🔍 PARSE: Successfully parsed 'Ctrl+Shift+T' → 3 key codes: [0xA2, 0xA0, 0x54] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.686 +07:00 INF] 🔍 REGISTER PARSE: Parsed 3 key codes for 'translation': [0xA2, 0xA0, 0x54] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.686 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.686 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Ctrl+Shift+T' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.687 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.687 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.687 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.4007ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.688 +07:00 INF] 🔄 IMMEDIATE RESTORE: Translation shortcut restored to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.688 +07:00 INF] 🔓 Resuming shortcut processing: Translation shortcut capture stopped {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.688 +07:00 INF] 🔄 SESSION CLEANUP: Capture session key counter cleared on resume {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:33.688 +07:00 INF] 🔓 Stopped translation shortcut capture - shortcuts enabled {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:33.688 +07:00 INF] 🔄 WINDOW DEACTIVATED: Translation shortcut capture stopped and restored {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:33.688 +07:00 INF] 🎯 APP DEACTIVATED: Applying comprehensive focus reset {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:33.689 +07:00 INF] 🔧 COMPREHENSIVE RESET: All focus clearing approaches applied {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:33.690 +07:00 INF] 📊 FOCUS STATE AFTER RESET: {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:33.690 +07:00 INF]    Translation IsFocused: false {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:33.690 +07:00 INF]    Replace IsFocused: false {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:33.690 +07:00 INF]    Keyboard Focus: null {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:33.690 +07:00 INF]    Logical Focus: null {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:33.690 +07:00 INF] ✅ FOCUS RESET: Successfully cleared all focus states {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:34.209 +07:00 INF] 🎯 TEXTBOX FOCUS: Translation shortcut textbox got focus - starting ViewModel capture {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:34.209 +07:00 INF] 🎯 CAPTURE START: Translation shortcut capture requested - Current state: IsCapturing=false, CurrentValue='Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.209 +07:00 INF] 🔧 CAPTURE: State reset completed - starting fresh capture {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.210 +07:00 INF] 🔄 CAPTURE: Stored original value: 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.210 +07:00 INF] 🔒 Pausing shortcut processing: Translation shortcut capture {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.210 +07:00 INF] 🔄 SESSION RESET: Capture session key counter cleared {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.210 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.210 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.210 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Ctrl+Shift+T') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.210 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.210 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Nhấn phím tắt...' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.210 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.210 +07:00 WRN] 🔍 PARSE: Unknown key part 'Nhấn phím tắt...' - skipping {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.210 +07:00 INF] 🔍 PARSE: Successfully parsed 'Nhấn phím tắt...' → 0 key codes: [] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.210 +07:00 INF] 🔍 REGISTER PARSE: Parsed 0 key codes for 'translation': [] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.210 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.210 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Nhấn phím tắt...' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.210 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.210 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.211 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.3901ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.211 +07:00 INF] 🎯 CAPTURE: Placeholder set - UI updated to capture mode (Master controls UI) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.211 +07:00 INF] 🔒 Started translation shortcut capture - blocking normal shortcuts {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.211 +07:00 INF] 🔄 VIEWMODEL START: Translation shortcut capture started via focus event {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:34.421 +07:00 INF] 🔄 SESSION COUNT: Ctrl pressed 1 times in current capture session {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.484 +07:00 INF] 🔄 SESSION COUNT: Ctrl pressed 2 times in current capture session {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.484 +07:00 INF] 🔄 SESSION DOUBLE-PRESS: Ctrl+Ctrl detected (session-based) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.485 +07:00 INF] 🔄 DISPLAY UPDATE: Received update with 2 accumulated keys {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.485 +07:00 INF] 🔄 CONVERT: Duplicate marker detected - Ctrl+Ctrl {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.485 +07:00 INF] 🔄 CONVERT VM: Delegated to ShortcutService - Result: 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.485 +07:00 INF] 🔄 DISPLAY: Updating translation shortcut display to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.485 +07:00 INF] 🎯 UI UPDATE: Translation shortcut updated to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:34.485 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.485 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.485 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Nhấn phím tắt...') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.485 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.485 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Ctrl+Ctrl' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.485 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.485 +07:00 INF] 🔄 PARSE DUPLICATE: Detected duplicate key 'Ctrl+Ctrl' → VK 162+162 {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.485 +07:00 INF] 🔍 REGISTER PARSE: Parsed 2 key codes for 'translation': [0xA2, 0xA2] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.485 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.485 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Ctrl+Ctrl' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.486 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.486 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.486 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.3365ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.486 +07:00 INF] 🎯 SESSION ACCUMULATION: Double-press accumulated - Ctrl+Ctrl with 2 keys {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.577 +07:00 INF] 🎯 UI UPDATE: Translation shortcut updated to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:34.577 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.577 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.577 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Ctrl+Ctrl') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.577 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.577 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Ctrl+Shift+T' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.577 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.578 +07:00 INF] 🔍 PARSE: Successfully parsed 'Ctrl+Shift+T' → 3 key codes: [0xA2, 0xA0, 0x54] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.578 +07:00 INF] 🔍 REGISTER PARSE: Parsed 3 key codes for 'translation': [0xA2, 0xA0, 0x54] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.578 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.578 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Ctrl+Shift+T' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.578 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.578 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.578 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.5334ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.579 +07:00 INF] 🔄 IMMEDIATE RESTORE: Translation shortcut restored to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.579 +07:00 INF] 🔓 Resuming shortcut processing: Translation shortcut capture stopped {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.579 +07:00 INF] 🔄 SESSION CLEANUP: Capture session key counter cleared on resume {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:34.579 +07:00 INF] 🔓 Stopped translation shortcut capture - shortcuts enabled {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:34.579 +07:00 INF] 🔄 WINDOW DEACTIVATED: Translation shortcut capture stopped and restored {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:34.579 +07:00 INF] 🎯 APP DEACTIVATED: Applying comprehensive focus reset {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:34.580 +07:00 INF] 🔧 COMPREHENSIVE RESET: All focus clearing approaches applied {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:34.580 +07:00 INF] 📊 FOCUS STATE AFTER RESET: {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:34.580 +07:00 INF]    Translation IsFocused: false {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:34.580 +07:00 INF]    Replace IsFocused: false {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:34.580 +07:00 INF]    Keyboard Focus: null {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:34.580 +07:00 INF]    Logical Focus: null {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:34.580 +07:00 INF] ✅ FOCUS RESET: Successfully cleared all focus states {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:35.114 +07:00 INF] 🎯 TEXTBOX FOCUS: Translation shortcut textbox got focus - starting ViewModel capture {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:35.114 +07:00 INF] 🎯 CAPTURE START: Translation shortcut capture requested - Current state: IsCapturing=false, CurrentValue='Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.114 +07:00 INF] 🔧 CAPTURE: State reset completed - starting fresh capture {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.114 +07:00 INF] 🔄 CAPTURE: Stored original value: 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.114 +07:00 INF] 🔒 Pausing shortcut processing: Translation shortcut capture {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.114 +07:00 INF] 🔄 SESSION RESET: Capture session key counter cleared {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.114 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.114 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.115 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Ctrl+Shift+T') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.115 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.115 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Nhấn phím tắt...' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.115 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.115 +07:00 WRN] 🔍 PARSE: Unknown key part 'Nhấn phím tắt...' - skipping {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.115 +07:00 INF] 🔍 PARSE: Successfully parsed 'Nhấn phím tắt...' → 0 key codes: [] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.115 +07:00 INF] 🔍 REGISTER PARSE: Parsed 0 key codes for 'translation': [] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.115 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.115 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Nhấn phím tắt...' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.115 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.115 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.116 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.4484ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.116 +07:00 INF] 🎯 CAPTURE: Placeholder set - UI updated to capture mode (Master controls UI) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.116 +07:00 INF] 🔒 Started translation shortcut capture - blocking normal shortcuts {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.116 +07:00 INF] 🔄 VIEWMODEL START: Translation shortcut capture started via focus event {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:35.328 +07:00 INF] 🔄 SESSION COUNT: Ctrl pressed 1 times in current capture session {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.391 +07:00 INF] 🔄 SESSION COUNT: Ctrl pressed 2 times in current capture session {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.391 +07:00 INF] 🔄 SESSION DOUBLE-PRESS: Ctrl+Ctrl detected (session-based) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.391 +07:00 INF] 🔄 DISPLAY UPDATE: Received update with 2 accumulated keys {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.391 +07:00 INF] 🔄 CONVERT: Duplicate marker detected - Ctrl+Ctrl {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.391 +07:00 INF] 🔄 CONVERT VM: Delegated to ShortcutService - Result: 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.391 +07:00 INF] 🔄 DISPLAY: Updating translation shortcut display to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.392 +07:00 INF] 🎯 UI UPDATE: Translation shortcut updated to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:35.392 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.392 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.392 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Nhấn phím tắt...') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.392 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.392 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Ctrl+Ctrl' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.392 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.392 +07:00 INF] 🔄 PARSE DUPLICATE: Detected duplicate key 'Ctrl+Ctrl' → VK 162+162 {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.392 +07:00 INF] 🔍 REGISTER PARSE: Parsed 2 key codes for 'translation': [0xA2, 0xA2] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.392 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.392 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Ctrl+Ctrl' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.392 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.392 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.393 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.3147ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.393 +07:00 INF] 🎯 SESSION ACCUMULATION: Double-press accumulated - Ctrl+Ctrl with 2 keys {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.478 +07:00 INF] 🎯 UI UPDATE: Translation shortcut updated to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:35.478 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.478 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.478 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Ctrl+Ctrl') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.479 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.479 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Ctrl+Shift+T' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.479 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.479 +07:00 INF] 🔍 PARSE: Successfully parsed 'Ctrl+Shift+T' → 3 key codes: [0xA2, 0xA0, 0x54] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.479 +07:00 INF] 🔍 REGISTER PARSE: Parsed 3 key codes for 'translation': [0xA2, 0xA0, 0x54] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.479 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.479 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Ctrl+Shift+T' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.479 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.479 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.479 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.4912ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.480 +07:00 INF] 🔄 IMMEDIATE RESTORE: Translation shortcut restored to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.480 +07:00 INF] 🔓 Resuming shortcut processing: Translation shortcut capture stopped {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.480 +07:00 INF] 🔄 SESSION CLEANUP: Capture session key counter cleared on resume {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:35.480 +07:00 INF] 🔓 Stopped translation shortcut capture - shortcuts enabled {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:35.480 +07:00 INF] 🔄 WINDOW DEACTIVATED: Translation shortcut capture stopped and restored {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:35.480 +07:00 INF] 🎯 APP DEACTIVATED: Applying comprehensive focus reset {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:35.481 +07:00 INF] 🔧 COMPREHENSIVE RESET: All focus clearing approaches applied {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:35.481 +07:00 INF] 📊 FOCUS STATE AFTER RESET: {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:35.481 +07:00 INF]    Translation IsFocused: false {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:35.481 +07:00 INF]    Replace IsFocused: false {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:35.481 +07:00 INF]    Keyboard Focus: null {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:35.481 +07:00 INF]    Logical Focus: null {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:35.481 +07:00 INF] ✅ FOCUS RESET: Successfully cleared all focus states {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:36.052 +07:00 INF] 🎯 TEXTBOX FOCUS: Translation shortcut textbox got focus - starting ViewModel capture {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:36.052 +07:00 INF] 🎯 CAPTURE START: Translation shortcut capture requested - Current state: IsCapturing=false, CurrentValue='Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.052 +07:00 INF] 🔧 CAPTURE: State reset completed - starting fresh capture {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.052 +07:00 INF] 🔄 CAPTURE: Stored original value: 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.052 +07:00 INF] 🔒 Pausing shortcut processing: Translation shortcut capture {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.052 +07:00 INF] 🔄 SESSION RESET: Capture session key counter cleared {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.052 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.052 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.052 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Ctrl+Shift+T') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.052 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.052 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Nhấn phím tắt...' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.052 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.052 +07:00 WRN] 🔍 PARSE: Unknown key part 'Nhấn phím tắt...' - skipping {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.052 +07:00 INF] 🔍 PARSE: Successfully parsed 'Nhấn phím tắt...' → 0 key codes: [] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.052 +07:00 INF] 🔍 REGISTER PARSE: Parsed 0 key codes for 'translation': [] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.052 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.052 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Nhấn phím tắt...' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.052 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.052 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.053 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.3812ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.053 +07:00 INF] 🎯 CAPTURE: Placeholder set - UI updated to capture mode (Master controls UI) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.053 +07:00 INF] 🔒 Started translation shortcut capture - blocking normal shortcuts {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.053 +07:00 INF] 🔄 VIEWMODEL START: Translation shortcut capture started via focus event {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:36.263 +07:00 INF] 🔄 SESSION COUNT: Ctrl pressed 1 times in current capture session {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.327 +07:00 INF] 🔄 SESSION COUNT: Ctrl pressed 2 times in current capture session {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.327 +07:00 INF] 🔄 SESSION DOUBLE-PRESS: Ctrl+Ctrl detected (session-based) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.327 +07:00 INF] 🔄 DISPLAY UPDATE: Received update with 2 accumulated keys {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.327 +07:00 INF] 🔄 CONVERT: Duplicate marker detected - Ctrl+Ctrl {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.327 +07:00 INF] 🔄 CONVERT VM: Delegated to ShortcutService - Result: 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.327 +07:00 INF] 🔄 DISPLAY: Updating translation shortcut display to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.327 +07:00 INF] 🎯 UI UPDATE: Translation shortcut updated to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:36.327 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.327 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.327 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Nhấn phím tắt...') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.327 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.327 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Ctrl+Ctrl' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.327 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.327 +07:00 INF] 🔄 PARSE DUPLICATE: Detected duplicate key 'Ctrl+Ctrl' → VK 162+162 {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.328 +07:00 INF] 🔍 REGISTER PARSE: Parsed 2 key codes for 'translation': [0xA2, 0xA2] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.328 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.328 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Ctrl+Ctrl' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.328 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.328 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.328 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.351ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.328 +07:00 INF] 🎯 SESSION ACCUMULATION: Double-press accumulated - Ctrl+Ctrl with 2 keys {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.416 +07:00 INF] 🎯 UI UPDATE: Translation shortcut updated to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:36.416 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.416 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.416 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Ctrl+Ctrl') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.416 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.416 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Ctrl+Shift+T' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.416 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.416 +07:00 INF] 🔍 PARSE: Successfully parsed 'Ctrl+Shift+T' → 3 key codes: [0xA2, 0xA0, 0x54] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.416 +07:00 INF] 🔍 REGISTER PARSE: Parsed 3 key codes for 'translation': [0xA2, 0xA0, 0x54] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.416 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.416 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Ctrl+Shift+T' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.416 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.416 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.417 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.4283ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.417 +07:00 INF] 🔄 IMMEDIATE RESTORE: Translation shortcut restored to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.417 +07:00 INF] 🔓 Resuming shortcut processing: Translation shortcut capture stopped {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.417 +07:00 INF] 🔄 SESSION CLEANUP: Capture session key counter cleared on resume {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.417 +07:00 INF] 🔓 Stopped translation shortcut capture - shortcuts enabled {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.417 +07:00 INF] 🔄 WINDOW DEACTIVATED: Translation shortcut capture stopped and restored {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:36.417 +07:00 INF] 🎯 APP DEACTIVATED: Applying comprehensive focus reset {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:36.419 +07:00 INF] 🔧 COMPREHENSIVE RESET: All focus clearing approaches applied {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:36.419 +07:00 INF] 📊 FOCUS STATE AFTER RESET: {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:36.419 +07:00 INF]    Translation IsFocused: false {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:36.419 +07:00 INF]    Replace IsFocused: false {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:36.419 +07:00 INF]    Keyboard Focus: null {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:36.419 +07:00 INF]    Logical Focus: null {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:36.419 +07:00 INF] ✅ FOCUS RESET: Successfully cleared all focus states {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:36.958 +07:00 INF] 🎯 TEXTBOX FOCUS: Translation shortcut textbox got focus - starting ViewModel capture {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:36.959 +07:00 INF] 🎯 CAPTURE START: Translation shortcut capture requested - Current state: IsCapturing=false, CurrentValue='Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.959 +07:00 INF] 🔧 CAPTURE: State reset completed - starting fresh capture {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.959 +07:00 INF] 🔄 CAPTURE: Stored original value: 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.959 +07:00 INF] 🔒 Pausing shortcut processing: Translation shortcut capture {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.959 +07:00 INF] 🔄 SESSION RESET: Capture session key counter cleared {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.959 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.959 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.959 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Ctrl+Shift+T') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.959 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.959 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Nhấn phím tắt...' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.959 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.959 +07:00 WRN] 🔍 PARSE: Unknown key part 'Nhấn phím tắt...' - skipping {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.959 +07:00 INF] 🔍 PARSE: Successfully parsed 'Nhấn phím tắt...' → 0 key codes: [] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.959 +07:00 INF] 🔍 REGISTER PARSE: Parsed 0 key codes for 'translation': [] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.959 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:36.959 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Nhấn phím tắt...' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.959 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.959 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.960 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.4981ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.960 +07:00 INF] 🎯 CAPTURE: Placeholder set - UI updated to capture mode (Master controls UI) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.960 +07:00 INF] 🔒 Started translation shortcut capture - blocking normal shortcuts {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:36.960 +07:00 INF] 🔄 VIEWMODEL START: Translation shortcut capture started via focus event {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:37.168 +07:00 INF] 🔄 SESSION COUNT: Ctrl pressed 1 times in current capture session {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:37.232 +07:00 INF] 🔄 SESSION COUNT: Ctrl pressed 2 times in current capture session {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:37.233 +07:00 INF] 🔄 SESSION DOUBLE-PRESS: Ctrl+Ctrl detected (session-based) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:37.233 +07:00 INF] 🔄 DISPLAY UPDATE: Received update with 2 accumulated keys {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:37.233 +07:00 INF] 🔄 CONVERT: Duplicate marker detected - Ctrl+Ctrl {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:37.233 +07:00 INF] 🔄 CONVERT VM: Delegated to ShortcutService - Result: 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:37.233 +07:00 INF] 🔄 DISPLAY: Updating translation shortcut display to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:37.233 +07:00 INF] 🎯 UI UPDATE: Translation shortcut updated to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:37.233 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:37.233 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:37.233 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Nhấn phím tắt...') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:37.233 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:37.233 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Ctrl+Ctrl' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:37.233 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:37.233 +07:00 INF] 🔄 PARSE DUPLICATE: Detected duplicate key 'Ctrl+Ctrl' → VK 162+162 {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:37.234 +07:00 INF] 🔍 REGISTER PARSE: Parsed 2 key codes for 'translation': [0xA2, 0xA2] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:37.234 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:37.234 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Ctrl+Ctrl' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:37.234 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:37.234 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:37.234 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.3681ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:37.234 +07:00 INF] 🎯 SESSION ACCUMULATION: Double-press accumulated - Ctrl+Ctrl with 2 keys {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:37.326 +07:00 INF] 🎯 UI UPDATE: Translation shortcut updated to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:37.327 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:37.327 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:37.327 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Ctrl+Ctrl') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:37.327 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:37.327 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Ctrl+Shift+T' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:37.327 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:37.327 +07:00 INF] 🔍 PARSE: Successfully parsed 'Ctrl+Shift+T' → 3 key codes: [0xA2, 0xA0, 0x54] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:37.327 +07:00 INF] 🔍 REGISTER PARSE: Parsed 3 key codes for 'translation': [0xA2, 0xA0, 0x54] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:37.327 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:37.327 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Ctrl+Shift+T' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:37.327 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:37.327 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:37.327 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.3582ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:37.327 +07:00 INF] 🔄 IMMEDIATE RESTORE: Translation shortcut restored to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:37.327 +07:00 INF] 🔓 Resuming shortcut processing: Translation shortcut capture stopped {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:37.327 +07:00 INF] 🔄 SESSION CLEANUP: Capture session key counter cleared on resume {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:37.328 +07:00 INF] 🔓 Stopped translation shortcut capture - shortcuts enabled {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:37.328 +07:00 INF] 🔄 WINDOW DEACTIVATED: Translation shortcut capture stopped and restored {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:37.328 +07:00 INF] 🎯 APP DEACTIVATED: Applying comprehensive focus reset {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:37.328 +07:00 INF] 🔧 COMPREHENSIVE RESET: All focus clearing approaches applied {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:37.329 +07:00 INF] 📊 FOCUS STATE AFTER RESET: {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:37.329 +07:00 INF]    Translation IsFocused: false {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:37.329 +07:00 INF]    Replace IsFocused: false {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:37.329 +07:00 INF]    Keyboard Focus: null {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:37.329 +07:00 INF]    Logical Focus: null {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:37.329 +07:00 INF] ✅ FOCUS RESET: Successfully cleared all focus states {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:38.055 +07:00 INF] 🎯 TEXTBOX FOCUS: Translation shortcut textbox got focus - starting ViewModel capture {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:38.056 +07:00 INF] 🎯 CAPTURE START: Translation shortcut capture requested - Current state: IsCapturing=false, CurrentValue='Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.056 +07:00 INF] 🔧 CAPTURE: State reset completed - starting fresh capture {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.056 +07:00 INF] 🔄 CAPTURE: Stored original value: 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.056 +07:00 INF] 🔒 Pausing shortcut processing: Translation shortcut capture {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.056 +07:00 INF] 🔄 SESSION RESET: Capture session key counter cleared {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.056 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.056 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.056 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Ctrl+Shift+T') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.056 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.056 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Nhấn phím tắt...' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.056 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.056 +07:00 WRN] 🔍 PARSE: Unknown key part 'Nhấn phím tắt...' - skipping {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.056 +07:00 INF] 🔍 PARSE: Successfully parsed 'Nhấn phím tắt...' → 0 key codes: [] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.056 +07:00 INF] 🔍 REGISTER PARSE: Parsed 0 key codes for 'translation': [] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.056 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.056 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Nhấn phím tắt...' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.056 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.056 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.057 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.5448ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.057 +07:00 INF] 🎯 CAPTURE: Placeholder set - UI updated to capture mode (Master controls UI) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.057 +07:00 INF] 🔒 Started translation shortcut capture - blocking normal shortcuts {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.057 +07:00 INF] 🔄 VIEWMODEL START: Translation shortcut capture started via focus event {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:38.250 +07:00 INF] 🔄 SESSION COUNT: Ctrl pressed 1 times in current capture session {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.312 +07:00 INF] 🔄 SESSION COUNT: Ctrl pressed 2 times in current capture session {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.312 +07:00 INF] 🔄 SESSION DOUBLE-PRESS: Ctrl+Ctrl detected (session-based) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.312 +07:00 INF] 🔄 DISPLAY UPDATE: Received update with 2 accumulated keys {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.312 +07:00 INF] 🔄 CONVERT: Duplicate marker detected - Ctrl+Ctrl {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.313 +07:00 INF] 🔄 CONVERT VM: Delegated to ShortcutService - Result: 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.313 +07:00 INF] 🔄 DISPLAY: Updating translation shortcut display to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.313 +07:00 INF] 🎯 UI UPDATE: Translation shortcut updated to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:38.313 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.313 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.313 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Nhấn phím tắt...') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.313 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.313 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Ctrl+Ctrl' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.313 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.313 +07:00 INF] 🔄 PARSE DUPLICATE: Detected duplicate key 'Ctrl+Ctrl' → VK 162+162 {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.313 +07:00 INF] 🔍 REGISTER PARSE: Parsed 2 key codes for 'translation': [0xA2, 0xA2] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.313 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.313 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Ctrl+Ctrl' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.313 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.313 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.314 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.5965ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.314 +07:00 INF] 🎯 SESSION ACCUMULATION: Double-press accumulated - Ctrl+Ctrl with 2 keys {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.417 +07:00 INF] 🎯 UI UPDATE: Translation shortcut updated to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:38.417 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.417 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.417 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Ctrl+Ctrl') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.417 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.417 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Ctrl+Shift+T' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.417 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.418 +07:00 INF] 🔍 PARSE: Successfully parsed 'Ctrl+Shift+T' → 3 key codes: [0xA2, 0xA0, 0x54] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.418 +07:00 INF] 🔍 REGISTER PARSE: Parsed 3 key codes for 'translation': [0xA2, 0xA0, 0x54] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.418 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.418 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Ctrl+Shift+T' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.418 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.418 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.418 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.3921ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.418 +07:00 INF] 🔄 IMMEDIATE RESTORE: Translation shortcut restored to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.418 +07:00 INF] 🔓 Resuming shortcut processing: Translation shortcut capture stopped {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.418 +07:00 INF] 🔄 SESSION CLEANUP: Capture session key counter cleared on resume {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:38.418 +07:00 INF] 🔓 Stopped translation shortcut capture - shortcuts enabled {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:38.418 +07:00 INF] 🔄 WINDOW DEACTIVATED: Translation shortcut capture stopped and restored {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:38.418 +07:00 INF] 🎯 APP DEACTIVATED: Applying comprehensive focus reset {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:38.419 +07:00 INF] 🔧 COMPREHENSIVE RESET: All focus clearing approaches applied {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:38.419 +07:00 INF] 📊 FOCUS STATE AFTER RESET: {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:38.419 +07:00 INF]    Translation IsFocused: false {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:38.419 +07:00 INF]    Replace IsFocused: false {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:38.419 +07:00 INF]    Keyboard Focus: null {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:38.419 +07:00 INF]    Logical Focus: null {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:38.419 +07:00 INF] ✅ FOCUS RESET: Successfully cleared all focus states {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:39.081 +07:00 INF] 🎯 TEXTBOX FOCUS: Translation shortcut textbox got focus - starting ViewModel capture {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:39.081 +07:00 INF] 🎯 CAPTURE START: Translation shortcut capture requested - Current state: IsCapturing=false, CurrentValue='Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.081 +07:00 INF] 🔧 CAPTURE: State reset completed - starting fresh capture {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.081 +07:00 INF] 🔄 CAPTURE: Stored original value: 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.081 +07:00 INF] 🔒 Pausing shortcut processing: Translation shortcut capture {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.081 +07:00 INF] 🔄 SESSION RESET: Capture session key counter cleared {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.081 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.081 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.081 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Ctrl+Shift+T') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.081 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.081 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Nhấn phím tắt...' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.081 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.081 +07:00 WRN] 🔍 PARSE: Unknown key part 'Nhấn phím tắt...' - skipping {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.082 +07:00 INF] 🔍 PARSE: Successfully parsed 'Nhấn phím tắt...' → 0 key codes: [] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.082 +07:00 INF] 🔍 REGISTER PARSE: Parsed 0 key codes for 'translation': [] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.082 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.082 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Nhấn phím tắt...' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.082 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.082 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.082 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.3929ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.082 +07:00 INF] 🎯 CAPTURE: Placeholder set - UI updated to capture mode (Master controls UI) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.082 +07:00 INF] 🔒 Started translation shortcut capture - blocking normal shortcuts {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.082 +07:00 INF] 🔄 VIEWMODEL START: Translation shortcut capture started via focus event {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:39.303 +07:00 INF] 🔄 SESSION COUNT: Ctrl pressed 1 times in current capture session {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.363 +07:00 INF] 🔄 SESSION COUNT: Ctrl pressed 2 times in current capture session {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.363 +07:00 INF] 🔄 SESSION DOUBLE-PRESS: Ctrl+Ctrl detected (session-based) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.363 +07:00 INF] 🔄 DISPLAY UPDATE: Received update with 2 accumulated keys {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.363 +07:00 INF] 🔄 CONVERT: Duplicate marker detected - Ctrl+Ctrl {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.363 +07:00 INF] 🔄 CONVERT VM: Delegated to ShortcutService - Result: 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.363 +07:00 INF] 🔄 DISPLAY: Updating translation shortcut display to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.363 +07:00 INF] 🎯 UI UPDATE: Translation shortcut updated to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:39.363 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.363 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.364 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Nhấn phím tắt...') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.364 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.364 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Ctrl+Ctrl' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.364 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.364 +07:00 INF] 🔄 PARSE DUPLICATE: Detected duplicate key 'Ctrl+Ctrl' → VK 162+162 {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.364 +07:00 INF] 🔍 REGISTER PARSE: Parsed 2 key codes for 'translation': [0xA2, 0xA2] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.364 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Ctrl+Ctrl' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.364 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Ctrl+Ctrl' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.364 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.364 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.365 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.6892ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.365 +07:00 INF] 🎯 SESSION ACCUMULATION: Double-press accumulated - Ctrl+Ctrl with 2 keys {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.451 +07:00 INF] 🎯 UI UPDATE: Translation shortcut updated to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:39.451 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.451 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.451 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Ctrl+Ctrl') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.451 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.451 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Ctrl+Shift+T' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.451 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.451 +07:00 INF] 🔍 PARSE: Successfully parsed 'Ctrl+Shift+T' → 3 key codes: [0xA2, 0xA0, 0x54] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.451 +07:00 INF] 🔍 REGISTER PARSE: Parsed 3 key codes for 'translation': [0xA2, 0xA0, 0x54] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.451 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.451 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Ctrl+Shift+T' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.451 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.451 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.452 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.5075ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.452 +07:00 INF] 🔄 IMMEDIATE RESTORE: Translation shortcut restored to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.452 +07:00 INF] 🔓 Resuming shortcut processing: Translation shortcut capture stopped {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.452 +07:00 INF] 🔄 SESSION CLEANUP: Capture session key counter cleared on resume {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:39.452 +07:00 INF] 🔓 Stopped translation shortcut capture - shortcuts enabled {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:39.452 +07:00 INF] 🔄 WINDOW DEACTIVATED: Translation shortcut capture stopped and restored {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:39.452 +07:00 INF] 🎯 APP DEACTIVATED: Applying comprehensive focus reset {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:39.453 +07:00 INF] 🔧 COMPREHENSIVE RESET: All focus clearing approaches applied {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:39.453 +07:00 INF] 📊 FOCUS STATE AFTER RESET: {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:39.453 +07:00 INF]    Translation IsFocused: false {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:39.454 +07:00 INF]    Replace IsFocused: false {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:39.454 +07:00 INF]    Keyboard Focus: null {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:39.454 +07:00 INF]    Logical Focus: null {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:39.454 +07:00 INF] ✅ FOCUS RESET: Successfully cleared all focus states {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:40.645 +07:00 INF] 🎯 TEXTBOX FOCUS: Translation shortcut textbox got focus - starting ViewModel capture {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:40.645 +07:00 INF] 🎯 CAPTURE START: Translation shortcut capture requested - Current state: IsCapturing=false, CurrentValue='Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:40.645 +07:00 INF] 🔧 CAPTURE: State reset completed - starting fresh capture {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:40.645 +07:00 INF] 🔄 CAPTURE: Stored original value: 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:40.645 +07:00 INF] 🔒 Pausing shortcut processing: Translation shortcut capture {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:40.645 +07:00 INF] 🔄 SESSION RESET: Capture session key counter cleared {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:40.645 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:40.645 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:40.646 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Ctrl+Shift+T') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:40.646 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:40.646 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Nhấn phím tắt...' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:40.646 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:40.646 +07:00 WRN] 🔍 PARSE: Unknown key part 'Nhấn phím tắt...' - skipping {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:40.646 +07:00 INF] 🔍 PARSE: Successfully parsed 'Nhấn phím tắt...' → 0 key codes: [] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:40.646 +07:00 INF] 🔍 REGISTER PARSE: Parsed 0 key codes for 'translation': [] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:40.646 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Nhấn phím tắt...' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:40.646 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Nhấn phím tắt...' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:40.646 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:40.646 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:40.646 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.3554ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:40.646 +07:00 INF] 🎯 CAPTURE: Placeholder set - UI updated to capture mode (Master controls UI) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:40.646 +07:00 INF] 🔒 Started translation shortcut capture - blocking normal shortcuts {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:40.646 +07:00 INF] 🔄 VIEWMODEL START: Translation shortcut capture started via focus event {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:40.844 +07:00 INF] 🔄 SESSION COUNT: Ctrl pressed 1 times in current capture session {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:40.888 +07:00 INF] 🎯 UI UPDATE: Translation shortcut updated to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:40.888 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:40.888 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:40.888 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Nhấn phím tắt...') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:40.888 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:40.888 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Ctrl+Shift+T' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:40.888 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:40.888 +07:00 INF] 🔍 PARSE: Successfully parsed 'Ctrl+Shift+T' → 3 key codes: [0xA2, 0xA0, 0x54] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:40.888 +07:00 INF] 🔍 REGISTER PARSE: Parsed 3 key codes for 'translation': [0xA2, 0xA0, 0x54] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:40.888 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:40.888 +07:00 INF] ✅ RE-REGISTER: Translation shortcut 'Ctrl+Shift+T' registered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:40.888 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:40.888 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:40.889 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.4245ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:40.889 +07:00 INF] 🔄 IMMEDIATE RESTORE: Translation shortcut restored to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:40.889 +07:00 INF] 🔓 Resuming shortcut processing: Translation shortcut capture stopped {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:40.889 +07:00 INF] 🔄 SESSION CLEANUP: Capture session key counter cleared on resume {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:40.889 +07:00 INF] 🔓 Stopped translation shortcut capture - shortcuts enabled {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:40.889 +07:00 INF] 🔄 WINDOW DEACTIVATED: Translation shortcut capture stopped and restored {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:40.889 +07:00 INF] 🎯 APP DEACTIVATED: Applying comprehensive focus reset {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:40.891 +07:00 INF] 🔧 COMPREHENSIVE RESET: All focus clearing approaches applied {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:40.891 +07:00 INF] 📊 FOCUS STATE AFTER RESET: {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:40.891 +07:00 INF]    Translation IsFocused: false {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:40.891 +07:00 INF]    Replace IsFocused: false {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:40.891 +07:00 INF]    Keyboard Focus: null {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:40.891 +07:00 INF]    Logical Focus: null {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:40.891 +07:00 INF] ✅ FOCUS RESET: Successfully cleared all focus states {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:41.098 +07:00 INF] 🔄 DOUBLE-PRESS: Ctrl double-press detected in normal mode (time: 188.8751ms) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:41.098 +07:00 INF] 🔄 DOUBLE-PRESS NORMAL: Ctrl+Ctrl detected {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:41.098 +07:00 INF] 🔍 DOUBLE-PRESS MATCH: Checking 'Ctrl+Ctrl' against registered shortcuts {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:41.098 +07:00 INF] 🔍 DOUBLE-PRESS CHECK: Comparing 'Ctrl+Ctrl' vs 'Ctrl+Shift+T' (translation) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:41.098 +07:00 INF] 🔍 DOUBLE-PRESS CHECK: Comparing 'Ctrl+Ctrl' vs 'Ctrl+Shift+R' (replace) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:41.130 +07:00 INF] 🔄 DOUBLE-PRESS: Ctrl double-press detected in normal mode (time: 15.7137ms) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:41.130 +07:00 INF] 🔄 DOUBLE-PRESS NORMAL: Ctrl+Ctrl detected {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:41.130 +07:00 INF] 🔍 DOUBLE-PRESS MATCH: Checking 'Ctrl+Ctrl' against registered shortcuts {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:41.130 +07:00 INF] 🔍 DOUBLE-PRESS CHECK: Comparing 'Ctrl+Ctrl' vs 'Ctrl+Shift+T' (translation) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:41.130 +07:00 INF] 🔍 DOUBLE-PRESS CHECK: Comparing 'Ctrl+Ctrl' vs 'Ctrl+Shift+R' (replace) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:41.161 +07:00 INF] 🔄 DOUBLE-PRESS: Ctrl double-press detected in normal mode (time: 15.3381ms) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:41.161 +07:00 INF] 🔄 DOUBLE-PRESS NORMAL: Ctrl+Ctrl detected {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:41.161 +07:00 INF] 🔍 DOUBLE-PRESS MATCH: Checking 'Ctrl+Ctrl' against registered shortcuts {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:41.161 +07:00 INF] 🔍 DOUBLE-PRESS CHECK: Comparing 'Ctrl+Ctrl' vs 'Ctrl+Shift+T' (translation) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:41.161 +07:00 INF] 🔍 DOUBLE-PRESS CHECK: Comparing 'Ctrl+Ctrl' vs 'Ctrl+Shift+R' (replace) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:41.212 +07:00 INF] MainWindow closing {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:41.212 +07:00 INF] ✅ Shortcut capture system disposed successfully {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:41.213 +07:00 INF] Clipboard monitoring stopped successfully {"SourceContext":"AutoTrans.Infrastructure.Services.ClipboardService"}
+[2025-08-21 07:35:41.213 +07:00 INF] UIServiceIntegrator disposed successfully {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-21 07:35:41.213 +07:00 INF] ✅ UI service integrator disposed successfully {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}

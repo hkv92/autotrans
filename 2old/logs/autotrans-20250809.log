@@ -1,0 +1,74 @@
+[2025-08-09 04:25:39.390 +07:00 INF] ✅ ShortcutService initialized with GlobalKeyboardHook {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-09 04:25:39.510 +07:00 INF] TranslationPopupViewModel initialized with settings loaded {"SourceContext":"AutoTrans.Presentation.ViewModels.TranslationPopupViewModel"}
+[2025-08-09 04:25:40.105 +07:00 INF] TranslationPopup initialized with focus tracking {"SourceContext":"AutoTrans.Presentation.Views.TranslationPopup"}
+[2025-08-09 04:25:40.112 +07:00 INF] Initializing MainWindowViewModel... {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-09 04:25:40.156 +07:00 INF] MainWindow initialized successfully {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-09 04:25:40.342 +07:00 INF] Initializing UI service integration... {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-09 04:25:40.348 +07:00 INF] Service events wired up successfully {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-09 04:25:40.354 +07:00 INF] 🔧 Starting enterprise services... {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-09 04:25:40.359 +07:00 INF] ⏳ Waiting for window to be fully loaded... {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-09 04:25:40.379 +07:00 INF] 💾 UNIFIED SAVE START: PopupAutoCloseSeconds=10, FnKeyLearned=false {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-09 04:25:40.390 +07:00 INF] 💾 UNIFIED SAVE CALL: All settings including PopupAutoCloseSeconds=10 {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-09 04:25:40.395 +07:00 INF] 💾 SERVICE SAVE: PopupAutoCloseSeconds=10 {"SourceContext":"AutoTrans.Infrastructure.Services.UserSettingsService"}
+[2025-08-09 04:25:40.401 +07:00 INF] 💾 VALIDATION COMPLETE: PopupAutoCloseSeconds=10 after validation {"SourceContext":"AutoTrans.Infrastructure.Services.UserSettingsService"}
+[2025-08-09 04:25:40.432 +07:00 INF] 💾 FILE WRITTEN: PopupAutoCloseSeconds=10 saved to C:\Users\Administrator\AppData\Roaming\AutoTrans\user_settings.json {"SourceContext":"AutoTrans.Infrastructure.Services.UserSettingsService"}
+[2025-08-09 04:25:40.442 +07:00 INF] 💾 UNIFIED SAVE SUCCESS: All settings saved with immediate strategy {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-09 04:25:40.454 +07:00 INF] 💾 UNIFIED SAVE START: PopupAutoCloseSeconds=10, FnKeyLearned=false {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-09 04:25:40.466 +07:00 INF] 💾 UNIFIED SAVE CALL: All settings including PopupAutoCloseSeconds=10 {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-09 04:25:40.474 +07:00 INF] 💾 SERVICE SAVE: PopupAutoCloseSeconds=10 {"SourceContext":"AutoTrans.Infrastructure.Services.UserSettingsService"}
+[2025-08-09 04:25:40.487 +07:00 INF] 💾 VALIDATION COMPLETE: PopupAutoCloseSeconds=10 after validation {"SourceContext":"AutoTrans.Infrastructure.Services.UserSettingsService"}
+[2025-08-09 04:25:40.500 +07:00 INF] 💾 FILE WRITTEN: PopupAutoCloseSeconds=10 saved to C:\Users\Administrator\AppData\Roaming\AutoTrans\user_settings.json {"SourceContext":"AutoTrans.Infrastructure.Services.UserSettingsService"}
+[2025-08-09 04:25:40.508 +07:00 INF] 💾 UNIFIED SAVE SUCCESS: All settings saved with immediate strategy {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-09 04:25:40.525 +07:00 INF] Starting ShortcutService... {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-09 04:25:40.533 +07:00 INF] Starting global keyboard hook... {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-09 04:25:40.543 +07:00 INF] ✅ Global keyboard hook started successfully {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-09 04:25:40.556 +07:00 INF] ✅ ShortcutService started successfully {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-09 04:25:40.563 +07:00 INF] MainWindowViewModel initialized successfully {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-09 04:25:40.571 +07:00 INF] Clipboard monitoring started successfully {"SourceContext":"AutoTrans.Infrastructure.Services.ClipboardService"}
+[2025-08-09 04:25:40.577 +07:00 INF] ✅ Auto-translation setting loaded from ViewModel: false {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-09 04:25:40.583 +07:00 INF] ✅ Auto-translation setting loaded: DISABLED {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-09 04:25:45.900 +07:00 INF] 💾 UNIFIED SAVE START: PopupAutoCloseSeconds=10, FnKeyLearned=false {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-09 04:25:45.921 +07:00 INF] 💾 UNIFIED SAVE CALL: All settings including PopupAutoCloseSeconds=10 {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-09 04:25:45.943 +07:00 INF] 💾 SERVICE SAVE: PopupAutoCloseSeconds=10 {"SourceContext":"AutoTrans.Infrastructure.Services.UserSettingsService"}
+[2025-08-09 04:25:45.962 +07:00 INF] 💾 VALIDATION COMPLETE: PopupAutoCloseSeconds=10 after validation {"SourceContext":"AutoTrans.Infrastructure.Services.UserSettingsService"}
+[2025-08-09 04:25:45.971 +07:00 INF] 💾 FILE WRITTEN: PopupAutoCloseSeconds=10 saved to C:\Users\Administrator\AppData\Roaming\AutoTrans\user_settings.json {"SourceContext":"AutoTrans.Infrastructure.Services.UserSettingsService"}
+[2025-08-09 04:25:45.977 +07:00 INF] 💾 UNIFIED SAVE SUCCESS: All settings saved with immediate strategy {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-09 04:25:45.983 +07:00 INF] 🔄 AUTO TRANSLATION CHECKBOX: ENABLED {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-09 04:25:45.992 +07:00 INF] 🔧 Auto-translation setting updated: true {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-09 04:25:45.996 +07:00 INF] ✅ Auto translation service updated successfully {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-09 04:25:48.204 +07:00 INF] 🚨 CLIPBOARD UPDATE MESSAGE RECEIVED! 🚨 {"SourceContext":"AutoTrans.Infrastructure.Services.ClipboardService"}
+[2025-08-09 04:25:48.247 +07:00 INF] 📋 Message: WM_CLIPBOARDUPDATE (0x31D) {"SourceContext":"AutoTrans.Infrastructure.Services.ClipboardService"}
+[2025-08-09 04:25:48.263 +07:00 INF] 🏠 Window Handle: "5702680" {"SourceContext":"AutoTrans.Infrastructure.Services.ClipboardService"}
+[2025-08-09 04:25:48.270 +07:00 INF] 🔄 Starting HandleClipboardUpdateAsync... {"SourceContext":"AutoTrans.Infrastructure.Services.ClipboardService"}
+[2025-08-09 04:25:48.284 +07:00 INF] 🔥 FIRING TextCopied EVENT! Text: 'I've been alone with you
+Inside my mind
+And in m...' (Length: 149) [Duplicates Allowed] {"SourceContext":"AutoTrans.Infrastructure.Services.ClipboardService"}
+[2025-08-09 04:25:48.293 +07:00 INF] 👥 TextCopied event subscribers: 1 {"SourceContext":"AutoTrans.Infrastructure.Services.ClipboardService"}
+[2025-08-09 04:25:48.303 +07:00 INF] 📋 Auto-translation triggered: I've been alone with you
+Inside my mind
+And in m... (Length: 149) {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-09 04:25:48.310 +07:00 INF] ✅ AUTO TRANSLATION ENABLED - Starting translation process {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-09 04:25:48.317 +07:00 INF] 📍 Calculating center screen position for popup placement... {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-09 04:25:48.321 +07:00 INF] 📍 Center Position: Screen(1536x864) → Popup(568, 332) {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-09 04:25:48.331 +07:00 INF] 🔄 Calling ShowTranslationAsync with text: 'I've been alone with you
+Inside my mind
+And in m...' {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-09 04:25:48.339 +07:00 INF] 📝 Starting translation: 'I've been alone with you
+Inside my mind
+And in m...' (Length: 149) at (568, 332) {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-09 04:25:48.353 +07:00 INF] 🏠 Got languages from UserSettingsService: vi ↔ en {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-09 04:25:48.360 +07:00 INF] 🌐 LANGUAGE SELECTION: Language1=vi, Language2=en {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-09 04:25:48.366 +07:00 INF] 🔄 Calling TranslationService.TranslateSmartAsync... {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-09 04:25:48.374 +07:00 INF] Starting smart translation for text: I've been alone with you
+Inside my mind
+And in m (Length: 149) {"SourceContext":"AutoTrans.Infrastructure.Services.TranslationService"}
+[2025-08-09 04:25:48.382 +07:00 INF] 🔍 Language detection starting via Google Translate API for text: I've been alone with you
+Insi {"SourceContext":"AutoTrans.Infrastructure.Services.TranslationService"}
+[2025-08-09 04:25:48.432 +07:00 INF] ✅ TextCopied event fired successfully {"SourceContext":"AutoTrans.Infrastructure.Services.ClipboardService"}
+[2025-08-09 04:25:53.733 +07:00 INF] 🧠 Using Google Translate API detection:  (confidence: 0.00) {"SourceContext":"AutoTrans.Infrastructure.Services.TranslationService"}
+[2025-08-09 04:25:53.767 +07:00 INF] 📊 Translation result: Success=false, Error=Language detection failed: Response status code does not indicate success: 429 (Too Many Requests). {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-09 04:25:53.796 +07:00 WRN] ❌ Translation failed: Language detection failed: Response status code does not indicate success: 429 (Too Many Requests). {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-09 04:25:53.816 +07:00 INF] 🔄 Showing error popup... {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-09 04:25:53.822 +07:00 ERR] Error popup: Translation failed: Language detection failed: Response status code does not indicate success: 429 (Too Many Requests). {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-09 04:25:53.829 +07:00 INF] ✅ ShowErrorPopup completed {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-09 04:25:53.835 +07:00 INF] ✅ ShowTranslationAsync completed successfully {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}

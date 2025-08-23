@@ -1,0 +1,189 @@
+<Window x:Class="AutoTrans.POC.Views.TranslationPopup"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:emoji="clr-namespace:Emoji.Wpf;assembly=Emoji.Wpf"
+        Title="Kết quả dịch"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ResizeMode="CanResize"
+        SizeToContent="Height"
+        MinWidth="100" MaxWidth="1200"
+        MinHeight="20" MaxHeight="600">
+
+    <!-- Main container with rounded corners and theme colors -->
+    <Border x:Name="MainBorder"
+            Background="#e8e8e8"
+            BorderBrush="#d0d0d0"
+            BorderThickness="1"
+            CornerRadius="8"
+            Margin="0">
+
+        <DockPanel Margin="0">
+            <!-- Custom Title Bar at Bottom (like 1old) -->
+            <Border x:Name="CustomTitleBar"
+                    DockPanel.Dock="Bottom"
+                    Background="#d8d8d8"
+                    BorderBrush="#d0d0d0"
+                    BorderThickness="0,1,0,0"
+                    Height="22"
+                    CornerRadius="0,0,8,8">
+
+                <StackPanel Orientation="Horizontal"
+                           HorizontalAlignment="Right"
+                           VerticalAlignment="Center"
+                           Margin="2,1,2,1">
+
+                    <!-- Copy Button (📋) -->
+                    <Button x:Name="CopyButton"
+                            Width="18" Height="18"
+                            Margin="2,0,2,1"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            ToolTip="Copy toàn bộ văn bản"
+                            Click="CopyButton_Click"
+                            Style="{x:Null}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}"
+                                        CornerRadius="4"
+                                        Padding="0,1,0,0">
+                                    <emoji:TextBlock Text="📋"
+                                                     FontSize="12"
+                                                     HorizontalAlignment="Center"
+                                                     VerticalAlignment="Top"
+                                                     Margin="0,-1,0,0">
+                                        <emoji:TextBlock.Effect>
+                                            <DropShadowEffect Color="Black"
+                                                              Direction="315"
+                                                              ShadowDepth="1"
+                                                              Opacity="0.3"
+                                                              BlurRadius="1"/>
+                                        </emoji:TextBlock.Effect>
+                                    </emoji:TextBlock>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <!-- Lock Button (🔓/🔒) -->
+                    <Button x:Name="LockButton"
+                            Width="18" Height="18"
+                            Margin="2,0,2,1"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            ToolTip="Khóa để tránh chọn nhầm text"
+                            Click="LockButton_Click"
+                            Style="{x:Null}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}"
+                                        CornerRadius="4"
+                                        Padding="0,1,0,0">
+                                    <emoji:TextBlock x:Name="LockIcon"
+                                                     Text="🔒"
+                                                     FontSize="12"
+                                                     HorizontalAlignment="Center"
+                                                     VerticalAlignment="Top"
+                                                     Margin="0,-1,0,0">
+                                        <emoji:TextBlock.Effect>
+                                            <DropShadowEffect Color="Black"
+                                                              Direction="315"
+                                                              ShadowDepth="1"
+                                                              Opacity="0.3"
+                                                              BlurRadius="1"/>
+                                        </emoji:TextBlock.Effect>
+                                    </emoji:TextBlock>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <!-- Pin Button (📌) -->
+                    <Button x:Name="PinButton"
+                            Width="18" Height="18"
+                            Margin="2,2,2,1"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            ToolTip="Ghim popup luôn hiển thị trên cùng"
+                            Click="PinButton_Click"
+                            Style="{x:Null}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}"
+                                        CornerRadius="4"
+                                        Padding="0,1,0,0">
+                                    <emoji:TextBlock x:Name="PinIcon"
+                                                     Text="📌"
+                                                     FontSize="12"
+                                                     HorizontalAlignment="Center"
+                                                     VerticalAlignment="Top"
+                                                     Margin="0,-1,0,0">
+                                        <emoji:TextBlock.Effect>
+                                            <DropShadowEffect Color="Black"
+                                                              Direction="315"
+                                                              ShadowDepth="1"
+                                                              Opacity="0.3"
+                                                              BlurRadius="1"/>
+                                        </emoji:TextBlock.Effect>
+                                    </emoji:TextBlock>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <!-- Close Button (✕) -->
+                    <Button x:Name="CloseButton"
+                            Width="18" Height="18"
+                            Margin="2,0,2,1"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            ToolTip="Đóng popup"
+                            Click="CloseButton_Click"
+                            Style="{x:Null}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}"
+                                        CornerRadius="4"
+                                        Padding="0,1,0,0">
+                                    <TextBlock Text="✕"
+                                               FontSize="14"
+                                               FontWeight="Bold"
+                                               FontFamily="Segoe UI"
+                                               Foreground="#333333"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Top"
+                                               Margin="0,-1,0,0"/>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                </StackPanel>
+            </Border>
+
+            <!-- Content Widget (fills remaining space) -->
+            <Border x:Name="ContentWidget"
+                    Background="#e8e8e8"
+                    Margin="5,5,5,0"
+                    CornerRadius="8,8,0,0">
+
+                <TextBox x:Name="TranslationText"
+                         Text="Translation will appear here..."
+                         TextWrapping="Wrap"
+                         FontSize="14"
+                         Foreground="#333333"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         IsReadOnly="True"
+                         VerticalScrollBarVisibility="Auto"
+                         HorizontalScrollBarVisibility="Disabled"
+                         Padding="10"
+                         AcceptsReturn="True"
+                         IsTabStop="False"/>
+            </Border>
+        </DockPanel>
+    </Border>
+</Window>

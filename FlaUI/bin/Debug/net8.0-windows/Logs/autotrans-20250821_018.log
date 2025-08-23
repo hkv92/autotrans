@@ -1,0 +1,71 @@
+[2025-08-21 07:35:17.732 +07:00 INF] ✅ ShortcutService initialized with GlobalKeyboardHook {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:17.778 +07:00 INF] 🔍 POPUP LOAD: Starting LoadSavedStatesAsync - Current AutoCloseSeconds=10 {"SourceContext":"AutoTrans.Presentation.ViewModels.TranslationPopupViewModel"}
+[2025-08-21 07:35:17.861 +07:00 INF] 🔍 POPUP LOAD: Settings loaded via SettingsManager - PopupAutoCloseSeconds=10 {"SourceContext":"AutoTrans.Presentation.ViewModels.TranslationPopupViewModel"}
+[2025-08-21 07:35:17.862 +07:00 INF] 🔍 POPUP LOAD: About to set AutoCloseSeconds from 10 to 10 {"SourceContext":"AutoTrans.Presentation.ViewModels.TranslationPopupViewModel"}
+[2025-08-21 07:35:17.874 +07:00 INF] 🔍 POPUP LOAD: AutoCloseSeconds set to 10 {"SourceContext":"AutoTrans.Presentation.ViewModels.TranslationPopupViewModel"}
+[2025-08-21 07:35:17.874 +07:00 INF] TranslationPopupViewModel initialized with settings loaded {"SourceContext":"AutoTrans.Presentation.ViewModels.TranslationPopupViewModel"}
+[2025-08-21 07:35:18.409 +07:00 INF] TranslationPopup initialized with focus tracking {"SourceContext":"AutoTrans.Presentation.Views.TranslationPopup"}
+[2025-08-21 07:35:18.410 +07:00 INF] 🔍 EVENT SUBSCRIPTION: ShortcutCaptured, ShortcutCleared and ShortcutPressed events subscribed {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.411 +07:00 INF] 🔍 SERVICES: SettingsManager=SettingsManager, ShortcutService=ShortcutService, TranslationService=TranslationService {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.412 +07:00 INF] 🚀 STARTUP: Initializing MainWindowViewModel... {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.443 +07:00 INF] MainWindow initialized successfully {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:18.573 +07:00 INF] 🎯 MASTER-SLAVE: Shortcut capture system initialized successfully with ViewModel state checking {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:18.574 +07:00 INF] Initializing UI service integration... {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-21 07:35:18.574 +07:00 INF] Service events wired up successfully {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-21 07:35:18.576 +07:00 INF] 🔧 Starting enterprise services... {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-21 07:35:18.576 +07:00 INF] ⏳ Waiting for window to be fully loaded... {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-21 07:35:18.595 +07:00 INF] ⚙️ STARTUP: Loading user settings... {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.597 +07:00 INF] 🔄 LOAD START: Beginning settings load sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.598 +07:00 INF] 📁 SETTINGS LOADED: Retrieved via SettingsManager (Cache: HIT) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.598 +07:00 INF] 📊 LOADED VALUES: AutoTranslation=false, Language1=vi, Language2=en, PopupAutoClose=10s {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.599 +07:00 INF] 🔍 SHORTCUTS LOADED: Translation='Ctrl+Shift+T', Replace='Ctrl+Shift+R' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.600 +07:00 INF] 🔄 BATCH UPDATE: Applying settings to backing fields {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.601 +07:00 INF] 🔍 BACKING FIELDS: _translationShortcut='Ctrl+Shift+T', _replaceShortcut='Ctrl+Shift+R' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.601 +07:00 INF] 🌐 LANGUAGE: Setting Language1 from vi {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.602 +07:00 INF] 🌐 LANGUAGE: SelectedLanguage1 = Tiếng Việt (vi) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.602 +07:00 INF] 🌐 LANGUAGE: Setting Language2 from en {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.602 +07:00 INF] 🌐 LANGUAGE: SelectedLanguage2 = Tiếng Anh (en) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.603 +07:00 INF] 🎯 UI UPDATE: Translation shortcut updated to 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:18.603 +07:00 INF] 🎯 UI UPDATE: Replace shortcut updated to 'Ctrl+Shift+R' {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:18.605 +07:00 INF] ✅ LOAD SUCCESS: All settings applied to ViewModel properties {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.606 +07:00 INF] 📊 FINAL STATE: AutoTranslation=false, Language1=vi, Language2=en, PopupAutoClose=10s {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.606 +07:00 INF] 🏁 LOAD COMPLETE: Settings loading sequence finished {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.606 +07:00 INF] ⚙️ STARTUP: User settings loading completed {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.607 +07:00 INF] 🔍 SERVICES: Starting all services... {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.608 +07:00 INF] 🔍 SHORTCUT SERVICE: Starting... {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.609 +07:00 INF] Starting ShortcutService... {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:18.610 +07:00 INF] Starting global keyboard hook... {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:18.612 +07:00 INF] ✅ Global keyboard hook started successfully {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:18.612 +07:00 INF] ✅ ShortcutService started successfully {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:18.613 +07:00 INF] 🔍 SHORTCUT SERVICE: Started = true, IsRunning = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.613 +07:00 INF] 🔍 SERVICES: All services started - Shortcut=true, Translation=true, Clipboard=true, Language=true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.614 +07:00 INF] 🔍 STARTUP: Registering shortcuts... {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.615 +07:00 INF] 🔍 REGISTER: Starting shortcut registration {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.616 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Ctrl+Shift+T' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:18.618 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:18.621 +07:00 INF] 🔍 PARSE: Successfully parsed 'Ctrl+Shift+T' → 3 key codes: [0xA2, 0xA0, 0x54] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:18.621 +07:00 INF] 🔍 REGISTER PARSE: Parsed 3 key codes for 'translation': [0xA2, 0xA0, 0x54] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:18.621 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:18.622 +07:00 INF] 🔍 REGISTER: Translation shortcut 'Ctrl+Shift+T' registration = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.622 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Ctrl+Shift+R' for 'replace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:18.622 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Ctrl+Shift+R' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:18.622 +07:00 INF] 🔍 PARSE: Successfully parsed 'Ctrl+Shift+R' → 3 key codes: [0xA2, 0xA0, 0x52] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:18.622 +07:00 INF] 🔍 REGISTER PARSE: Parsed 3 key codes for 'replace': [0xA2, 0xA0, 0x52] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:18.623 +07:00 INF] 📝 SHORTCUT REGISTERED: 'replace' -> 'Ctrl+Shift+R' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:18.623 +07:00 INF] 🔍 REGISTER: Replace shortcut 'Ctrl+Shift+R' registration = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.623 +07:00 INF] 🔍 REGISTER: Shortcut registration completed {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.623 +07:00 INF] 🔍 STARTUP: Shortcuts registered {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.623 +07:00 INF] ✅ STARTUP: MainWindowViewModel initialized successfully {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-21 07:35:18.673 +07:00 INF] Clipboard monitoring started successfully {"SourceContext":"AutoTrans.Infrastructure.Services.ClipboardService"}
+[2025-08-21 07:35:18.674 +07:00 INF] ✅ Auto-translation setting loaded from ViewModel: false {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-21 07:35:18.674 +07:00 INF] ✅ Auto-translation setting loaded: DISABLED {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-21 07:35:21.438 +07:00 INF] 🔄 DOUBLE-PRESS: Ctrl double-press detected in normal mode (time: 437.5225ms) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:21.441 +07:00 INF] 🔄 DOUBLE-PRESS NORMAL: Ctrl+Ctrl detected {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:21.441 +07:00 INF] 🔍 DOUBLE-PRESS MATCH: Checking 'Ctrl+Ctrl' against registered shortcuts {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:21.442 +07:00 INF] 🔍 DOUBLE-PRESS CHECK: Comparing 'Ctrl+Ctrl' vs 'Ctrl+Shift+T' (translation) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:21.442 +07:00 INF] 🔍 DOUBLE-PRESS CHECK: Comparing 'Ctrl+Ctrl' vs 'Ctrl+Shift+R' (replace) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-21 07:35:22.160 +07:00 INF] MainWindow closing {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:22.160 +07:00 INF] ✅ Shortcut capture system disposed successfully {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-21 07:35:22.161 +07:00 INF] Clipboard monitoring stopped successfully {"SourceContext":"AutoTrans.Infrastructure.Services.ClipboardService"}
+[2025-08-21 07:35:22.162 +07:00 INF] UIServiceIntegrator disposed successfully {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-21 07:35:22.162 +07:00 INF] ✅ UI service integrator disposed successfully {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}

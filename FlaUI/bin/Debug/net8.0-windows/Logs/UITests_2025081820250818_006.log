@@ -1,0 +1,18 @@
+[2025-08-18 08:41:44.645 +07:00 INF] 🚀 UI Test Suite Starting
+[2025-08-18 08:41:44.652 +07:00 INF] 🧪 Starting test: TestDebugDiscoverAllElements
+[2025-08-18 08:41:44.652 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-18 08:41:44.654 +07:00 INF] ✅ Application launched successfully
+[2025-08-18 08:41:44.654 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-18 08:41:44.933 +07:00 INF] ✅ Main window found: C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-18 08:41:44.944 +07:00 INF] 🔍 DEBUG: Discovering all UI elements in AutoTrans
+[2025-08-18 08:41:44.944 +07:00 INF] 📋 MAIN WINDOW INFO:
+[2025-08-18 08:41:44.945 +07:00 INF]    Title: C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-18 08:41:44.946 +07:00 INF]    Name: C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-18 08:41:44.946 +07:00 INF]    AutomationId: Console Window
+[2025-08-18 08:41:44.947 +07:00 INF]    ClassName: ConsoleWindowClass
+[2025-08-18 08:41:44.947 +07:00 INF] 🔘 ALL BUTTONS:
+[2025-08-18 08:41:45.002 +07:00 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestDebugDiscoverAllElements.png
+[2025-08-18 08:41:45.003 +07:00 INF] 🔄 Closing application...
+[2025-08-18 08:41:45.015 +07:00 INF] ✅ Application closed
+[2025-08-18 08:41:45.015 +07:00 INF] 🏁 Test completed: TestDebugDiscoverAllElements - "Failed"
+[2025-08-18 08:41:45.015 +07:00 INF] 🛑 UI Test Suite Completed

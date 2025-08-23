@@ -1,0 +1,116 @@
+D:\BUIL APP\APP\autoTrans_all\autoTrans\AutoTrans.POC\bin\Debug\net8.0-windows\AutoTrans.POC.exe
+D:\BUIL APP\APP\autoTrans_all\autoTrans\AutoTrans.POC\bin\Debug\net8.0-windows\AutoTrans.POC.deps.json
+D:\BUIL APP\APP\autoTrans_all\autoTrans\AutoTrans.POC\bin\Debug\net8.0-windows\AutoTrans.POC.runtimeconfig.json
+D:\BUIL APP\APP\autoTrans_all\autoTrans\AutoTrans.POC\bin\Debug\net8.0-windows\AutoTrans.POC.dll
+D:\BUIL APP\APP\autoTrans_all\autoTrans\AutoTrans.POC\bin\Debug\net8.0-windows\AutoTrans.POC.pdb
+D:\BUIL APP\APP\autoTrans_all\autoTrans\AutoTrans.POC\bin\Debug\net8.0-windows\CommunityToolkit.Mvvm.dll
+D:\BUIL APP\APP\autoTrans_all\autoTrans\AutoTrans.POC\obj\Debug\net8.0-windows\AutoTrans.POC.csproj.AssemblyReference.cache
+D:\BUIL APP\APP\autoTrans_all\autoTrans\AutoTrans.POC\obj\Debug\net8.0-windows\Views\MainWindow.baml
+D:\BUIL APP\APP\autoTrans_all\autoTrans\AutoTrans.POC\obj\Debug\net8.0-windows\Views\TranslationPopup.baml
+D:\BUIL APP\APP\autoTrans_all\autoTrans\AutoTrans.POC\obj\Debug\net8.0-windows\App.baml
+D:\BUIL APP\APP\autoTrans_all\autoTrans\AutoTrans.POC\obj\Debug\net8.0-windows\Views\MainWindow.g.cs
+D:\BUIL APP\APP\autoTrans_all\autoTrans\AutoTrans.POC\obj\Debug\net8.0-windows\Views\TranslationPopup.g.cs
+D:\BUIL APP\APP\autoTrans_all\autoTrans\AutoTrans.POC\obj\Debug\net8.0-windows\App.g.cs
+D:\BUIL APP\APP\autoTrans_all\autoTrans\AutoTrans.POC\obj\Debug\net8.0-windows\AutoTrans.POC_MarkupCompile.cache
+D:\BUIL APP\APP\autoTrans_all\autoTrans\AutoTrans.POC\obj\Debug\net8.0-windows\AutoTrans.POC.g.resources
+D:\BUIL APP\APP\autoTrans_all\autoTrans\AutoTrans.POC\obj\Debug\net8.0-windows\AutoTrans.POC.GeneratedMSBuildEditorConfig.editorconfig
+D:\BUIL APP\APP\autoTrans_all\autoTrans\AutoTrans.POC\obj\Debug\net8.0-windows\AutoTrans.POC.AssemblyInfoInputs.cache
+D:\BUIL APP\APP\autoTrans_all\autoTrans\AutoTrans.POC\obj\Debug\net8.0-windows\AutoTrans.POC.AssemblyInfo.cs
+D:\BUIL APP\APP\autoTrans_all\autoTrans\AutoTrans.POC\obj\Debug\net8.0-windows\AutoTrans.POC.csproj.CoreCompileInputs.cache
+D:\BUIL APP\APP\autoTrans_all\autoTrans\AutoTrans.POC\obj\Debug\net8.0-windows\AutoTrans.POC.sourcelink.json
+D:\BUIL APP\APP\autoTrans_all\autoTrans\AutoTrans.POC\obj\Debug\net8.0-windows\AutoTran.BBD849A9.Up2Date
+D:\BUIL APP\APP\autoTrans_all\autoTrans\AutoTrans.POC\obj\Debug\net8.0-windows\AutoTrans.POC.dll
+D:\BUIL APP\APP\autoTrans_all\autoTrans\AutoTrans.POC\obj\Debug\net8.0-windows\refint\AutoTrans.POC.dll
+D:\BUIL APP\APP\autoTrans_all\autoTrans\AutoTrans.POC\obj\Debug\net8.0-windows\AutoTrans.POC.pdb
+D:\BUIL APP\APP\autoTrans_all\autoTrans\AutoTrans.POC\obj\Debug\net8.0-windows\AutoTrans.POC.genruntimeconfig.cache
+D:\BUIL APP\APP\autoTrans_all\autoTrans\AutoTrans.POC\obj\Debug\net8.0-windows\ref\AutoTrans.POC.dll
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\AutoTrans.POC.exe
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\AutoTrans.POC.deps.json
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\AutoTrans.POC.runtimeconfig.json
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\AutoTrans.POC.dll
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\AutoTrans.POC.pdb
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\CommunityToolkit.Mvvm.dll
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Emoji.Wpf.dll
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Typography.GlyphLayout.dll
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Typography.OpenFont.dll
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\bin\Debug\net8.0-windows\Stfu.dll
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\AutoTrans.POC.csproj.AssemblyReference.cache
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\Views\MainWindow.baml
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\Views\TranslationPopup.baml
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\App.baml
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\Views\MainWindow.g.cs
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\Views\TranslationPopup.g.cs
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\App.g.cs
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\AutoTrans.POC_MarkupCompile.cache
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\AutoTrans.POC.g.resources
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\AutoTrans.POC.GeneratedMSBuildEditorConfig.editorconfig
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\AutoTrans.POC.AssemblyInfoInputs.cache
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\AutoTrans.POC.AssemblyInfo.cs
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\AutoTrans.POC.csproj.CoreCompileInputs.cache
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\AutoTrans.POC.sourcelink.json
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\AutoTran.BBD849A9.Up2Date
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\AutoTrans.POC.dll
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\refint\AutoTrans.POC.dll
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\AutoTrans.POC.pdb
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\AutoTrans.POC.genruntimeconfig.cache
+D:\BUIL APP\APP\autoTrans_all\autoTrans\autoTrans\obj\Debug\net8.0-windows\ref\AutoTrans.POC.dll
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\bin\Debug\net8.0-windows\AutoTrans.POC.exe
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\bin\Debug\net8.0-windows\AutoTrans.POC.deps.json
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\bin\Debug\net8.0-windows\AutoTrans.POC.runtimeconfig.json
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\bin\Debug\net8.0-windows\AutoTrans.POC.dll
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\bin\Debug\net8.0-windows\AutoTrans.POC.pdb
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\bin\Debug\net8.0-windows\CommunityToolkit.Mvvm.dll
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\bin\Debug\net8.0-windows\Emoji.Wpf.dll
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\bin\Debug\net8.0-windows\Typography.GlyphLayout.dll
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\bin\Debug\net8.0-windows\Typography.OpenFont.dll
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\bin\Debug\net8.0-windows\Stfu.dll
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\AutoTrans.POC.csproj.AssemblyReference.cache
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\Views\MainWindow.baml
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\Views\TranslationPopup.baml
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\App.baml
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\Views\MainWindow.g.cs
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\Views\TranslationPopup.g.cs
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\App.g.cs
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\AutoTrans.POC_MarkupCompile.cache
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\AutoTrans.POC.g.resources
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\AutoTrans.POC.GeneratedMSBuildEditorConfig.editorconfig
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\AutoTrans.POC.AssemblyInfoInputs.cache
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\AutoTrans.POC.AssemblyInfo.cs
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\AutoTrans.POC.csproj.CoreCompileInputs.cache
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\AutoTrans.POC.sourcelink.json
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\AutoTran.BBD849A9.Up2Date
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\AutoTrans.POC.dll
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\refint\AutoTrans.POC.dll
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\AutoTrans.POC.pdb
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\AutoTrans.POC.genruntimeconfig.cache
+D:\BUIL APP\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\ref\AutoTrans.POC.dll
+E:\APP\autoTrans_all\autoTrans\2old\bin\Debug\net8.0-windows\AutoTrans.POC.exe
+E:\APP\autoTrans_all\autoTrans\2old\bin\Debug\net8.0-windows\AutoTrans.POC.deps.json
+E:\APP\autoTrans_all\autoTrans\2old\bin\Debug\net8.0-windows\AutoTrans.POC.runtimeconfig.json
+E:\APP\autoTrans_all\autoTrans\2old\bin\Debug\net8.0-windows\AutoTrans.POC.dll
+E:\APP\autoTrans_all\autoTrans\2old\bin\Debug\net8.0-windows\AutoTrans.POC.pdb
+E:\APP\autoTrans_all\autoTrans\2old\bin\Debug\net8.0-windows\CommunityToolkit.Mvvm.dll
+E:\APP\autoTrans_all\autoTrans\2old\bin\Debug\net8.0-windows\Emoji.Wpf.dll
+E:\APP\autoTrans_all\autoTrans\2old\bin\Debug\net8.0-windows\Typography.GlyphLayout.dll
+E:\APP\autoTrans_all\autoTrans\2old\bin\Debug\net8.0-windows\Typography.OpenFont.dll
+E:\APP\autoTrans_all\autoTrans\2old\bin\Debug\net8.0-windows\Stfu.dll
+E:\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\AutoTrans.POC.csproj.AssemblyReference.cache
+E:\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\Views\MainWindow.baml
+E:\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\Views\TranslationPopup.baml
+E:\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\App.baml
+E:\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\Views\MainWindow.g.cs
+E:\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\Views\TranslationPopup.g.cs
+E:\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\App.g.cs
+E:\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\AutoTrans.POC_MarkupCompile.cache
+E:\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\AutoTrans.POC.g.resources
+E:\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\AutoTrans.POC.GeneratedMSBuildEditorConfig.editorconfig
+E:\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\AutoTrans.POC.AssemblyInfoInputs.cache
+E:\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\AutoTrans.POC.AssemblyInfo.cs
+E:\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\AutoTrans.POC.csproj.CoreCompileInputs.cache
+E:\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\AutoTrans.POC.sourcelink.json
+E:\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\AutoTran.BBD849A9.Up2Date
+E:\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\AutoTrans.POC.dll
+E:\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\refint\AutoTrans.POC.dll
+E:\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\AutoTrans.POC.pdb
+E:\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\AutoTrans.POC.genruntimeconfig.cache
+E:\APP\autoTrans_all\autoTrans\2old\obj\Debug\net8.0-windows\ref\AutoTrans.POC.dll

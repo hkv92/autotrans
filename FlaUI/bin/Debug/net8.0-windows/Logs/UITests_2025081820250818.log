@@ -1,0 +1,119 @@
+[2025-08-18 01:26:04.167 +07:00 INF] 🚀 UI Test Suite Starting
+[2025-08-18 01:26:04.203 +07:00 INF] 🧪 Starting test: TestApplicationCleanupOnExit
+[2025-08-18 01:26:04.210 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-18 01:26:04.238 +07:00 INF] ✅ Application launched successfully
+[2025-08-18 01:26:04.239 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-18 01:26:04.528 +07:00 INF] ✅ Main window found: C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-18 01:26:04.531 +07:00 INF] 🧪 Testing application cleanup on exit
+[2025-08-18 01:26:04.532 +07:00 INF] 🔄 Closing application...
+[2025-08-18 01:26:04.545 +07:00 INF] ✅ Application closed
+[2025-08-18 01:26:05.553 +07:00 INF] ✅ Process terminated successfully
+[2025-08-18 01:26:05.553 +07:00 INF] ✅ Application cleanup test passed
+[2025-08-18 01:26:05.554 +07:00 INF] 🏁 Test completed: TestApplicationCleanupOnExit - "Passed"
+[2025-08-18 01:26:05.558 +07:00 INF] 🧪 Starting test: TestApplicationReadyState
+[2025-08-18 01:26:05.558 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-18 01:26:05.560 +07:00 INF] ✅ Application launched successfully
+[2025-08-18 01:26:05.560 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-18 01:26:05.821 +07:00 INF] ✅ Main window found: C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-18 01:26:05.822 +07:00 INF] 🧪 Testing application ready state
+[2025-08-18 01:26:05.822 +07:00 INF] ⏳ Waiting for application to be ready...
+[2025-08-18 01:26:05.920 +07:00 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestApplicationReadyState.png
+[2025-08-18 01:26:05.920 +07:00 INF] 🔄 Closing application...
+[2025-08-18 01:26:05.933 +07:00 INF] ✅ Application closed
+[2025-08-18 01:26:05.933 +07:00 INF] 🏁 Test completed: TestApplicationReadyState - "Failed"
+[2025-08-18 01:26:05.935 +07:00 INF] 🧪 Starting test: TestApplicationStartup
+[2025-08-18 01:26:05.935 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-18 01:26:05.940 +07:00 INF] ✅ Application launched successfully
+[2025-08-18 01:26:05.940 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-18 01:26:06.204 +07:00 INF] ✅ Main window found: C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-18 01:26:06.204 +07:00 INF] 🧪 Testing application startup
+[2025-08-18 01:26:06.206 +07:00 INF] ✅ Application startup test passed
+[2025-08-18 01:26:06.206 +07:00 INF] 🔄 Closing application...
+[2025-08-18 01:26:06.217 +07:00 INF] ✅ Application closed
+[2025-08-18 01:26:06.217 +07:00 INF] 🏁 Test completed: TestApplicationStartup - "Passed"
+[2025-08-18 01:26:06.217 +07:00 INF] 🧪 Starting test: TestApplicationStartupPerformance
+[2025-08-18 01:26:06.217 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-18 01:26:06.221 +07:00 INF] ✅ Application launched successfully
+[2025-08-18 01:26:06.221 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-18 01:26:06.494 +07:00 INF] ✅ Main window found: C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-18 01:26:06.495 +07:00 INF] 🧪 Testing application startup performance
+[2025-08-18 01:26:06.497 +07:00 INF] ⏳ Waiting for application to be ready...
+[2025-08-18 01:26:06.571 +07:00 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestApplicationStartupPerformance.png
+[2025-08-18 01:26:06.571 +07:00 INF] 🔄 Closing application...
+[2025-08-18 01:26:06.583 +07:00 INF] ✅ Application closed
+[2025-08-18 01:26:06.583 +07:00 INF] 🏁 Test completed: TestApplicationStartupPerformance - "Failed"
+[2025-08-18 01:26:06.583 +07:00 INF] 🧪 Starting test: TestApplicationStateTransitions
+[2025-08-18 01:26:06.583 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-18 01:26:06.586 +07:00 INF] ✅ Application launched successfully
+[2025-08-18 01:26:06.586 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-18 01:26:06.868 +07:00 INF] ✅ Main window found: C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-18 01:26:06.869 +07:00 INF] 🧪 Testing application state transitions
+[2025-08-18 01:26:06.869 +07:00 INF] ⏳ Waiting for application to be ready...
+[2025-08-18 01:26:06.941 +07:00 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestApplicationStateTransitions.png
+[2025-08-18 01:26:06.941 +07:00 INF] 🔄 Closing application...
+[2025-08-18 01:26:06.955 +07:00 INF] ✅ Application closed
+[2025-08-18 01:26:06.955 +07:00 INF] 🏁 Test completed: TestApplicationStateTransitions - "Failed"
+[2025-08-18 01:26:06.955 +07:00 INF] 🧪 Starting test: TestInvalidShortcutScenarios
+[2025-08-18 01:26:06.955 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-18 01:26:06.956 +07:00 INF] ✅ Application launched successfully
+[2025-08-18 01:26:06.957 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-18 01:26:07.272 +07:00 INF] ✅ Main window found: C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-18 01:26:07.272 +07:00 INF] 🧪 Testing invalid shortcut scenarios
+[2025-08-18 01:26:07.347 +07:00 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestInvalidShortcutScenarios.png
+[2025-08-18 01:26:07.347 +07:00 INF] 🔄 Closing application...
+[2025-08-18 01:26:07.361 +07:00 INF] ✅ Application closed
+[2025-08-18 01:26:07.361 +07:00 INF] 🏁 Test completed: TestInvalidShortcutScenarios - "Failed"
+[2025-08-18 01:26:07.363 +07:00 INF] 🧪 Starting test: TestMainWindowProperties
+[2025-08-18 01:26:07.363 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-18 01:26:07.365 +07:00 INF] ✅ Application launched successfully
+[2025-08-18 01:26:07.365 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-18 01:26:07.685 +07:00 INF] ✅ Main window found: C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-18 01:26:07.686 +07:00 INF] 🧪 Testing main window properties
+[2025-08-18 01:26:07.753 +07:00 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestMainWindowProperties.png
+[2025-08-18 01:26:07.753 +07:00 INF] 🔄 Closing application...
+[2025-08-18 01:26:07.765 +07:00 INF] ✅ Application closed
+[2025-08-18 01:26:07.765 +07:00 INF] 🏁 Test completed: TestMainWindowProperties - "Failed"
+[2025-08-18 01:26:07.766 +07:00 INF] 🧪 Starting test: TestMemoryUsageStability
+[2025-08-18 01:26:07.767 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-18 01:26:07.769 +07:00 INF] ✅ Application launched successfully
+[2025-08-18 01:26:07.769 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-18 01:26:08.094 +07:00 INF] ✅ Main window found: C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-18 01:26:08.095 +07:00 INF] 🧪 Testing memory usage stability
+[2025-08-18 01:26:08.099 +07:00 INF] ⏳ Waiting for application to be ready...
+[2025-08-18 01:26:08.156 +07:00 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestMemoryUsageStability.png
+[2025-08-18 01:26:08.157 +07:00 INF] 🔄 Closing application...
+[2025-08-18 01:26:08.169 +07:00 INF] ✅ Application closed
+[2025-08-18 01:26:08.169 +07:00 INF] 🏁 Test completed: TestMemoryUsageStability - "Failed"
+[2025-08-18 01:26:08.170 +07:00 INF] 🧪 Starting test: TestRapidStartStopCycles
+[2025-08-18 01:26:08.170 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-18 01:26:08.172 +07:00 INF] ✅ Application launched successfully
+[2025-08-18 01:26:08.172 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-18 01:26:08.425 +07:00 INF] ✅ Main window found: C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-18 01:26:08.426 +07:00 INF] 🧪 Testing rapid start/stop cycles
+[2025-08-18 01:26:08.426 +07:00 INF] ⏳ Waiting for application to be ready...
+[2025-08-18 01:26:08.503 +07:00 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestRapidStartStopCycles.png
+[2025-08-18 01:26:08.503 +07:00 INF] 🔄 Closing application...
+[2025-08-18 01:26:08.518 +07:00 INF] ✅ Application closed
+[2025-08-18 01:26:08.518 +07:00 INF] 🏁 Test completed: TestRapidStartStopCycles - "Failed"
+[2025-08-18 01:26:08.519 +07:00 INF] 🧪 Starting test: TestShortcutCaptureStateManagement
+[2025-08-18 01:26:08.520 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-18 01:26:08.522 +07:00 INF] ✅ Application launched successfully
+[2025-08-18 01:26:08.522 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-18 01:26:08.853 +07:00 INF] ✅ Main window found: C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-18 01:26:08.854 +07:00 INF] 🧪 Testing shortcut capture state management
+[2025-08-18 01:26:08.907 +07:00 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestShortcutCaptureStateManagement.png
+[2025-08-18 01:26:08.907 +07:00 INF] 🔄 Closing application...
+[2025-08-18 01:26:08.921 +07:00 INF] ✅ Application closed
+[2025-08-18 01:26:08.921 +07:00 INF] 🏁 Test completed: TestShortcutCaptureStateManagement - "Failed"
+[2025-08-18 01:26:08.921 +07:00 INF] 🧪 Starting test: TestUIResponsivenessUnderLoad
+[2025-08-18 01:26:08.921 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-18 01:26:08.923 +07:00 INF] ✅ Application launched successfully
+[2025-08-18 01:26:08.923 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-18 01:26:09.215 +07:00 INF] ✅ Main window found: C:\Users\Administrator\Desktop\autoTrans\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-18 01:26:09.216 +07:00 INF] 🧪 Testing UI responsiveness under load
+[2025-08-18 01:26:09.216 +07:00 INF] ⏳ Waiting for application to be ready...
+[2025-08-18 01:26:09.286 +07:00 INF] 📸 Screenshot saved: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\Screenshots\FAILED_TestUIResponsivenessUnderLoad.png
+[2025-08-18 01:26:09.286 +07:00 INF] 🔄 Closing application...
+[2025-08-18 01:26:09.298 +07:00 INF] ✅ Application closed
+[2025-08-18 01:26:09.298 +07:00 INF] 🏁 Test completed: TestUIResponsivenessUnderLoad - "Failed"
+[2025-08-18 01:26:09.302 +07:00 INF] 🛑 UI Test Suite Completed

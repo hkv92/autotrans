@@ -1,0 +1,326 @@
+[2025-08-21 07:35:17.347 +07:00 INF] 🚀 UI Test Suite Starting
+[2025-08-21 07:35:17.353 +07:00 INF] 🧪 Starting test: TestBackgroundClickRestoresOriginal
+[2025-08-21 07:35:17.353 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-21 07:35:17.354 +07:00 INF] ✅ Application launched successfully
+[2025-08-21 07:35:17.354 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-21 07:35:19.025 +07:00 DBG] Found window: Title='autoTrans', ClassName='Window'
+[2025-08-21 07:35:19.035 +07:00 INF] Found potential WPF window: autoTrans (Window)
+[2025-08-21 07:35:19.036 +07:00 INF] ✅ Main window found: autoTrans
+[2025-08-21 07:35:19.036 +07:00 INF] ⏳ Waiting for application to be ready...
+[2025-08-21 07:35:19.870 +07:00 DBG] 🔍 Start button enabled: true
+[2025-08-21 07:35:19.870 +07:00 INF] ✅ Application is ready
+[2025-08-21 07:35:19.870 +07:00 INF] 🧪 Testing background click restores original shortcut
+[2025-08-21 07:35:20.852 +07:00 DBG] 📖 Translation shortcut text: 'Ctrl+Shift+T'
+[2025-08-21 07:35:20.852 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:35:21.437 +07:00 INF] ⌨️ Sending key combination: CONTROL
+[2025-08-21 07:35:21.443 +07:00 INF] 🖱️ Completing shortcut capture by clicking background
+[2025-08-21 07:35:22.159 +07:00 DBG] 📖 Translation shortcut text: 'Ctrl+Shift+T'
+[2025-08-21 07:35:22.159 +07:00 INF] ✅ Background click restore test passed: Ctrl+Shift+T -> Ctrl+Shift+T
+[2025-08-21 07:35:22.159 +07:00 INF] 🔄 Closing application...
+[2025-08-21 07:35:27.187 +07:00 INF] ✅ Application closed
+[2025-08-21 07:35:27.187 +07:00 INF] 🏁 Test completed: TestBackgroundClickRestoresOriginal - "Passed"
+[2025-08-21 07:35:27.187 +07:00 INF] 🧪 Starting test: TestCapturePerformanceUnderLoad
+[2025-08-21 07:35:27.187 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-21 07:35:27.189 +07:00 INF] ✅ Application launched successfully
+[2025-08-21 07:35:27.189 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-21 07:35:28.830 +07:00 DBG] Found window: Title='autoTrans', ClassName='Window'
+[2025-08-21 07:35:28.830 +07:00 INF] Found potential WPF window: autoTrans (Window)
+[2025-08-21 07:35:28.830 +07:00 INF] ✅ Main window found: autoTrans
+[2025-08-21 07:35:28.830 +07:00 INF] ⏳ Waiting for application to be ready...
+[2025-08-21 07:35:30.430 +07:00 DBG] 🔍 Start button enabled: true
+[2025-08-21 07:35:30.430 +07:00 INF] ✅ Application is ready
+[2025-08-21 07:35:30.430 +07:00 INF] 🧪 Testing capture performance under load
+[2025-08-21 07:35:30.430 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:35:31.755 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:35:31.883 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:35:32.092 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:35:32.624 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:35:32.750 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:35:33.005 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:35:33.545 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:35:33.671 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:35:33.881 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:35:34.421 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:35:34.546 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:35:34.781 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:35:35.328 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:35:35.453 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:35:35.675 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:35:36.262 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:35:36.390 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:35:36.629 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:35:37.168 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:35:37.296 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:35:37.522 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:35:38.250 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:35:38.376 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:35:38.629 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:35:39.295 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:35:39.421 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:35:39.661 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:35:40.843 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:35:40.970 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:35:41.211 +07:00 INF] 🔄 Closing application...
+[2025-08-21 07:35:46.244 +07:00 INF] ✅ Application closed
+[2025-08-21 07:35:46.244 +07:00 INF] 🏁 Test completed: TestCapturePerformanceUnderLoad - "Failed"
+[2025-08-21 07:35:46.244 +07:00 INF] 🧪 Starting test: TestClickOutsideConfirmsShortcut
+[2025-08-21 07:35:46.244 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-21 07:35:46.246 +07:00 INF] ✅ Application launched successfully
+[2025-08-21 07:35:46.246 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-21 07:49:57.188 +07:00 INF] 🚀 UI Test Suite Starting
+[2025-08-21 07:49:57.218 +07:00 INF] 🧪 Starting test: TestApplicationCleanupOnExit
+[2025-08-21 07:49:57.221 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-21 07:49:57.244 +07:00 INF] ✅ Application launched successfully
+[2025-08-21 07:49:57.244 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-21 07:49:58.607 +07:00 DBG] Found window: Title='autoTrans', ClassName='Window'
+[2025-08-21 07:49:58.608 +07:00 INF] Found potential WPF window: autoTrans (Window)
+[2025-08-21 07:49:58.608 +07:00 INF] ✅ Main window found: autoTrans
+[2025-08-21 07:49:58.610 +07:00 INF] 🧪 Testing application cleanup on exit
+[2025-08-21 07:49:58.610 +07:00 INF] 🔄 Closing application...
+[2025-08-21 07:50:03.630 +07:00 INF] ✅ Application closed
+[2025-08-21 07:50:04.638 +07:00 INF] ✅ Process terminated successfully
+[2025-08-21 07:50:04.638 +07:00 INF] ✅ Application cleanup test passed
+[2025-08-21 07:50:04.639 +07:00 INF] 🏁 Test completed: TestApplicationCleanupOnExit - "Passed"
+[2025-08-21 07:50:04.643 +07:00 INF] 🧪 Starting test: TestApplicationReadyState
+[2025-08-21 07:50:04.643 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-21 07:50:04.644 +07:00 INF] ✅ Application launched successfully
+[2025-08-21 07:50:04.644 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-21 07:50:06.035 +07:00 DBG] Found window: Title='autoTrans', ClassName='Window'
+[2025-08-21 07:50:06.035 +07:00 INF] Found potential WPF window: autoTrans (Window)
+[2025-08-21 07:50:06.036 +07:00 INF] ✅ Main window found: autoTrans
+[2025-08-21 07:50:06.036 +07:00 INF] 🧪 Testing application ready state
+[2025-08-21 07:50:06.036 +07:00 INF] ⏳ Waiting for application to be ready...
+[2025-08-21 07:50:06.601 +07:00 DBG] 🔍 Start button enabled: true
+[2025-08-21 07:50:06.601 +07:00 INF] ✅ Application is ready
+[2025-08-21 07:50:07.129 +07:00 DBG] 🔍 Start button enabled: true
+[2025-08-21 07:50:07.682 +07:00 INF] ✅ Application ready state test passed
+[2025-08-21 07:50:07.683 +07:00 INF] 🔄 Closing application...
+[2025-08-21 07:50:12.698 +07:00 INF] ✅ Application closed
+[2025-08-21 07:50:12.699 +07:00 INF] 🏁 Test completed: TestApplicationReadyState - "Passed"
+[2025-08-21 07:50:12.699 +07:00 INF] 🧪 Starting test: TestApplicationStartup
+[2025-08-21 07:50:12.699 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-21 07:50:12.700 +07:00 INF] ✅ Application launched successfully
+[2025-08-21 07:50:12.700 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-21 07:50:14.073 +07:00 DBG] Found window: Title='autoTrans', ClassName='Window'
+[2025-08-21 07:50:14.074 +07:00 INF] Found potential WPF window: autoTrans (Window)
+[2025-08-21 07:50:14.074 +07:00 INF] ✅ Main window found: autoTrans
+[2025-08-21 07:50:14.074 +07:00 INF] 🧪 Testing application startup
+[2025-08-21 07:50:14.075 +07:00 INF] ✅ Application startup test passed
+[2025-08-21 07:50:14.075 +07:00 INF] 🔄 Closing application...
+[2025-08-21 07:50:19.092 +07:00 INF] ✅ Application closed
+[2025-08-21 07:50:19.092 +07:00 INF] 🏁 Test completed: TestApplicationStartup - "Passed"
+[2025-08-21 07:50:19.092 +07:00 INF] 🧪 Starting test: TestApplicationStartupPerformance
+[2025-08-21 07:50:19.092 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-21 07:50:19.094 +07:00 INF] ✅ Application launched successfully
+[2025-08-21 07:50:19.094 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-21 07:50:20.448 +07:00 DBG] Found window: Title='autoTrans', ClassName='Window'
+[2025-08-21 07:50:20.448 +07:00 INF] Found potential WPF window: autoTrans (Window)
+[2025-08-21 07:50:20.449 +07:00 INF] ✅ Main window found: autoTrans
+[2025-08-21 07:50:20.449 +07:00 INF] 🧪 Testing application startup performance
+[2025-08-21 07:50:20.451 +07:00 INF] ⏳ Waiting for application to be ready...
+[2025-08-21 07:50:20.988 +07:00 DBG] 🔍 Start button enabled: true
+[2025-08-21 07:50:20.988 +07:00 INF] ✅ Application is ready
+[2025-08-21 07:50:20.988 +07:00 INF] ✅ Application startup performance test passed: 5s
+[2025-08-21 07:50:20.989 +07:00 INF] 🔄 Closing application...
+[2025-08-21 07:50:26.009 +07:00 INF] ✅ Application closed
+[2025-08-21 07:50:26.009 +07:00 INF] 🏁 Test completed: TestApplicationStartupPerformance - "Passed"
+[2025-08-21 07:50:26.010 +07:00 INF] 🧪 Starting test: TestApplicationStateTransitions
+[2025-08-21 07:50:26.010 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-21 07:50:26.011 +07:00 INF] ✅ Application launched successfully
+[2025-08-21 07:50:26.011 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-21 07:50:27.369 +07:00 DBG] Found window: Title='autoTrans', ClassName='Window'
+[2025-08-21 07:50:27.369 +07:00 INF] Found potential WPF window: autoTrans (Window)
+[2025-08-21 07:50:27.370 +07:00 INF] ✅ Main window found: autoTrans
+[2025-08-21 07:50:27.370 +07:00 INF] 🧪 Testing application state transitions
+[2025-08-21 07:50:27.370 +07:00 INF] ⏳ Waiting for application to be ready...
+[2025-08-21 07:50:27.917 +07:00 DBG] 🔍 Start button enabled: true
+[2025-08-21 07:50:27.917 +07:00 INF] ✅ Application is ready
+[2025-08-21 07:50:28.421 +07:00 DBG] 🔍 Start button enabled: true
+[2025-08-21 07:50:28.524 +07:00 INF] 🔄 Closing application...
+[2025-08-21 07:50:33.557 +07:00 INF] ✅ Application closed
+[2025-08-21 07:50:33.557 +07:00 INF] 🏁 Test completed: TestApplicationStateTransitions - "Failed"
+[2025-08-21 07:50:33.558 +07:00 INF] 🧪 Starting test: TestInvalidShortcutScenarios
+[2025-08-21 07:50:33.558 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-21 07:50:33.559 +07:00 INF] ✅ Application launched successfully
+[2025-08-21 07:50:33.559 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-21 07:50:34.927 +07:00 DBG] Found window: Title='autoTrans', ClassName='Window'
+[2025-08-21 07:50:34.927 +07:00 INF] Found potential WPF window: autoTrans (Window)
+[2025-08-21 07:50:34.928 +07:00 INF] ✅ Main window found: autoTrans
+[2025-08-21 07:50:34.928 +07:00 INF] 🧪 Testing invalid shortcut scenarios
+[2025-08-21 07:50:35.258 +07:00 DBG] 📖 Translation shortcut text: 'Ctrl+Shift+T'
+[2025-08-21 07:50:35.258 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:50:35.816 +07:00 INF] 🖱️ Completing shortcut capture by clicking background
+[2025-08-21 07:50:36.464 +07:00 DBG] 📖 Translation shortcut text: 'Ctrl+Shift+T'
+[2025-08-21 07:50:36.465 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:50:36.996 +07:00 INF] ⌨️ Sending key combination: CONTROL
+[2025-08-21 07:50:37.000 +07:00 INF] ⌨️ Cancelling shortcut capture with Escape
+[2025-08-21 07:50:38.357 +07:00 DBG] 📖 Translation shortcut text: 'Ctrl+Shift+T'
+[2025-08-21 07:50:38.357 +07:00 INF] ✅ Invalid shortcut scenarios test passed
+[2025-08-21 07:50:38.357 +07:00 INF] 🔄 Closing application...
+[2025-08-21 07:50:43.373 +07:00 INF] ✅ Application closed
+[2025-08-21 07:50:43.373 +07:00 INF] 🏁 Test completed: TestInvalidShortcutScenarios - "Passed"
+[2025-08-21 07:50:43.373 +07:00 INF] 🧪 Starting test: TestMainWindowProperties
+[2025-08-21 07:50:43.373 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-21 07:50:43.374 +07:00 INF] ✅ Application launched successfully
+[2025-08-21 07:50:43.374 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-21 07:50:45.016 +07:00 DBG] Found window: Title='autoTrans', ClassName='Window'
+[2025-08-21 07:50:45.016 +07:00 INF] Found potential WPF window: autoTrans (Window)
+[2025-08-21 07:50:45.017 +07:00 INF] ✅ Main window found: autoTrans
+[2025-08-21 07:50:45.018 +07:00 INF] 🧪 Testing main window properties
+[2025-08-21 07:50:45.022 +07:00 INF] ✅ Main window properties test passed: Title='autoTrans', Size=420x380
+[2025-08-21 07:50:45.022 +07:00 INF] 🔄 Closing application...
+[2025-08-21 07:50:50.053 +07:00 INF] ✅ Application closed
+[2025-08-21 07:50:50.053 +07:00 INF] 🏁 Test completed: TestMainWindowProperties - "Passed"
+[2025-08-21 07:50:50.053 +07:00 INF] 🧪 Starting test: TestMemoryUsageStability
+[2025-08-21 07:50:50.053 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-21 07:50:50.055 +07:00 INF] ✅ Application launched successfully
+[2025-08-21 07:50:50.055 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-21 07:50:51.493 +07:00 DBG] Found window: Title='autoTrans', ClassName='Window'
+[2025-08-21 07:50:51.493 +07:00 INF] Found potential WPF window: autoTrans (Window)
+[2025-08-21 07:50:51.493 +07:00 INF] ✅ Main window found: autoTrans
+[2025-08-21 07:50:51.494 +07:00 INF] 🧪 Testing memory usage stability
+[2025-08-21 07:50:51.496 +07:00 INF] ⏳ Waiting for application to be ready...
+[2025-08-21 07:50:52.118 +07:00 DBG] 🔍 Start button enabled: true
+[2025-08-21 07:50:52.118 +07:00 INF] ✅ Application is ready
+[2025-08-21 07:50:52.118 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:50:52.753 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:50:52.879 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:50:53.241 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:50:53.729 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:50:53.856 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:50:54.103 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:50:54.642 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:50:54.768 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:50:55.007 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:50:55.546 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:50:55.672 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:50:55.916 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:50:56.453 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:50:56.578 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:50:56.805 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:50:57.328 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:50:57.452 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:50:57.815 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:50:58.334 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:50:58.462 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:50:58.698 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:50:59.222 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:50:59.348 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:50:59.589 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:51:00.096 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:51:00.220 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:51:00.447 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:51:00.984 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:51:01.109 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:51:01.338 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:51:01.859 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:51:01.985 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:51:02.327 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:51:02.863 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:51:02.987 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:51:03.229 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:51:03.734 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:51:03.860 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:51:04.102 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:51:04.606 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:51:04.735 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:51:04.963 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:51:05.486 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:51:05.612 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:51:05.837 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:51:06.391 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:51:06.515 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:51:06.863 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:51:07.479 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:51:07.603 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:51:07.837 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:51:08.356 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:51:08.480 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:51:08.714 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:51:09.236 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:51:09.361 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:51:09.594 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:51:10.098 +07:00 INF] ⌨️ Sending duplicate keys: "CONTROL" x2
+[2025-08-21 07:51:10.223 +07:00 INF] 🖱️ Completing shortcut capture by clicking outside app
+[2025-08-21 07:51:10.481 +07:00 INF] ✅ Memory usage stability test passed: Initial=126MB, Final=142MB, Increase=15MB
+[2025-08-21 07:51:10.482 +07:00 INF] 🔄 Closing application...
+[2025-08-21 07:51:15.514 +07:00 INF] ✅ Application closed
+[2025-08-21 07:51:15.514 +07:00 INF] 🏁 Test completed: TestMemoryUsageStability - "Passed"
+[2025-08-21 07:51:15.514 +07:00 INF] 🧪 Starting test: TestRapidStartStopCycles
+[2025-08-21 07:51:15.514 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-21 07:51:15.515 +07:00 INF] ✅ Application launched successfully
+[2025-08-21 07:51:15.515 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-21 07:51:16.868 +07:00 DBG] Found window: Title='autoTrans', ClassName='Window'
+[2025-08-21 07:51:16.868 +07:00 INF] Found potential WPF window: autoTrans (Window)
+[2025-08-21 07:51:16.868 +07:00 INF] ✅ Main window found: autoTrans
+[2025-08-21 07:51:16.869 +07:00 INF] 🧪 Testing rapid start/stop cycles
+[2025-08-21 07:51:16.869 +07:00 INF] ⏳ Waiting for application to be ready...
+[2025-08-21 07:51:17.416 +07:00 DBG] 🔍 Start button enabled: true
+[2025-08-21 07:51:17.416 +07:00 INF] ✅ Application is ready
+[2025-08-21 07:51:17.416 +07:00 DBG] Cycle 1: Starting service
+[2025-08-21 07:51:17.416 +07:00 INF] 🚀 Clicking Start button
+[2025-08-21 07:51:18.680 +07:00 INF] 🔄 Closing application...
+[2025-08-21 07:51:23.696 +07:00 INF] ✅ Application closed
+[2025-08-21 07:51:23.696 +07:00 INF] 🏁 Test completed: TestRapidStartStopCycles - "Failed"
+[2025-08-21 07:51:23.696 +07:00 INF] 🧪 Starting test: TestShortcutCaptureStateManagement
+[2025-08-21 07:51:23.696 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-21 07:51:23.697 +07:00 INF] ✅ Application launched successfully
+[2025-08-21 07:51:23.697 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-21 07:51:25.074 +07:00 DBG] Found window: Title='autoTrans', ClassName='Window'
+[2025-08-21 07:51:25.074 +07:00 INF] Found potential WPF window: autoTrans (Window)
+[2025-08-21 07:51:25.074 +07:00 INF] ✅ Main window found: autoTrans
+[2025-08-21 07:51:25.074 +07:00 INF] 🧪 Testing shortcut capture state management
+[2025-08-21 07:51:25.709 +07:00 DBG] 🔍 Translation shortcut focused: false
+[2025-08-21 07:51:25.709 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:51:26.839 +07:00 DBG] 🔍 Translation shortcut focused: true
+[2025-08-21 07:51:26.839 +07:00 INF] 🖱️ Completing shortcut capture by clicking background
+[2025-08-21 07:51:27.705 +07:00 DBG] 🔍 Translation shortcut focused: false
+[2025-08-21 07:51:27.706 +07:00 INF] ✅ Shortcut capture state management test passed
+[2025-08-21 07:51:27.706 +07:00 INF] 🔄 Closing application...
+[2025-08-21 07:51:32.730 +07:00 INF] ✅ Application closed
+[2025-08-21 07:51:32.730 +07:00 INF] 🏁 Test completed: TestShortcutCaptureStateManagement - "Passed"
+[2025-08-21 07:51:32.730 +07:00 INF] 🧪 Starting test: TestUIResponsivenessUnderLoad
+[2025-08-21 07:51:32.730 +07:00 INF] 🚀 Launching application: C:\Users\Administrator\Desktop\autoTrans\FlaUI\bin\Debug\net8.0-windows\..\..\..\..\autoTrans\bin\Debug\net8.0-windows\autoTrans.exe
+[2025-08-21 07:51:32.732 +07:00 INF] ✅ Application launched successfully
+[2025-08-21 07:51:32.732 +07:00 INF] ⏳ Waiting for main window...
+[2025-08-21 07:51:34.131 +07:00 DBG] Found window: Title='autoTrans', ClassName='Window'
+[2025-08-21 07:51:34.131 +07:00 INF] Found potential WPF window: autoTrans (Window)
+[2025-08-21 07:51:34.131 +07:00 INF] ✅ Main window found: autoTrans
+[2025-08-21 07:51:34.132 +07:00 INF] 🧪 Testing UI responsiveness under load
+[2025-08-21 07:51:34.132 +07:00 INF] ⏳ Waiting for application to be ready...
+[2025-08-21 07:51:34.672 +07:00 DBG] 🔍 Start button enabled: true
+[2025-08-21 07:51:34.672 +07:00 INF] ✅ Application is ready
+[2025-08-21 07:51:34.672 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:51:35.252 +07:00 INF] ⌨️ Sending key combination: CONTROL
+[2025-08-21 07:51:35.258 +07:00 INF] 🖱️ Completing shortcut capture by clicking background
+[2025-08-21 07:51:35.587 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:51:36.106 +07:00 INF] ⌨️ Sending key combination: CONTROL
+[2025-08-21 07:51:36.107 +07:00 INF] 🖱️ Completing shortcut capture by clicking background
+[2025-08-21 07:51:36.432 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:51:36.935 +07:00 INF] ⌨️ Sending key combination: CONTROL
+[2025-08-21 07:51:36.936 +07:00 INF] 🖱️ Completing shortcut capture by clicking background
+[2025-08-21 07:51:37.254 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:51:37.749 +07:00 INF] ⌨️ Sending key combination: CONTROL
+[2025-08-21 07:51:37.750 +07:00 INF] 🖱️ Completing shortcut capture by clicking background
+[2025-08-21 07:51:38.074 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:51:38.581 +07:00 INF] ⌨️ Sending key combination: CONTROL
+[2025-08-21 07:51:38.582 +07:00 INF] 🖱️ Completing shortcut capture by clicking background
+[2025-08-21 07:51:38.902 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:51:39.388 +07:00 INF] ⌨️ Sending key combination: CONTROL
+[2025-08-21 07:51:39.389 +07:00 INF] 🖱️ Completing shortcut capture by clicking background
+[2025-08-21 07:51:39.707 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:51:40.190 +07:00 INF] ⌨️ Sending key combination: CONTROL
+[2025-08-21 07:51:40.191 +07:00 INF] 🖱️ Completing shortcut capture by clicking background
+[2025-08-21 07:51:40.510 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:51:41.015 +07:00 INF] ⌨️ Sending key combination: CONTROL
+[2025-08-21 07:51:41.015 +07:00 INF] 🖱️ Completing shortcut capture by clicking background
+[2025-08-21 07:51:41.343 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:51:41.833 +07:00 INF] ⌨️ Sending key combination: CONTROL
+[2025-08-21 07:51:41.834 +07:00 INF] 🖱️ Completing shortcut capture by clicking background
+[2025-08-21 07:51:42.160 +07:00 INF] 🎯 Starting translation shortcut capture
+[2025-08-21 07:51:42.666 +07:00 INF] ⌨️ Sending key combination: CONTROL
+[2025-08-21 07:51:42.666 +07:00 INF] 🖱️ Completing shortcut capture by clicking background
+[2025-08-21 07:51:43.022 +07:00 INF] 🔄 Closing application...
+[2025-08-21 07:51:48.050 +07:00 INF] ✅ Application closed
+[2025-08-21 07:51:48.050 +07:00 INF] 🏁 Test completed: TestUIResponsivenessUnderLoad - "Failed"
+[2025-08-21 07:51:48.052 +07:00 INF] 🛑 UI Test Suite Completed
