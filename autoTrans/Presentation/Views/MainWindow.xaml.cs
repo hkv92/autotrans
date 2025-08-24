@@ -151,23 +151,17 @@ namespace AutoTrans.Presentation.Views
             {
                 if (e.PropertyName == nameof(MainWindowViewModel.TranslationShortcut))
                 {
-                    // FIXED: Always update UI when ViewModel changes (including placeholder)
-                    var newValue = ViewModel?.TranslationShortcut;
-                    if (!string.IsNullOrEmpty(newValue))
-                    {
-                        TranslationShortcutTextBox.Text = newValue;
-                        _logger.LogInformation("🎯 UI UPDATE: Translation shortcut updated to '{NewValue}' (Master-Slave sync)", newValue);
-                    }
+                    // TRULY FIXED: ALWAYS update UI when ViewModel changes (including placeholder and empty)
+                    var newValue = ViewModel?.TranslationShortcut ?? "";
+                    TranslationShortcutTextBox.Text = newValue;
+                    _logger.LogInformation("🎯 UI UPDATE: Translation shortcut updated to '{NewValue}' (Master-Slave sync - ALWAYS)", newValue);
                 }
                 else if (e.PropertyName == nameof(MainWindowViewModel.ReplaceShortcut))
                 {
-                    // FIXED: Always update UI when ViewModel changes (including placeholder)
-                    var newValue = ViewModel?.ReplaceShortcut;
-                    if (!string.IsNullOrEmpty(newValue))
-                    {
-                        ReplaceShortcutTextBox.Text = newValue;
-                        _logger.LogInformation("🎯 UI UPDATE: Replace shortcut updated to '{NewValue}' (Master-Slave sync)", newValue);
-                    }
+                    // TRULY FIXED: ALWAYS update UI when ViewModel changes (including placeholder and empty)
+                    var newValue = ViewModel?.ReplaceShortcut ?? "";
+                    ReplaceShortcutTextBox.Text = newValue;
+                    _logger.LogInformation("🎯 UI UPDATE: Replace shortcut updated to '{NewValue}' (Master-Slave sync - ALWAYS)", newValue);
                 }
             }
             catch (Exception ex)
