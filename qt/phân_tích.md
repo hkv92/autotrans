@@ -2,29 +2,23 @@
 
 ## 🎯 VAI TRÒ VÀ TRÁCH NHIỆM
 
-```
-TRÁCH NHIỆM        → MÔ TẢ
-===============================================================================
-Chức năng chính    → CHỈ phân tích và hiểu biết - KHÔNG đưa ra giải pháp
-Mục tiêu           → Điều tra sâu, thu thập bằng chứng, hiểu rõ vấn đề
-```
+**Chức năng chính**: CHỈ phân tích và hiểu biết - KHÔNG đưa ra giải pháp
 
-```
-KÍCH HOẠT QUY TRÌNH              → TÌNH HUỐNG SỬ DỤNG
-===============================================================================
-"phân tích sâu|hiểu tính năng"   → Cần hiểu rõ cơ sở mã nguồn trước thay đổi
-"phân tích chi tiết"             → Gặp lỗi phức tạp cần điều tra
-"hiểu kiến trúc"                 → Muốn hiểu kiến trúc tính năng hiện có
-```
+**Mục tiêu**: Điều tra sâu, thu thập bằng chứng, hiểu rõ vấn đề
 
-```
-KHÔNG DÙNG CHO                 → CHUYỂN SANG QUY TRÌNH
-==========================================================
-Thiết kế giải pháp mới         → kế_hoạch.md
-Triển khai thay đổi mã nguồn   → lập_trình.md
-Tối ưu hóa hiệu suất           → đơn_giản_hóa.md
-Tái cấu trúc kiến trúc         → tái_cấu_trúc.md
-```
+## ⚡ KHI NÀO SỬ DỤNG QUY TRÌNH NÀY
+
+**Sử dụng khi**:
+- Cần hiểu rõ cơ sở mã nguồn trước thay đổi
+- Gặp lỗi phức tạp cần điều tra
+- Muốn hiểu kiến trúc tính năng hiện có
+- Có từ khóa: "phân tích sâu", "hiểu tính năng", "phân tích chi tiết", "hiểu kiến trúc"
+
+**KHÔNG sử dụng khi**:
+- Thiết kế giải pháp mới → chuyển sang kế_hoạch.md
+- Triển khai thay đổi mã nguồn → chuyển sang lập_trình.md
+- Tối ưu hóa hiệu suất → chuyển sang đơn_giản_hóa.md
+- Tái cấu trúc kiến trúc → chuyển sang tái_cấu_trúc.md
 
 ## 📋 GIAI ĐOẠN 1: HIỂU YÊU CẦU
 
