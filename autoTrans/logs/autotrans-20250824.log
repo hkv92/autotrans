@@ -27766,3 +27766,969 @@ C:\WINDOWS\sys... (Length: 433) {"SourceContext":"AutoTrans.Presentation.Service
 [2025-08-24 14:55:00.142 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Enter' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
 [2025-08-24 14:55:00.142 +07:00 INF] 🔍 MATCH CHECK: Comparing 'Enter' vs 'Ctrl+Shift+T' (translation) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
 [2025-08-24 14:55:00.142 +07:00 INF] 🔍 MATCH CHECK: Comparing 'Enter' vs 'Ctrl+Shift+R' (replace) {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:56:58.413 +07:00 INF] ✅ ShortcutService initialized with GlobalKeyboardHook {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:56:58.468 +07:00 INF] 🔍 POPUP LOAD: Starting LoadSavedStatesAsync - Current AutoCloseSeconds=10 {"SourceContext":"AutoTrans.Presentation.ViewModels.TranslationPopupViewModel"}
+[2025-08-24 14:56:58.574 +07:00 INF] 🔍 POPUP LOAD: Settings loaded via SettingsManager - PopupAutoCloseSeconds=10 {"SourceContext":"AutoTrans.Presentation.ViewModels.TranslationPopupViewModel"}
+[2025-08-24 14:56:58.575 +07:00 INF] 🔍 POPUP LOAD: About to set AutoCloseSeconds from 10 to 10 {"SourceContext":"AutoTrans.Presentation.ViewModels.TranslationPopupViewModel"}
+[2025-08-24 14:56:58.575 +07:00 INF] 🔍 POPUP LOAD: AutoCloseSeconds set to 10 {"SourceContext":"AutoTrans.Presentation.ViewModels.TranslationPopupViewModel"}
+[2025-08-24 14:56:58.575 +07:00 INF] TranslationPopupViewModel initialized with settings loaded {"SourceContext":"AutoTrans.Presentation.ViewModels.TranslationPopupViewModel"}
+[2025-08-24 14:56:59.406 +07:00 INF] TranslationPopup initialized with focus tracking {"SourceContext":"AutoTrans.Presentation.Views.TranslationPopup"}
+[2025-08-24 14:56:59.407 +07:00 INF] 🔍 EVENT SUBSCRIPTION: ShortcutCaptured, ShortcutCleared and ShortcutPressed events subscribed {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.407 +07:00 INF] 🔍 SERVICES: SettingsManager=SettingsManager, ShortcutService=ShortcutService, TranslationService=TranslationService {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.408 +07:00 INF] 🚀 STARTUP: Initializing MainWindowViewModel... {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.447 +07:00 INF] MainWindow initialized successfully {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:56:59.635 +07:00 INF] Initializing UI service integration... {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-24 14:56:59.636 +07:00 INF] Service events wired up successfully {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-24 14:56:59.637 +07:00 INF] 🔧 Starting enterprise services... {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-24 14:56:59.637 +07:00 INF] ⏳ Waiting for window to be fully loaded... {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-24 14:56:59.656 +07:00 INF] ⚙️ STARTUP: Loading user settings... {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.658 +07:00 INF] 🔄 LOAD START: Beginning settings load sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.659 +07:00 INF] 📁 SETTINGS LOADED: Retrieved via SettingsManager (Cache: HIT) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.659 +07:00 INF] 📊 LOADED VALUES: AutoTranslation=false, Language1=vi, Language2=en, PopupAutoClose=10s {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.659 +07:00 INF] 🔍 SHORTCUTS LOADED: Translation='Ctrl+Shift+T', Replace='Ctrl+Shift+R' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.661 +07:00 INF] 🔄 BATCH UPDATE: Applying settings to backing fields {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.661 +07:00 INF] 🔍 BACKING FIELDS: _translationShortcut='Ctrl+Shift+T', _replaceShortcut='Ctrl+Shift+R' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.661 +07:00 INF] 🌐 LANGUAGE: Setting Language1 from vi {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.661 +07:00 INF] 🌐 LANGUAGE: SelectedLanguage1 = Tiếng Việt (vi) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.661 +07:00 INF] 🌐 LANGUAGE: Setting Language2 from en {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.661 +07:00 INF] 🌐 LANGUAGE: SelectedLanguage2 = Tiếng Anh (en) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.662 +07:00 INF] 🎯 UI UPDATE: Translation shortcut updated to 'Ctrl+Shift+T' (Master-Slave sync - ALWAYS) {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:56:59.663 +07:00 INF] 🎯 UI UPDATE: Replace shortcut updated to 'Ctrl+Shift+R' (Master-Slave sync - ALWAYS) {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:56:59.665 +07:00 INF] ✅ LOAD SUCCESS: All settings applied to ViewModel properties {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.665 +07:00 INF] 📊 FINAL STATE: AutoTranslation=false, Language1=vi, Language2=en, PopupAutoClose=10s {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.665 +07:00 INF] 🏁 LOAD COMPLETE: Settings loading sequence finished {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.665 +07:00 INF] ⚙️ STARTUP: User settings loading completed {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.666 +07:00 INF] 🔍 SERVICES: Starting all services... {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.666 +07:00 INF] 🔍 SHORTCUT SERVICE: Starting... {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.667 +07:00 INF] Starting ShortcutService... {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:56:59.668 +07:00 INF] Starting global keyboard hook... {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:56:59.670 +07:00 INF] ✅ Global keyboard hook started successfully {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:56:59.670 +07:00 INF] ✅ ShortcutService started successfully {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:56:59.671 +07:00 INF] 🔍 SHORTCUT SERVICE: Started = true, IsRunning = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.671 +07:00 INF] 🔍 SERVICES: All services started - Shortcut=true, Translation=true, Clipboard=true, Language=true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.672 +07:00 INF] 🔍 STARTUP: Registering shortcuts... {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.673 +07:00 INF] 🔍 REGISTER: Starting shortcut registration {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.674 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Ctrl+Shift+T' for 'translation' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:56:59.675 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:56:59.678 +07:00 INF] 🔍 PARSE: Successfully parsed 'Ctrl+Shift+T' → 3 key codes: [0xA2, 0xA0, 0x54] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:56:59.678 +07:00 INF] 🔍 REGISTER PARSE: Parsed 3 key codes for 'translation': [0xA2, 0xA0, 0x54] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:56:59.678 +07:00 INF] 📝 SHORTCUT REGISTERED: 'translation' -> 'Ctrl+Shift+T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:56:59.679 +07:00 INF] 🔍 REGISTER: Translation shortcut 'Ctrl+Shift+T' registration = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.679 +07:00 INF] 🔍 REGISTER PARSE: Parsing shortcut text 'Ctrl+Shift+R' for 'replace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:56:59.679 +07:00 INF] 🔍 PARSE: Parsing shortcut text 'Ctrl+Shift+R' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:56:59.679 +07:00 INF] 🔍 PARSE: Successfully parsed 'Ctrl+Shift+R' → 3 key codes: [0xA2, 0xA0, 0x52] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:56:59.680 +07:00 INF] 🔍 REGISTER PARSE: Parsed 3 key codes for 'replace': [0xA2, 0xA0, 0x52] {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:56:59.680 +07:00 INF] 📝 SHORTCUT REGISTERED: 'replace' -> 'Ctrl+Shift+R' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:56:59.680 +07:00 INF] 🔍 REGISTER: Replace shortcut 'Ctrl+Shift+R' registration = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.680 +07:00 INF] 🔍 REGISTER: Shortcut registration completed {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.680 +07:00 INF] 🔍 STARTUP: Shortcuts registered {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.680 +07:00 INF] ✅ STARTUP: MainWindowViewModel initialized successfully {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:56:59.745 +07:00 INF] Clipboard monitoring started successfully {"SourceContext":"AutoTrans.Infrastructure.Services.ClipboardService"}
+[2025-08-24 14:56:59.746 +07:00 INF] ✅ Auto-translation setting loaded from ViewModel: false {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-24 14:56:59.746 +07:00 INF] ✅ Auto-translation setting loaded: DISABLED {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-24 14:57:00.699 +07:00 INF] 🎯 FOCUS: Translation shortcut textbox focused - auto clearing for new input {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:00.703 +07:00 INF] 🎯 UI UPDATE: Translation shortcut updated to '' (Master-Slave sync - ALWAYS) {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:00.704 +07:00 INF] 🔍 SHORTCUT CHANGE: Translation shortcut changed to '' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:00.705 +07:00 INF] 🔄 RE-REGISTER: Re-registering translation shortcut to '' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:00.706 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'translation' (was 'Ctrl+Shift+T') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:00.706 +07:00 INF] 🗑️ UNREGISTER: Translation shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:00.706 +07:00 INF] 🔄 RE-REGISTER: New translation shortcut is empty, only unregistered old one {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:00.707 +07:00 INF] ✅ AUTO CLEAR: Translation shortcut cleared - ready for new input {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:01.297 +07:00 INF] 🎯 FOCUS: Replace shortcut textbox focused - auto clearing for new input {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:01.298 +07:00 INF] 🎯 UI UPDATE: Replace shortcut updated to '' (Master-Slave sync - ALWAYS) {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:01.298 +07:00 INF] 🔍 SHORTCUT CHANGE: Replace shortcut changed to '' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:01.299 +07:00 INF] 🔄 RE-REGISTER: Re-registering replace shortcut to '' {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:01.299 +07:00 INF] 🗑️ SHORTCUT UNREGISTERED: 'replace' (was 'Ctrl+Shift+R') {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:01.300 +07:00 INF] 🗑️ UNREGISTER: Replace shortcut unregistered = true {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:01.300 +07:00 INF] 🔄 RE-REGISTER: New replace shortcut is empty, only unregistered old one {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:01.300 +07:00 INF] ✅ AUTO CLEAR: Replace shortcut cleared - ready for new input {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:01.904 +07:00 INF] 🎯 CLICK OUTSIDE: Replace shortcut - forcing immediate restore {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:01.906 +07:00 INF] 🔄 AUTO-SAVE: Triggering Replace shortcut auto-save {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:01.907 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:01.907 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:01.927 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 19.114ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:01.928 +07:00 INF] 🔄 AUTO-SAVE: Replace shortcut auto-saved {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:01.931 +07:00 INF] 🎯 BACKGROUND CLICK: Click detected on background - forcing immediate restore {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:02.466 +07:00 INF] 🎯 FOCUS: Translation shortcut textbox focused - auto clearing for new input {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:02.466 +07:00 INF] ✅ AUTO CLEAR: Translation shortcut cleared - ready for new input {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:03.154 +07:00 INF] 🎯 CLICK OUTSIDE: Translation shortcut - forcing immediate restore {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:03.156 +07:00 INF] 🔄 AUTO-SAVE: Triggering Translation shortcut auto-save {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:03.157 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:03.157 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:03.159 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 1.8048ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:03.160 +07:00 INF] 🔄 AUTO-SAVE: Translation shortcut auto-saved {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:03.161 +07:00 INF] 🎯 BACKGROUND CLICK: Click detected on background - forcing immediate restore {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:03.606 +07:00 INF] 🎯 FOCUS: Replace shortcut textbox focused - auto clearing for new input {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:03.606 +07:00 INF] ✅ AUTO CLEAR: Replace shortcut cleared - ready for new input {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:03.995 +07:00 INF] 🎯 CLICK OUTSIDE: Replace shortcut - forcing immediate restore {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:03.996 +07:00 INF] 🔄 AUTO-SAVE: Triggering Replace shortcut auto-save {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:03.996 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:03.996 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:03.997 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.5053ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:03.997 +07:00 INF] 🔄 AUTO-SAVE: Replace shortcut auto-saved {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:03.997 +07:00 INF] 🎯 BACKGROUND CLICK: Click detected on background - forcing immediate restore {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:05.462 +07:00 INF] 🎯 FOCUS: Translation shortcut textbox focused - auto clearing for new input {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:05.463 +07:00 INF] ✅ AUTO CLEAR: Translation shortcut cleared - ready for new input {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:05.858 +07:00 INF] 🎯 CLICK OUTSIDE: Translation shortcut - forcing immediate restore {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:05.860 +07:00 INF] 🔄 AUTO-SAVE: Triggering Translation shortcut auto-save {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:05.860 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:05.860 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:05.861 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 1.1283ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:05.861 +07:00 INF] 🔄 AUTO-SAVE: Translation shortcut auto-saved {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:05.862 +07:00 INF] 🎯 BACKGROUND CLICK: Click detected on background - forcing immediate restore {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:06.488 +07:00 INF] 🎯 FOCUS: Replace shortcut textbox focused - auto clearing for new input {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:06.488 +07:00 INF] ✅ AUTO CLEAR: Replace shortcut cleared - ready for new input {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:06.931 +07:00 INF] 🎯 CLICK OUTSIDE: Replace shortcut - forcing immediate restore {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:06.933 +07:00 INF] 🔄 AUTO-SAVE: Triggering Replace shortcut auto-save {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:06.933 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:06.933 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:06.935 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 1.6995ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:06.935 +07:00 INF] 🔄 AUTO-SAVE: Replace shortcut auto-saved {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:06.936 +07:00 INF] 🎯 BACKGROUND CLICK: Click detected on background - forcing immediate restore {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:07.838 +07:00 INF] 🎯 CLICK OUTSIDE: Replace shortcut - forcing immediate restore {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:07.839 +07:00 INF] 🔄 AUTO-SAVE: Triggering Replace shortcut auto-save {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:07.839 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:07.839 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:07.840 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 0.8657ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:07.840 +07:00 INF] 🔄 AUTO-SAVE: Replace shortcut auto-saved {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:07.840 +07:00 INF] 🎯 BACKGROUND CLICK: Click detected on background - forcing immediate restore {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:08.423 +07:00 INF] 🎯 FOCUS: Translation shortcut textbox focused - auto clearing for new input {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:08.423 +07:00 INF] ✅ AUTO CLEAR: Translation shortcut cleared - ready for new input {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:08.792 +07:00 INF] 🎯 FOCUS: Replace shortcut textbox focused - auto clearing for new input {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:08.792 +07:00 INF] ✅ AUTO CLEAR: Replace shortcut cleared - ready for new input {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:09.151 +07:00 INF] 🎯 CLICK OUTSIDE: Replace shortcut - forcing immediate restore {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:09.154 +07:00 INF] 🔄 AUTO-SAVE: Triggering Replace shortcut auto-save {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:09.154 +07:00 INF] 💾 SAVE START: Beginning save sequence (Enterprise Architecture) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:09.154 +07:00 INF] 💾 CALLING MANAGER: Saving settings via SettingsManager {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:09.156 +07:00 INF] 💾 SAVE SUCCESS: Settings saved via SettingsManager (Duration: 1.5187ms) {"SourceContext":"AutoTrans.Presentation.ViewModels.MainWindowViewModel"}
+[2025-08-24 14:57:09.156 +07:00 INF] 🔄 AUTO-SAVE: Replace shortcut auto-saved {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:09.157 +07:00 INF] 🎯 BACKGROUND CLICK: Click detected on background - forcing immediate restore {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:18.019 +07:00 INF] 🎯 APP DEACTIVATED: Applying comprehensive focus reset {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:18.023 +07:00 INF] 🔧 COMPREHENSIVE RESET: All focus clearing approaches applied {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:18.023 +07:00 INF] 📊 FOCUS STATE AFTER RESET: {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:18.023 +07:00 INF]    Translation IsFocused: false {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:18.023 +07:00 INF]    Replace IsFocused: false {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:18.023 +07:00 INF]    Keyboard Focus: null {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:18.023 +07:00 INF]    Logical Focus: null {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:18.023 +07:00 INF] ✅ FOCUS RESET: Successfully cleared all focus states {"SourceContext":"AutoTrans.Presentation.Views.MainWindow"}
+[2025-08-24 14:57:21.502 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:21.627 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:21.704 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:21.710 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:21.746 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:22.004 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:22.048 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:22.283 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:22.531 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'H' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:22.574 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:22.689 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:22.692 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:22.705 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:22.707 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:22.774 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:22.823 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:22.937 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:23.000 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:23.836 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'K' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:23.972 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'H' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:24.241 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:24.312 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:24.751 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'C' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:24.963 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'L' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:25.262 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:25.489 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'C' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:25.576 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'K' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:26.176 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:26.500 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'R' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:26.657 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:26.704 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:27.656 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:27.818 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:27.989 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:28.606 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'V' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:28.772 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:28.776 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:28.778 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:28.824 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:29.132 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:29.185 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:29.395 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:29.447 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:29.517 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:29.521 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:29.577 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:29.692 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:29.696 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:29.701 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:29.703 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:29.753 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:29.775 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:29.821 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:30.149 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'H' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:30.328 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:30.330 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:30.396 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:30.400 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:30.402 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:30.426 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:30.427 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:30.506 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:30.682 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:30.736 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:31.085 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'R' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:31.291 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:31.320 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:31.589 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:31.827 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'G' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:32.058 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:32.258 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:32.264 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:32.424 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:32.428 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:32.429 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:32.432 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:32.501 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:32.767 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:42.857 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:43.090 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'H' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:43.186 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:43.344 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:43.405 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:43.747 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'K' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:43.915 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:44.111 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:44.349 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'H' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:44.404 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:44.580 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:44.806 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'G' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:45.040 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:45.140 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:45.172 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:45.255 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:45.260 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:45.307 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:45.311 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:45.349 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:45.374 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:45.854 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'M' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:45.928 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:46.159 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'U' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:46.227 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'U' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:46.427 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:46.430 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:46.433 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:46.435 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:46.437 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:46.513 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:46.567 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:46.891 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:47.392 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:47.883 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'B' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:48.050 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:48.122 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:48.125 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:48.128 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:48.131 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:48.182 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:48.249 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:48.285 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:48.449 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:48.668 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:48.721 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:48.781 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:49.937 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:49.994 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:49.998 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:50.002 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:50.004 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:50.081 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:50.255 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:50.735 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'L' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:50.822 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:50.978 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:50.986 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:51.077 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:51.127 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:51.172 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:51.433 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:51.649 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'H' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:51.700 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:51.784 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:51.788 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:51.835 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:52.016 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:52.016 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:52.153 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:52.344 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:52.347 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:52.349 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:52.396 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:52.714 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:52.775 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:52.874 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'D' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:52.956 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:52.959 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:53.005 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:53.022 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:53.085 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:53.088 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:53.140 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:53.144 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:53.149 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:53.201 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:53.359 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:53.381 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:53.679 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'V' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:53.890 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:53.892 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:53.935 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:53.957 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:54.075 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:54.079 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:54.190 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:54.220 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:54.273 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:54.541 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'P' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:54.873 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'H' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:55.438 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:55.581 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:55.589 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:55.708 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:55.761 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'M' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:55.866 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:56.160 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:56.202 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:56.205 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:56.271 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:56.287 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:56.393 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:56.396 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:56.398 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:56.401 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:56.465 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:56.466 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:58.251 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Shift+Phím đặc biệt(VK_191)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:58.272 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Shift' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:58.802 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:59.426 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:59.570 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:57:59.924 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:00.181 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'D' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:00.259 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:00.261 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:00.263 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:00.265 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:00.267 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:00.291 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'D' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:00.335 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:00.337 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:00.358 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:00.361 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:00.435 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'R' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:00.471 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'R' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:00.540 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:00.775 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'D' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:00.868 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:00.870 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:00.919 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:00.988 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:01.032 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:01.035 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:01.163 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:01.302 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:01.355 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:01.619 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'G' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:01.835 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:01.866 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:01.975 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:01.982 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:01.987 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:01.997 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:02.094 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:02.135 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:02.189 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:02.345 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:02.607 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'U' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:02.612 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:02.616 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:02.649 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'U' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:02.753 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:02.853 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:03.107 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:03.143 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:03.346 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'V' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:03.369 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:03.460 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:03.462 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:03.529 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:03.630 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:03.633 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:03.635 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:03.638 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:03.698 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:03.749 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:03.750 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'X' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:03.940 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:04.033 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:04.057 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:04.140 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:04.145 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:04.223 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'U' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:04.260 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'U' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:04.391 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:04.394 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:04.397 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:04.399 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:04.505 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:04.608 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:04.629 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:05.991 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:06.266 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Q' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:06.363 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'U' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:06.552 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:06.557 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:06.575 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:06.654 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:06.967 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'R' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:06.974 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'R' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:07.078 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'R' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:07.690 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:08.004 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'C' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:08.202 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:08.333 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:10.195 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_188)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:10.266 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:10.582 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:10.661 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:10.737 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:10.741 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:10.797 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:11.022 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:11.076 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:11.288 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:11.517 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'H' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:11.540 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:11.619 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:11.622 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:11.690 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Y' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:11.692 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Y' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:11.694 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Y' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:11.697 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Y' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:11.728 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Y' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:11.796 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Y' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:11.797 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:11.859 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:12.219 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'V' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:12.452 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:12.493 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:12.562 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:12.566 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:12.613 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:12.666 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:12.669 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:12.805 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:12.874 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:12.874 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'C' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:13.174 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:13.439 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'H' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:13.481 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:13.562 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:13.566 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:13.668 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'M' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:13.769 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'M' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:13.805 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:13.971 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:14.150 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'U' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:14.533 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:14.542 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:14.635 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:14.755 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:14.828 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:15.302 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'L' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:15.618 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'U' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:15.663 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:15.667 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:15.873 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:15.972 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'U' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:16.713 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:16.937 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'H' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:17.092 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'U' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:17.605 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:17.609 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:17.684 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'R' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:17.874 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:18.759 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:19.368 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Y' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:22.571 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:22.806 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:22.838 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:22.930 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:22.934 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:22.981 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:23.093 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'X' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:23.096 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'X' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:23.228 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'X' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:23.229 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'X' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:23.274 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:23.590 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'R' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:23.642 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:23.734 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:23.738 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:23.775 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:23.779 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:23.781 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:23.783 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:23.817 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:23.884 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:23.885 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:23.929 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:24.189 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'V' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:24.624 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:24.938 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'B' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:24.944 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:25.025 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:25.028 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:25.068 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:25.072 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:25.109 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:25.177 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:25.246 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:25.309 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:25.505 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:25.729 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:25.771 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:25.836 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:25.838 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:25.947 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:25.949 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:25.951 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:26.009 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:26.193 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:26.534 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_188)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:26.578 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:26.891 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:27.092 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'H' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:27.256 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:27.309 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:27.361 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:27.624 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'B' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:27.778 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:27.822 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:27.826 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:27.829 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:27.831 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:27.874 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:27.959 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:28.004 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:28.246 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:28.503 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'H' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:28.600 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:28.779 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:28.784 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:28.908 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:28.980 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:29.597 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'C' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:29.700 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:29.703 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:29.735 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:29.765 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:29.794 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:31.216 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:31.268 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:31.349 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:31.352 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:31.426 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:31.557 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:31.628 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:31.888 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:32.163 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:32.350 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:32.701 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:33.785 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'R' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:34.126 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:34.233 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:34.316 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:34.319 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:34.400 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:34.418 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:34.705 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:34.741 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:34.940 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:35.117 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'U' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:35.373 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:35.441 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:35.662 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'G' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:35.879 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:35.951 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:36.350 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'P' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:36.608 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'H' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:36.715 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:36.757 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:36.765 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:36.877 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:37.232 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'M' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:37.342 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:37.654 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:37.739 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:37.741 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:37.807 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:37.833 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:37.932 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:37.936 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:38.053 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:38.087 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:41.122 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Shift+Phím đặc biệt(VK_191)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:41.170 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_191)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:41.432 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:41.659 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'V' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:42.279 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:42.840 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:43.138 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:43.192 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:43.195 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:43.312 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:43.368 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:43.567 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'D' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:43.644 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'U' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:43.917 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:43.927 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:44.037 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:44.106 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:44.534 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'K' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:44.696 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'H' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:44.798 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:44.842 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:45.251 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:45.351 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:45.358 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:45.405 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:45.410 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:45.435 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:45.522 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:45.608 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:45.671 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:46.025 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'V' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:46.191 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:46.232 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:46.237 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:46.300 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:46.657 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:46.754 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:48.648 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:48.733 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:48.737 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:48.820 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:48.935 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:49.120 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:49.424 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:49.750 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'P' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:50.203 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'U' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:50.510 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:50.563 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:50.844 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:51.035 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:51.181 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'X' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:51.189 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'X' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:51.300 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'X' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:51.328 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:51.533 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:51.574 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:51.609 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:51.665 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:51.669 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:51.708 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:51.815 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'R' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:51.818 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'R' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:51.910 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'R' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:52.485 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:54.337 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:54.573 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:54.788 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'H' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:54.963 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:54.965 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:55.000 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:55.109 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:55.172 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:55.656 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'D' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:55.768 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:56.313 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:56.429 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'L' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:56.636 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:57.368 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'G' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:57.456 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:57.724 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:57.933 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'H' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:58.002 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:58.096 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:58.106 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:58.129 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:58.135 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:58.152 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:58.202 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:58.422 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'P' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:58.482 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:58.737 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'P' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:58.988 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:59.076 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:59.148 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:59.153 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:59.261 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:58:59.373 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'M' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:00.444 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Shift+9' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:00.464 +07:00 INF] 🔍 MATCH CHECK: Current combination = '9' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:01.048 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'K' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:01.199 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'H' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:01.481 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:01.559 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:01.562 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:01.601 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:01.821 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:02.457 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:02.608 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:02.742 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:02.875 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:03.025 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:04.320 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:04.373 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:04.614 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'K' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:04.721 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'H' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:04.903 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:04.966 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:04.970 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:05.007 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:05.183 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:05.442 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'G' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:05.505 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:05.852 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'C' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:05.894 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:05.971 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:05.973 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:05.989 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:05.990 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:06.057 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:06.081 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:06.366 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:06.437 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:06.680 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:06.748 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:06.751 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:06.808 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:07.692 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:08.165 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:08.358 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'H' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:08.452 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:08.523 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:08.527 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:08.531 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:08.533 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:08.582 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:08.623 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:08.813 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'P' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:09.362 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:09.416 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:12.147 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'C' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:12.471 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:12.542 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:12.547 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:12.594 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:12.941 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:13.195 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:13.197 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:13.200 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:13.201 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:13.336 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:13.467 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:13.721 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'H' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:13.823 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:13.827 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:13.882 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:13.884 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:13.968 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:14.081 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'R' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:14.085 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'R' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:14.158 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'R' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:14.346 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:14.400 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:14.631 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:14.856 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'H' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:15.010 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:15.015 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:15.051 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:15.136 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:15.172 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:15.907 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'P' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:16.157 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:16.236 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:16.279 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:16.282 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:16.420 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:16.505 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:16.540 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:16.807 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'V' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:16.904 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:16.942 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:16.946 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:17.063 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:17.117 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:17.525 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:17.713 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'U' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:17.783 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:17.786 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:17.897 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:18.020 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:18.273 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:19.499 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:19.776 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'K' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:19.910 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:20.165 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'V' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:20.297 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:20.317 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:20.320 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:20.437 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:20.500 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:20.809 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'C' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:21.075 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:22.650 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:23.495 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:24.377 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'H' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:24.511 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'U' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:24.729 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Y' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:24.960 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'R' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:24.969 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'R' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:24.979 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'R' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:24.988 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'R' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:25.078 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'R' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:25.160 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:25.981 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'L' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:26.179 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:26.205 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:26.207 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:26.307 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:26.344 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:26.544 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'D' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:26.640 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'D' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:26.644 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'D' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:26.673 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'D' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:26.807 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'U' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:26.816 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:26.818 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:26.903 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:26.992 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:26.994 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:26.998 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:26.999 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:27.017 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:27.054 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'C' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:27.060 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'C' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:27.063 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'C' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:27.065 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'C' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:27.068 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'C' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:27.101 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'C' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:27.152 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'C' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:27.621 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_188)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:27.665 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:27.944 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'V' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:28.144 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:28.296 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:28.297 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:28.417 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:28.471 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:28.745 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'K' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:28.814 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'H' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:29.033 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:29.154 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:30.154 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'D' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:30.307 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:31.137 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:31.258 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'L' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:31.436 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'O' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:31.769 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'G' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:31.823 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:32.010 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'B' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:32.051 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:32.128 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:32.132 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:32.158 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:32.160 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:32.233 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:32.256 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:32.568 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:32.672 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:33.214 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'T' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:33.357 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'U' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:33.360 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'U' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:33.402 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'U' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:33.425 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:33.529 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:33.533 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:33.645 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'C' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:33.665 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'C' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:33.728 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:34.123 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'L' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:34.326 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:34.380 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:34.389 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:34.506 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:34.569 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:34.801 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:35.383 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:35.611 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:36.057 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'P' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:36.267 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'P' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:36.331 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:36.503 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:36.613 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:36.616 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:36.618 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:36.714 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'W' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:37.029 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:37.082 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'X' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:37.086 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'X' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:37.089 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'X' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:37.091 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'X' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:37.205 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'X' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:37.300 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:37.614 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:37.760 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:37.825 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:38.020 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'G' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:38.152 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:38.155 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:38.158 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:38.160 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:38.164 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:38.167 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:38.255 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'F' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:38.309 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:38.527 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'N' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:38.765 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'H' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:38.875 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:38.877 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:38.911 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'J' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:38.961 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:39.151 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:39.211 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Space' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:39.403 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'P' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:39.683 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'H' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:39.744 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'I' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:39.786 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Backspace' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:39.793 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Phím đặc biệt(VK_231)' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:39.905 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:40.010 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'M' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 14:59:40.570 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Enter' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 15:01:06.731 +07:00 INF] 🚨 CLIPBOARD UPDATE MESSAGE RECEIVED! 🚨 {"SourceContext":"AutoTrans.Infrastructure.Services.ClipboardService"}
+[2025-08-24 15:01:06.731 +07:00 INF] 📋 Message: WM_CLIPBOARDUPDATE (0x31D) {"SourceContext":"AutoTrans.Infrastructure.Services.ClipboardService"}
+[2025-08-24 15:01:06.731 +07:00 INF] 🏠 Window Handle: "2098498" {"SourceContext":"AutoTrans.Infrastructure.Services.ClipboardService"}
+[2025-08-24 15:01:06.731 +07:00 INF] 🔄 Starting HandleClipboardUpdateAsync... {"SourceContext":"AutoTrans.Infrastructure.Services.ClipboardService"}
+[2025-08-24 15:01:06.748 +07:00 INF] 🔥 FIRING TextCopied EVENT! Text: 'theo kinh nghiệm của bạn nên làm thê snào đối với ...' (Length: 355) [Duplicates Allowed] {"SourceContext":"AutoTrans.Infrastructure.Services.ClipboardService"}
+[2025-08-24 15:01:06.748 +07:00 INF] 👥 TextCopied event subscribers: 1 {"SourceContext":"AutoTrans.Infrastructure.Services.ClipboardService"}
+[2025-08-24 15:01:06.750 +07:00 INF] 📋 Auto-translation triggered: theo kinh nghiệm của bạn nên làm thê snào đối với ... (Length: 355) {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-24 15:01:06.750 +07:00 WRN] ❌ AUTO TRANSLATION DISABLED - Ignoring copied text {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-24 15:01:06.750 +07:00 INF] 💡 To enable: Check app settings or configuration {"SourceContext":"AutoTrans.Presentation.Services.UIServiceIntegrator"}
+[2025-08-24 15:01:06.750 +07:00 INF] ✅ TextCopied event fired successfully {"SourceContext":"AutoTrans.Infrastructure.Services.ClipboardService"}
+[2025-08-24 15:01:06.808 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Ctrl+C' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 15:01:06.833 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'Ctrl' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 15:01:36.121 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'S' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 15:01:36.303 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'A' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 15:01:36.550 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'V' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
+[2025-08-24 15:01:36.711 +07:00 INF] 🔍 MATCH CHECK: Current combination = 'E' {"SourceContext":"AutoTrans.Infrastructure.Services.ShortcutService"}
