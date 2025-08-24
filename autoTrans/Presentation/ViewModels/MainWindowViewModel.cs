@@ -454,7 +454,7 @@ namespace AutoTrans.Presentation.ViewModels
             }
         }
 
-        private async Task SaveSettingsAsync()
+        public async Task SaveSettingsAsync()
         {
             try
             {

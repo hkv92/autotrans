@@ -128,13 +128,15 @@
                                 <ColumnDefinition Width="200"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="Phím tắt dịch:" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                            <Button Grid.Column="1" x:Name="TranslationShortcutButton"
-                                    Content="{Binding TranslationShortcut}"
-                                    Height="28" Padding="8,4" HorizontalContentAlignment="Left"
-                                    Background="White" BorderBrush="Gray" BorderThickness="1"
-                                    Click="TranslationShortcutButton_Click"
-                                    ToolTip="Click để thiết lập phím tắt dịch"
-                                    Cursor="Hand"/>
+                            <TextBox Grid.Column="1" x:Name="TranslationShortcutTextBox"
+                                     Text="{Binding TranslationShortcut}"
+                                     Height="28" Padding="8,4" HorizontalContentAlignment="Left"
+                                     Background="Transparent" BorderBrush="Gray" BorderThickness="1"
+                                     VerticalContentAlignment="Center"
+                                     PreviewKeyDown="ShortcutTextBox_PreviewKeyDown"
+                                     GotFocus="TranslationShortcutTextBox_GotFocus"
+                                     ToolTip="Nhấn phím tắt để thiết lập phím tắt dịch"
+                                     IsReadOnly="True"/>
                         </Grid>
 
                         <!-- 5. Replace Shortcut -->
@@ -144,13 +146,15 @@
                                 <ColumnDefinition Width="200"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="Phím tắt thay thế:" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                            <Button Grid.Column="1" x:Name="ReplaceShortcutButton"
-                                    Content="{Binding ReplaceShortcut}"
-                                    Height="28" Padding="8,4" HorizontalContentAlignment="Left"
-                                    Background="White" BorderBrush="Gray" BorderThickness="1"
-                                    Click="ReplaceShortcutButton_Click"
-                                    ToolTip="Click để thiết lập phím tắt thay thế"
-                                    Cursor="Hand"/>
+                            <TextBox Grid.Column="1" x:Name="ReplaceShortcutTextBox"
+                                     Text="{Binding ReplaceShortcut}"
+                                     Height="28" Padding="8,4" HorizontalContentAlignment="Left"
+                                     Background="Transparent" BorderBrush="Gray" BorderThickness="1"
+                                     VerticalContentAlignment="Center"
+                                     PreviewKeyDown="ShortcutTextBox_PreviewKeyDown"
+                                     GotFocus="ReplaceShortcutTextBox_GotFocus"
+                                     ToolTip="Nhấn phím tắt để thiết lập phím tắt thay thế"
+                                     IsReadOnly="True"/>
                         </Grid>
 
                         <!-- 6. Popup Auto-Close -->

@@ -972,7 +972,7 @@ namespace AutoTrans.Presentation.Views
                 var dialog = new ShortcutCaptureDialog(
                     "Thiết lập phím tắt dịch",
                     ViewModel?.TranslationShortcut ?? "",
-                    _logger.CreateLogger<ShortcutCaptureDialog>())
+                    _logger)
                 {
                     Owner = this
                 };
@@ -1009,7 +1009,7 @@ namespace AutoTrans.Presentation.Views
                 var dialog = new ShortcutCaptureDialog(
                     "Thiết lập phím tắt thay thế",
                     ViewModel?.ReplaceShortcut ?? "",
-                    _logger.CreateLogger<ShortcutCaptureDialog>())
+                    _logger)
                 {
                     Owner = this
                 };
@@ -1031,6 +1031,44 @@ namespace AutoTrans.Presentation.Views
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error opening replace shortcut capture dialog");
+            }
+        }
+
+        /// <summary>
+        /// Handle translation shortcut textbox focus - auto clear on focus
+        /// </summary>
+        private void TranslationShortcutTextBox_GotFocus(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (sender is TextBox textBox)
+                {
+                    textBox.Clear();
+                    _logger.LogInformation("🎯 AUTO CLEAR: Translation shortcut cleared on focus");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error handling translation shortcut focus");
+            }
+        }
+
+        /// <summary>
+        /// Handle replace shortcut textbox focus - auto clear on focus
+        /// </summary>
+        private void ReplaceShortcutTextBox_GotFocus(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (sender is TextBox textBox)
+                {
+                    textBox.Clear();
+                    _logger.LogInformation("🎯 AUTO CLEAR: Replace shortcut cleared on focus");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error handling replace shortcut focus");
             }
         }
 
