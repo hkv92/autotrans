@@ -1,5 +1,14 @@
 QUY TRÌNH GIT - QUẢN LÝ MÃ NGUỒN THÔNG MINH TỐI ƯU
 
+# THÔNG TIN HỆ THỐNG
+
+**🖥️ Hệ điều hành**: Windows 11
+**💻 Môi trường**: Desktop Application Development
+**🔧 Terminal**: Windows CMD / PowerShell
+**📁 Dự án**: autoTrans - Ứng dụng dịch tự động
+
+---
+
 # BẢNG QUY TRÌNH GIT TOÀN CẢNH
 
 ```

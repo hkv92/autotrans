@@ -19,9 +19,7 @@ namespace AutoTrans.Presentation.Views
         private readonly ILogger<MainWindow> _logger;
         private readonly UIServiceIntegrator _uiServiceIntegrator;
 
-        // New shortcut capture system
-        private ShortcutCaptureManager _translationShortcutCapture;
-        private ShortcutCaptureManager _replaceShortcutCapture;
+        // Modern Settings Architecture - No complex capture system needed
 
         /// <summary>
         /// ViewModel property for focus management access
@@ -61,8 +59,7 @@ namespace AutoTrans.Presentation.Views
             // Update UI with loaded shortcut values
             UpdateShortcutDisplayFromViewModel();
 
-            // Initialize new shortcut capture system
-            InitializeShortcutCaptureSystem();
+            // Modern Settings Architecture - Plain TextBox input, no complex capture system needed
 
             // Initialize UIServiceIntegrator (3old pattern)
             try
@@ -137,6 +134,67 @@ namespace AutoTrans.Presentation.Views
             }
         }
 
+        /// <summary>
+        /// Save button click - Modern Settings Architecture
+        /// </summary>
+        private async void SaveButton_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                _logger.LogInformation("🔄 MODERN SETTINGS: Save button clicked - starting batch save");
+
+                // Show loading state
+                SaveButton.Content = "Đang lưu...";
+                SaveButton.IsEnabled = false;
+                CancelButton.IsEnabled = false;
+
+                // Batch save all settings
+                if (ViewModel != null)
+                {
+                    await ViewModel.SaveAllSettingsAsync();
+                    _logger.LogInformation("✅ MODERN SETTINGS: All settings saved successfully");
+                }
+
+                // Reset button content (IsEnabled will be handled by binding)
+                SaveButton.Content = "Lưu";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error saving settings");
+                SaveButton.Content = "Lưu";
+                // IsEnabled will be restored by binding automatically
+
+                // Show error message to user
+                MessageBox.Show($"Lỗi khi lưu cài đặt: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        /// <summary>
+        /// Cancel button click - Modern Settings Architecture
+        /// </summary>
+        private void CancelButton_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                _logger.LogInformation("🔄 MODERN SETTINGS: Cancel button clicked - reverting changes");
+
+                // Revert all changes to last saved state
+                if (ViewModel != null)
+                {
+                    ViewModel.RevertAllChanges();
+                    _logger.LogInformation("✅ MODERN SETTINGS: All changes reverted successfully");
+                    // Button states will be handled by binding automatically
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error reverting settings");
+
+                // Show error message to user
+                MessageBox.Show($"Lỗi khi hủy thay đổi: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
         #endregion
 
         #region Real-time Shortcut Updates
@@ -200,184 +258,14 @@ namespace AutoTrans.Presentation.Views
             }
         }
 
-        /// <summary>
-        /// Initialize the new shortcut capture system
-        /// </summary>
-        private void InitializeShortcutCaptureSystem()
-        {
-            try
-            {
-                // Create logger for ShortcutCaptureManager
-                // Use a simple logger since we can't easily access DI container from here
-                var loggerFactory = Microsoft.Extensions.Logging.LoggerFactory.Create(builder =>
-                    builder.AddConsole().SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Debug));
-                var captureLogger = loggerFactory?.CreateLogger<ShortcutCaptureManager>();
+        // Modern Settings Architecture - No complex shortcut capture system needed
+        // Plain TextBox input with data binding handles all user input
 
-                // Initialize translation shortcut capture (Master-Slave pattern)
-                _translationShortcutCapture = new ShortcutCaptureManager(
-                    TranslationShortcutTextBox,
-                    captureLogger,
-                    () => ViewModel?.IsCapturingTranslationShortcut == true // Delegate to check ViewModel state
-                );
-                _translationShortcutCapture.ShortcutCompleted += OnTranslationShortcutCompleted;
-                _translationShortcutCapture.ShortcutCancelled += OnTranslationShortcutCancelled;
+        // Modern Settings Architecture - No complex event handlers needed
+        // Plain TextBox with data binding handles all input automatically
 
-                // Initialize replace shortcut capture (Master-Slave pattern)
-                _replaceShortcutCapture = new ShortcutCaptureManager(
-                    ReplaceShortcutTextBox,
-                    captureLogger,
-                    () => ViewModel?.IsCapturingReplaceShortcut == true // Delegate to check ViewModel state
-                );
-                _replaceShortcutCapture.ShortcutCompleted += OnReplaceShortcutCompleted;
-                _replaceShortcutCapture.ShortcutCancelled += OnReplaceShortcutCancelled;
-
-                // IMPORTANT: Connect textbox focus to ViewModel capture state
-                TranslationShortcutTextBox.GotFocus += OnTranslationShortcutTextBoxGotFocus;
-                ReplaceShortcutTextBox.GotFocus += OnReplaceShortcutTextBoxGotFocus;
-
-                _logger.LogInformation("🎯 MASTER-SLAVE: Shortcut capture system initialized successfully with ViewModel state checking");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to initialize shortcut capture system");
-            }
-        }
-
-        /// <summary>
-        /// Handle translation shortcut completion (Master-Slave pattern)
-        /// </summary>
-        private void OnTranslationShortcutCompleted(string shortcut)
-        {
-            try
-            {
-                _logger.LogInformation("🎯 MASTER-SLAVE: Translation shortcut completed: '{Shortcut}'", shortcut);
-
-                // Update ViewModel and ensure state sync
-                if (ViewModel != null)
-                {
-                    ViewModel.TranslationShortcut = shortcut;
-                    // FIXED: Ensure ViewModel state is reset after completion
-                    ViewModel.StopTranslationShortcutCapture();
-                    _logger.LogInformation("🎯 MASTER-SLAVE: ViewModel updated and state reset after completion");
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error handling translation shortcut completion");
-            }
-        }
-
-        /// <summary>
-        /// Handle translation shortcut cancellation
-        /// </summary>
-        private void OnTranslationShortcutCancelled()
-        {
-            try
-            {
-                _logger.LogInformation("🔄 TRANSLATION SHORTCUT CANCELLED");
-
-                // IMPORTANT: Stop ViewModel capture state when cancelled
-                if (ViewModel != null)
-                {
-                    ViewModel.StopTranslationShortcutCapture();
-                    _logger.LogInformation("🔄 VIEWMODEL STOP: Translation shortcut capture stopped via cancelled event");
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error handling translation shortcut cancelled");
-            }
-        }
-
-        /// <summary>
-        /// Handle replace shortcut completion (Master-Slave pattern)
-        /// </summary>
-        private void OnReplaceShortcutCompleted(string shortcut)
-        {
-            try
-            {
-                _logger.LogInformation("🎯 MASTER-SLAVE: Replace shortcut completed: '{Shortcut}'", shortcut);
-
-                // Update ViewModel and ensure state sync
-                if (ViewModel != null)
-                {
-                    ViewModel.ReplaceShortcut = shortcut;
-                    // FIXED: Ensure ViewModel state is reset after completion
-                    ViewModel.StopReplaceShortcutCapture();
-                    _logger.LogInformation("🎯 MASTER-SLAVE: ViewModel updated and state reset after completion");
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error handling replace shortcut completion");
-            }
-        }
-
-        /// <summary>
-        /// Handle replace shortcut cancellation
-        /// </summary>
-        private void OnReplaceShortcutCancelled()
-        {
-            try
-            {
-                _logger.LogInformation("🔄 REPLACE SHORTCUT CANCELLED");
-
-                // IMPORTANT: Stop ViewModel capture state when cancelled
-                if (ViewModel != null)
-                {
-                    ViewModel.StopReplaceShortcutCapture();
-                    _logger.LogInformation("🔄 VIEWMODEL STOP: Replace shortcut capture stopped via cancelled event");
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error handling replace shortcut cancelled");
-            }
-        }
-
-        /// <summary>
-        /// Handle translation shortcut textbox got focus - start ViewModel capture
-        /// </summary>
-        private async void OnTranslationShortcutTextBoxGotFocus(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                _logger.LogInformation("🎯 TEXTBOX FOCUS: Translation shortcut textbox got focus - starting ViewModel capture");
-
-                if (ViewModel != null)
-                {
-                    // Start ViewModel capture state
-                    await ViewModel.CaptureTranslationShortcutAsync();
-                    _logger.LogInformation("🔄 VIEWMODEL START: Translation shortcut capture started via focus event");
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error handling translation shortcut textbox got focus");
-            }
-        }
-
-        /// <summary>
-        /// Handle replace shortcut textbox got focus - start ViewModel capture
-        /// </summary>
-        private async void OnReplaceShortcutTextBoxGotFocus(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                _logger.LogInformation("🎯 TEXTBOX FOCUS: Replace shortcut textbox got focus - starting ViewModel capture");
-
-                if (ViewModel != null)
-                {
-                    // Start ViewModel capture state
-                    await ViewModel.CaptureReplaceShortcutAsync();
-                    _logger.LogInformation("🔄 VIEWMODEL START: Replace shortcut capture started via focus event");
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error handling replace shortcut textbox got focus");
-            }
-        }
+        // Modern Settings Architecture - No focus event handlers needed
+        // TextBox data binding automatically handles user input and updates ViewModel
 
         #endregion
 
