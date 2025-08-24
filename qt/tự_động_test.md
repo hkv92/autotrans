@@ -38,6 +38,11 @@ Tự động kiểm thử ứng dụng autoTrans sau khi sửa đổi mã nguồ
 ## 📋 **BƯỚC 2: CHẠY TEST TARGETED**
 
 ### **🏗️ Build và chạy Unit-Tests tests**
+**⚙️ Vị trí & Lệnh**:
+- **Vị trí**: Tìm file **run-tests.bat** trong dự án
+- **Lệnh**: `start run-tests.bat`
+- **Terminal**: Windows CMD (không phải bash)
+
 1. **Build dự án Unit-Tests** trước khi chạy test
 2. **Chạy chỉ test cases đã xác định** ở bước 1
 3. **Thu thập logs chi tiết** cho analysis

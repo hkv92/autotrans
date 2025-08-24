@@ -1,165 +1,257 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TestRun id="8948ea9d-b3de-4cde-97cb-62d77d65c96a" name="Administrator@WIN-F0BB8H33HUS 2025-08-21 21:11:00" runUser="WIN-F0BB8H33HUS\Administrator" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
-  <Times creation="2025-08-21T21:11:00.0965671+07:00" queuing="2025-08-21T21:11:00.0965673+07:00" start="2025-08-21T21:10:54.8713345+07:00" finish="2025-08-21T21:11:00.1117418+07:00" />
-  <TestSettings name="default" id="74139734-6c6e-4f86-b133-feb909c08298">
-    <Deployment runDeploymentRoot="Administrator_WIN-F0BB8H33HUS_2025-08-21_21_11_00" />
+<TestRun id="2865ce2f-a6b3-45b2-b445-e5e4ae3c12a7" name="Administrator@WIN-563QE2N5JE4 2025-08-24 11:45:53" runUser="WIN-563QE2N5JE4\Administrator" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2025-08-24T11:45:53.9514259+07:00" queuing="2025-08-24T11:45:53.9514263+07:00" start="2025-08-24T11:45:47.6362130+07:00" finish="2025-08-24T11:45:54.6733911+07:00" />
+  <TestSettings name="default" id="8199aceb-3e73-4d39-9ed2-8ca17f87eecf">
+    <Deployment runDeploymentRoot="Administrator_WIN-563QE2N5JE4_2025-08-24_11_45_53" />
   </TestSettings>
   <Results>
-    <UnitTestResult executionId="b62a9e05-d2fa-405f-99f4-4d6ce4984b3d" testId="0f078521-508f-b25b-a56f-06c664dc60da" testName="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.CaptureTranslationShortcut_WhenAlreadyCapturing_ShouldResetAndStartFresh" computerName="WIN-F0BB8H33HUS" duration="00:00:00.0092300" startTime="2025-08-21T21:10:59.4721386+07:00" endTime="2025-08-21T21:10:59.4721389+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b62a9e05-d2fa-405f-99f4-4d6ce4984b3d" />
-    <UnitTestResult executionId="ed1e66cb-fd62-44ea-bfbf-f6a835d957c0" testId="16f0f646-8627-068d-0004-fc3514b0238e" testName="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.CaptureReplaceShortcut_ShouldWorkSimilarToTranslation" computerName="WIN-F0BB8H33HUS" duration="00:00:00.1042367" startTime="2025-08-21T21:10:59.4506008+07:00" endTime="2025-08-21T21:10:59.4506206+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ed1e66cb-fd62-44ea-bfbf-f6a835d957c0" />
-    <UnitTestResult executionId="7a9372c3-c500-41a5-825b-d0133cae4203" testId="e7dc80ee-a0b9-3732-6d62-8162b155b0f7" testName="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.CaptureTranslationShortcut_ClickLần2_ShouldShowPlaceholderAgain" computerName="WIN-F0BB8H33HUS" duration="00:00:00.0008822" startTime="2025-08-21T21:10:59.4634948+07:00" endTime="2025-08-21T21:10:59.4634948+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7a9372c3-c500-41a5-825b-d0133cae4203" />
-    <UnitTestResult executionId="96ee1e6e-0151-467c-82d7-885f8009619a" testId="b4a8ef4a-a6d8-e4e5-b509-dd43bf4d968b" testName="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.CaptureTranslationShortcut_MultipleClicks_ShouldAlwaysShowPlaceholder" computerName="WIN-F0BB8H33HUS" duration="00:00:00.0009423" startTime="2025-08-21T21:10:59.4637806+07:00" endTime="2025-08-21T21:10:59.4637806+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="96ee1e6e-0151-467c-82d7-885f8009619a" />
-    <UnitTestResult executionId="0dc60e1f-b48a-46e0-a713-f286d8694b0f" testId="1320d1ff-7364-c6f2-da0c-c036140d0338" testName="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.StopTranslationShortcutCapture_ShouldResetState" computerName="WIN-F0BB8H33HUS" duration="00:00:00.0012848" startTime="2025-08-21T21:10:59.4641033+07:00" endTime="2025-08-21T21:10:59.4641033+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0dc60e1f-b48a-46e0-a713-f286d8694b0f" />
-    <UnitTestResult executionId="5113d935-535f-4564-a4e0-14ba1cf7f03f" testId="4decef58-9733-a5d0-2441-f8a6c612b9a6" testName="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.CaptureTranslationShortcut_ClickLần1_ShouldShowPlaceholder" computerName="WIN-F0BB8H33HUS" duration="00:00:00.0008707" startTime="2025-08-21T21:10:59.4643825+07:00" endTime="2025-08-21T21:10:59.4643825+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5113d935-535f-4564-a4e0-14ba1cf7f03f" />
-    <UnitTestResult executionId="c0758808-804d-4a47-9c7a-221517b775fc" testId="a469d4ed-f70e-3913-3a98-4d238a9e14f8" testName="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.DetailedDebugTest_CaptureTranslationShortcut_StepByStep" computerName="WIN-F0BB8H33HUS" duration="00:00:00.0084197" startTime="2025-08-21T21:10:59.4626848+07:00" endTime="2025-08-21T21:10:59.4626850+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c0758808-804d-4a47-9c7a-221517b775fc" />
+    <UnitTestResult executionId="5c97c569-ddde-4c45-8614-ed9ebcc6a8c8" testId="480a43bc-36fe-9f53-5d0e-7f31fa0b37a8" testName="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.UIUpdateLogic_AfterFix_ShouldAlwaysUpdateTextBox" computerName="WIN-563QE2N5JE4" duration="00:00:00.0009715" startTime="2025-08-24T11:45:53.9006268+07:00" endTime="2025-08-24T11:45:53.9006270+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5c97c569-ddde-4c45-8614-ed9ebcc6a8c8" />
+    <UnitTestResult executionId="6aa5ae3d-59ad-4543-80ad-b3883acd799a" testId="e7dc80ee-a0b9-3732-6d62-8162b155b0f7" testName="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.CaptureTranslationShortcut_ClickLần2_ShouldShowPlaceholderAgain" computerName="WIN-563QE2N5JE4" duration="00:00:00.0011307" startTime="2025-08-24T11:45:53.8486945+07:00" endTime="2025-08-24T11:45:53.8486945+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6aa5ae3d-59ad-4543-80ad-b3883acd799a" />
+    <UnitTestResult executionId="25a79346-2da2-4ec8-b19f-e599026062d9" testId="1320d1ff-7364-c6f2-da0c-c036140d0338" testName="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.StopTranslationShortcutCapture_ShouldResetState" computerName="WIN-563QE2N5JE4" duration="00:00:00.0010167" startTime="2025-08-24T11:45:53.8595257+07:00" endTime="2025-08-24T11:45:53.8595258+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="25a79346-2da2-4ec8-b19f-e599026062d9" />
+    <UnitTestResult executionId="c36f0d4c-8c74-4427-b477-ad011af55d69" testId="a469d4ed-f70e-3913-3a98-4d238a9e14f8" testName="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.DetailedDebugTest_CaptureTranslationShortcut_StepByStep" computerName="WIN-563QE2N5JE4" duration="00:00:00.0017562" startTime="2025-08-24T11:45:53.8479869+07:00" endTime="2025-08-24T11:45:53.8479870+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c36f0d4c-8c74-4427-b477-ad011af55d69" />
+    <UnitTestResult executionId="aaafe6dc-a8a5-4d2e-a441-e77b6a761444" testId="16f0f646-8627-068d-0004-fc3514b0238e" testName="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.CaptureReplaceShortcut_ShouldWorkSimilarToTranslation" computerName="WIN-563QE2N5JE4" duration="00:00:00.2248781" startTime="2025-08-24T11:45:53.8296061+07:00" endTime="2025-08-24T11:45:53.8296307+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="aaafe6dc-a8a5-4d2e-a441-e77b6a761444" />
+    <UnitTestResult executionId="ddd8adf2-a6a2-486f-b82c-42d7caf04d76" testId="4decef58-9733-a5d0-2441-f8a6c612b9a6" testName="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.CaptureTranslationShortcut_ClickLần1_ShouldShowPlaceholder" computerName="WIN-563QE2N5JE4" duration="00:00:00.0016147" startTime="2025-08-24T11:45:53.8598586+07:00" endTime="2025-08-24T11:45:53.8598586+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ddd8adf2-a6a2-486f-b82c-42d7caf04d76" />
+    <UnitTestResult executionId="1e2d8de5-65f3-4f18-b0f4-9e689be625c4" testId="413aa0f9-a654-1726-50fb-499e6cc3f471" testName="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.RaceConditionFix_ClickInputThenBackgroundThenInputAgain_ShouldShowPlaceholder" computerName="WIN-563QE2N5JE4" duration="00:00:00.0132756" startTime="2025-08-24T11:45:53.8468090+07:00" endTime="2025-08-24T11:45:53.8468091+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1e2d8de5-65f3-4f18-b0f4-9e689be625c4" />
+    <UnitTestResult executionId="3661f779-4ef5-4418-9a54-4db7dc1e8f78" testId="b4a8ef4a-a6d8-e4e5-b509-dd43bf4d968b" testName="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.CaptureTranslationShortcut_MultipleClicks_ShouldAlwaysShowPlaceholder" computerName="WIN-563QE2N5JE4" duration="00:00:00.0035950" startTime="2025-08-24T11:45:53.8587681+07:00" endTime="2025-08-24T11:45:53.8587682+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3661f779-4ef5-4418-9a54-4db7dc1e8f78" />
+    <UnitTestResult executionId="fd2583eb-3e88-4a4f-ae82-b93df8ea568d" testId="0f078521-508f-b25b-a56f-06c664dc60da" testName="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.CaptureTranslationShortcut_WhenAlreadyCapturing_ShouldResetAndStartFresh" computerName="WIN-563QE2N5JE4" duration="00:00:00.0209426" startTime="2025-08-24T11:45:53.9001840+07:00" endTime="2025-08-24T11:45:53.9001840+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="fd2583eb-3e88-4a4f-ae82-b93df8ea568d" />
+    <UnitTestResult executionId="6bc3ba72-8974-4c73-9ac3-00d66a3872d4" testId="0a4c6ad5-5697-49fb-5103-3a64b765d88d" testName="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.RaceConditionFix_ReplaceShortcut_ShouldWorkSimilarly" computerName="WIN-563QE2N5JE4" duration="00:00:00.0028989" startTime="2025-08-24T11:45:53.8591973+07:00" endTime="2025-08-24T11:45:53.8591974+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6bc3ba72-8974-4c73-9ac3-00d66a3872d4" />
+    <UnitTestResult executionId="9e67ab9b-bced-4218-b434-db730f61a12c" testId="697940e9-17ba-77ba-3518-d3c3315a1fba" testName="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.UIUpdateLogic_ShouldAlwaysUpdateTextBox_EvenForPlaceholder" computerName="WIN-563QE2N5JE4" duration="00:00:00.0011823" startTime="2025-08-24T11:45:53.8483540+07:00" endTime="2025-08-24T11:45:53.8483541+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9e67ab9b-bced-4218-b434-db730f61a12c" />
   </Results>
   <TestDefinitions>
+    <UnitTest name="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.RaceConditionFix_ClickInputThenBackgroundThenInputAgain_ShouldShowPlaceholder" storage="c:\users\administrator\desktop\autotrans\unit-tests\bin\debug\net8.0-windows\autotrans.unittests.dll" id="413aa0f9-a654-1726-50fb-499e6cc3f471">
+      <Execution id="1e2d8de5-65f3-4f18-b0f4-9e689be625c4" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autotrans\Unit-Tests\bin\Debug\net8.0-windows\AutoTrans.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests" name="RaceConditionFix_ClickInputThenBackgroundThenInputAgain_ShouldShowPlaceholder" />
+    </UnitTest>
+    <UnitTest name="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.UIUpdateLogic_ShouldAlwaysUpdateTextBox_EvenForPlaceholder" storage="c:\users\administrator\desktop\autotrans\unit-tests\bin\debug\net8.0-windows\autotrans.unittests.dll" id="697940e9-17ba-77ba-3518-d3c3315a1fba">
+      <Execution id="9e67ab9b-bced-4218-b434-db730f61a12c" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autotrans\Unit-Tests\bin\Debug\net8.0-windows\AutoTrans.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests" name="UIUpdateLogic_ShouldAlwaysUpdateTextBox_EvenForPlaceholder" />
+    </UnitTest>
+    <UnitTest name="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.UIUpdateLogic_AfterFix_ShouldAlwaysUpdateTextBox" storage="c:\users\administrator\desktop\autotrans\unit-tests\bin\debug\net8.0-windows\autotrans.unittests.dll" id="480a43bc-36fe-9f53-5d0e-7f31fa0b37a8">
+      <Execution id="5c97c569-ddde-4c45-8614-ed9ebcc6a8c8" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autotrans\Unit-Tests\bin\Debug\net8.0-windows\AutoTrans.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests" name="UIUpdateLogic_AfterFix_ShouldAlwaysUpdateTextBox" />
+    </UnitTest>
     <UnitTest name="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.CaptureTranslationShortcut_ClickLần1_ShouldShowPlaceholder" storage="c:\users\administrator\desktop\autotrans\unit-tests\bin\debug\net8.0-windows\autotrans.unittests.dll" id="4decef58-9733-a5d0-2441-f8a6c612b9a6">
-      <Execution id="5113d935-535f-4564-a4e0-14ba1cf7f03f" />
-      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\Unit-Tests\bin\Debug\net8.0-windows\AutoTrans.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests" name="CaptureTranslationShortcut_ClickLần1_ShouldShowPlaceholder" />
+      <Execution id="ddd8adf2-a6a2-486f-b82c-42d7caf04d76" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autotrans\Unit-Tests\bin\Debug\net8.0-windows\AutoTrans.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests" name="CaptureTranslationShortcut_ClickLần1_ShouldShowPlaceholder" />
     </UnitTest>
     <UnitTest name="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.CaptureTranslationShortcut_WhenAlreadyCapturing_ShouldResetAndStartFresh" storage="c:\users\administrator\desktop\autotrans\unit-tests\bin\debug\net8.0-windows\autotrans.unittests.dll" id="0f078521-508f-b25b-a56f-06c664dc60da">
-      <Execution id="b62a9e05-d2fa-405f-99f4-4d6ce4984b3d" />
-      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\Unit-Tests\bin\Debug\net8.0-windows\AutoTrans.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests" name="CaptureTranslationShortcut_WhenAlreadyCapturing_ShouldResetAndStartFresh" />
+      <Execution id="fd2583eb-3e88-4a4f-ae82-b93df8ea568d" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autotrans\Unit-Tests\bin\Debug\net8.0-windows\AutoTrans.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests" name="CaptureTranslationShortcut_WhenAlreadyCapturing_ShouldResetAndStartFresh" />
     </UnitTest>
     <UnitTest name="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.StopTranslationShortcutCapture_ShouldResetState" storage="c:\users\administrator\desktop\autotrans\unit-tests\bin\debug\net8.0-windows\autotrans.unittests.dll" id="1320d1ff-7364-c6f2-da0c-c036140d0338">
-      <Execution id="0dc60e1f-b48a-46e0-a713-f286d8694b0f" />
-      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\Unit-Tests\bin\Debug\net8.0-windows\AutoTrans.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests" name="StopTranslationShortcutCapture_ShouldResetState" />
+      <Execution id="25a79346-2da2-4ec8-b19f-e599026062d9" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autotrans\Unit-Tests\bin\Debug\net8.0-windows\AutoTrans.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests" name="StopTranslationShortcutCapture_ShouldResetState" />
     </UnitTest>
     <UnitTest name="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.CaptureTranslationShortcut_MultipleClicks_ShouldAlwaysShowPlaceholder" storage="c:\users\administrator\desktop\autotrans\unit-tests\bin\debug\net8.0-windows\autotrans.unittests.dll" id="b4a8ef4a-a6d8-e4e5-b509-dd43bf4d968b">
-      <Execution id="96ee1e6e-0151-467c-82d7-885f8009619a" />
-      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\Unit-Tests\bin\Debug\net8.0-windows\AutoTrans.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests" name="CaptureTranslationShortcut_MultipleClicks_ShouldAlwaysShowPlaceholder" />
+      <Execution id="3661f779-4ef5-4418-9a54-4db7dc1e8f78" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autotrans\Unit-Tests\bin\Debug\net8.0-windows\AutoTrans.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests" name="CaptureTranslationShortcut_MultipleClicks_ShouldAlwaysShowPlaceholder" />
     </UnitTest>
     <UnitTest name="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.DetailedDebugTest_CaptureTranslationShortcut_StepByStep" storage="c:\users\administrator\desktop\autotrans\unit-tests\bin\debug\net8.0-windows\autotrans.unittests.dll" id="a469d4ed-f70e-3913-3a98-4d238a9e14f8">
-      <Execution id="c0758808-804d-4a47-9c7a-221517b775fc" />
-      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\Unit-Tests\bin\Debug\net8.0-windows\AutoTrans.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests" name="DetailedDebugTest_CaptureTranslationShortcut_StepByStep" />
+      <Execution id="c36f0d4c-8c74-4427-b477-ad011af55d69" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autotrans\Unit-Tests\bin\Debug\net8.0-windows\AutoTrans.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests" name="DetailedDebugTest_CaptureTranslationShortcut_StepByStep" />
+    </UnitTest>
+    <UnitTest name="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.RaceConditionFix_ReplaceShortcut_ShouldWorkSimilarly" storage="c:\users\administrator\desktop\autotrans\unit-tests\bin\debug\net8.0-windows\autotrans.unittests.dll" id="0a4c6ad5-5697-49fb-5103-3a64b765d88d">
+      <Execution id="6bc3ba72-8974-4c73-9ac3-00d66a3872d4" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autotrans\Unit-Tests\bin\Debug\net8.0-windows\AutoTrans.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests" name="RaceConditionFix_ReplaceShortcut_ShouldWorkSimilarly" />
     </UnitTest>
     <UnitTest name="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.CaptureTranslationShortcut_ClickLần2_ShouldShowPlaceholderAgain" storage="c:\users\administrator\desktop\autotrans\unit-tests\bin\debug\net8.0-windows\autotrans.unittests.dll" id="e7dc80ee-a0b9-3732-6d62-8162b155b0f7">
-      <Execution id="7a9372c3-c500-41a5-825b-d0133cae4203" />
-      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\Unit-Tests\bin\Debug\net8.0-windows\AutoTrans.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests" name="CaptureTranslationShortcut_ClickLần2_ShouldShowPlaceholderAgain" />
+      <Execution id="6aa5ae3d-59ad-4543-80ad-b3883acd799a" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autotrans\Unit-Tests\bin\Debug\net8.0-windows\AutoTrans.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests" name="CaptureTranslationShortcut_ClickLần2_ShouldShowPlaceholderAgain" />
     </UnitTest>
     <UnitTest name="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests.CaptureReplaceShortcut_ShouldWorkSimilarToTranslation" storage="c:\users\administrator\desktop\autotrans\unit-tests\bin\debug\net8.0-windows\autotrans.unittests.dll" id="16f0f646-8627-068d-0004-fc3514b0238e">
-      <Execution id="ed1e66cb-fd62-44ea-bfbf-f6a835d957c0" />
-      <TestMethod codeBase="C:\Users\Administrator\Desktop\autoTrans\Unit-Tests\bin\Debug\net8.0-windows\AutoTrans.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests" name="CaptureReplaceShortcut_ShouldWorkSimilarToTranslation" />
+      <Execution id="aaafe6dc-a8a5-4d2e-a441-e77b6a761444" />
+      <TestMethod codeBase="C:\Users\Administrator\Desktop\autotrans\Unit-Tests\bin\Debug\net8.0-windows\AutoTrans.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="AutoTrans.UnitTests.Tests.ViewModels.ShortcutCaptureTests" name="CaptureReplaceShortcut_ShouldWorkSimilarToTranslation" />
     </UnitTest>
   </TestDefinitions>
   <TestEntries>
-    <TestEntry testId="0f078521-508f-b25b-a56f-06c664dc60da" executionId="b62a9e05-d2fa-405f-99f4-4d6ce4984b3d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="16f0f646-8627-068d-0004-fc3514b0238e" executionId="ed1e66cb-fd62-44ea-bfbf-f6a835d957c0" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="e7dc80ee-a0b9-3732-6d62-8162b155b0f7" executionId="7a9372c3-c500-41a5-825b-d0133cae4203" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="b4a8ef4a-a6d8-e4e5-b509-dd43bf4d968b" executionId="96ee1e6e-0151-467c-82d7-885f8009619a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="1320d1ff-7364-c6f2-da0c-c036140d0338" executionId="0dc60e1f-b48a-46e0-a713-f286d8694b0f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="4decef58-9733-a5d0-2441-f8a6c612b9a6" executionId="5113d935-535f-4564-a4e0-14ba1cf7f03f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="a469d4ed-f70e-3913-3a98-4d238a9e14f8" executionId="c0758808-804d-4a47-9c7a-221517b775fc" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="480a43bc-36fe-9f53-5d0e-7f31fa0b37a8" executionId="5c97c569-ddde-4c45-8614-ed9ebcc6a8c8" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e7dc80ee-a0b9-3732-6d62-8162b155b0f7" executionId="6aa5ae3d-59ad-4543-80ad-b3883acd799a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1320d1ff-7364-c6f2-da0c-c036140d0338" executionId="25a79346-2da2-4ec8-b19f-e599026062d9" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a469d4ed-f70e-3913-3a98-4d238a9e14f8" executionId="c36f0d4c-8c74-4427-b477-ad011af55d69" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="16f0f646-8627-068d-0004-fc3514b0238e" executionId="aaafe6dc-a8a5-4d2e-a441-e77b6a761444" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="4decef58-9733-a5d0-2441-f8a6c612b9a6" executionId="ddd8adf2-a6a2-486f-b82c-42d7caf04d76" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="413aa0f9-a654-1726-50fb-499e6cc3f471" executionId="1e2d8de5-65f3-4f18-b0f4-9e689be625c4" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b4a8ef4a-a6d8-e4e5-b509-dd43bf4d968b" executionId="3661f779-4ef5-4418-9a54-4db7dc1e8f78" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0f078521-508f-b25b-a56f-06c664dc60da" executionId="fd2583eb-3e88-4a4f-ae82-b93df8ea568d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0a4c6ad5-5697-49fb-5103-3a64b765d88d" executionId="6bc3ba72-8974-4c73-9ac3-00d66a3872d4" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="697940e9-17ba-77ba-3518-d3c3315a1fba" executionId="9e67ab9b-bced-4218-b434-db730f61a12c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
   </TestEntries>
   <TestLists>
     <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
     <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
   </TestLists>
   <ResultSummary outcome="Completed">
-    <Counters total="7" executed="7" passed="7" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Counters total="11" executed="11" passed="11" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
     <Output>
-      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 8.0.18)&#xD;
-[xUnit.net 00:00:00.08]   Discovering: AutoTrans.UnitTests&#xD;
-[xUnit.net 00:00:00.11]   Discovered:  AutoTrans.UnitTests&#xD;
-[xUnit.net 00:00:00.12]   Starting:    AutoTrans.UnitTests&#xD;
-[21:10:59.423] ? LANGUAGE LOAD ERROR: Object reference not set to an instance of an object.&#xD;
-[21:10:59.427] ? SETTINGS ERROR: Object reference not set to an instance of an object.&#xD;
-[21:10:59.427] ?? SERVICES: Starting services...&#xD;
-[21:10:59.429] ?? SHORTCUT SERVICE: ? Failed&#xD;
-[21:10:59.429] ? SERVICES: All started successfully&#xD;
-[21:10:59.437] ?? RE-REGISTER: Replace shortcut changing to 'Ctrl+R'&#xD;
-[21:10:59.438] ? RE-REGISTER: Replace shortcut = False&#xD;
-[21:10:59.439] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
-[21:10:59.440] ?? RE-REGISTER: Replace shortcut changing to 'Nh?n ph�m t?t...'&#xD;
-[21:10:59.441] ? RE-REGISTER: Replace shortcut = False&#xD;
-[21:10:59.441] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
-[21:10:59.441] ?? CAPTURE: Started replace shortcut capture - press key combination&#xD;
-[21:10:59.447] ?? CAPTURE: Started replace shortcut capture - press key combination&#xD;
-[21:10:59.450] ? LANGUAGE LOAD ERROR: Object reference not set to an instance of an object.&#xD;
-[21:10:59.451] ? SETTINGS ERROR: Object reference not set to an instance of an object.&#xD;
-[21:10:59.451] ?? SERVICES: Starting services...&#xD;
-[21:10:59.451] ?? SHORTCUT SERVICE: ? Failed&#xD;
-[21:10:59.451] ? SERVICES: All started successfully&#xD;
-[21:10:59.452] ?? RE-REGISTER: Translation shortcut changing to 'Ctrl+Shift+T'&#xD;
-[21:10:59.453] ? RE-REGISTER: Translation shortcut = False&#xD;
-[21:10:59.453] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
-[21:10:59.458] ?? RE-REGISTER: Translation shortcut changing to 'Nh?n ph�m t?t...'&#xD;
-[21:10:59.458] ? RE-REGISTER: Translation shortcut = False&#xD;
-[21:10:59.458] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
-[21:10:59.458] ?? CAPTURE: Started translation shortcut capture - press key combination&#xD;
-[21:10:59.458] ?? CAPTURE: Started translation shortcut capture - press key combination&#xD;
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 8.0.19)&#xD;
+[xUnit.net 00:00:00.19]   Discovering: AutoTrans.UnitTests&#xD;
+[xUnit.net 00:00:00.24]   Discovered:  AutoTrans.UnitTests&#xD;
+[xUnit.net 00:00:00.24]   Starting:    AutoTrans.UnitTests&#xD;
+[11:45:53.770] ? LANGUAGE LOAD ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.776] ? SETTINGS ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.777] ?? SERVICES: Starting services...&#xD;
+[11:45:53.778] ?? SHORTCUT SERVICE: ? Failed&#xD;
+[11:45:53.778] ? SERVICES: All started successfully&#xD;
+[11:45:53.811] ?? RE-REGISTER: Replace shortcut changing to 'Ctrl+R'&#xD;
+[11:45:53.811] ? RE-REGISTER: Replace shortcut = False&#xD;
+[11:45:53.814] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.815] ?? RE-REGISTER: Replace shortcut changing to 'Nh?n ph�m t?t...'&#xD;
+[11:45:53.815] ? RE-REGISTER: Replace shortcut = False&#xD;
+[11:45:53.816] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.816] ?? CAPTURE: Started replace shortcut capture - press key combination&#xD;
+[11:45:53.824] ?? CAPTURE: Started replace shortcut capture - press key combination&#xD;
+[11:45:53.831] ? LANGUAGE LOAD ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.831] ? SETTINGS ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.831] ?? SERVICES: Starting services...&#xD;
+[11:45:53.831] ?? SHORTCUT SERVICE: ? Failed&#xD;
+[11:45:53.831] ? SERVICES: All started successfully&#xD;
+[11:45:53.840] ?? RE-REGISTER: Translation shortcut changing to 'Ctrl+Shift+T'&#xD;
+[11:45:53.840] ? RE-REGISTER: Translation shortcut = False&#xD;
+[11:45:53.840] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.842] ?? RE-REGISTER: Translation shortcut changing to 'Nh?n ph�m t?t...'&#xD;
+[11:45:53.842] ? RE-REGISTER: Translation shortcut = False&#xD;
+[11:45:53.842] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.842] ?? CAPTURE: Started translation shortcut capture - press key combination&#xD;
+[11:45:53.842] ?? RE-REGISTER: Translation shortcut changing to 'Ctrl+Shift+T'&#xD;
+[11:45:53.842] ? RE-REGISTER: Translation shortcut = False&#xD;
+[11:45:53.842] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.842] ?? IMMEDIATE RESTORE: Translation shortcut restored to 'Ctrl+Shift+T'&#xD;
+[11:45:53.842] ?? CAPTURE: Stopped translation shortcut capture&#xD;
+[11:45:53.843] ?? RE-REGISTER: Translation shortcut changing to 'Nh?n ph�m t?t...'&#xD;
+[11:45:53.843] ? RE-REGISTER: Translation shortcut = False&#xD;
+[11:45:53.843] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.843] ?? CAPTURE: Started translation shortcut capture - press key combination&#xD;
+=== RACE CONDITION FIX TEST ===&#xD;
+Original: Ctrl+Shift+T&#xD;
+1. Click input \u001a 'Nh?n ph�m t?t...' ?&#xD;
+2. Click background \u001a 'Ctrl+Shift+T' ?&#xD;
+3. Click input again \u001a 'Nh?n ph�m t?t...' ? (FIXED!)&#xD;
+=== RACE CONDITION RESOLVED ===&#xD;
+[11:45:53.843] ? LANGUAGE LOAD ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.843] ? SETTINGS ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.843] ?? SERVICES: Starting services...&#xD;
+[11:45:53.843] ?? SHORTCUT SERVICE: ? Failed&#xD;
+[11:45:53.843] ? SERVICES: All started successfully&#xD;
+[11:45:53.844] ?? RE-REGISTER: Translation shortcut changing to 'Ctrl+Shift+T'&#xD;
+[11:45:53.844] ? RE-REGISTER: Translation shortcut = False&#xD;
+[11:45:53.844] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.844] ?? RE-REGISTER: Translation shortcut changing to 'Nh?n ph�m t?t...'&#xD;
+[11:45:53.844] ? RE-REGISTER: Translation shortcut = False&#xD;
+[11:45:53.844] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.845] ?? CAPTURE: Started translation shortcut capture - press key combination&#xD;
+[11:45:53.845] ?? CAPTURE: Started translation shortcut capture - press key combination&#xD;
 === DETAILED TEST LOG ===&#xD;
 Original shortcut: Ctrl+Shift+T&#xD;
 Initial IsCapturing: False&#xD;
 After 1st click - Text: 'Nh?n ph�m t?t...', IsCapturing: True&#xD;
 After 2nd click - Text: 'Nh?n ph�m t?t...', IsCapturing: True&#xD;
 === END LOG ===&#xD;
-[21:10:59.458] ? LANGUAGE LOAD ERROR: Object reference not set to an instance of an object.&#xD;
-[21:10:59.458] ? SETTINGS ERROR: Object reference not set to an instance of an object.&#xD;
-[21:10:59.458] ?? SERVICES: Starting services...&#xD;
-[21:10:59.458] ?? SHORTCUT SERVICE: ? Failed&#xD;
-[21:10:59.458] ? SERVICES: All started successfully&#xD;
-[21:10:59.459] ?? RE-REGISTER: Translation shortcut changing to 'Nh?n ph�m t?t...'&#xD;
-[21:10:59.459] ? RE-REGISTER: Translation shortcut = False&#xD;
-[21:10:59.459] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
-[21:10:59.459] ?? CAPTURE: Started translation shortcut capture - press key combination&#xD;
-[21:10:59.459] ?? CAPTURE: Started translation shortcut capture - press key combination&#xD;
-[21:10:59.459] ? LANGUAGE LOAD ERROR: Object reference not set to an instance of an object.&#xD;
-[21:10:59.459] ? SETTINGS ERROR: Object reference not set to an instance of an object.&#xD;
-[21:10:59.459] ?? SERVICES: Starting services...&#xD;
-[21:10:59.459] ?? SHORTCUT SERVICE: ? Failed&#xD;
-[21:10:59.459] ? SERVICES: All started successfully&#xD;
-[21:10:59.460] ?? RE-REGISTER: Translation shortcut changing to 'Ctrl+Shift+T'&#xD;
-[21:10:59.460] ? RE-REGISTER: Translation shortcut = False&#xD;
-[21:10:59.460] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
-[21:10:59.460] ?? RE-REGISTER: Translation shortcut changing to 'Nh?n ph�m t?t...'&#xD;
-[21:10:59.460] ? RE-REGISTER: Translation shortcut = False&#xD;
-[21:10:59.460] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
-[21:10:59.460] ?? CAPTURE: Started translation shortcut capture - press key combination&#xD;
-[21:10:59.460] ?? CAPTURE: Started translation shortcut capture - press key combination&#xD;
-[21:10:59.460] ?? CAPTURE: Started translation shortcut capture - press key combination&#xD;
-[21:10:59.460] ?? CAPTURE: Started translation shortcut capture - press key combination&#xD;
-[21:10:59.460] ?? CAPTURE: Started translation shortcut capture - press key combination&#xD;
-[21:10:59.460] ? LANGUAGE LOAD ERROR: Object reference not set to an instance of an object.&#xD;
-[21:10:59.460] ? SETTINGS ERROR: Object reference not set to an instance of an object.&#xD;
-[21:10:59.460] ?? SERVICES: Starting services...&#xD;
-[21:10:59.460] ?? SHORTCUT SERVICE: ? Failed&#xD;
-[21:10:59.460] ? SERVICES: All started successfully&#xD;
-[21:10:59.460] ?? RE-REGISTER: Translation shortcut changing to 'Nh?n ph�m t?t...'&#xD;
-[21:10:59.460] ? RE-REGISTER: Translation shortcut = False&#xD;
-[21:10:59.460] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
-[21:10:59.461] ?? CAPTURE: Stopped translation shortcut capture&#xD;
-[21:10:59.461] ? LANGUAGE LOAD ERROR: Object reference not set to an instance of an object.&#xD;
-[21:10:59.462] ? SETTINGS ERROR: Object reference not set to an instance of an object.&#xD;
-[21:10:59.462] ?? SERVICES: Starting services...&#xD;
-[21:10:59.462] ?? SHORTCUT SERVICE: ? Failed&#xD;
-[21:10:59.462] ? SERVICES: All started successfully&#xD;
-[21:10:59.462] ?? RE-REGISTER: Translation shortcut changing to 'Ctrl+T'&#xD;
-[21:10:59.462] ? RE-REGISTER: Translation shortcut = False&#xD;
-[21:10:59.462] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
-[21:10:59.462] ?? RE-REGISTER: Translation shortcut changing to 'Nh?n ph�m t?t...'&#xD;
-[21:10:59.462] ? RE-REGISTER: Translation shortcut = False&#xD;
-[21:10:59.462] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
-[21:10:59.462] ?? CAPTURE: Started translation shortcut capture - press key combination&#xD;
-[21:10:59.462] ? LANGUAGE LOAD ERROR: Object reference not set to an instance of an object.&#xD;
-[21:10:59.462] ? SETTINGS ERROR: Object reference not set to an instance of an object.&#xD;
-[21:10:59.462] ?? SERVICES: Starting services...&#xD;
-[21:10:59.463] ?? SHORTCUT SERVICE: ? Failed&#xD;
-[21:10:59.463] ? SERVICES: All started successfully&#xD;
-[21:10:59.463] ?? RE-REGISTER: Translation shortcut changing to 'Nh?n ph�m t?t...'&#xD;
-[21:10:59.463] ? RE-REGISTER: Translation shortcut = False&#xD;
-[21:10:59.463] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
-[21:10:59.463] ?? CAPTURE: Started translation shortcut capture - press key combination&#xD;
-[21:10:59.463] ?? CAPTURE: Started translation shortcut capture - press key combination&#xD;
-[xUnit.net 00:00:00.29]   Finished:    AutoTrans.UnitTests&#xD;
+[11:45:53.845] ? LANGUAGE LOAD ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.845] ? SETTINGS ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.845] ?? SERVICES: Starting services...&#xD;
+[11:45:53.845] ?? SHORTCUT SERVICE: ? Failed&#xD;
+[11:45:53.845] ? SERVICES: All started successfully&#xD;
+=== UI UPDATE LOGIC TEST ===&#xD;
+ViewModel value: 'Nh?n ph�m t?t...'&#xD;
+Current logic (BUG): False&#xD;
+Fixed logic (CORRECT): True&#xD;
+=== CONCLUSION: UI logic needs to be fixed ===&#xD;
+[11:45:53.846] ? LANGUAGE LOAD ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.846] ? SETTINGS ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.846] ?? SERVICES: Starting services...&#xD;
+[11:45:53.846] ?? SHORTCUT SERVICE: ? Failed&#xD;
+[11:45:53.846] ? SERVICES: All started successfully&#xD;
+[11:45:53.847] ?? RE-REGISTER: Translation shortcut changing to 'Nh?n ph�m t?t...'&#xD;
+[11:45:53.847] ? RE-REGISTER: Translation shortcut = False&#xD;
+[11:45:53.847] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.847] ?? CAPTURE: Started translation shortcut capture - press key combination&#xD;
+[11:45:53.847] ?? CAPTURE: Started translation shortcut capture - press key combination&#xD;
+[11:45:53.847] ? LANGUAGE LOAD ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.847] ? SETTINGS ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.847] ?? SERVICES: Starting services...&#xD;
+[11:45:53.847] ?? SHORTCUT SERVICE: ? Failed&#xD;
+[11:45:53.847] ? SERVICES: All started successfully&#xD;
+[11:45:53.848] ?? RE-REGISTER: Translation shortcut changing to 'Ctrl+Shift+T'&#xD;
+[11:45:53.850] ? RE-REGISTER: Translation shortcut = False&#xD;
+[11:45:53.850] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.850] ?? RE-REGISTER: Translation shortcut changing to 'Nh?n ph�m t?t...'&#xD;
+[11:45:53.850] ? RE-REGISTER: Translation shortcut = False&#xD;
+[11:45:53.850] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.850] ?? CAPTURE: Started translation shortcut capture - press key combination&#xD;
+[11:45:53.850] ?? CAPTURE: Started translation shortcut capture - press key combination&#xD;
+[11:45:53.851] ?? CAPTURE: Started translation shortcut capture - press key combination&#xD;
+[11:45:53.851] ?? CAPTURE: Started translation shortcut capture - press key combination&#xD;
+[11:45:53.851] ?? CAPTURE: Started translation shortcut capture - press key combination&#xD;
+[11:45:53.851] ? LANGUAGE LOAD ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.851] ? SETTINGS ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.851] ?? SERVICES: Starting services...&#xD;
+[11:45:53.851] ?? SHORTCUT SERVICE: ? Failed&#xD;
+[11:45:53.851] ? SERVICES: All started successfully&#xD;
+[11:45:53.852] ?? RE-REGISTER: Replace shortcut changing to 'Ctrl+R'&#xD;
+[11:45:53.852] ? RE-REGISTER: Replace shortcut = False&#xD;
+[11:45:53.852] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.852] ?? RE-REGISTER: Replace shortcut changing to 'Nh?n ph�m t?t...'&#xD;
+[11:45:53.853] ? RE-REGISTER: Replace shortcut = False&#xD;
+[11:45:53.853] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.853] ?? CAPTURE: Started replace shortcut capture - press key combination&#xD;
+[11:45:53.853] ?? RE-REGISTER: Replace shortcut changing to 'Ctrl+R'&#xD;
+[11:45:53.853] ? RE-REGISTER: Replace shortcut = False&#xD;
+[11:45:53.853] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.853] ?? IMMEDIATE RESTORE: Replace shortcut restored to 'Ctrl+R'&#xD;
+[11:45:53.853] ?? CAPTURE: Stopped replace shortcut capture&#xD;
+[11:45:53.853] ?? RE-REGISTER: Replace shortcut changing to 'Nh?n ph�m t?t...'&#xD;
+[11:45:53.854] ? RE-REGISTER: Replace shortcut = False&#xD;
+[11:45:53.854] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.854] ?? CAPTURE: Started replace shortcut capture - press key combination&#xD;
+[11:45:53.854] ? LANGUAGE LOAD ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.854] ? SETTINGS ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.854] ?? SERVICES: Starting services...&#xD;
+[11:45:53.854] ?? SHORTCUT SERVICE: ? Failed&#xD;
+[11:45:53.854] ? SERVICES: All started successfully&#xD;
+[11:45:53.855] ?? RE-REGISTER: Translation shortcut changing to 'Nh?n ph�m t?t...'&#xD;
+[11:45:53.855] ? RE-REGISTER: Translation shortcut = False&#xD;
+[11:45:53.855] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.855] ?? CAPTURE: Stopped translation shortcut capture&#xD;
+[11:45:53.855] ? LANGUAGE LOAD ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.855] ? SETTINGS ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.855] ?? SERVICES: Starting services...&#xD;
+[11:45:53.855] ?? SHORTCUT SERVICE: ? Failed&#xD;
+[11:45:53.855] ? SERVICES: All started successfully&#xD;
+[11:45:53.856] ?? RE-REGISTER: Translation shortcut changing to 'Ctrl+T'&#xD;
+[11:45:53.856] ? RE-REGISTER: Translation shortcut = False&#xD;
+[11:45:53.856] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.856] ?? RE-REGISTER: Translation shortcut changing to 'Nh?n ph�m t?t...'&#xD;
+[11:45:53.856] ? RE-REGISTER: Translation shortcut = False&#xD;
+[11:45:53.856] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.856] ?? CAPTURE: Started translation shortcut capture - press key combination&#xD;
+[11:45:53.857] ? LANGUAGE LOAD ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.857] ? SETTINGS ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.857] ?? SERVICES: Starting services...&#xD;
+[11:45:53.857] ?? SHORTCUT SERVICE: ? Failed&#xD;
+[11:45:53.857] ? SERVICES: All started successfully&#xD;
+[11:45:53.858] ?? RE-REGISTER: Translation shortcut changing to 'Nh?n ph�m t?t...'&#xD;
+[11:45:53.858] ? RE-REGISTER: Translation shortcut = False&#xD;
+[11:45:53.858] ? SAVE ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.858] ?? CAPTURE: Started translation shortcut capture - press key combination&#xD;
+[11:45:53.858] ?? CAPTURE: Started translation shortcut capture - press key combination&#xD;
+[11:45:53.878] ? LANGUAGE LOAD ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.878] ? SETTINGS ERROR: Object reference not set to an instance of an object.&#xD;
+[11:45:53.878] ?? SERVICES: Starting services...&#xD;
+[11:45:53.878] ?? SHORTCUT SERVICE: ? Failed&#xD;
+[11:45:53.878] ? SERVICES: All started successfully&#xD;
+=== UI UPDATE LOGIC AFTER FIX ===&#xD;
+Placeholder 'Nh?n ph�m t?t...': True&#xD;
+Normal 'Ctrl+Shift+T': True&#xD;
+Empty '': False&#xD;
+=== CONCLUSION: Fix is correct ===&#xD;
+[xUnit.net 00:00:00.60]   Finished:    AutoTrans.UnitTests&#xD;
 </StdOut>
     </Output>
     <CollectorDataEntries>
-      <Collector agentName="WIN-F0BB8H33HUS" uri="datacollector://microsoft/CoverletCodeCoverage/1.0" collectorDisplayName="XPlat code coverage">
+      <Collector agentName="WIN-563QE2N5JE4" uri="datacollector://microsoft/CoverletCodeCoverage/1.0" collectorDisplayName="XPlat code coverage">
         <UriAttachments>
           <UriAttachment>
-            <A href="WIN-F0BB8H33HUS\coverage.cobertura.xml"></A>
+            <A href="WIN-563QE2N5JE4\coverage.cobertura.xml"></A>
           </UriAttachment>
         </UriAttachments>
       </Collector>
