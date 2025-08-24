@@ -128,13 +128,13 @@
                                 <ColumnDefinition Width="200"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="Phím tắt dịch:" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                            <TextBox Grid.Column="1" x:Name="TranslationShortcutTextBox"
-                                     Text="{Binding TranslationShortcut, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     Height="28" Padding="4,2,4,2" VerticalContentAlignment="Center"
-                                     Background="Transparent" BorderBrush="Gray" BorderThickness="1"
-                                     PreviewKeyDown="ShortcutTextBox_PreviewKeyDown"
-                                     GotFocus="TranslationShortcutTextBox_GotFocus"
-                                     ToolTip="Nhấn tổ hợp phím để thiết lập phím tắt (VD: Ctrl+Shift+T). Click Lưu để áp dụng."/>
+                            <Button Grid.Column="1" x:Name="TranslationShortcutButton"
+                                    Content="{Binding TranslationShortcut}"
+                                    Height="28" Padding="8,4" HorizontalContentAlignment="Left"
+                                    Background="White" BorderBrush="Gray" BorderThickness="1"
+                                    Click="TranslationShortcutButton_Click"
+                                    ToolTip="Click để thiết lập phím tắt dịch"
+                                    Cursor="Hand"/>
                         </Grid>
 
                         <!-- 5. Replace Shortcut -->
@@ -144,13 +144,13 @@
                                 <ColumnDefinition Width="200"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="Phím tắt thay thế:" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                            <TextBox Grid.Column="1" x:Name="ReplaceShortcutTextBox"
-                                     Text="{Binding ReplaceShortcut, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     Height="28" Padding="4,2,4,2" VerticalContentAlignment="Center"
-                                     Background="Transparent" BorderBrush="Gray" BorderThickness="1"
-                                     PreviewKeyDown="ShortcutTextBox_PreviewKeyDown"
-                                     GotFocus="ReplaceShortcutTextBox_GotFocus"
-                                     ToolTip="Nhấn tổ hợp phím để thiết lập phím tắt (VD: Ctrl+Shift+R). Click Lưu để áp dụng."/>
+                            <Button Grid.Column="1" x:Name="ReplaceShortcutButton"
+                                    Content="{Binding ReplaceShortcut}"
+                                    Height="28" Padding="8,4" HorizontalContentAlignment="Left"
+                                    Background="White" BorderBrush="Gray" BorderThickness="1"
+                                    Click="ReplaceShortcutButton_Click"
+                                    ToolTip="Click để thiết lập phím tắt thay thế"
+                                    Cursor="Hand"/>
                         </Grid>
 
                         <!-- 6. Popup Auto-Close -->
@@ -288,19 +288,7 @@
         </TabControl>
 
         <!-- Save/Cancel Buttons - Bottom Right -->
-        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                    Margin="0,0,15,10">
-            <Button x:Name="CancelButton" Content="Hủy" Width="60" Height="28" Margin="0,0,8,0"
-                    Background="LightCoral" BorderBrush="Red" BorderThickness="1"
-                    IsEnabled="{Binding HasUnsavedChanges}"
-                    Command="{Binding CancelChangesCommand}"
-                    ToolTip="Hủy tất cả thay đổi chưa lưu"/>
-            <Button x:Name="SaveButton" Content="Lưu" Width="60" Height="28"
-                    Background="LightGreen" BorderBrush="Green" BorderThickness="1"
-                    IsEnabled="{Binding HasUnsavedChanges}"
-                    Command="{Binding SaveAllSettingsCommand}"
-                    ToolTip="Lưu tất cả cài đặt"/>
-        </StackPanel>
+        <!-- Save/Cancel buttons removed - Dialog approach handles save/cancel automatically -->
 
         <!-- Status Bar - HIDDEN (Enterprise logic preserved) -->
         <StatusBar Grid.Row="2" Height="24" Visibility="Collapsed">

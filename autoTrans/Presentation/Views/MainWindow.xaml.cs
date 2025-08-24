@@ -958,45 +958,79 @@ namespace AutoTrans.Presentation.Views
 
         #endregion
 
-        #region Auto Clear on Focus - New PreviewKeyDown Approach
+        #region Dialog-based Shortcut Capture - Professional UX Pattern
 
         /// <summary>
-        /// Auto clear translation shortcut textbox when focused for new input
+        /// Open shortcut capture dialog for translation shortcut
         /// </summary>
-        private void TranslationShortcutTextBox_GotFocus(object sender, RoutedEventArgs e)
+        private async void TranslationShortcutButton_Click(object sender, RoutedEventArgs e)
         {
             try
             {
-                _logger.LogInformation("🎯 FOCUS: Translation shortcut textbox focused - auto clearing for new input");
+                _logger.LogInformation("🎯 DIALOG: Opening translation shortcut capture dialog");
 
-                // Auto clear for new input
-                TranslationShortcutTextBox.Text = "";
+                var dialog = new ShortcutCaptureDialog(
+                    "Thiết lập phím tắt dịch",
+                    ViewModel?.TranslationShortcut ?? "",
+                    _logger.CreateLogger<ShortcutCaptureDialog>())
+                {
+                    Owner = this
+                };
 
-                _logger.LogInformation("✅ AUTO CLEAR: Translation shortcut cleared - ready for new input");
+                var result = dialog.ShowDialog();
+
+                if (result == true && dialog.IsConfirmed && ViewModel != null)
+                {
+                    ViewModel.TranslationShortcut = dialog.CapturedShortcut;
+                    await ViewModel.SaveSettingsAsync(); // Auto-save
+
+                    _logger.LogInformation("✅ DIALOG: Translation shortcut updated to: {Shortcut}", dialog.CapturedShortcut);
+                }
+                else
+                {
+                    _logger.LogInformation("🔄 DIALOG: Translation shortcut capture cancelled");
+                }
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error handling translation shortcut textbox focus");
+                _logger.LogError(ex, "Error opening translation shortcut capture dialog");
             }
         }
 
         /// <summary>
-        /// Auto clear replace shortcut textbox when focused for new input
+        /// Open shortcut capture dialog for replace shortcut
         /// </summary>
-        private void ReplaceShortcutTextBox_GotFocus(object sender, RoutedEventArgs e)
+        private async void ReplaceShortcutButton_Click(object sender, RoutedEventArgs e)
         {
             try
             {
-                _logger.LogInformation("🎯 FOCUS: Replace shortcut textbox focused - auto clearing for new input");
+                _logger.LogInformation("🎯 DIALOG: Opening replace shortcut capture dialog");
 
-                // Auto clear for new input
-                ReplaceShortcutTextBox.Text = "";
+                var dialog = new ShortcutCaptureDialog(
+                    "Thiết lập phím tắt thay thế",
+                    ViewModel?.ReplaceShortcut ?? "",
+                    _logger.CreateLogger<ShortcutCaptureDialog>())
+                {
+                    Owner = this
+                };
 
-                _logger.LogInformation("✅ AUTO CLEAR: Replace shortcut cleared - ready for new input");
+                var result = dialog.ShowDialog();
+
+                if (result == true && dialog.IsConfirmed && ViewModel != null)
+                {
+                    ViewModel.ReplaceShortcut = dialog.CapturedShortcut;
+                    await ViewModel.SaveSettingsAsync(); // Auto-save
+
+                    _logger.LogInformation("✅ DIALOG: Replace shortcut updated to: {Shortcut}", dialog.CapturedShortcut);
+                }
+                else
+                {
+                    _logger.LogInformation("🔄 DIALOG: Replace shortcut capture cancelled");
+                }
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error handling replace shortcut textbox focus");
+                _logger.LogError(ex, "Error opening replace shortcut capture dialog");
             }
         }
 
