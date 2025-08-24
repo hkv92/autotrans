@@ -18,6 +18,16 @@ ping -n 2 127.0.0.1 >nul
 echo [CLEAN] Xoa build cu...
 dotnet clean --verbosity quiet
 
+:: Restore NuGet packages (fix lỗi CommunityToolkit.Mvvm not found)
+echo [RESTORE] Dang restore NuGet packages...
+dotnet restore --verbosity minimal
+if errorlevel 1 (
+    echo [ERROR] NuGet restore that bai!
+    echo [SUGGEST] Kiem tra ket noi mang va thu lai
+    pause
+    exit /b 1
+)
+
 echo.
 echo [BUILD] Dang build autoTrans Enterprise...
 echo [BUILD] Bao gom: Clean Architecture patterns
