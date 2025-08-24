@@ -28,97 +28,111 @@ Tái cấu trúc kiến trúc         → tái_cấu_trúc.md
 
 ## 📋 GIAI ĐOẠN 1: HIỂU YÊU CẦU
 
-```
-BƯỚC THỰC HIỆN                    → HÀNH ĐỘNG CỤ THỂ                            → CÔNG CỤ HỖ TRỢ
-=======================================================================================================================
-1. Điều tra yêu cầu người dùng    → Đọc kỹ yêu cầu, tìm từ khóa chính           → Phân tích ngôn ngữ
-                                  → Xác định yêu cầu ẩn                         → Đặt câu hỏi thám tử
-                                  → Ghi chép tiêu chí thành công                 → Mẫu phân tích
+### 🔍 Bước 1: Điều tra yêu cầu người dùng
+- **Đọc kỹ yêu cầu** và tìm từ khóa chính
+- **Xác định yêu cầu ẩn** bằng cách đặt câu hỏi thám tử
+- **Ghi chép hiện trạng** mà người dùng mô tả
+- **Công cụ hỗ trợ**: Phân tích ngôn ngữ tự nhiên
 
-2. Lập bản đồ trạng thái hiện tại → Lập bản đồ chức năng hiện có                → codebase-retrieval
-                                  → Xác định thành phần liên quan                → xem tệp
-                                  → Ghi chép hành vi so với mong đợi             → chẩn đoán
+### 🗺️ Bước 2: Lập bản đồ trạng thái hiện tại
+- **Lập bản đồ chức năng hiện có** bằng codebase-retrieval
+- **Xác định thành phần liên quan** bằng cách xem tệp
+- **Ghi chép hành vi thực tế** so với mong đợi của người dùng
+- **Công cụ hỗ trợ**: codebase-retrieval, view, diagnostics
 
-3. Xác định vấn đề cần giải quyết → So sánh trạng thái hiện tại với mong đợi      → Danh sách vấn đề cụ thể
-                                  → Phân loại vấn đề theo mức độ nghiêm trọng   → Bảng ưu tiên khẩn cấp
-                                  → Ước tính độ khó và thời gian fix            → Kế hoạch hành động
-```
+### 📊 Bước 3: Xác định vấn đề cần giải quyết
+- **So sánh trạng thái hiện tại** với mong đợi của người dùng
+- **Phân loại vấn đề** theo mức độ nghiêm trọng (🔥 Khẩn cấp, ⚠️ Quan trọng, 💡 Tối ưu)
+- **Ghi chép chi tiết vấn đề** với bằng chứng cụ thể
+- **Kết quả**: Danh sách vấn đề cụ thể cần giải quyết
 
 ## 📋 GIAI ĐOẠN 2: PHÂN TÍCH KỸ THUẬT
 
-```
-BƯỚC THỰC HIỆN               → HÀNH ĐỘNG CỤ THỂ                                → KẾT QUẢ MONG ĐỢI
-===============================================================================================================
-4. Phân tích kiến trúc mã sâu → Truy vết luồng mã giao diện→logic→dữ liệu        → Bản đồ kiến trúc
-                              → Xác định lớp, giao diện                         → Danh sách thành phần
-                              → Lập sơ đồ phụ thuộc và mối quan hệ              → Sơ đồ phụ thuộc
-                              → Ghi chép các mẫu thiết kế                       → Mô tả mẫu thiết kế
+### 🏗️ Bước 4: Phân tích kiến trúc mã sâu
+- **Truy vết luồng mã** từ giao diện → logic → dữ liệu
+- **Xác định lớp và giao diện** liên quan đến vấn đề
+- **Lập sơ đồ phụ thuộc** và mối quan hệ giữa các thành phần
+- **Ghi chép các mẫu thiết kế** đang được sử dụng
+- **Kết quả**: Bản đồ kiến trúc, danh sách thành phần, sơ đồ phụ thuộc, mô tả mẫu thiết kế
 
-5. Truy vết luồng dữ liệu     → Truy vết dữ liệu từ đầu vào đến đầu ra          → Sơ đồ luồng dữ liệu
-                              → Xác định điểm chuyển đổi                        → Điểm chuyển đổi
-                              → Lập sơ đồ xử lý lỗi                             → Sơ đồ xử lý lỗi
-                              → Ghi chép tác động phụ                           → Danh sách tác động phụ
+### 🔄 Bước 5: Truy vết luồng dữ liệu
+- **Truy vết dữ liệu** từ đầu vào đến đầu ra
+- **Xác định điểm chuyển đổi** dữ liệu quan trọng
+- **Lập sơ đồ xử lý lỗi** hiện tại
+- **Ghi chép tác động phụ** có thể xảy ra
+- **Kết quả**: Sơ đồ luồng dữ liệu, điểm chuyển đổi, sơ đồ xử lý lỗi, danh sách tác động phụ
 
-6. Phân tích hiệu suất        → Đo lường chỉ số hiệu suất                       → Báo cáo hiệu suất
-                              → Xác định thao tác chậm                          → Danh sách điểm nghẽn
-                              → Kiểm tra mẫu sử dụng bộ nhớ                     → Phân tích bộ nhớ
-                              → Phân tích cuộc gọi mạng và nhập/xuất            → Báo cáo nhập/xuất
-```
+### ⚡ Bước 6: Phân tích hiệu suất
+- **Đo lường chỉ số hiệu suất** hiện tại
+- **Xác định thao tác chậm** và điểm nghẽn
+- **Kiểm tra mẫu sử dụng bộ nhớ**
+- **Phân tích cuộc gọi mạng** và nhập/xuất
+- **Kết quả**: Báo cáo hiệu suất, danh sách điểm nghẽn, phân tích bộ nhớ, báo cáo nhập/xuất
 
-## 📋 GIAI ĐOẠN 3: BÁO CÁO
+## 📋 GIAI ĐOẠN 3: BÁO CÁO PHÂN TÍCH
 
-```
-BƯỚC THỰC HIỆN            → HÀNH ĐỘNG CỤ THỂ                          → SẢN PHẨM BÀN GIAO
-========================================================================================================
-7. Thu thập bằng chứng   → Chụp màn hình hành vi hiện tại            → Thư mục bằng chứng
-                         → Đoạn mã quan trọng                        → Tệp ví dụ mã
-                         → Thông báo lỗi và nhật ký                  → Tệp nhật ký
-                         → Đo lường hiệu suất                        → Báo cáo chỉ số
+### 📸 Bước 7: Thu thập bằng chứng
+- **Chụp màn hình** hành vi hiện tại của ứng dụng
+- **Sao chép đoạn mã** quan trọng liên quan đến vấn đề
+- **Thu thập thông báo lỗi** và nhật ký hệ thống
+- **Đo lường hiệu suất** với số liệu cụ thể
+- **Kết quả**: Thư mục bằng chứng, tệp ví dụ mã, tệp nhật ký, báo cáo chỉ số
 
-8. Tạo báo cáo phân tích → Tóm tắt yêu cầu và tình trạng             → Báo cáo phân tích
-                         → Kết quả kỹ thuật                          → Kết quả kỹ thuật
-                         → Vấn đề đã xác định với mức ưu tiên       → Danh sách vấn đề cần fix
-                         → Khuyến nghị cho bước tiếp theo            → Hướng dẫn tiếp theo
-```
+### 📋 Bước 8: Tạo báo cáo phân tích
+- **Tóm tắt yêu cầu** người dùng và tình trạng hiện tại
+- **Trình bày kết quả kỹ thuật** đã phân tích
+- **Liệt kê vấn đề đã xác định** với mức ưu tiên rõ ràng
+- **CHỈ MÔ TẢ HIỆN TRẠNG** - KHÔNG đưa ra giải pháp hay khuyến nghị
+- **Kết quả**: Báo cáo phân tích hoàn chỉnh
 
-```
-MẪU BÁO CÁO PHÂN TÍCH      → NỘI DUNG
-==========================================================================================
-TÓM TẮT                    → Yêu cầu người dùng + Tình trạng hiện tại + Vấn đề chính
-KẾT QUẢ KỸ THUẬT           → Kiến trúc + Phụ thuộc + Hiệu suất
-VẤN ĐỀ CẦN GIẢI QUYẾT      → 🔥 Khẩn cấp + ⚠️ Quan trọng + 💡 Tối ưu (theo mức ưu tiên)
-KHUYẾN NGHỊ                → Bước tiếp theo + Độ phức tạp + Rủi ro
-```
+## 📊 MẪU BÁO CÁO PHÂN TÍCH
 
-```
-CHUYỂN GIAO QUY TRÌNH → ĐIỀU KIỆN                             → QUY TRÌNH TIẾP THEO
-==============================================================================================
-Cần lập kế hoạch      → Tính năng mới hoặc thay đổi lớn       → kế_hoạch.md
-Cần tối ưu hóa        → Vấn đề hiệu suất                      → đơn_giản_hóa.md
-Cần tái cấu trúc      → Kiến trúc cần thay đổi                → tái_cấu_trúc.md
-Sửa lỗi đơn giản      → Lỗi rõ ràng, giải pháp đơn giản       → lập_trình.md
-```
+### **📝 TÓM TẮT**
+- **Yêu cầu người dùng**: [Mô tả yêu cầu gốc]
+- **Tình trạng hiện tại**: [Mô tả trạng thái hiện tại]
+- **Vấn đề chính**: [Vấn đề cốt lõi đã phát hiện]
 
-```
-TIÊU CHÍ THÀNH CÔNG                         → TRẠNG THÁI
-====================================================================
-Yêu cầu người dùng được hiểu rõ ràng        → ✅ Hoàn thành
-Tình trạng hiện tại được ghi chép đầy đủ    → ✅ Hoàn thành
-Tất cả vấn đề được xác định và phân loại    → ✅ Hoàn thành
-Kiến trúc kỹ thuật được lập sơ đồ           → ✅ Hoàn thành
-Báo cáo phân tích hoàn chỉnh                → ✅ Hoàn thành
-Quy trình tiếp theo được xác định           → ✅ Hoàn thành
-```
+### **🔧 KẾT QUẢ KỸ THUẬT**
+- **Kiến trúc**: [Mô tả kiến trúc hiện tại]
+- **Phụ thuộc**: [Danh sách phụ thuộc quan trọng]
+- **Hiệu suất**: [Số liệu hiệu suất đo được]
 
-## 🚨 QUY TẮC QUAN TRỌNG
+### **🚨 VẤN ĐỀ ĐÃ XÁC ĐỊNH**
+- **🔥 Khẩn cấp**: [Vấn đề cần sửa ngay]
+- **⚠️ Quan trọng**: [Vấn đề cần sửa sớm]
+- **💡 Tối ưu**: [Vấn đề có thể cải thiện]
 
-```
-TUYỆT ĐỐI KHÔNG LÀM                         → CHỈ TẬP TRUNG VÀO
-===========================================================================================================
-Thiết kế giải pháp                          → Hiểu biết và điều tra
-Viết triển khai mã                          → Ghi chép và thu thập bằng chứng
-Đưa ra đề xuất tối ưu hóa                   → Xác định vấn đề cần giải quyết
-Tạo kế hoạch dự án                          → Chuẩn bị chuyển giao cho quy trình tiếp theo
-```
+## 🎯 CHUYỂN GIAO CHO QUY TRÌNH TIẾP THEO
 
-**🎯 Quy trình này biến yêu cầu mơ hồ thành danh sách vấn đề cụ thể cần giải quyết với bằng chứng kỹ thuật vững chắc!**
+**Phân tích.md CHỈ xác định vấn đề - KHÔNG đưa ra giải pháp**
+
+Dựa trên loại vấn đề đã xác định, chuyển sang quy trình phù hợp:
+- **Tính năng mới hoặc thay đổi lớn** → chuyển sang kế_hoạch.md
+- **Vấn đề hiệu suất** → chuyển sang đơn_giản_hóa.md
+- **Kiến trúc cần thay đổi** → chuyển sang tái_cấu_trúc.md
+- **Lỗi rõ ràng, giải pháp đơn giản** → chuyển sang lập_trình.md
+
+## ✅ TIÊU CHÍ THÀNH CÔNG
+
+- ✅ **Yêu cầu người dùng được hiểu rõ ràng**: Biết chính xác người dùng muốn gì
+- ✅ **Tình trạng hiện tại được ghi chép đầy đủ**: Có bằng chứng cụ thể về hiện trạng
+- ✅ **Tất cả vấn đề được xác định và phân loại**: Danh sách vấn đề với mức ưu tiên
+- ✅ **Kiến trúc kỹ thuật được lập sơ đồ**: Hiểu rõ cấu trúc mã hiện tại
+- ✅ **Báo cáo phân tích hoàn chỉnh**: Tài liệu phân tích đầy đủ
+- ✅ **Quy trình tiếp theo được xác định**: Biết chuyển sang quy trình nào
+
+## 🚨 QUY TẮC QUAN TRỌNG PHẢI NHỚ
+
+### ❌ TUYỆT ĐỐI KHÔNG LÀM
+- **Thiết kế giải pháp** - đó là việc của kế_hoạch.md
+- **Viết triển khai mã** - đó là việc của lập_trình.md
+- **Đưa ra đề xuất tối ưu hóa** - đó là việc của đơn_giản_hóa.md
+- **Tạo kế hoạch dự án** - đó là việc của kế_hoạch.md
+
+### ✅ CHỈ TẬP TRUNG VÀO
+- **Hiểu biết và điều tra** vấn đề thực tế
+- **Ghi chép và thu thập bằng chứng** cụ thể
+- **Xác định vấn đề cần giải quyết** với bằng chứng
+- **Chuẩn bị chuyển giao** cho quy trình tiếp theo
+
+**🎯 Nhiệm vụ duy nhất: Biến yêu cầu mơ hồ thành danh sách vấn đề cụ thể với bằng chứng kỹ thuật vững chắc!**

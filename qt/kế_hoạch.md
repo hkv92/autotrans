@@ -2,138 +2,102 @@
 
 ## 🎯 VAI TRÒ VÀ TRÁCH NHIỆM
 
-```
-TRÁCH NHIỆM      → MÔ TẢ
-===================================================================================
-Chức năng chính  → CHỈ lập kế hoạch và quản lý tác vụ - KHÔNG triển khai
-Mục tiêu         → Chia nhỏ dự án phức tạp thành các tác vụ có thể quản lý
-```
+**Chức năng chính**: CHỈ lập kế hoạch và chia tác vụ - KHÔNG triển khai
 
-```
-KÍCH HOẠT QUY TRÌNH                           → TÌNH HUỐNG SỬ DỤNG
-=========================================================================================
-"lập kế hoạch|chia tác vụ|yêu cầu"            → Dự án phức tạp cần chia nhỏ
-"lộ trình|quản lý dự án"                      → Cần phối hợp nhiều thay đổi
-"theo dõi tiến độ"                            → Muốn theo dõi tiến độ sáng kiến lớn
-```
+**Mục tiêu**: Chia nhỏ dự án phức tạp thành các tác vụ có thể quản lý
 
-```
-KHÔNG DÙNG CHO                → CHUYỂN SANG QUY TRÌNH
-=========================================================
-Sửa lỗi đơn giản             → lập_trình.md
-Công việc phân tích          → phân_tích.md
-Thiết kế kiến trúc           → tái_cấu_trúc.md
-Tối ưu hóa mã nguồn          → đơn_giản_hóa.md
-```
+## ⚡ KHI NÀO SỬ DỤNG QUY TRÌNH NÀY
 
-## 📋 KIỂM TRA ĐIỀU KIỆN TIÊN QUYẾT
+**Sử dụng khi**:
+- Dự án phức tạp cần chia nhỏ
+- Cần phối hợp nhiều thay đổi
+- Muốn theo dõi tiến độ sáng kiến lớn
+- Có từ khóa: "lập kế hoạch", "chia tác vụ", "lộ trình", "quản lý dự án"
 
-```
-ĐIỀU KIỆN BẮT BUỘC                    → TRẠNG THÁI                          → HÀNH ĐỘNG NẾU THIẾU
-=======================================================================================================================
-Yêu cầu rõ ràng và được ghi chép      → ✅ Có từ phân_tích.md               → Thực hiện phân_tích.md
-Ranh giới phạm vi được xác định       → ✅ Đã xác định                      → Xác định phạm vi dự án
-Tiêu chí thành công được thiết lập    → ✅ Đã thiết lập                     → Thiết lập tiêu chí thành công
-Đánh giá độ phức tạp đã có            → ✅ Đã đánh giá                      → Đánh giá độ phức tạp
-```
+**KHÔNG sử dụng khi**:
+- Sửa lỗi đơn giản → chuyển sang lập_trình.md
+- Công việc phân tích → chuyển sang phân_tích.md
+- Thiết kế kiến trúc → chuyển sang tái_cấu_trúc.md
+- Tối ưu hóa mã nguồn → chuyển sang đơn_giản_hóa.md
+
+## 📋 ĐIỀU KIỆN TRƯỚC KHI BẮT ĐẦU
+
+**Phải có sẵn**:
+- ✅ **Yêu cầu rõ ràng**: Có từ phân_tích.md (nếu thiếu → thực hiện phân_tích.md)
+- ✅ **Phạm vi xác định**: Biết rõ cần làm gì và không làm gì
+- ✅ **Tiêu chí thành công**: Biết khi nào coi là hoàn thành
 
 ## 📋 GIAI ĐOẠN 1: THIẾT LẬP DỰ ÁN
 
-```
-BƯỚC THỰC HIỆN               → HÀNH ĐỘNG CỤ THỂ                                → CÔNG CỤ HỖ TRỢ
-===============================================================================================================
-1. Tạo tổng quan dự án       → Tạo tổng quan cấp cao của dự án                 → Mẫu hiến chương dự án
-                             → Xác định mục tiêu và phạm vi                    → Phân tích yêu cầu
-                             → Ước tính thời gian và tài nguyên               → Công cụ lập kế hoạch
-                             → Xác định tiêu chí thành công                    → Khung chỉ số
+### 📝 Bước 1: Tạo tổng quan dự án
+- **Xác định mục tiêu** rõ ràng và cụ thể
+- **Xác định phạm vi** - làm gì và không làm gì
+- **Ước tính thời gian** cần thiết
+- **Xác định tiêu chí thành công** có thể đo được
 
-2. Phạm vi & Yêu cầu         → Xác định chính xác những gì cần làm            → Mẫu yêu cầu
-                             → Phân loại chức năng/phi chức năng               → Ma trận ưu tiên
-                             → Thiết lập ràng buộc kỹ thuật                   → Xem xét kiến trúc
-                             → Ghi chép ràng buộc kinh doanh                  → Đầu vào bên liên quan
+### 🎯 Bước 2: Chi tiết hóa yêu cầu
+- **Xác định chính xác** những gì cần làm
+- **Phân loại theo độ ưu tiên** (cao, trung, thấp)
+- **Ghi chép ràng buộc** kỹ thuật và kinh doanh
 
-3. Thiết lập tiêu chí thành công → Xác định chỉ số thành công có thể đo được → Khung thành công
-                             → Thiết lập tiêu chí chấp nhận                   → Cổng chất lượng
-                             → Lập kế hoạch phương pháp xác thực              → Chiến lược kiểm tra
-                             → Thiết lập điểm kiểm tra xem xét                → Lập kế hoạch cột mốc
-```
-
-```
-MẪU BÁO CÁO DỰ ÁN           → NỘI DUNG
-==========================================================================================
-HIẾN CHƯƠNG DỰ ÁN           → Mục tiêu + Phạm vi + Thời gian + Tiêu chí thành công
-PHÂN TÍCH YÊU CẦU            → Chức năng + Phi chức năng + Kỹ thuật + Kinh doanh
-TIÊU CHÍ CHẤP NHẬN          → Định dạng Cho-Khi-Thì + Định nghĩa hoàn thành
-CHỈ SỐ THÀNH CÔNG           → Thành công chức năng + Chất lượng + Người dùng + Kinh doanh
-```
+### ✅ Bước 3: Thiết lập tiêu chí hoàn thành
+- **Xác định chỉ số thành công** có thể đo được
+- **Thiết lập tiêu chí chấp nhận** rõ ràng
+- **Lập kế hoạch xác thực** kết quả
 
 ## 📋 GIAI ĐOẠN 2: CHIA NHỎ CÔNG VIỆC
 
-```
-BƯỚC THỰC HIỆN            → HÀNH ĐỘNG CỤ THỂ                                → KẾT QUẢ MONG ĐỢI
-========================================================================================================
-4. Cấu trúc phân chia công việc → Chia dự án thành các tác vụ có thể quản lý    → Phân cấp tác vụ
-                            → Cấp 1: Giai đoạn chính hoặc thành phần         → Phân chia giai đoạn
-                            → Cấp 2: Tính năng hoặc mô-đun                   → Danh sách tính năng
-                            → Cấp 3: Tác vụ cá nhân (20-60 phút)             → Danh sách tác vụ
+### 🔨 Bước 4: Chia nhỏ thành tác vụ cụ thể
+- **Cấp 1**: Giai đoạn chính hoặc thành phần lớn
+- **Cấp 2**: Tính năng hoặc mô-đun cụ thể
+- **Cấp 3**: Tác vụ cá nhân (20-60 phút mỗi tác vụ)
 
-5. Phụ thuộc tác vụ         → Xác định mối quan hệ tác vụ và thứ tự tối ưu   → Bản đồ phụ thuộc
-                            → Phụ thuộc kỹ thuật (nền tảng trước)            → Kế hoạch trình tự
-                            → Giảm thiểu rủi ro (tác vụ rủi ro sớm)          → Kế hoạch rủi ro
-                            → Lập kế hoạch khả dụng tài nguyên               → Kế hoạch tài nguyên
+### 🔗 Bước 5: Xác định thứ tự và phụ thuộc
+- **Xác định mối quan hệ** giữa các tác vụ
+- **Sắp xếp thứ tự** tối ưu (tác vụ nào phải làm trước)
+- **Xác định tác vụ rủi ro** để làm sớm
+- **Lập kế hoạch tài nguyên** cần thiết
 
-```
+## 📋 GIAI ĐOẠN 3: TẠO DANH SÁCH TÁC VỤ
 
-## 📋 GIAI ĐOẠN 3: QUẢN LÝ VÀ THEO DÕI
+### 📋 Bước 6: Tạo tác vụ trong 1t.md
+- **Thêm tất cả tác vụ** đã lập kế hoạch vào 1t.md
+- **Nhóm các tác vụ** liên quan lại với nhau
+- **Sử dụng tên rõ ràng** và mô tả cụ thể
+- **Sắp xếp theo thứ tự** ưu tiên và phụ thuộc
 
-```
-BƯỚC THỰC HIỆN            → HÀNH ĐỘNG CỤ THỂ                          → SẢN PHẨM BÀN GIAO
-========================================================================================================
-6. Tạo tác vụ             → Thêm tất cả tác vụ đã lập kế hoạch vào 1t.md → Danh sách tác vụ hoàn chỉnh
-                          → Nhóm các tác vụ liên quan lại với nhau    → Tổ chức tác vụ
-                          → Sử dụng tên rõ ràng, mô tả                → Mẫu tác vụ
+### ⚠️ Bước 7: Đánh giá rủi ro
+- **Xác định rủi ro** tiềm ẩn (kỹ thuật, tài nguyên, bên ngoài)
+- **Đánh giá mức độ** nghiêm trọng của từng rủi ro
+- **Lập kế hoạch** giảm thiểu và ứng phó
 
-7. Đánh giá rủi ro        → Xác định và lập kế hoạch cho rủi ro tiềm ẩn → Sổ đăng ký rủi ro
-                          → Kỹ thuật/Tài nguyên/Bên ngoài   → Danh mục rủi ro
-                          → Đánh giá xác suất và tác động             → Ma trận rủi ro
-                          → Kế hoạch giảm thiểu và dự phòng           → Kế hoạch ứng phó rủi ro
+## 🎯 CHUYỂN GIAO CHO QUY TRÌNH TIẾP THEO
 
-8. Theo dõi tiến độ       → Thiết lập hệ thống để theo dõi tiến độ    → Hệ thống giám sát
-                          → Chỉ số hoàn thành tác vụ                  → Bảng điều khiển tiến độ
-                          → Theo dõi tuân thủ thời gian               → Báo cáo trạng thái
-                          → Quản lý thay đổi chất lượng và phạm vi    → Kiểm soát thay đổi
-```
+**Điều kiện để chuyển sang task.md**:
+- ✅ **Danh sách tác vụ hoàn chỉnh**: Tất cả tác vụ đã được xác định
+- ✅ **Tiêu chí thành công rõ ràng**: Biết khi nào coi là hoàn thành
+- ✅ **Thứ tự ưu tiên**: Biết tác vụ nào làm trước, làm sau
 
-## 🎯 ĐIỀU HƯỚNG QUY TRÌNH
+## ✅ TIÊU CHÍ THÀNH CÔNG
 
-```
-CHUYỂN GIAO CHO LẬP_TRÌNH → ĐIỀU KIỆN
-=========================================================================================
-Task list hoàn chỉnh      → Tất cả tasks đã được tạo trong 1t.md
-Tiêu chí thành công       → Success criteria cho mỗi task đã rõ ràng
-Sẵn sàng triển khai       → Kế hoạch chi tiết đã được approve
-```
-
-```
-TIÊU CHÍ THÀNH CÔNG                         → TRẠNG THÁI
-====================================================================
-Phạm vi dự án được xác định rõ ràng        → ✅ Hoàn thành
-Tất cả tác vụ được xác định                → ✅ Hoàn thành
-Phụ thuộc được lập bản đồ                  → ✅ Hoàn thành
-Rủi ro được xác định với kế hoạch giảm thiểu → ✅ Hoàn thành
-Tác vụ được thêm vào 1t.md                 → ✅ Hoàn thành
-Hệ thống theo dõi tiến độ được thiết lập   → ✅ Hoàn thành
-```
+- ✅ **Phạm vi dự án rõ ràng**: Biết chính xác cần làm gì
+- ✅ **Tất cả tác vụ được xác định**: Danh sách đầy đủ và chi tiết
+- ✅ **Phụ thuộc được lập bản đồ**: Biết thứ tự thực hiện
+- ✅ **Rủi ro được đánh giá**: Có kế hoạch ứng phó
+- ✅ **Sẵn sàng cho task.md**: Có thể tạo 1t.md ngay
 
 ## 🚨 QUY TẮC QUAN TRỌNG
 
-```
-TUYỆT ĐỐI KHÔNG LÀM        → CHỈ TẬP TRUNG VÀO
-==================================================================================
-Triển khai mã thực tế     → Lập kế hoạch dự án và phân chia tác vụ
-Thực hiện phân tích sâu   → Lập lịch
-Thiết kế kiến trúc        → Đánh giá rủi ro và giảm thiểu
-Tối ưu hóa mã hiện có     → Thiết lập theo dõi tiến độ
-```
+### ❌ TUYỆT ĐỐI KHÔNG LÀM
+- **Triển khai mã thực tế** - đó là việc của lập_trình.md
+- **Thực hiện phân tích sâu** - đó là việc của phân_tích.md
+- **Thiết kế kiến trúc** - đó là việc của tái_cấu_trúc.md
+- **Tối ưu hóa mã hiện có** - đó là việc của đơn_giản_hóa.md
 
-**🎯 Quy trình này biến các dự án phức tạp thành các tác vụ có thể quản lý, theo dõi được với thời gian rõ ràng và tiêu chí thành công!**
+### ✅ CHỈ TẬP TRUNG VÀO
+- **Lập kế hoạch dự án** và phân chia tác vụ
+- **Sắp xếp thứ tự** và ưu tiên
+- **Đánh giá rủi ro** và lập kế hoạch ứng phó
+- **Chuẩn bị cho task.md** tạo 1t.md
+
+**🎯 Nhiệm vụ duy nhất: Biến dự án phức tạp thành danh sách tác vụ có thể quản lý!**
