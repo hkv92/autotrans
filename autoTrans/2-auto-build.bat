@@ -1,28 +1,11 @@
-
 @echo off
 setlocal enabledelayedexpansion
-title autoTrans Enterprise - Build & Run
+title autoTrans Enterprise - Build - Run
 chcp 65001 >nul
 
 echo ===================================================
 echo =         AUTOTRANS ENTERPRISE BUILD            =
 echo ===================================================
-
-echo [CHECK] Kiem tra .NET 8 SDK...
-dotnet --version >nul 2>&1
-if errorlevel 1 (
-    echo [LOI] .NET 8 SDK chua duoc cai dat.
-    echo [INFO] Hay cai dat .NET 8 SDK truoc.
-    pause
-    exit /b 1
-) else (
-    echo [OK] Tim thay .NET 8 SDK
-    for /f "tokens=*" %%a in ('dotnet --version 2^>nul') do (
-        echo     Version: %%a
-    )
-)
-
-echo.
 
 :: Tắt các tiến trình nếu đang chạy
 echo [KILL] Dang tat tien trinh neu dang chay...

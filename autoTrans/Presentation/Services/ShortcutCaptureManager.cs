@@ -33,13 +33,12 @@ namespace autoTrans.Presentation.Services
         private readonly List<string> _capturedKeys; // Keep for compatibility
         private readonly Dictionary<Key, int> _keyPressCount; // NEW: Focus-based counting
         private readonly List<string> _orderedKeys; // NEW: Maintain display order
-        private bool _isCapturing;
         private string _originalText;
 
-        // Master-Slave pattern: Delegate to query ViewModel state
+        // Master-Slave pattern: Delegate to query ViewModel state (SINGLE SOURCE OF TRUTH)
         private readonly Func<bool>? _shouldStartCapture;
 
-        // OLD time-based detection removed - now using focus-based approach
+        // REFACTOR: Removed _isCapturing - ViewModel is now single source of truth
         #endregion
 
         #region Events
@@ -118,17 +117,22 @@ namespace autoTrans.Presentation.Services
 
         private void OnWindowDeactivated(object sender, EventArgs e)
         {
+            // REFACTOR: Check ViewModel state instead of _isCapturing
             // Backup completion when window loses focus
-            if (_isCapturing)
+            if (_shouldStartCapture != null && _shouldStartCapture())
             {
-                _logger.LogDebug("🔍 Window deactivated during capture - completing shortcut");
+                _logger.LogDebug("🔍 Window deactivated during capture - completing shortcut (ViewModel-controlled)");
                 CompleteCapture();
             }
         }
 
         private void OnPreviewKeyDown(object sender, WpfKeyEventArgs e)
         {
-            if (!_isCapturing) return;
+            // REFACTOR: Check ViewModel state instead of _isCapturing
+            if (_shouldStartCapture != null && !_shouldStartCapture())
+            {
+                return; // ViewModel says we're not capturing
+            }
 
             e.Handled = true; // Prevent default behavior
 
@@ -147,8 +151,7 @@ namespace autoTrans.Presentation.Services
         #region Capture Management
         private void StartCapture()
         {
-            if (_isCapturing) return;
-
+            // REFACTOR: Removed _isCapturing check - ViewModel is single source of truth
             // Master-Slave pattern: Ask ViewModel permission before clearing text
             if (_shouldStartCapture != null)
             {
@@ -162,7 +165,7 @@ namespace autoTrans.Presentation.Services
                 }
             }
 
-            _isCapturing = true;
+            // Store original text for potential restore
             _originalText = _textBox.Text;
 
             // Clear focus-session state (Master-Slave approach)
@@ -170,17 +173,16 @@ namespace autoTrans.Presentation.Services
             _orderedKeys.Clear();
             _capturedKeys.Clear(); // Keep for compatibility
 
-            // Only clear text if ViewModel allows (Master-Slave pattern)
+            // Always clear text when ViewModel allows (SINGLE SOURCE OF TRUTH)
             _textBox.Text = "";
             var pattern = _shouldStartCapture != null ? "Master-Slave" : "Focus-based";
-            _logger.LogInformation("🎯 Started shortcut capture for {TextBox} ({Pattern} session)", _textBox.Name, pattern);
+            _logger.LogInformation("🎯 Started shortcut capture for {TextBox} ({Pattern} session) - ViewModel controls state", _textBox.Name, pattern);
         }
 
         private void CompleteCapture()
         {
-            if (!_isCapturing) return;
-
-            _isCapturing = false;
+            // REFACTOR: Removed _isCapturing check - always complete when called
+            // ViewModel controls when this method is called via focus events
 
             // Use ordered keys for final shortcut (NEW approach)
             string finalShortcut = string.Join("+", _orderedKeys);
@@ -198,7 +200,7 @@ namespace autoTrans.Presentation.Services
             {
                 // Keep the captured shortcut
                 _textBox.Text = finalShortcut;
-                _logger.LogInformation("🎯 Shortcut capture completed: '{Shortcut}' (Focus-based)", finalShortcut);
+                _logger.LogInformation("🎯 Shortcut capture completed: '{Shortcut}' (ViewModel-controlled)", finalShortcut);
                 ShortcutCompleted?.Invoke(finalShortcut);
             }
         }
