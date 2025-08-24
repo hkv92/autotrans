@@ -120,8 +120,8 @@ namespace AutoTrans.Presentation.ViewModels
             {
                 if (SetProperty(ref _isAutoTranslationEnabled, value))
                 {
-                    // Modern Settings Architecture: Mark as dirty instead of auto-save
-                    MarkAsDirty();
+                    // Simplified auto-save: Direct save without complex state management
+                    _ = SaveSettingsAsync();
                 }
             }
         }
@@ -140,8 +140,8 @@ namespace AutoTrans.Presentation.ViewModels
                     // User should not lose their saved position when toggling this setting
                     // Position will simply be ignored when remember is disabled, but preserved for when it's re-enabled
 
-                    // Modern Settings Architecture: Mark as dirty instead of auto-save
-                    MarkAsDirty();
+                    // Simplified auto-save: Direct save without complex state management
+                    _ = SaveSettingsAsync();
                 }
             }
         }
@@ -156,8 +156,8 @@ namespace AutoTrans.Presentation.ViewModels
             {
                 if (SetProperty(ref _selectedLanguage1, value))
                 {
-                    // Modern Settings Architecture: Mark as dirty instead of auto-save
-                    MarkAsDirty();
+                    // Simplified auto-save: Direct save without complex state management
+                    _ = SaveSettingsAsync();
                 }
             }
         }
@@ -172,8 +172,8 @@ namespace AutoTrans.Presentation.ViewModels
             {
                 if (SetProperty(ref _selectedLanguage2, value))
                 {
-                    // Modern Settings Architecture: Mark as dirty instead of auto-save
-                    MarkAsDirty();
+                    // Simplified auto-save: Direct save without complex state management
+                    _ = SaveSettingsAsync();
                 }
             }
         }
@@ -190,11 +190,11 @@ namespace AutoTrans.Presentation.ViewModels
                 {
                     _logger.LogInformation("🔍 SHORTCUT CHANGE: Translation shortcut changed to '{NewShortcut}'", value);
 
-                    // Re-register shortcut with new value (immediate for UX)
+                    // Re-register shortcut with new value
                     _ = ReRegisterTranslationShortcutAsync(value);
 
-                    // Modern Settings Architecture: Mark as dirty instead of auto-save
-                    MarkAsDirty();
+                    // Simplified auto-save: Direct save without complex state management
+                    _ = SaveSettingsAsync();
                 }
             }
         }
@@ -211,11 +211,11 @@ namespace AutoTrans.Presentation.ViewModels
                 {
                     _logger.LogInformation("🔍 SHORTCUT CHANGE: Replace shortcut changed to '{NewShortcut}'", value);
 
-                    // Re-register shortcut with new value (immediate for UX)
+                    // Re-register shortcut with new value
                     _ = ReRegisterReplaceShortcutAsync(value);
 
-                    // Modern Settings Architecture: Mark as dirty instead of auto-save
-                    MarkAsDirty();
+                    // Simplified auto-save: Direct save without complex state management
+                    _ = SaveSettingsAsync();
                 }
             }
         }
@@ -238,9 +238,9 @@ namespace AutoTrans.Presentation.ViewModels
 
                 if (SetProperty(ref _popupAutoCloseSeconds, validatedValue))
                 {
-                    // Modern Settings Architecture: Mark as dirty instead of auto-save
-                    _logger.LogInformation("🔄 MODERN SETTINGS: PopupAutoCloseSeconds changed to {Seconds}, marked as dirty", validatedValue);
-                    MarkAsDirty();
+                    // Simplified auto-save: Direct save without complex state management
+                    _logger.LogInformation("💾 IMMEDIATE SAVE: PopupAutoCloseSeconds changed to {Seconds}, calling SaveSettingsAsync", validatedValue);
+                    _ = SaveSettingsAsync();
                 }
             }
         }
@@ -452,12 +452,6 @@ namespace AutoTrans.Presentation.ViewModels
                 _logger.LogInformation("📊 FINAL STATE: AutoTranslation={AutoTrans}, Language1={Lang1}, Language2={Lang2}, PopupAutoClose={PopupTime}s",
                     IsAutoTranslationEnabled, SelectedLanguage1?.Code, SelectedLanguage2?.Code, PopupAutoCloseSeconds);
                 AppendDebugLog("✅ SETTINGS: User settings loaded and applied successfully");
-
-                // Modern Settings Architecture: Backup loaded settings and mark as clean
-                _originalSettings = settings.Clone(); // Deep copy for revert functionality
-                _isDirty = false;
-                OnPropertyChanged(nameof(IsDirty));
-                _logger.LogInformation("🔄 MODERN SETTINGS: Original settings backed up, state marked as clean");
             }
             catch (Exception ex)
             {
@@ -516,116 +510,7 @@ namespace AutoTrans.Presentation.ViewModels
             }
         }
 
-        #region Modern Settings Architecture
 
-        // Backup of original settings for revert functionality
-        private UserSettings? _originalSettings;
-        private bool _isDirty = false;
-
-        /// <summary>
-        /// Modern Settings Architecture - Save all settings in batch
-        /// </summary>
-        public async Task SaveAllSettingsAsync()
-        {
-            try
-            {
-                _logger.LogInformation("🔄 MODERN SETTINGS: Starting batch save of all settings");
-
-                // Use existing SaveSettingsAsync logic but mark as clean after
-                await SaveSettingsAsync();
-
-                // Mark as clean and backup current state
-                _isDirty = false;
-                _originalSettings = await _settingsManager.GetSettingsAsync();
-                _originalSettings = _originalSettings?.Clone(); // Deep copy for safety
-
-                _logger.LogInformation("✅ MODERN SETTINGS: Batch save completed, state marked as clean");
-                OnPropertyChanged(nameof(IsDirty));
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error in batch save settings");
-                throw; // Re-throw for UI error handling
-            }
-        }
-
-        /// <summary>
-        /// Modern Settings Architecture - Revert all changes to last saved state
-        /// </summary>
-        public void RevertAllChanges()
-        {
-            try
-            {
-                _logger.LogInformation("🔄 MODERN SETTINGS: Reverting all changes to last saved state");
-
-                if (_originalSettings == null)
-                {
-                    _logger.LogWarning("⚠️ MODERN SETTINGS: No original settings to revert to");
-                    return;
-                }
-
-                // Revert all properties without triggering auto-save
-                _isAutoTranslationEnabled = _originalSettings.IsAutoTranslationEnabled;
-                _isRememberPositionEnabled = _originalSettings.IsRememberPositionEnabled;
-                _translationShortcut = _originalSettings.TranslationShortcut;
-                _replaceShortcut = _originalSettings.ReplaceShortcut;
-                _popupAutoCloseSeconds = _originalSettings.PopupAutoCloseSeconds;
-
-                // Revert language selections
-                _selectedLanguage1 = SupportedLanguages.FirstOrDefault(l => l.Code == _originalSettings.Language1);
-                _selectedLanguage2 = SupportedLanguages.FirstOrDefault(l => l.Code == _originalSettings.Language2);
-
-                // Mark as clean
-                _isDirty = false;
-
-                // Notify all property changes
-                OnPropertyChanged(nameof(IsAutoTranslationEnabled));
-                OnPropertyChanged(nameof(IsRememberPositionEnabled));
-                OnPropertyChanged(nameof(TranslationShortcut));
-                OnPropertyChanged(nameof(ReplaceShortcut));
-                OnPropertyChanged(nameof(PopupAutoCloseSeconds));
-                OnPropertyChanged(nameof(SelectedLanguage1));
-                OnPropertyChanged(nameof(SelectedLanguage2));
-                OnPropertyChanged(nameof(IsDirty));
-
-                _logger.LogInformation("✅ MODERN SETTINGS: All changes reverted successfully");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error reverting settings changes");
-                throw; // Re-throw for UI error handling
-            }
-        }
-
-        /// <summary>
-        /// Modern Settings Architecture - Check if settings have unsaved changes
-        /// </summary>
-        public bool IsDirty
-        {
-            get => _isDirty;
-            private set
-            {
-                if (SetProperty(ref _isDirty, value))
-                {
-                    _logger.LogDebug("🔄 MODERN SETTINGS: Dirty state changed to {IsDirty}", value);
-                }
-            }
-        }
-
-        /// <summary>
-        /// Modern Settings Architecture - Mark settings as dirty when changed
-        /// </summary>
-        private void MarkAsDirty()
-        {
-            if (!_isDirty)
-            {
-                _isDirty = true;
-                OnPropertyChanged(nameof(IsDirty));
-                _logger.LogDebug("🔄 MODERN SETTINGS: Settings marked as dirty");
-            }
-        }
-
-        #endregion
 
         /// <summary>
         /// Reset popup position to center - available for future use if needed
