@@ -12,7 +12,6 @@
 - Dự án phức tạp cần chia nhỏ
 - Cần phối hợp nhiều thay đổi
 - Muốn theo dõi tiến độ sáng kiến lớn
-- Có từ khóa: "lập kế hoạch", "chia tác vụ", "lộ trình", "quản lý dự án"
 
 **KHÔNG sử dụng khi**:
 - Sửa lỗi đơn giản → chuyển sang lập_trình.md

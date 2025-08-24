@@ -12,7 +12,6 @@
 - Đã có kế hoạch rõ ràng về những gì cần làm
 - Sẵn sàng thực hiện sửa đổi mã nguồn thực tế
 - Cần triển khai giải pháp đã được thiết kế
-- Có từ khóa: "sửa mã nguồn", "sửa lỗi", "triển khai", "thêm tính năng", "lập trình"
 
 **KHÔNG sử dụng khi**:
 - Cần phân tích yêu cầu → chuyển sang phân_tích.md

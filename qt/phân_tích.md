@@ -12,7 +12,6 @@
 - Cần hiểu rõ cơ sở mã nguồn trước thay đổi
 - Gặp lỗi phức tạp cần điều tra
 - Muốn hiểu kiến trúc tính năng hiện có
-- Có từ khóa: "phân tích sâu", "hiểu tính năng", "phân tích chi tiết", "hiểu kiến trúc"
 
 **KHÔNG sử dụng khi**:
 - Thiết kế giải pháp mới → chuyển sang kế_hoạch.md
