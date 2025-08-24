@@ -83,9 +83,7 @@
                                       HorizontalAlignment="Left" VerticalAlignment="Center"
                                       Margin="0,0,0,0" Padding="0,0,0,0"
                                       ToolTip="Tự động dịch khi văn bản được sao chép vào clipboard"
-                                      IsChecked="{Binding IsAutoTranslationEnabled}"
-                                      Checked="AutoTranslationCheckBox_Changed"
-                                      Unchecked="AutoTranslationCheckBox_Changed"/>
+                                      IsChecked="{Binding IsAutoTranslationEnabled}"/>
                             <CheckBox x:Name="RememberPositionCheckBox" 
                                       Content="Nhớ vị trí popup"
                                       FontSize="14" FontWeight="SemiBold"
@@ -131,9 +129,11 @@
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="Phím tắt dịch:" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
                             <TextBox Grid.Column="1" x:Name="TranslationShortcutTextBox"
-                                     Text="Ctrl+Shift+T"
+                                     Text="{Binding TranslationShortcut, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      Height="28" Padding="4,2,4,2" VerticalContentAlignment="Center"
-                                     Background="Transparent" BorderBrush="Gray" BorderThickness="1"/>
+                                     Background="Transparent" BorderBrush="Gray" BorderThickness="1"
+                                     PreviewKeyDown="ShortcutTextBox_PreviewKeyDown"
+                                     ToolTip="Nhấn tổ hợp phím để thiết lập phím tắt (VD: Ctrl+Shift+T)"/>
                         </Grid>
 
                         <!-- 5. Replace Shortcut -->
@@ -144,9 +144,11 @@
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="Phím tắt thay thế:" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
                             <TextBox Grid.Column="1" x:Name="ReplaceShortcutTextBox"
-                                     Text="Ctrl+Shift+R"
+                                     Text="{Binding ReplaceShortcut, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      Height="28" Padding="4,2,4,2" VerticalContentAlignment="Center"
-                                     Background="Transparent" BorderBrush="Gray" BorderThickness="1"/>
+                                     Background="Transparent" BorderBrush="Gray" BorderThickness="1"
+                                     PreviewKeyDown="ShortcutTextBox_PreviewKeyDown"
+                                     ToolTip="Nhấn tổ hợp phím để thiết lập phím tắt (VD: Ctrl+Shift+R)"/>
                         </Grid>
 
                         <!-- 6. Popup Auto-Close -->
@@ -282,6 +284,21 @@
                 </Grid>
             </TabItem>
         </TabControl>
+
+        <!-- Save/Cancel Buttons - Bottom Right -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                    Margin="0,0,15,10">
+            <Button x:Name="CancelButton" Content="Hủy" Width="60" Height="28" Margin="0,0,8,0"
+                    Background="LightCoral" BorderBrush="Red" BorderThickness="1"
+                    IsEnabled="{Binding HasUnsavedChanges}"
+                    Command="{Binding CancelChangesCommand}"
+                    ToolTip="Hủy tất cả thay đổi chưa lưu"/>
+            <Button x:Name="SaveButton" Content="Lưu" Width="60" Height="28"
+                    Background="LightGreen" BorderBrush="Green" BorderThickness="1"
+                    IsEnabled="{Binding HasUnsavedChanges}"
+                    Command="{Binding SaveAllSettingsCommand}"
+                    ToolTip="Lưu tất cả cài đặt"/>
+        </StackPanel>
 
         <!-- Status Bar - HIDDEN (Enterprise logic preserved) -->
         <StatusBar Grid.Row="2" Height="24" Visibility="Collapsed">

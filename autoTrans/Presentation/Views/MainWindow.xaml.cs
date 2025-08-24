@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using AutoTrans.Presentation.ViewModels;
 using AutoTrans.Presentation.Services;
@@ -116,24 +119,87 @@ namespace AutoTrans.Presentation.Views
 
         #region Event Handlers
 
+        // REMOVED: AutoTranslationCheckBox_Changed - now using explicit Save/Cancel pattern
+
+        #endregion
+
+        #region NEW: Smart Key Detection for Shortcut TextBoxes
+
         /// <summary>
-        /// Auto translation checkbox changed
+        /// Handle key detection for shortcut TextBoxes - real-time capture
         /// </summary>
-        private void AutoTranslationCheckBox_Changed(object sender, RoutedEventArgs e)
+        private void ShortcutTextBox_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
         {
             try
             {
-                var isEnabled = AutoTranslationCheckBox.IsChecked == true;
-                _logger.LogInformation("🔄 AUTO TRANSLATION CHECKBOX: {Status}", isEnabled ? "ENABLED" : "DISABLED");
+                var textBox = sender as TextBox;
+                if (textBox == null) return;
 
-                // Update UIServiceIntegrator
-                _uiServiceIntegrator?.SetAutoTranslationEnabled(isEnabled);
+                // Prevent default text input behavior
+                e.Handled = true;
 
-                _logger.LogInformation("✅ Auto translation service updated successfully");
+                // Get modifier keys
+                var modifiers = System.Windows.Input.Keyboard.Modifiers;
+                var key = e.Key;
+
+                // Exclude special keys that shouldn't be shortcuts
+                var excludedKeys = new[]
+                {
+                    Key.Space, Key.Tab, Key.Enter, Key.Escape,
+                    Key.Delete, Key.Back, Key.Insert, Key.Home, Key.End,
+                    Key.PageUp, Key.PageDown, Key.Up, Key.Down, Key.Left, Key.Right
+                };
+
+                if (excludedKeys.Contains(key))
+                {
+                    _logger.LogDebug("🎹 KEY EXCLUDED: {Key} is not allowed as shortcut", key);
+                    return;
+                }
+
+                // Build shortcut string
+                var shortcutParts = new List<string>();
+
+                // Add modifiers in specific order
+                if (modifiers.HasFlag(ModifierKeys.Control))
+                    shortcutParts.Add("Ctrl");
+                if (modifiers.HasFlag(ModifierKeys.Shift))
+                    shortcutParts.Add("Shift");
+                if (modifiers.HasFlag(ModifierKeys.Alt))
+                    shortcutParts.Add("Alt");
+
+                // Add main key (if not a modifier)
+                if (key != Key.LeftCtrl && key != Key.RightCtrl &&
+                    key != Key.LeftShift && key != Key.RightShift &&
+                    key != Key.LeftAlt && key != Key.RightAlt &&
+                    key != Key.LWin && key != Key.RWin)
+                {
+                    shortcutParts.Add(key.ToString());
+                }
+
+                // Create shortcut string
+                var shortcutString = string.Join("+", shortcutParts);
+
+                // Update TextBox immediately (real-time display)
+                if (!string.IsNullOrEmpty(shortcutString))
+                {
+                    textBox.Text = shortcutString;
+
+                    // Update ViewModel property
+                    if (textBox.Name == "TranslationShortcutTextBox")
+                    {
+                        ViewModel.TranslationShortcut = shortcutString;
+                    }
+                    else if (textBox.Name == "ReplaceShortcutTextBox")
+                    {
+                        ViewModel.ReplaceShortcut = shortcutString;
+                    }
+
+                    _logger.LogInformation("🎹 KEY CAPTURED: {Shortcut} for {TextBox}", shortcutString, textBox.Name);
+                }
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error handling auto translation checkbox change");
+                _logger.LogError(ex, "Error handling shortcut key detection");
             }
         }
 

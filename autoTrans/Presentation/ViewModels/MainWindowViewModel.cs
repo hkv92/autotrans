@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
@@ -45,7 +46,9 @@ namespace AutoTrans.Presentation.ViewModels
         private bool _isLanguageDetectionServiceRunning;
         private string _debugLogText = string.Empty;
 
-        // Simplified auto-save: Use batch update approach instead of complex loading state management
+        // NEW: Explicit Save/Cancel Pattern - Dirty State Management
+        private bool _hasUnsavedChanges;
+        private readonly Dictionary<string, object> _originalValues = new();
 
         // UI State Properties
         private bool _isCapturingTranslationShortcut;
@@ -120,8 +123,8 @@ namespace AutoTrans.Presentation.ViewModels
             {
                 if (SetProperty(ref _isAutoTranslationEnabled, value))
                 {
-                    // Simplified auto-save: Direct save without complex state management
-                    _ = SaveSettingsAsync();
+                    // NEW: Track dirty state instead of auto-save
+                    MarkAsChanged(nameof(IsAutoTranslationEnabled), value);
                 }
             }
         }
@@ -140,8 +143,8 @@ namespace AutoTrans.Presentation.ViewModels
                     // User should not lose their saved position when toggling this setting
                     // Position will simply be ignored when remember is disabled, but preserved for when it's re-enabled
 
-                    // Simplified auto-save: Direct save without complex state management
-                    _ = SaveSettingsAsync();
+                    // NEW: Track dirty state instead of auto-save
+                    MarkAsChanged(nameof(IsRememberPositionEnabled), value);
                 }
             }
         }
@@ -156,8 +159,8 @@ namespace AutoTrans.Presentation.ViewModels
             {
                 if (SetProperty(ref _selectedLanguage1, value))
                 {
-                    // Simplified auto-save: Direct save without complex state management
-                    _ = SaveSettingsAsync();
+                    // NEW: Track dirty state instead of auto-save
+                    MarkAsChanged(nameof(SelectedLanguage1), value?.Code ?? "");
                 }
             }
         }
@@ -172,8 +175,8 @@ namespace AutoTrans.Presentation.ViewModels
             {
                 if (SetProperty(ref _selectedLanguage2, value))
                 {
-                    // Simplified auto-save: Direct save without complex state management
-                    _ = SaveSettingsAsync();
+                    // NEW: Track dirty state instead of auto-save
+                    MarkAsChanged(nameof(SelectedLanguage2), value?.Code ?? "");
                 }
             }
         }
@@ -193,8 +196,8 @@ namespace AutoTrans.Presentation.ViewModels
                     // Re-register shortcut with new value
                     _ = ReRegisterTranslationShortcutAsync(value);
 
-                    // Simplified auto-save: Direct save without complex state management
-                    _ = SaveSettingsAsync();
+                    // NEW: Track dirty state instead of auto-save
+                    MarkAsChanged(nameof(TranslationShortcut), value);
                 }
             }
         }
@@ -214,8 +217,8 @@ namespace AutoTrans.Presentation.ViewModels
                     // Re-register shortcut with new value
                     _ = ReRegisterReplaceShortcutAsync(value);
 
-                    // Simplified auto-save: Direct save without complex state management
-                    _ = SaveSettingsAsync();
+                    // NEW: Track dirty state instead of auto-save
+                    MarkAsChanged(nameof(ReplaceShortcut), value);
                 }
             }
         }
@@ -238,9 +241,9 @@ namespace AutoTrans.Presentation.ViewModels
 
                 if (SetProperty(ref _popupAutoCloseSeconds, validatedValue))
                 {
-                    // Simplified auto-save: Direct save without complex state management
-                    _logger.LogInformation("💾 IMMEDIATE SAVE: PopupAutoCloseSeconds changed to {Seconds}, calling SaveSettingsAsync", validatedValue);
-                    _ = SaveSettingsAsync();
+                    // NEW: Track dirty state instead of auto-save
+                    _logger.LogInformation("💾 VALIDATION: PopupAutoCloseSeconds changed to {Seconds}, tracking dirty state", validatedValue);
+                    MarkAsChanged(nameof(PopupAutoCloseSeconds), validatedValue);
                 }
             }
         }
@@ -252,6 +255,15 @@ namespace AutoTrans.Presentation.ViewModels
         {
             get => _version;
             set => SetProperty(ref _version, value);
+        }
+
+        /// <summary>
+        /// Có thay đổi chưa được lưu - Enable/Disable Save/Cancel buttons
+        /// </summary>
+        public bool HasUnsavedChanges
+        {
+            get => _hasUnsavedChanges;
+            private set => SetProperty(ref _hasUnsavedChanges, value);
         }
 
         // Service Status Properties (Enterprise - Hidden in UI)
@@ -323,6 +335,10 @@ namespace AutoTrans.Presentation.ViewModels
         public ICommand CheckRegisteredShortcutsCommand { get; private set; } = null!;
         public ICommand TestDoublePressCommand { get; private set; } = null!;
 
+        // NEW: Explicit Save/Cancel Commands
+        public ICommand SaveAllSettingsCommand { get; private set; } = null!;
+        public ICommand CancelChangesCommand { get; private set; } = null!;
+
         #endregion
 
         #region Private Methods
@@ -340,6 +356,10 @@ namespace AutoTrans.Presentation.ViewModels
             TestEnterpriseTranslationCommand = new RelayCommand(async () => await TestEnterpriseTranslationAsync());
             CheckRegisteredShortcutsCommand = new RelayCommand(async () => await CheckRegisteredShortcutsAsync());
             TestDoublePressCommand = new RelayCommand(async () => await TestDoublePressAsync());
+
+            // NEW: Explicit Save/Cancel Commands
+            SaveAllSettingsCommand = new RelayCommand(async () => await SaveAllSettingsAsync(), () => HasUnsavedChanges);
+            CancelChangesCommand = new RelayCommand(CancelAllChanges, () => HasUnsavedChanges);
         }
 
         private async Task InitializeAsync()
@@ -745,6 +765,195 @@ namespace AutoTrans.Presentation.ViewModels
                 AppendDebugLog($"❌ ENTERPRISE TEST ERROR: {ex.Message}");
             }
         }
+
+        #region NEW: Explicit Save/Cancel Methods
+
+        /// <summary>
+        /// Mark setting as changed and enable Save/Cancel buttons
+        /// </summary>
+        private void MarkAsChanged(string propertyName, object newValue)
+        {
+            try
+            {
+                // Store original value if not already stored
+                if (!_originalValues.ContainsKey(propertyName))
+                {
+                    var currentValue = GetPropertyValue(propertyName);
+                    _originalValues[propertyName] = currentValue;
+                    _logger.LogDebug("🔄 DIRTY STATE: Stored original value for {Property}: '{Value}'", propertyName, currentValue);
+                }
+
+                // Check if value is different from original
+                var originalValue = _originalValues[propertyName];
+                var isDifferent = !Equals(newValue, originalValue);
+
+                if (isDifferent)
+                {
+                    HasUnsavedChanges = true;
+                    _logger.LogInformation("🔄 DIRTY STATE: {Property} changed from '{Original}' to '{New}' - Save/Cancel enabled",
+                        propertyName, originalValue, newValue);
+                }
+                else
+                {
+                    // Value reverted to original - check if any other changes exist
+                    CheckForRemainingChanges();
+                }
+
+                // Update command states
+                ((RelayCommand)SaveAllSettingsCommand).RaiseCanExecuteChanged();
+                ((RelayCommand)CancelChangesCommand).RaiseCanExecuteChanged();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error marking property as changed: {Property}", propertyName);
+            }
+        }
+
+        /// <summary>
+        /// Get current property value using reflection
+        /// </summary>
+        private object GetPropertyValue(string propertyName)
+        {
+            return propertyName switch
+            {
+                nameof(IsAutoTranslationEnabled) => _isAutoTranslationEnabled,
+                nameof(IsRememberPositionEnabled) => _isRememberPositionEnabled,
+                nameof(TranslationShortcut) => _translationShortcut,
+                nameof(ReplaceShortcut) => _replaceShortcut,
+                nameof(PopupAutoCloseSeconds) => _popupAutoCloseSeconds,
+                nameof(SelectedLanguage1) => _selectedLanguage1?.Code ?? "",
+                nameof(SelectedLanguage2) => _selectedLanguage2?.Code ?? "",
+                _ => throw new ArgumentException($"Unknown property: {propertyName}")
+            };
+        }
+
+        /// <summary>
+        /// Check if any changes remain after a revert
+        /// </summary>
+        private void CheckForRemainingChanges()
+        {
+            var hasChanges = false;
+
+            foreach (var kvp in _originalValues)
+            {
+                var currentValue = GetPropertyValue(kvp.Key);
+                if (!Equals(currentValue, kvp.Value))
+                {
+                    hasChanges = true;
+                    break;
+                }
+            }
+
+            HasUnsavedChanges = hasChanges;
+            _logger.LogDebug("🔄 DIRTY STATE: Remaining changes check - HasUnsavedChanges: {HasChanges}", hasChanges);
+        }
+
+        /// <summary>
+        /// Save all settings - batch operation
+        /// </summary>
+        private async Task SaveAllSettingsAsync()
+        {
+            try
+            {
+                _logger.LogInformation("💾 EXPLICIT SAVE: Starting batch save of all settings");
+
+                // Use existing SaveSettingsAsync method
+                await SaveSettingsAsync();
+
+                // Clear dirty state
+                _originalValues.Clear();
+                HasUnsavedChanges = false;
+
+                _logger.LogInformation("💾 EXPLICIT SAVE: All settings saved successfully - dirty state cleared");
+                AppendDebugLog("✅ SAVE: Tất cả cài đặt đã được lưu");
+
+                // Update command states
+                ((RelayCommand)SaveAllSettingsCommand).RaiseCanExecuteChanged();
+                ((RelayCommand)CancelChangesCommand).RaiseCanExecuteChanged();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error saving all settings");
+                AppendDebugLog($"❌ SAVE ERROR: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Cancel all changes - revert to original values
+        /// </summary>
+        private void CancelAllChanges()
+        {
+            try
+            {
+                _logger.LogInformation("🔄 CANCEL: Reverting all changes to original values");
+
+                // Revert each changed property
+                foreach (var kvp in _originalValues)
+                {
+                    RevertProperty(kvp.Key, kvp.Value);
+                }
+
+                // Clear dirty state
+                _originalValues.Clear();
+                HasUnsavedChanges = false;
+
+                _logger.LogInformation("🔄 CANCEL: All changes reverted successfully");
+                AppendDebugLog("🔄 CANCEL: Tất cả thay đổi đã được hủy");
+
+                // Update command states
+                ((RelayCommand)SaveAllSettingsCommand).RaiseCanExecuteChanged();
+                ((RelayCommand)CancelChangesCommand).RaiseCanExecuteChanged();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error canceling changes");
+                AppendDebugLog($"❌ CANCEL ERROR: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Revert specific property to original value
+        /// </summary>
+        private void RevertProperty(string propertyName, object originalValue)
+        {
+            _logger.LogDebug("🔄 REVERT: {Property} to '{Value}'", propertyName, originalValue);
+
+            switch (propertyName)
+            {
+                case nameof(IsAutoTranslationEnabled):
+                    _isAutoTranslationEnabled = (bool)originalValue;
+                    OnPropertyChanged(nameof(IsAutoTranslationEnabled));
+                    break;
+                case nameof(IsRememberPositionEnabled):
+                    _isRememberPositionEnabled = (bool)originalValue;
+                    OnPropertyChanged(nameof(IsRememberPositionEnabled));
+                    break;
+                case nameof(TranslationShortcut):
+                    _translationShortcut = (string)originalValue;
+                    OnPropertyChanged(nameof(TranslationShortcut));
+                    break;
+                case nameof(ReplaceShortcut):
+                    _replaceShortcut = (string)originalValue;
+                    OnPropertyChanged(nameof(ReplaceShortcut));
+                    break;
+                case nameof(PopupAutoCloseSeconds):
+                    _popupAutoCloseSeconds = (int)originalValue;
+                    OnPropertyChanged(nameof(PopupAutoCloseSeconds));
+                    break;
+                case nameof(SelectedLanguage1):
+                    var lang1Code = (string)originalValue;
+                    _selectedLanguage1 = SupportedLanguages.FirstOrDefault(l => l.Code == lang1Code);
+                    OnPropertyChanged(nameof(SelectedLanguage1));
+                    break;
+                case nameof(SelectedLanguage2):
+                    var lang2Code = (string)originalValue;
+                    _selectedLanguage2 = SupportedLanguages.FirstOrDefault(l => l.Code == lang2Code);
+                    OnPropertyChanged(nameof(SelectedLanguage2));
+                    break;
+            }
+        }
+
+        #endregion
 
         #region Auto-Save Methods (3old focus management pattern)
 
