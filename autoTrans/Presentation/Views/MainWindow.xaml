@@ -133,7 +133,8 @@
                                      Height="28" Padding="4,2,4,2" VerticalContentAlignment="Center"
                                      Background="Transparent" BorderBrush="Gray" BorderThickness="1"
                                      PreviewKeyDown="ShortcutTextBox_PreviewKeyDown"
-                                     ToolTip="Nhấn tổ hợp phím để thiết lập phím tắt (VD: Ctrl+Shift+T)"/>
+                                     GotFocus="TranslationShortcutTextBox_GotFocus"
+                                     ToolTip="Nhấn tổ hợp phím để thiết lập phím tắt (VD: Ctrl+Shift+T). Click Lưu để áp dụng."/>
                         </Grid>
 
                         <!-- 5. Replace Shortcut -->
@@ -148,7 +149,8 @@
                                      Height="28" Padding="4,2,4,2" VerticalContentAlignment="Center"
                                      Background="Transparent" BorderBrush="Gray" BorderThickness="1"
                                      PreviewKeyDown="ShortcutTextBox_PreviewKeyDown"
-                                     ToolTip="Nhấn tổ hợp phím để thiết lập phím tắt (VD: Ctrl+Shift+R)"/>
+                                     GotFocus="ReplaceShortcutTextBox_GotFocus"
+                                     ToolTip="Nhấn tổ hợp phím để thiết lập phím tắt (VD: Ctrl+Shift+R). Click Lưu để áp dụng."/>
                         </Grid>
 
                         <!-- 6. Popup Auto-Close -->

@@ -22,9 +22,7 @@ namespace AutoTrans.Presentation.Views
         private readonly ILogger<MainWindow> _logger;
         private readonly UIServiceIntegrator _uiServiceIntegrator;
 
-        // New shortcut capture system
-        private ShortcutCaptureManager _translationShortcutCapture;
-        private ShortcutCaptureManager _replaceShortcutCapture;
+        // OLD SYSTEM REMOVED - Using new PreviewKeyDown approach
 
         /// <summary>
         /// ViewModel property for focus management access
@@ -64,8 +62,7 @@ namespace AutoTrans.Presentation.Views
             // Update UI with loaded shortcut values
             UpdateShortcutDisplayFromViewModel();
 
-            // Initialize new shortcut capture system
-            InitializeShortcutCaptureSystem();
+            // OLD SYSTEM REMOVED - Using PreviewKeyDown approach
 
             // Initialize UIServiceIntegrator (3old pattern)
             try
@@ -93,17 +90,7 @@ namespace AutoTrans.Presentation.Views
         {
             _logger.LogInformation("MainWindow closing");
 
-            // Dispose shortcut capture system
-            try
-            {
-                _translationShortcutCapture?.Dispose();
-                _replaceShortcutCapture?.Dispose();
-                _logger.LogInformation("✅ Shortcut capture system disposed successfully");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Exception during shortcut capture system disposal");
-            }
+            // OLD SHORTCUT CAPTURE SYSTEM REMOVED - No disposal needed
 
             // Dispose UIServiceIntegrator (3old pattern)
             try
@@ -132,7 +119,7 @@ namespace AutoTrans.Presentation.Views
         {
             try
             {
-                var textBox = sender as TextBox;
+                var textBox = sender as System.Windows.Controls.TextBox;
                 if (textBox == null) return;
 
                 // Prevent default text input behavior
@@ -266,184 +253,11 @@ namespace AutoTrans.Presentation.Views
             }
         }
 
-        /// <summary>
-        /// Initialize the new shortcut capture system
-        /// </summary>
-        private void InitializeShortcutCaptureSystem()
-        {
-            try
-            {
-                // Create logger for ShortcutCaptureManager
-                // Use a simple logger since we can't easily access DI container from here
-                var loggerFactory = Microsoft.Extensions.Logging.LoggerFactory.Create(builder =>
-                    builder.AddConsole().SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Debug));
-                var captureLogger = loggerFactory?.CreateLogger<ShortcutCaptureManager>();
+        // OLD SHORTCUT CAPTURE SYSTEM REMOVED - Using PreviewKeyDown approach
 
-                // Initialize translation shortcut capture (Master-Slave pattern)
-                _translationShortcutCapture = new ShortcutCaptureManager(
-                    TranslationShortcutTextBox,
-                    captureLogger,
-                    () => ViewModel?.IsCapturingTranslationShortcut == true // Delegate to check ViewModel state
-                );
-                _translationShortcutCapture.ShortcutCompleted += OnTranslationShortcutCompleted;
-                _translationShortcutCapture.ShortcutCancelled += OnTranslationShortcutCancelled;
+        // OLD EVENT HANDLERS REMOVED - Using new PreviewKeyDown approach
 
-                // Initialize replace shortcut capture (Master-Slave pattern)
-                _replaceShortcutCapture = new ShortcutCaptureManager(
-                    ReplaceShortcutTextBox,
-                    captureLogger,
-                    () => ViewModel?.IsCapturingReplaceShortcut == true // Delegate to check ViewModel state
-                );
-                _replaceShortcutCapture.ShortcutCompleted += OnReplaceShortcutCompleted;
-                _replaceShortcutCapture.ShortcutCancelled += OnReplaceShortcutCancelled;
-
-                // IMPORTANT: Connect textbox focus to ViewModel capture state
-                TranslationShortcutTextBox.GotFocus += OnTranslationShortcutTextBoxGotFocus;
-                ReplaceShortcutTextBox.GotFocus += OnReplaceShortcutTextBoxGotFocus;
-
-                _logger.LogInformation("🎯 MASTER-SLAVE: Shortcut capture system initialized successfully with ViewModel state checking");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to initialize shortcut capture system");
-            }
-        }
-
-        /// <summary>
-        /// Handle translation shortcut completion (Master-Slave pattern)
-        /// </summary>
-        private void OnTranslationShortcutCompleted(string shortcut)
-        {
-            try
-            {
-                _logger.LogInformation("🎯 MASTER-SLAVE: Translation shortcut completed: '{Shortcut}'", shortcut);
-
-                // Update ViewModel and ensure state sync
-                if (ViewModel != null)
-                {
-                    ViewModel.TranslationShortcut = shortcut;
-                    // FIXED: Ensure ViewModel state is reset after completion
-                    ViewModel.StopTranslationShortcutCapture();
-                    _logger.LogInformation("🎯 MASTER-SLAVE: ViewModel updated and state reset after completion");
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error handling translation shortcut completion");
-            }
-        }
-
-        /// <summary>
-        /// Handle translation shortcut cancellation
-        /// </summary>
-        private void OnTranslationShortcutCancelled()
-        {
-            try
-            {
-                _logger.LogInformation("🔄 TRANSLATION SHORTCUT CANCELLED");
-
-                // IMPORTANT: Stop ViewModel capture state when cancelled
-                if (ViewModel != null)
-                {
-                    ViewModel.StopTranslationShortcutCapture();
-                    _logger.LogInformation("🔄 VIEWMODEL STOP: Translation shortcut capture stopped via cancelled event");
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error handling translation shortcut cancelled");
-            }
-        }
-
-        /// <summary>
-        /// Handle replace shortcut completion (Master-Slave pattern)
-        /// </summary>
-        private void OnReplaceShortcutCompleted(string shortcut)
-        {
-            try
-            {
-                _logger.LogInformation("🎯 MASTER-SLAVE: Replace shortcut completed: '{Shortcut}'", shortcut);
-
-                // Update ViewModel and ensure state sync
-                if (ViewModel != null)
-                {
-                    ViewModel.ReplaceShortcut = shortcut;
-                    // FIXED: Ensure ViewModel state is reset after completion
-                    ViewModel.StopReplaceShortcutCapture();
-                    _logger.LogInformation("🎯 MASTER-SLAVE: ViewModel updated and state reset after completion");
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error handling replace shortcut completion");
-            }
-        }
-
-        /// <summary>
-        /// Handle replace shortcut cancellation
-        /// </summary>
-        private void OnReplaceShortcutCancelled()
-        {
-            try
-            {
-                _logger.LogInformation("🔄 REPLACE SHORTCUT CANCELLED");
-
-                // IMPORTANT: Stop ViewModel capture state when cancelled
-                if (ViewModel != null)
-                {
-                    ViewModel.StopReplaceShortcutCapture();
-                    _logger.LogInformation("🔄 VIEWMODEL STOP: Replace shortcut capture stopped via cancelled event");
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error handling replace shortcut cancelled");
-            }
-        }
-
-        /// <summary>
-        /// Handle translation shortcut textbox got focus - start ViewModel capture
-        /// </summary>
-        private async void OnTranslationShortcutTextBoxGotFocus(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                _logger.LogInformation("🎯 TEXTBOX FOCUS: Translation shortcut textbox got focus - starting ViewModel capture");
-
-                if (ViewModel != null)
-                {
-                    // Start ViewModel capture state
-                    await ViewModel.CaptureTranslationShortcutAsync();
-                    _logger.LogInformation("🔄 VIEWMODEL START: Translation shortcut capture started via focus event");
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error handling translation shortcut textbox got focus");
-            }
-        }
-
-        /// <summary>
-        /// Handle replace shortcut textbox got focus - start ViewModel capture
-        /// </summary>
-        private async void OnReplaceShortcutTextBoxGotFocus(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                _logger.LogInformation("🎯 TEXTBOX FOCUS: Replace shortcut textbox got focus - starting ViewModel capture");
-
-                if (ViewModel != null)
-                {
-                    // Start ViewModel capture state
-                    await ViewModel.CaptureReplaceShortcutAsync();
-                    _logger.LogInformation("🔄 VIEWMODEL START: Replace shortcut capture started via focus event");
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error handling replace shortcut textbox got focus");
-            }
-        }
+        // OLD FOCUS EVENT HANDLERS REMOVED - Using new PreviewKeyDown approach
 
         #endregion
 
@@ -472,18 +286,9 @@ namespace AutoTrans.Presentation.Views
                 _logger.LogDebug("🔍 FOCUS STATE: Translation={TranslationFocused}, Replace={ReplaceFocused}",
                     translationFocused, replaceFocused);
 
-                // IMMEDIATE RESTORE: Khôi phục ngay lập tức khi app mất focus
-                if (ViewModel?.IsCapturingTranslationShortcut == true)
-                {
-                    ViewModel.StopTranslationShortcutCapture();
-                    _logger.LogInformation("🔄 WINDOW DEACTIVATED: Translation shortcut capture stopped and restored");
-                }
+                // OLD CAPTURE LOGIC REMOVED - Using new PreviewKeyDown approach
 
-                if (ViewModel?.IsCapturingReplaceShortcut == true)
-                {
-                    ViewModel.StopReplaceShortcutCapture();
-                    _logger.LogInformation("🔄 WINDOW DEACTIVATED: Replace shortcut capture stopped and restored");
-                }
+                // OLD CAPTURE LOGIC REMOVED - Using new PreviewKeyDown approach
 
                 if (anyShortcutFocused)
                 {
@@ -796,7 +601,7 @@ namespace AutoTrans.Presentation.Views
             try
             {
                 // Check translation shortcut textbox (FOCUS-BASED approach)
-                if (TranslationShortcutTextBox.IsFocused || ViewModel?.IsCapturingTranslationShortcut == true)
+                if (TranslationShortcutTextBox.IsFocused)
                 {
                     var textBoxBounds = new Rect(
                         TranslationShortcutTextBox.TranslatePoint(new System.Windows.Point(0, 0), this),
@@ -809,13 +614,7 @@ namespace AutoTrans.Presentation.Views
                     {
                         _logger.LogInformation("🎯 CLICK OUTSIDE: Translation shortcut - forcing immediate restore");
 
-                        // IMMEDIATE RESTORE: Khôi phục ngay lập tức nếu đang capture mà click outside
-                        if (ViewModel?.IsCapturingTranslationShortcut == true)
-                        {
-                            _logger.LogInformation("🔄 VIEWMODEL STOP: Calling ViewModel.StopTranslationShortcutCapture()");
-                            ViewModel.StopTranslationShortcutCapture();
-                            _logger.LogInformation("🔄 VIEWMODEL STOP: Translation shortcut capture stopped and restored");
-                        }
+                        // OLD CAPTURE LOGIC REMOVED - Using new PreviewKeyDown approach
 
                         // EXPLICIT FOCUS STATE RESET - Force clear WPF internal focus state
                         TranslationShortcutTextBox.Focusable = false;
@@ -830,7 +629,7 @@ namespace AutoTrans.Presentation.Views
                 }
 
                 // Check replace shortcut textbox (FOCUS-BASED approach)
-                if (ReplaceShortcutTextBox.IsFocused || ViewModel?.IsCapturingReplaceShortcut == true)
+                if (ReplaceShortcutTextBox.IsFocused)
                 {
                     var textBoxBounds = new Rect(
                         ReplaceShortcutTextBox.TranslatePoint(new System.Windows.Point(0, 0), this),
@@ -843,13 +642,7 @@ namespace AutoTrans.Presentation.Views
                     {
                         _logger.LogInformation("🎯 CLICK OUTSIDE: Replace shortcut - forcing immediate restore");
 
-                        // IMMEDIATE RESTORE: Khôi phục ngay lập tức nếu đang capture mà click outside
-                        if (ViewModel?.IsCapturingReplaceShortcut == true)
-                        {
-                            _logger.LogInformation("🔄 VIEWMODEL STOP: Calling ViewModel.StopReplaceShortcutCapture()");
-                            ViewModel.StopReplaceShortcutCapture();
-                            _logger.LogInformation("🔄 VIEWMODEL STOP: Replace shortcut capture stopped and restored");
-                        }
+                        // OLD CAPTURE LOGIC REMOVED - Using new PreviewKeyDown approach
 
                         // EXPLICIT FOCUS STATE RESET - Force clear WPF internal focus state
                         ReplaceShortcutTextBox.Focusable = false;
@@ -1001,23 +794,7 @@ namespace AutoTrans.Presentation.Views
                     if (clickOnBackground)
                     {
                         _logger.LogInformation("🎯 BACKGROUND CLICK: Click detected on background - forcing immediate restore");
-                        _logger.LogInformation("🔍 CAPTURE STATE: Translation={TranslationCapturing}, Replace={ReplaceCapturing}",
-                            ViewModel?.IsCapturingTranslationShortcut, ViewModel?.IsCapturingReplaceShortcut);
-
-                        // IMMEDIATE RESTORE: Stop capture và restore shortcut cũ
-                        if (ViewModel?.IsCapturingTranslationShortcut == true)
-                        {
-                            _logger.LogInformation("🔄 BACKGROUND VIEWMODEL STOP: Calling ViewModel.StopTranslationShortcutCapture()");
-                            ViewModel.StopTranslationShortcutCapture();
-                            _logger.LogInformation("🔄 BACKGROUND VIEWMODEL STOP: Translation shortcut capture stopped and restored");
-                        }
-
-                        if (ViewModel?.IsCapturingReplaceShortcut == true)
-                        {
-                            _logger.LogInformation("🔄 BACKGROUND VIEWMODEL STOP: Calling ViewModel.StopReplaceShortcutCapture()");
-                            ViewModel.StopReplaceShortcutCapture();
-                            _logger.LogInformation("🔄 BACKGROUND VIEWMODEL STOP: Replace shortcut capture stopped and restored");
-                        }
+                        // OLD CAPTURE LOGIC REMOVED - Using new PreviewKeyDown approach
 
                         // Force clear focus from all shortcut inputs
                         Keyboard.ClearFocus();
@@ -1169,12 +946,7 @@ namespace AutoTrans.Presentation.Views
             {
                 _logger.LogDebug("🔍 FOCUS: Replace shortcut textbox lost focus");
 
-                // Stop capture and restore original value if needed
-                if (ViewModel?.IsCapturingReplaceShortcut == true)
-                {
-                    ViewModel.CaptureReplaceShortcutCommand?.Execute(null);
-                    _logger.LogDebug("🔄 FOCUS: Stopped replace shortcut capture on focus lost");
-                }
+                // OLD CAPTURE LOGIC REMOVED - Using new PreviewKeyDown approach
             }
             catch (Exception ex)
             {
@@ -1186,9 +958,47 @@ namespace AutoTrans.Presentation.Views
 
         #endregion
 
-        #region Fn Display Handling (3old pattern)
+        #region Auto Clear on Focus - New PreviewKeyDown Approach
 
+        /// <summary>
+        /// Auto clear translation shortcut textbox when focused for new input
+        /// </summary>
+        private void TranslationShortcutTextBox_GotFocus(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                _logger.LogInformation("🎯 FOCUS: Translation shortcut textbox focused - auto clearing for new input");
 
+                // Auto clear for new input
+                TranslationShortcutTextBox.Text = "";
+
+                _logger.LogInformation("✅ AUTO CLEAR: Translation shortcut cleared - ready for new input");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error handling translation shortcut textbox focus");
+            }
+        }
+
+        /// <summary>
+        /// Auto clear replace shortcut textbox when focused for new input
+        /// </summary>
+        private void ReplaceShortcutTextBox_GotFocus(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                _logger.LogInformation("🎯 FOCUS: Replace shortcut textbox focused - auto clearing for new input");
+
+                // Auto clear for new input
+                ReplaceShortcutTextBox.Text = "";
+
+                _logger.LogInformation("✅ AUTO CLEAR: Replace shortcut cleared - ready for new input");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error handling replace shortcut textbox focus");
+            }
+        }
 
         #endregion
 

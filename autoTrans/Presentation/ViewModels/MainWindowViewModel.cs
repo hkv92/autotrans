@@ -50,17 +50,7 @@ namespace AutoTrans.Presentation.ViewModels
         private bool _hasUnsavedChanges;
         private readonly Dictionary<string, object> _originalValues = new();
 
-        // UI State Properties
-        private bool _isCapturingTranslationShortcut;
-        private bool _isCapturingReplaceShortcut;
-
-        // Shortcut capture collections (3old pattern)
-        private readonly HashSet<int> _translationCaptureKeys = new();
-        private readonly HashSet<int> _replaceCaptureKeys = new();
-
-        // Original shortcut values for restore on cancel
-        private string _originalTranslationShortcut = string.Empty;
-        private string _originalReplaceShortcut = string.Empty;
+        // OLD CAPTURE SYSTEM REMOVED - Using new PreviewKeyDown approach
 
         // Public access to ShortcutService for focus-based pause/resume
         public IShortcutService? ShortcutService => _shortcutService;
@@ -85,10 +75,7 @@ namespace AutoTrans.Presentation.ViewModels
             // Initialize collections
             SupportedLanguages = new ObservableCollection<LanguageItem>();
 
-            // Wire up shortcut service events (3old pattern)
-            _shortcutService.ShortcutCaptured += OnShortcutCaptured;
-            _shortcutService.ShortcutCleared += OnShortcutCleared;
-            _shortcutService.ShortcutDisplayUpdate += OnShortcutDisplayUpdate;
+            // OLD EVENT SUBSCRIPTIONS REMOVED - Using new PreviewKeyDown approach
 
             // DEBUG: Add missing ShortcutPressed event subscription
             _shortcutService.ShortcutPressed += OnShortcutPressed;
@@ -301,23 +288,7 @@ namespace AutoTrans.Presentation.ViewModels
 
 
 
-        /// <summary>
-        /// Is capturing translation shortcut (3old pattern)
-        /// </summary>
-        public bool IsCapturingTranslationShortcut
-        {
-            get => _isCapturingTranslationShortcut;
-            set => SetProperty(ref _isCapturingTranslationShortcut, value);
-        }
-
-        /// <summary>
-        /// Is capturing replace shortcut (3old pattern)
-        /// </summary>
-        public bool IsCapturingReplaceShortcut
-        {
-            get => _isCapturingReplaceShortcut;
-            set => SetProperty(ref _isCapturingReplaceShortcut, value);
-        }
+        // OLD CAPTURE STATE PROPERTIES REMOVED - Using new PreviewKeyDown approach
 
         #endregion
 
@@ -350,8 +321,7 @@ namespace AutoTrans.Presentation.ViewModels
             StopServicesCommand = new RelayCommand(async () => await StopServicesAsync());
             SaveSettingsCommand = new RelayCommand(async () => await SaveSettingsAsync());
             ResetSettingsCommand = new RelayCommand(async () => await ResetSettingsAsync());
-            CaptureTranslationShortcutCommand = new RelayCommand(async () => await CaptureTranslationShortcutAsync());
-            CaptureReplaceShortcutCommand = new RelayCommand(async () => await CaptureReplaceShortcutAsync());
+            // OLD CAPTURE COMMANDS REMOVED - Using new PreviewKeyDown approach
             TestTranslationPopupCommand = new RelayCommand(async () => await TestTranslationPopupAsync());
             TestEnterpriseTranslationCommand = new RelayCommand(async () => await TestEnterpriseTranslationAsync());
             CheckRegisteredShortcutsCommand = new RelayCommand(async () => await CheckRegisteredShortcutsAsync());
@@ -800,8 +770,7 @@ namespace AutoTrans.Presentation.ViewModels
                 }
 
                 // Update command states
-                ((RelayCommand)SaveAllSettingsCommand).RaiseCanExecuteChanged();
-                ((RelayCommand)CancelChangesCommand).RaiseCanExecuteChanged();
+                System.Windows.Input.CommandManager.InvalidateRequerySuggested();
             }
             catch (Exception ex)
             {
@@ -868,8 +837,7 @@ namespace AutoTrans.Presentation.ViewModels
                 AppendDebugLog("✅ SAVE: Tất cả cài đặt đã được lưu");
 
                 // Update command states
-                ((RelayCommand)SaveAllSettingsCommand).RaiseCanExecuteChanged();
-                ((RelayCommand)CancelChangesCommand).RaiseCanExecuteChanged();
+                System.Windows.Input.CommandManager.InvalidateRequerySuggested();
             }
             catch (Exception ex)
             {
@@ -901,8 +869,7 @@ namespace AutoTrans.Presentation.ViewModels
                 AppendDebugLog("🔄 CANCEL: Tất cả thay đổi đã được hủy");
 
                 // Update command states
-                ((RelayCommand)SaveAllSettingsCommand).RaiseCanExecuteChanged();
-                ((RelayCommand)CancelChangesCommand).RaiseCanExecuteChanged();
+                System.Windows.Input.CommandManager.InvalidateRequerySuggested();
             }
             catch (Exception ex)
             {
@@ -1022,264 +989,20 @@ namespace AutoTrans.Presentation.ViewModels
 
         #endregion
 
-        #region Shortcut Capture Methods (3old pattern)
+        #region OLD SHORTCUT CAPTURE METHODS REMOVED - Using new PreviewKeyDown approach
 
-        /// <summary>
-        /// Start translation shortcut capture (Master-Slave pattern)
-        /// FIXED: Always reset state and set placeholder, no early return
-        /// FIXED: Only store original value when not already capturing (prevents race condition)
-        /// </summary>
-        public async Task CaptureTranslationShortcutAsync()
-        {
-            try
-            {
-                _logger.LogInformation("🎯 CAPTURE START: Translation shortcut capture requested - Current state: IsCapturing={IsCapturing}, CurrentValue='{CurrentValue}'",
-                    IsCapturingTranslationShortcut, TranslationShortcut);
+        // ALL OLD CAPTURE METHODS REMOVED - Using new PreviewKeyDown approach
 
-                // FIXED: Only store original value when NOT already capturing
-                // This prevents race condition where restored value gets saved as original
-                if (!IsCapturingTranslationShortcut)
-                {
-                    // Store original value ONLY on first capture attempt
-                    _originalTranslationShortcut = TranslationShortcut;
-                    _logger.LogInformation("🔄 CAPTURE: Stored original value: '{OriginalValue}' (first capture)", _originalTranslationShortcut);
-                }
-                else
-                {
-                    // Already capturing - keep existing original value
-                    _logger.LogInformation("🔄 CAPTURE: Already capturing - keeping existing original value: '{OriginalValue}'", _originalTranslationShortcut);
-                    await _shortcutService.ResumeShortcutProcessingAsync("Reset for new capture");
-                }
-
-                // Explicit state reset để ensure clean start
-                IsCapturingTranslationShortcut = false;
-                _translationCaptureKeys.Clear();
-
-                _logger.LogInformation("🔧 CAPTURE: State reset completed - starting fresh capture");
-
-                // Start capture mode (Master-Slave pattern)
-                IsCapturingTranslationShortcut = true;
-
-                // Pause shortcut processing during capture (Master-Slave pattern)
-                await _shortcutService.PauseShortcutProcessingAsync("Translation shortcut capture");
-
-                // FIXED: Always update UI to show capture mode - this is the key fix!
-                // ViewModel (Master) controls UI state consistently
-                TranslationShortcut = "Nhấn phím tắt...";
-                _logger.LogInformation("🎯 CAPTURE: Placeholder set - UI updated to capture mode (Master controls UI)");
-
-                AppendDebugLog("🔒 CAPTURE: Started translation shortcut capture - press key combination");
-                _logger.LogInformation("🔒 Started translation shortcut capture - blocking normal shortcuts");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error starting translation shortcut capture");
-                AppendDebugLog($"❌ CAPTURE ERROR: {ex.Message}");
-                IsCapturingTranslationShortcut = false;
-            }
-        }
-
-        /// <summary>
-        /// Start replace shortcut capture (Master-Slave pattern)
-        /// FIXED: Always reset state and set placeholder, no early return
-        /// FIXED: Only store original value when not already capturing (prevents race condition)
-        /// </summary>
-        public async Task CaptureReplaceShortcutAsync()
-        {
-            try
-            {
-                _logger.LogInformation("🎯 CAPTURE START: Replace shortcut capture requested - Current state: IsCapturing={IsCapturing}, CurrentValue='{CurrentValue}'",
-                    IsCapturingReplaceShortcut, ReplaceShortcut);
-
-                // FIXED: Only store original value when NOT already capturing
-                // This prevents race condition where restored value gets saved as original
-                if (!IsCapturingReplaceShortcut)
-                {
-                    // Store original value ONLY on first capture attempt
-                    _originalReplaceShortcut = ReplaceShortcut;
-                    _logger.LogInformation("🔄 CAPTURE: Stored original value: '{OriginalValue}' (first capture)", _originalReplaceShortcut);
-                }
-                else
-                {
-                    // Already capturing - keep existing original value
-                    _logger.LogInformation("🔄 CAPTURE: Already capturing - keeping existing original value: '{OriginalValue}'", _originalReplaceShortcut);
-                    await _shortcutService.ResumeShortcutProcessingAsync("Reset for new capture");
-                }
-
-                // Explicit state reset để ensure clean start
-                IsCapturingReplaceShortcut = false;
-                _replaceCaptureKeys.Clear();
-
-                _logger.LogInformation("🔧 CAPTURE: State reset completed - starting fresh capture");
-
-                // Start capture mode (Master-Slave pattern)
-                IsCapturingReplaceShortcut = true;
-
-                // Pause shortcut processing during capture (Master-Slave pattern)
-                await _shortcutService.PauseShortcutProcessingAsync("Replace shortcut capture");
-
-                // Update UI to show capture mode (Master-Slave pattern)
-                ReplaceShortcut = "Nhấn phím tắt...";
-                _logger.LogInformation("🎯 CAPTURE: Placeholder set - UI updated to capture mode (Master controls UI)");
-
-                AppendDebugLog("🔒 CAPTURE: Started replace shortcut capture - press key combination");
-                _logger.LogInformation("🔒 Started replace shortcut capture - blocking normal shortcuts");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error starting replace shortcut capture");
-                AppendDebugLog($"❌ CAPTURE ERROR: {ex.Message}");
-                IsCapturingReplaceShortcut = false;
-            }
-        }
-
-        /// <summary>
-        /// Stop translation shortcut capture (3old pattern)
-        /// </summary>
-        public void StopTranslationShortcutCapture()
-        {
-            try
-            {
-                IsCapturingTranslationShortcut = false;
-                _translationCaptureKeys.Clear();
-
-                // IMMEDIATE RESTORE: Luôn khôi phục về giá trị gốc khi stop capture
-                if (!string.IsNullOrEmpty(_originalTranslationShortcut))
-                {
-                    TranslationShortcut = _originalTranslationShortcut;
-                    AppendDebugLog($"🔄 IMMEDIATE RESTORE: Translation shortcut restored to '{_originalTranslationShortcut}'");
-                    _logger.LogInformation("🔄 IMMEDIATE RESTORE: Translation shortcut restored to '{OriginalShortcut}'", _originalTranslationShortcut);
-                }
-
-                // Resume shortcut processing (3old pattern)
-                _ = _shortcutService.ResumeShortcutProcessingAsync("Translation shortcut capture stopped");
-
-                AppendDebugLog("🔓 CAPTURE: Stopped translation shortcut capture");
-                _logger.LogInformation("🔓 Stopped translation shortcut capture - shortcuts enabled");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error stopping translation shortcut capture");
-                AppendDebugLog($"❌ CAPTURE STOP ERROR: {ex.Message}");
-            }
-        }
-
-        /// <summary>
-        /// Stop replace shortcut capture (3old pattern)
-        /// </summary>
-        public void StopReplaceShortcutCapture()
-        {
-            try
-            {
-                IsCapturingReplaceShortcut = false;
-                _replaceCaptureKeys.Clear();
-
-                // IMMEDIATE RESTORE: Luôn khôi phục về giá trị gốc khi stop capture
-                if (!string.IsNullOrEmpty(_originalReplaceShortcut))
-                {
-                    ReplaceShortcut = _originalReplaceShortcut;
-                    AppendDebugLog($"🔄 IMMEDIATE RESTORE: Replace shortcut restored to '{_originalReplaceShortcut}'");
-                    _logger.LogInformation("🔄 IMMEDIATE RESTORE: Replace shortcut restored to '{OriginalShortcut}'", _originalReplaceShortcut);
-                }
-
-                // Resume shortcut processing (3old pattern)
-                _ = _shortcutService.ResumeShortcutProcessingAsync("Replace shortcut capture stopped");
-
-                AppendDebugLog("🔓 CAPTURE: Stopped replace shortcut capture");
-                _logger.LogInformation("🔓 Stopped replace shortcut capture - shortcuts enabled");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error stopping replace shortcut capture");
-                AppendDebugLog($"❌ CAPTURE STOP ERROR: {ex.Message}");
-            }
-        }
-
-        /// <summary>
-        /// Handle key capture for translation shortcut (3old pattern)
-        /// </summary>
-        public void HandleTranslationShortcutCapture(HashSet<int> pressedKeys)
-        {
-            try
-            {
-                if (!IsCapturingTranslationShortcut) return;
+        // ALL REMAINING OLD CAPTURE METHODS REMOVED
 
 
 
-                // Update capture keys (3old pattern)
-                _translationCaptureKeys.Clear();
-                foreach (var key in pressedKeys)
-                {
-                    _translationCaptureKeys.Add(key);
-                }
-
-                // Convert to shortcut string (3old pattern)
-                var shortcutString = ConvertKeysToShortcutString(_translationCaptureKeys);
-
-                if (!string.IsNullOrEmpty(shortcutString))
-                {
-                    // Normal shortcut handling
-                    TranslationShortcut = shortcutString;
-
-                    // Auto-save settings (3old pattern)
-                    _ = SaveSettingsAsync();
-
-                    // Stop capture (3old pattern)
-                    StopTranslationShortcutCapture();
-
-                    AppendDebugLog($"✅ CAPTURE: Translation shortcut captured: {shortcutString}");
-                    _logger.LogInformation("✅ Translation shortcut captured and saved: {Shortcut}", shortcutString);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error handling translation shortcut capture");
-                AppendDebugLog($"❌ CAPTURE HANDLE ERROR: {ex.Message}");
-            }
-        }
-
-        /// <summary>
-        /// Handle key capture for replace shortcut (3old pattern)
-        /// </summary>
-        public void HandleReplaceShortcutCapture(HashSet<int> pressedKeys)
-        {
-            try
-            {
-                if (!IsCapturingReplaceShortcut) return;
 
 
 
-                // Update capture keys (3old pattern)
-                _replaceCaptureKeys.Clear();
-                foreach (var key in pressedKeys)
-                {
-                    _replaceCaptureKeys.Add(key);
-                }
 
-                // Convert to shortcut string (3old pattern)
-                var shortcutString = ConvertKeysToShortcutString(_replaceCaptureKeys);
 
-                if (!string.IsNullOrEmpty(shortcutString))
-                {
-                    // Normal shortcut handling
-                    ReplaceShortcut = shortcutString;
 
-                    // Auto-save settings (3old pattern)
-                    _ = SaveSettingsAsync();
-
-                    // Stop capture (3old pattern)
-                    StopReplaceShortcutCapture();
-
-                    AppendDebugLog($"✅ CAPTURE: Replace shortcut captured: {shortcutString}");
-                    _logger.LogInformation("✅ Replace shortcut captured and saved: {Shortcut}", shortcutString);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error handling replace shortcut capture");
-                AppendDebugLog($"❌ CAPTURE HANDLE ERROR: {ex.Message}");
-            }
-        }
 
         /// <summary>
         /// Convert key codes to shortcut string - delegate to ShortcutService for consistency
@@ -1516,70 +1239,9 @@ namespace AutoTrans.Presentation.ViewModels
             };
         }
 
-        /// <summary>
-        /// Handle shortcut captured event from ShortcutService (3old pattern)
-        /// </summary>
-        private void OnShortcutCaptured(object? sender, ShortcutCapturedEventArgs e)
-        {
-            try
-            {
-                _logger.LogInformation("🔍 SHORTCUT CAPTURED: Received event with {Count} keys", e.CapturedKeys.Count);
 
-                // Determine which capture mode is active and handle accordingly
-                if (IsCapturingTranslationShortcut)
-                {
-                    _logger.LogInformation("🔍 CAPTURE MODE: Translation shortcut capture active");
-                    HandleTranslationShortcutCapture(e.CapturedKeys);
-                }
-                else if (IsCapturingReplaceShortcut)
-                {
-                    _logger.LogInformation("🔍 CAPTURE MODE: Replace shortcut capture active");
-                    HandleReplaceShortcutCapture(e.CapturedKeys);
-                }
-                else
-                {
-                    _logger.LogWarning("🔍 CAPTURE MODE: No capture mode active, ignoring captured keys");
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error handling shortcut captured event");
-                AppendDebugLog($"❌ SHORTCUT CAPTURE ERROR: {ex.Message}");
-            }
-        }
 
-        /// <summary>
-        /// Handle shortcut cleared event from ShortcutService (Delete/Backspace pressed)
-        /// </summary>
-        private void OnShortcutCleared(object? sender, ShortcutClearedEventArgs e)
-        {
-            try
-            {
-                _logger.LogInformation("🗑️ SHORTCUT CLEARED: {KeyName} pressed - clearing shortcut", e.KeyName);
-                AppendDebugLog($"🗑️ CLEAR: {e.KeyName} pressed - resetting shortcut");
 
-                // Determine which capture mode is active and clear accordingly
-                if (IsCapturingTranslationShortcut)
-                {
-                    _logger.LogInformation("🗑️ CLEAR MODE: Clearing translation shortcut");
-                    ClearTranslationShortcut();
-                }
-                else if (IsCapturingReplaceShortcut)
-                {
-                    _logger.LogInformation("🗑️ CLEAR MODE: Clearing replace shortcut");
-                    ClearReplaceShortcut();
-                }
-                else
-                {
-                    _logger.LogWarning("🗑️ CLEAR MODE: No capture mode active, ignoring clear request");
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error handling shortcut cleared event");
-                AppendDebugLog($"❌ SHORTCUT CLEAR ERROR: {ex.Message}");
-            }
-        }
 
         /// <summary>
         /// Clear translation shortcut and reset to placeholder
@@ -1590,14 +1252,13 @@ namespace AutoTrans.Presentation.ViewModels
             {
                 _logger.LogInformation("🗑️ CLEAR: Clearing translation shortcut to placeholder");
 
-                // Clear capture keys
-                _translationCaptureKeys.Clear();
+                // OLD CAPTURE KEYS REMOVED - Using new PreviewKeyDown approach
 
-                // Reset to placeholder text
-                TranslationShortcut = "Nhấn phím tắt...";
+                // NEW: Clear to empty - no placeholder needed
+                TranslationShortcut = "";
 
                 // Don't save settings yet - wait for new shortcut or cancel
-                _logger.LogInformation("🗑️ CLEAR: Translation shortcut reset to placeholder");
+                _logger.LogInformation("🗑️ CLEAR: Translation shortcut cleared to empty");
                 AppendDebugLog("🗑️ CLEAR: Translation shortcut cleared - ready for new input");
             }
             catch (Exception ex)
@@ -1616,14 +1277,13 @@ namespace AutoTrans.Presentation.ViewModels
             {
                 _logger.LogInformation("🗑️ CLEAR: Clearing replace shortcut to placeholder");
 
-                // Clear capture keys
-                _replaceCaptureKeys.Clear();
+                // OLD CAPTURE KEYS REMOVED - Using new PreviewKeyDown approach
 
-                // Reset to placeholder text
-                ReplaceShortcut = "Nhấn phím tắt...";
+                // NEW: Clear to empty - no placeholder needed
+                ReplaceShortcut = "";
 
                 // Don't save settings yet - wait for new shortcut or cancel
-                _logger.LogInformation("🗑️ CLEAR: Replace shortcut reset to placeholder");
+                _logger.LogInformation("🗑️ CLEAR: Replace shortcut cleared to empty");
                 AppendDebugLog("🗑️ CLEAR: Replace shortcut cleared - ready for new input");
             }
             catch (Exception ex)
@@ -1969,45 +1629,7 @@ namespace AutoTrans.Presentation.ViewModels
             }
         }
 
-        /// <summary>
-        /// Handle real-time shortcut display update (accumulation mode)
-        /// </summary>
-        private void OnShortcutDisplayUpdate(object? sender, ShortcutDisplayUpdateEventArgs e)
-        {
-            try
-            {
-                _logger.LogInformation("🔄 DISPLAY UPDATE: Received update with {Count} accumulated keys", e.AccumulatedKeys.Count);
 
-                // Convert accumulated keys to display string
-                var displayString = ConvertKeysToShortcutString(e.AccumulatedKeys);
-
-                if (!string.IsNullOrEmpty(displayString))
-                {
-                    // Determine which capture mode is active and update display
-                    if (IsCapturingTranslationShortcut)
-                    {
-                        _logger.LogInformation("🔄 DISPLAY: Updating translation shortcut display to '{DisplayString}'", displayString);
-                        TranslationShortcut = displayString;
-                        AppendDebugLog($"🔄 REAL-TIME: Translation shortcut → '{displayString}'");
-                    }
-                    else if (IsCapturingReplaceShortcut)
-                    {
-                        _logger.LogInformation("🔄 DISPLAY: Updating replace shortcut display to '{DisplayString}'", displayString);
-                        ReplaceShortcut = displayString;
-                        AppendDebugLog($"🔄 REAL-TIME: Replace shortcut → '{displayString}'");
-                    }
-                    else
-                    {
-                        _logger.LogWarning("🔄 DISPLAY: No capture mode active, ignoring display update");
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error handling shortcut display update");
-                AppendDebugLog($"❌ DISPLAY UPDATE ERROR: {ex.Message}");
-            }
-        }
 
         /// <summary>
         /// Handle translation shortcut pressed - get clipboard text and translate
