@@ -4,10 +4,9 @@
 Tự động kiểm thử ứng dụng autoTrans sau khi sửa đổi mã nguồn để đảm bảo chất lượng và phát hiện lỗi sớm.
 
 ## ⚡ **KHI NÀO DÙNG**
-- **Tự động kích hoạt** sau hoàn thành qt/lập_trình.md
-- Người dùng yêu cầu: "tự động test", "test bằng flaui", "flaui test"
+- Người dùng yêu cầu: "tự động test", "test bằng Unit-Tests", "Unit-Tests test",
 
-## ✅ **TỰ ĐỘNG KÍCH HOẠT SAU CÁC QUY TRÌNH**
+## ✅ **KHÔNG TỰ ĐỘNG KÍCH HOẠT SAU CÁC QUY TRÌNH**
 - phân_tích.md → kế_hoạch.md → lập_trình.md
 - học_hỏi.md → phân_tích.md → kế_hoạch.md → lập_trình.md
 - phân_tích.md → tái_cấu_trúc.md → kế_hoạch.md → lập_trình.md
@@ -21,25 +20,25 @@ Tự động kiểm thử ứng dụng autoTrans sau khi sửa đổi mã nguồ
 ## 🚨 **ĐIỀU KIỆN TIÊN QUYẾT**
 - ✅ Mã nguồn đã được sửa đổi (từ lập_trình.md)
 - ✅ Biên dịch thành công (đã build trong lập_trình.md)
-- ✅ Khung kiểm thử FlaUI khả dụng trong dự án
+- ✅ Khung kiểm thử Unit-Tests khả dụng trong dự án
 
 ## 📋 **BƯỚC 1: XÁC ĐỊNH KỊCH BẢN TEST CỤ THỂ**
 
 ### **🎯 Nguyên tắc: CHỈ TEST NHỮNG GÌ VỪA SỬA**
 - Đọc task description để hiểu chính xác tính năng đã thay đổi
-- Xác định FlaUI test cases liên quan trực tiếp đến code vừa sửa
+- Xác định Unit-Tests test cases liên quan trực tiếp đến code vừa sửa
 - **Bỏ qua** tất cả test cases không liên quan để tiết kiệm thời gian
 
 ### **🔍 Cách xác định test cases phù hợp:**
 1. **Đọc task list** để biết chức năng vừa sửa
-2. **Tìm trong FlaUI/Tests/** các test file có tên liên quan
+2. **Tìm trong Unit-Tests/** các test file có tên liên quan
 3. **Chỉ chạy** test methods liên quan đến thay đổi mã
 4. **Ưu tiên** test cases cho chức năng cốt lõi vừa sửa
 
 ## 📋 **BƯỚC 2: CHẠY TEST TARGETED**
 
-### **🏗️ Build và chạy FlaUI tests**
-1. **Build dự án FlaUI** trước khi chạy test
+### **🏗️ Build và chạy Unit-Tests tests**
+1. **Build dự án Unit-Tests** trước khi chạy test
 2. **Chạy chỉ test cases đã xác định** ở bước 1
 3. **Thu thập logs chi tiết** cho analysis
 4. **Giám sát exceptions** và crashes
