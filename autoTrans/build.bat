@@ -113,12 +113,17 @@ echo [SUCCESS] Dang khoi chay autoTrans Enterprise...
 echo [INFO] Console se hien structured logging messages
 echo.
 
-:: Chạy app
+:: Chạy app và tắt console
 echo [RUN] Starting autoTrans Enterprise...
-dotnet run --configuration Debug
+echo [INFO] App se chay trong background, console se dong tu dong
+echo [INFO] Neu muon xem log, check file logs/runtime.log
+echo.
 
-echo.
-echo [INFO] App da dong.
-echo [RESULT] Kiem tra console output o tren de xem enterprise app results.
-echo.
+:: Chạy app bằng file .exe và tắt console
+start "" "%EXE_PATH%"
+
+echo [SUCCESS] App da khoi chay! Console se dong sau 3 giay...
+ping -n 4 127.0.0.1 >nul
+echo [DONE] Console dong. App van chay trong background.
+exit /b 0
 
