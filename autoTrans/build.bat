@@ -24,7 +24,6 @@ dotnet restore --verbosity minimal
 if errorlevel 1 (
     echo [ERROR] NuGet restore that bai!
     echo [SUGGEST] Kiem tra ket noi mang va thu lai
-    pause
     exit /b 1
 )
 
@@ -35,9 +34,12 @@ echo [BUILD] Bao gom: Dependency Injection container
 echo [BUILD] Bao gom: Structured logging (Serilog)
 echo.
 
-:: Build project
-dotnet build --configuration Debug --verbosity minimal
-
+:: Build project và tạo log file
+echo [BUILD] Bắt đầu build và ghi log vào logs/build.log...
+if not exist logs mkdir logs
+chcp 1258 >nul
+powershell "dotnet build --configuration Debug --verbosity minimal 2>&1 | Tee-Object -FilePath logs/build.log"
+chcp 65001 >nul
 if errorlevel 1 (
     echo.
     echo ===================================================
@@ -50,7 +52,6 @@ if errorlevel 1 (
     echo 2. Kiem tra .NET 8 SDK da cai dung
     echo 3. Restart Command Prompt va thu lai
     echo.
-    pause
     exit /b 1
 )
 
@@ -65,7 +66,6 @@ if not exist "%EXE_PATH%" (
     echo [CHECK] Duong dan: %CD%\%EXE_PATH%
     echo [SUGGEST] Build co the chua hoan tat hoac bi loi
     echo.
-    pause
     exit /b 1
 )
 

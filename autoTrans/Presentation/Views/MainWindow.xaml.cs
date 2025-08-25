@@ -972,7 +972,7 @@ namespace AutoTrans.Presentation.Views
                 var dialog = new ShortcutCaptureDialog(
                     "Thiết lập phím tắt dịch",
                     ViewModel?.TranslationShortcut ?? "",
-                    _logger)
+                    null)
                 {
                     Owner = this
                 };
@@ -1009,7 +1009,7 @@ namespace AutoTrans.Presentation.Views
                 var dialog = new ShortcutCaptureDialog(
                     "Thiết lập phím tắt thay thế",
                     ViewModel?.ReplaceShortcut ?? "",
-                    _logger)
+                    null)
                 {
                     Owner = this
                 };
@@ -1041,7 +1041,7 @@ namespace AutoTrans.Presentation.Views
         {
             try
             {
-                if (sender is TextBox textBox)
+                if (sender is System.Windows.Controls.TextBox textBox)
                 {
                     textBox.Clear();
                     _logger.LogInformation("🎯 AUTO CLEAR: Translation shortcut cleared on focus");
@@ -1060,7 +1060,7 @@ namespace AutoTrans.Presentation.Views
         {
             try
             {
-                if (sender is TextBox textBox)
+                if (sender is System.Windows.Controls.TextBox textBox)
                 {
                     textBox.Clear();
                     _logger.LogInformation("🎯 AUTO CLEAR: Replace shortcut cleared on focus");
