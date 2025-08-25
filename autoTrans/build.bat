@@ -1,19 +1,6 @@
 @echo off
 setlocal enabledelayedexpansion
 
-:: Kiểm tra môi trường - chỉ chạy trong Windows CMD
-if not defined COMSPEC (
-    echo ERROR: This script must run in Windows CMD, not bash/Linux shell
-    echo Please run: cmd.exe /c build.bat
-    exit /b 1
-)
-
-:: Kiểm tra thêm - nếu có biến bash thì từ chối
-if defined BASH_VERSION (
-    echo ERROR: Detected bash environment. This is Windows batch file.
-    echo Please run in Windows Command Prompt: build.bat
-    exit /b 1
-)
 
 title autoTrans Enterprise - Build - Run
 chcp 65001 >nul
