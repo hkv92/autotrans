@@ -1,7 +1,5 @@
 @echo off
 setlocal enabledelayedexpansion
-
-
 title autoTrans Enterprise - Build - Run
 chcp 65001 >nul
 
@@ -83,10 +81,23 @@ echo ===================================================
 echo =       AUTOTRANS ENTERPRISE READY!             =
 echo ===================================================
 echo.
-echo [INFO] Build hoan thanh thanh cong!
-echo [INFO] App san sang de test thu cong.
+echo [TEST] Huong dan test Enterprise App:
+echo 1. App se mo voi enterprise UI
+echo 2. Test Translation tab
+echo 3. Test Settings configuration
+echo 4. Check structured logging
+echo 5. Verify dependency injection working
 echo.
-echo [AUTO-CLOSE] Console se tu dong dong sau 3 giay...
-timeout /t 3 >nul
-exit
+echo [SUCCESS] Dang khoi chay autoTrans Enterprise...
+echo [INFO] Console se hien structured logging messages
+echo.
+
+:: Chạy app
+echo [RUN] Starting autoTrans Enterprise...
+dotnet run --configuration Debug
+
+echo.
+echo [INFO] App da dong.
+echo [RESULT] Kiem tra console output o tren de xem enterprise app results.
+echo.
 
