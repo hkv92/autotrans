@@ -11,20 +11,41 @@ echo ===================================================
 echo [KILL] Dang tat tien trinh neu dang chay...
 taskkill /f /im autoTrans.exe >nul 2>&1
 taskkill /f /im dotnet.exe >nul 2>&1
-:: Chờ một chút để đảm bảo ứng dụng đã đóng hoàn toàn
-ping -n 2 127.0.0.1 >nul
+:: Kill process theo tên window title (backup method)
+taskkill /f /fi "WINDOWTITLE eq autoTrans Enterprise MVVM*" >nul 2>&1
+:: Chờ lâu hơn để đảm bảo ứng dụng đã đóng hoàn toàn
+ping -n 5 127.0.0.1 >nul
 
 :: Clean build cũ
 echo [CLEAN] Xoa build cu...
 dotnet clean --verbosity quiet
+
+:: Clear NuGet cache để tránh lỗi package corruption
+echo [CACHE] Xoa NuGet cache cu...
+dotnet nuget locals all --clear >nul 2>&1
 
 :: Restore NuGet packages (fix lỗi CommunityToolkit.Mvvm not found)
 echo [RESTORE] Dang restore NuGet packages...
 dotnet restore --verbosity minimal
 if errorlevel 1 (
     echo [ERROR] NuGet restore that bai!
-    echo [SUGGEST] Kiem tra ket noi mang va thu lai
+    echo [SUGGEST] Cac giai phap:
+    echo 1. Kiem tra ket noi mang
+    echo 2. Kiem tra NuGet sources: dotnet nuget list source
+    echo 3. Thu lai: dotnet restore --force
     exit /b 1
+)
+
+:: Kiểm tra packages quan trọng đã được restore chưa
+echo [VERIFY] Kiem tra packages quan trong...
+if not exist "%USERPROFILE%\.nuget\packages\communitytoolkit.mvvm" (
+    echo [WARNING] CommunityToolkit.Mvvm chua duoc restore!
+    echo [RETRY] Thu restore lai voi --force...
+    dotnet restore --force --verbosity minimal
+    if errorlevel 1 (
+        echo [ERROR] Restore --force that bai!
+        exit /b 1
+    )
 )
 
 echo.
