@@ -225,18 +225,17 @@ namespace AutoTrans.Presentation.Views
             _logger.LogInformation("🔍 FINAL DISPLAY: '{DisplayText}' (from {WPFCount} WPF keys)",
                 displayText, _pressedKeys.Count);
 
-            // Enable OK nếu có ít nhất 1 main key (không phải modifier)
-            bool hasMainKey = _pressedKeys.Any(k => !IsModifierKey(k));
-            if (hasMainKey)
+            // Enable OK nếu có ít nhất 1 phím (bao gồm cả modifier keys)
+            if (allKeys.Count > 0)
             {
                 _capturedShortcut = displayText;
                 OkButton.IsEnabled = true;
-                _logger.LogInformation("✅ OK ENABLED: Has main key, shortcut = '{Shortcut}'", displayText);
+                _logger.LogInformation("✅ OK ENABLED: Has keys, shortcut = '{Shortcut}'", displayText);
             }
             else
             {
                 OkButton.IsEnabled = false;
-                _logger.LogInformation("❌ OK DISABLED: Only modifier keys, no main key");
+                _logger.LogInformation("❌ OK DISABLED: No keys pressed");
             }
         }
 
