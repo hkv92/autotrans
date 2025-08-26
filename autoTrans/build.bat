@@ -14,7 +14,12 @@ taskkill /f /im dotnet.exe >nul 2>&1
 :: Kill process theo tên window title (backup method)
 taskkill /f /fi "WINDOWTITLE eq autoTrans Enterprise MVVM*" >nul 2>&1
 :: Chờ lâu hơn để đảm bảo ứng dụng đã đóng hoàn toàn
-ping -n 5 127.0.0.1 >nul
+ping -n 2 127.0.0.1 >nul
+
+:: Xóa log files cũ
+echo [LOG] Xoa log files cu...
+if exist "logs\build.log" del "logs\build.log" >nul 2>&1
+if exist "logs\runtime.log" del "logs\runtime.log" >nul 2>&1
 
 :: Clean build cũ
 echo [CLEAN] Xoa build cu...
@@ -121,9 +126,6 @@ echo.
 
 :: Chạy app bằng file .exe và tắt console
 start "" "%EXE_PATH%"
-
-echo [SUCCESS] App da khoi chay! Console se dong sau 3 giay...
-ping -n 4 127.0.0.1 >nul
 echo [DONE] Console dong. App van chay trong background.
 exit
 
