@@ -110,85 +110,7 @@ namespace AutoTrans.Presentation.Views
 
         #endregion
 
-        #region NEW: Smart Key Detection for Shortcut TextBoxes
-
-        /// <summary>
-        /// Handle key detection for shortcut TextBoxes - real-time capture
-        /// </summary>
-        private void ShortcutTextBox_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
-        {
-            try
-            {
-                var textBox = sender as System.Windows.Controls.TextBox;
-                if (textBox == null) return;
-
-                // Prevent default text input behavior
-                e.Handled = true;
-
-                // Get modifier keys
-                var modifiers = System.Windows.Input.Keyboard.Modifiers;
-                var key = e.Key;
-
-                // Exclude special keys that shouldn't be shortcuts
-                var excludedKeys = new[]
-                {
-                    Key.Space, Key.Tab, Key.Enter, Key.Escape,
-                    Key.Delete, Key.Back, Key.Insert, Key.Home, Key.End,
-                    Key.PageUp, Key.PageDown, Key.Up, Key.Down, Key.Left, Key.Right
-                };
-
-                if (excludedKeys.Contains(key))
-                {
-                    _logger.LogDebug("🎹 KEY EXCLUDED: {Key} is not allowed as shortcut", key);
-                    return;
-                }
-
-                // Build shortcut string
-                var shortcutParts = new List<string>();
-
-                // Add modifiers in specific order
-                if (modifiers.HasFlag(ModifierKeys.Control))
-                    shortcutParts.Add("Ctrl");
-                if (modifiers.HasFlag(ModifierKeys.Shift))
-                    shortcutParts.Add("Shift");
-                if (modifiers.HasFlag(ModifierKeys.Alt))
-                    shortcutParts.Add("Alt");
-
-                // Add main key (if not a modifier)
-                if (key != Key.LeftCtrl && key != Key.RightCtrl &&
-                    key != Key.LeftShift && key != Key.RightShift &&
-                    key != Key.LeftAlt && key != Key.RightAlt &&
-                    key != Key.LWin && key != Key.RWin)
-                {
-                    shortcutParts.Add(key.ToString());
-                }
-
-                // Create shortcut string
-                var shortcutString = string.Join("+", shortcutParts);
-
-                // Update TextBox immediately (real-time display)
-                if (!string.IsNullOrEmpty(shortcutString))
-                {
-                    textBox.Text = shortcutString;
-
-                    // Update ViewModel property
-                    if (textBox.Name == "TranslationShortcutTextBox")
-                    {
-                        ViewModel.TranslationShortcut = shortcutString;
-                    }
-                    else if (textBox.Name == "ReplaceShortcutTextBox")
-                    {
-                        ViewModel.ReplaceShortcut = shortcutString;
-                    }
-
-                    _logger.LogInformation("🎹 KEY CAPTURED: {Shortcut} for {TextBox}", shortcutString, textBox.Name);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error handling shortcut key detection");
-            }
-        }
+        #region Shortcut Dialog Integration
 
         #endregion
 
@@ -963,11 +885,11 @@ namespace AutoTrans.Presentation.Views
         /// <summary>
         /// Open shortcut capture dialog for translation shortcut
         /// </summary>
-        private async void TranslationShortcutButton_Click(object sender, RoutedEventArgs e)
+        private async Task OpenTranslationShortcutDialog()
         {
             try
             {
-                _logger.LogInformation("🎯 DIALOG: Opening translation shortcut capture dialog");
+                _logger.LogInformation("📂 DIALOG: Opening translation shortcut capture dialog");
 
                 var dialog = new ShortcutCaptureDialog(
                     "Thiết lập phím tắt dịch",
@@ -981,14 +903,16 @@ namespace AutoTrans.Presentation.Views
 
                 if (result == true && dialog.IsConfirmed && ViewModel != null)
                 {
+                    var oldShortcut = ViewModel.TranslationShortcut;
                     ViewModel.TranslationShortcut = dialog.CapturedShortcut;
                     await ViewModel.SaveSettingsAsync(); // Auto-save
 
-                    _logger.LogInformation("✅ DIALOG: Translation shortcut updated to: {Shortcut}", dialog.CapturedShortcut);
+                    _logger.LogInformation("💾 ACTION: User saved translation shortcut - changed from '{Old}' to '{New}'",
+                        oldShortcut, dialog.CapturedShortcut);
                 }
                 else
                 {
-                    _logger.LogInformation("🔄 DIALOG: Translation shortcut capture cancelled");
+                    _logger.LogInformation("💾 ACTION: User cancelled translation shortcut capture");
                 }
             }
             catch (Exception ex)
@@ -1000,11 +924,11 @@ namespace AutoTrans.Presentation.Views
         /// <summary>
         /// Open shortcut capture dialog for replace shortcut
         /// </summary>
-        private async void ReplaceShortcutButton_Click(object sender, RoutedEventArgs e)
+        private async Task OpenReplaceShortcutDialog()
         {
             try
             {
-                _logger.LogInformation("🎯 DIALOG: Opening replace shortcut capture dialog");
+                _logger.LogInformation("📂 DIALOG: Opening replace shortcut capture dialog");
 
                 var dialog = new ShortcutCaptureDialog(
                     "Thiết lập phím tắt thay thế",
@@ -1018,14 +942,16 @@ namespace AutoTrans.Presentation.Views
 
                 if (result == true && dialog.IsConfirmed && ViewModel != null)
                 {
+                    var oldShortcut = ViewModel.ReplaceShortcut;
                     ViewModel.ReplaceShortcut = dialog.CapturedShortcut;
                     await ViewModel.SaveSettingsAsync(); // Auto-save
 
-                    _logger.LogInformation("✅ DIALOG: Replace shortcut updated to: {Shortcut}", dialog.CapturedShortcut);
+                    _logger.LogInformation("💾 ACTION: User saved replace shortcut - changed from '{Old}' to '{New}'",
+                        oldShortcut, dialog.CapturedShortcut);
                 }
                 else
                 {
-                    _logger.LogInformation("🔄 DIALOG: Replace shortcut capture cancelled");
+                    _logger.LogInformation("💾 ACTION: User cancelled replace shortcut capture");
                 }
             }
             catch (Exception ex)
@@ -1035,40 +961,36 @@ namespace AutoTrans.Presentation.Views
         }
 
         /// <summary>
-        /// Handle translation shortcut textbox focus - auto clear on focus
+        /// Handle translation shortcut textbox click - open dialog
         /// </summary>
-        private void TranslationShortcutTextBox_GotFocus(object sender, RoutedEventArgs e)
+        private async void TranslationShortcutTextBox_MouseDown(object sender, MouseButtonEventArgs e)
         {
             try
             {
-                if (sender is System.Windows.Controls.TextBox textBox)
-                {
-                    textBox.Clear();
-                    _logger.LogInformation("🎯 AUTO CLEAR: Translation shortcut cleared on focus");
-                }
+                _logger.LogInformation("🎯 USER: Clicked translation shortcut textbox - current value: '{Current}'",
+                    ViewModel?.TranslationShortcut ?? "empty");
+                await OpenTranslationShortcutDialog();
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error handling translation shortcut focus");
+                _logger.LogError(ex, "Error handling translation shortcut click");
             }
         }
 
         /// <summary>
-        /// Handle replace shortcut textbox focus - auto clear on focus
+        /// Handle replace shortcut textbox click - open dialog
         /// </summary>
-        private void ReplaceShortcutTextBox_GotFocus(object sender, RoutedEventArgs e)
+        private async void ReplaceShortcutTextBox_MouseDown(object sender, MouseButtonEventArgs e)
         {
             try
             {
-                if (sender is System.Windows.Controls.TextBox textBox)
-                {
-                    textBox.Clear();
-                    _logger.LogInformation("🎯 AUTO CLEAR: Replace shortcut cleared on focus");
-                }
+                _logger.LogInformation("🎯 USER: Clicked replace shortcut textbox - current value: '{Current}'",
+                    ViewModel?.ReplaceShortcut ?? "empty");
+                await OpenReplaceShortcutDialog();
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error handling replace shortcut focus");
+                _logger.LogError(ex, "Error handling replace shortcut click");
             }
         }
 

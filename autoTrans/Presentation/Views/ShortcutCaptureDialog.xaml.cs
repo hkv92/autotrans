@@ -36,22 +36,18 @@ namespace AutoTrans.Presentation.Views
             
             _originalShortcut = currentShortcut;
             
-            // Set dialog title
-            TitleTextBlock.Text = title;
+            // Set dialog title in window title
+            this.Title = title;
             
-            // Show current shortcut if exists
-            if (!string.IsNullOrEmpty(currentShortcut))
-            {
-                ShortcutDisplayTextBlock.Text = currentShortcut;
-                OkButton.IsEnabled = true;
-                _capturedShortcut = currentShortcut;
-            }
-            
-            // Focus the window for key capture
+            // Always start in capture mode - show placeholder
+            ShortcutDisplayTextBlock.Text = "Nhấn phím tắt...";
+            OkButton.IsEnabled = !string.IsNullOrEmpty(currentShortcut); // Enable OK if has current shortcut
+            _capturedShortcut = currentShortcut; // Keep current as fallback
+
+            // Focus the window for immediate key capture
             this.Loaded += (s, e) => this.Focus();
             
-            _logger.LogInformation("🎯 DIALOG: Shortcut capture dialog opened - Title: {Title}, Current: {Current}", 
-                title, currentShortcut);
+            _logger.LogInformation("🎯 DIALOG: Shortcut capture dialog initialized - ready for immediate capture");
         }
 
         protected override void OnPreviewKeyDown(System.Windows.Input.KeyEventArgs e)
@@ -77,7 +73,7 @@ namespace AutoTrans.Presentation.Views
                 if (e.Key == Key.Delete || e.Key == Key.Back)
                 {
                     _logger.LogInformation("🗑️ DIALOG: Delete/Backspace pressed - clearing");
-                    ClearButton_Click(this, new RoutedEventArgs());
+                    ClearShortcut();
                     return;
                 }
 
@@ -100,8 +96,8 @@ namespace AutoTrans.Presentation.Views
                     _capturedShortcut = shortcutString;
                     ShortcutDisplayTextBlock.Text = shortcutString;
                     OkButton.IsEnabled = true;
-                    
-                    _logger.LogInformation("🔄 DIALOG: Shortcut captured: {Shortcut}", shortcutString);
+
+                    _logger.LogInformation("⌨️ INPUT: Captured shortcut '{Shortcut}' - OK button enabled", shortcutString);
                 }
 
                 e.Handled = true;
@@ -139,7 +135,7 @@ namespace AutoTrans.Presentation.Views
             try
             {
                 IsConfirmed = true;
-                _logger.LogInformation("✅ DIALOG: OK clicked - Shortcut: {Shortcut}", _capturedShortcut);
+                _logger.LogInformation("💾 DIALOG: User clicked OK - confirming shortcut '{Shortcut}'", _capturedShortcut);
                 this.DialogResult = true;
                 this.Close();
             }
@@ -155,7 +151,7 @@ namespace AutoTrans.Presentation.Views
             {
                 IsConfirmed = false;
                 _capturedShortcut = _originalShortcut; // Restore original
-                _logger.LogInformation("🔄 DIALOG: Cancel clicked - Restored to: {Original}", _originalShortcut);
+                _logger.LogInformation("💾 DIALOG: User clicked Cancel - discarding changes");
                 this.DialogResult = false;
                 this.Close();
             }
@@ -165,7 +161,7 @@ namespace AutoTrans.Presentation.Views
             }
         }
 
-        private void ClearButton_Click(object sender, RoutedEventArgs e)
+        private void ClearShortcut()
         {
             try
             {
@@ -173,12 +169,12 @@ namespace AutoTrans.Presentation.Views
                 _capturedShortcut = string.Empty;
                 ShortcutDisplayTextBlock.Text = "Nhấn phím tắt...";
                 OkButton.IsEnabled = false;
-                
+
                 _logger.LogInformation("🗑️ DIALOG: Clear clicked - Ready for new input");
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error handling Clear button click");
+                _logger.LogError(ex, "Error clearing shortcut");
             }
         }
 
