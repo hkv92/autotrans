@@ -19,7 +19,7 @@ ping -n 2 127.0.0.1 >nul
 :: Xóa log files cũ
 echo [LOG] Xoa log files cu...
 if exist "logs\build.log" del "logs\build.log" >nul 2>&1
-if exist "logs\runtime.log" del "logs\runtime.log" >nul 2>&1
+if exist "logs\test.log" del "logs\test.log" >nul 2>&1
 
 :: Clean build cũ
 echo [CLEAN] Xoa build cu...
@@ -121,7 +121,7 @@ echo.
 :: Chạy app và tắt console
 echo [RUN] Starting autoTrans Enterprise...
 echo [INFO] App se chay trong background, console se dong tu dong
-echo [INFO] Neu muon xem log, check file logs/runtime.log
+echo [INFO] Neu muon xem log, check file logs/test.log
 echo.
 
 :: Chạy app bằng file .exe và tắt console
