@@ -1,4 +1,5 @@
-hãy build sau đó đọc log
+tôi đã đổi runtime.log thành test.log, tôi thấy cần bổ sung quy trình tạo test log riêng, mục tiêu là 1 quy trình độc lập và nằm trong hệ thống quy trình nếu cần tới trương tự như các quy trình khác. 
+vậy việc in log này nên nằm trong app hay trong build.bat vì build.bat chỉ thực hiện khi build.
 
 
 
