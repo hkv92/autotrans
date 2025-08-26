@@ -125,5 +125,5 @@ start "" "%EXE_PATH%"
 echo [SUCCESS] App da khoi chay! Console se dong sau 3 giay...
 ping -n 4 127.0.0.1 >nul
 echo [DONE] Console dong. App van chay trong background.
-exit /b 0
+exit
 
