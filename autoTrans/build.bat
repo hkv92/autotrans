@@ -21,6 +21,15 @@ echo [LOG] Xoa log files cu...
 if exist "logs\build.log" del "logs\build.log" >nul 2>&1
 if exist "logs\test.log" del "logs\test.log" >nul 2>&1
 
+:: Xóa các file tạm WPF còn sót lại từ build trước
+echo [CLEAN] Xoa file tam WPF cu...
+for %%f in (autoTrans_*_wpftmp.csproj) do (
+    if exist "%%f" (
+        echo [CLEAN] Xoa file tam: %%f
+        del "%%f" >nul 2>&1
+    )
+)
+
 :: Clean build cũ
 echo [CLEAN] Xoa build cu...
 dotnet clean --verbosity quiet
