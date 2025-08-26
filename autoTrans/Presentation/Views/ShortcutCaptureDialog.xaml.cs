@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Threading;
 using Microsoft.Extensions.Logging;
 
 namespace AutoTrans.Presentation.Views
@@ -14,25 +12,14 @@ namespace AutoTrans.Presentation.Views
     /// </summary>
     public partial class ShortcutCaptureDialog : Window
     {
-        #region P/Invoke for Special Keys
-        [DllImport("user32.dll")]
-        private static extern short GetAsyncKeyState(int vKey);
-
-        // Special VK codes - BASED ON LOG ANALYSIS
-        private const int VK_231 = 231;  // Phím đặc biệt từ log
-        private const int VK_255 = 255;  // Fn key (backup)
-        private const int VK_190 = 190;  // Phím đặc biệt khác từ log
-        private const int VK_LWIN = 0x5B;
-        private const int VK_RWIN = 0x5C;
-        #endregion
+        // XÓA LOGIC DƯ THỪA - P/Invoke và VK constants không cần thiết
 
         private readonly ILogger<ShortcutCaptureDialog> _logger;
         private readonly HashSet<Key> _pressedKeys = new();
-        private readonly HashSet<string> _specialKeys = new();
+
         private string _capturedShortcut = string.Empty;
         private readonly string _originalShortcut;
-        private DispatcherTimer _keyCheckTimer;
-        private int _timerTickCount = 0;
+        // XÓA LOGIC DƯ THỪA - Timer fields không cần thiết
 
         /// <summary>
         /// The captured shortcut result
@@ -47,10 +34,13 @@ namespace AutoTrans.Presentation.Views
         public ShortcutCaptureDialog(string title, string currentShortcut = "", ILogger<ShortcutCaptureDialog>? logger = null)
         {
             InitializeComponent();
-            
-            _logger = logger ?? Microsoft.Extensions.Logging.LoggerFactory.Create(builder => 
+
+            _logger = logger ?? Microsoft.Extensions.Logging.LoggerFactory.Create(builder =>
                 builder.AddConsole().SetMinimumLevel(LogLevel.Debug)).CreateLogger<ShortcutCaptureDialog>();
-            
+
+            _logger.LogInformation("🎯 DIALOG CONSTRUCTOR: Starting ShortcutCaptureDialog initialization");
+            _logger.LogInformation("🎯 DIALOG CONSTRUCTOR: Title='{Title}', CurrentShortcut='{CurrentShortcut}'", title, currentShortcut);
+
             _originalShortcut = currentShortcut;
             
             // Set dialog title in window title
@@ -61,11 +51,15 @@ namespace AutoTrans.Presentation.Views
             OkButton.IsEnabled = !string.IsNullOrEmpty(currentShortcut); // Enable OK if has current shortcut
             _capturedShortcut = currentShortcut; // Keep current as fallback
 
-            // Focus the window for immediate key capture - ĐƠN GIẢN
+            // Focus the window for immediate key capture + Timer để scan VK codes
             this.Loaded += (s, e) =>
             {
+                _logger.LogInformation("🎯 DIALOG LOADED: Window loaded event triggered");
                 this.Focus();
-                _logger.LogInformation("🎯 DIALOG: Focused and ready for key input");
+                _logger.LogInformation("🎯 DIALOG LOADED: Focus set, IsFocused={IsFocused}", this.IsFocused);
+
+                // XÓA LOGIC DƯ THỪA - Timer VK scanning không cần thiết
+                _logger.LogInformation("🔍 DIALOG LOADED: Ready for WPF key events only");
             };
 
             _logger.LogInformation("🎯 DIALOG: Shortcut capture dialog initialized - ready for immediate capture");
@@ -79,8 +73,7 @@ namespace AutoTrans.Presentation.Views
                 _logger.LogInformation("🔍 KEY PRESSED: Key={Key}, KeyCode={KeyCode}, SystemKey={SystemKey}",
                     e.Key, (int)e.Key, e.SystemKey);
 
-                // SCAN TẤT CẢ VK CODES để tìm phím đặc biệt đang được nhấn
-                ScanAllVKCodes();
+                // VK SCANNING ĐÃ XÓA - WPF xử lý đủ tốt
 
                 // Handle special keys
                 if (e.Key == Key.Escape)
@@ -198,76 +191,17 @@ namespace AutoTrans.Presentation.Views
                    key == Key.LWin || key == Key.RWin;
         }
 
-        private void ScanAllVKCodes()
-        {
-            try
-            {
-                var currentSpecialKeys = new List<string>();
+        // XÓA LOGIC DƯ THỪA - ScanAllVKCodes() không cần thiết
+        // WPF OnPreviewKeyDown đã xử lý đủ tốt
 
-                // SCAN TẤT CẢ VK CODES từ 0-255
-                for (int vkCode = 0; vkCode <= 255; vkCode++)
-                {
-                    if ((GetAsyncKeyState(vkCode) & 0x8000) != 0)
-                    {
-                        // Phím đang được nhấn - kiểm tra xem có phải phím đặc biệt không
-                        if (IsSpecialVKCode(vkCode))
-                        {
-                            var keyName = $"VK_{vkCode}";
-                            currentSpecialKeys.Add(keyName);
-                            _logger.LogInformation("🔍 SPECIAL KEY DETECTED: VK_{VKCode} is pressed", vkCode);
-                        }
-                    }
-                }
-
-                // Cập nhật danh sách phím đặc biệt
-                if (currentSpecialKeys.Count != _specialKeys.Count ||
-                    !currentSpecialKeys.All(_specialKeys.Contains))
-                {
-                    _specialKeys.Clear();
-                    _specialKeys.UnionWith(currentSpecialKeys);
-                    _logger.LogInformation("🔍 SPECIAL KEYS UPDATED: Found {Count} special keys: [{Keys}]",
-                        currentSpecialKeys.Count, string.Join(", ", currentSpecialKeys));
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error scanning VK codes");
-            }
-        }
-
-        private bool IsSpecialVKCode(int vkCode)
-        {
-            // BỎ QUA các phím thông thường đã được WPF xử lý
-            return vkCode switch
-            {
-                // Bỏ qua modifier keys (đã có trong WPF)
-                >= 0x10 and <= 0x12 => false, // Shift, Ctrl, Alt
-                >= 0x5B and <= 0x5C => false, // Win keys
-
-                // Bỏ qua chữ cái và số (đã có trong WPF)
-                >= 0x30 and <= 0x39 => false, // 0-9
-                >= 0x41 and <= 0x5A => false, // A-Z
-
-                // Bỏ qua function keys thông thường
-                >= 0x70 and <= 0x87 => false, // F1-F24
-
-                // Bỏ qua navigation keys
-                0x21 or 0x22 or 0x23 or 0x24 or 0x25 or 0x26 or 0x27 or 0x28 => false, // Page/Home/Arrow keys
-
-                // Bỏ qua các phím thông thường khác
-                0x08 or 0x09 or 0x0D or 0x1B or 0x20 => false, // Backspace, Tab, Enter, Esc, Space
-
-                // TẤT CẢ PHÍM KHÁC là đặc biệt
-                _ => true
-            };
-        }
+        // XÓA LOGIC DƯ THỪA - IsSpecialVKCode() và IsWPFHandledKey() không cần thiết
 
         private void UpdateDisplaySimple()
         {
-            _logger.LogInformation("🔍 UPDATE DISPLAY SIMPLE: Called with {PressedCount} pressed keys, {SpecialCount} special keys",
-                _pressedKeys.Count, _specialKeys.Count);
+            _logger.LogInformation("🔍 UPDATE DISPLAY SIMPLE: Called with {PressedCount} pressed keys",
+                _pressedKeys.Count);
 
-            // TẤT CẢ PHÍM: WPF keys + Special VK keys
+            // CHỈ WPF KEYS - đơn giản và rõ ràng
             var allKeys = new List<string>();
 
             // Thêm WPF keys
@@ -276,13 +210,6 @@ namespace AutoTrans.Presentation.Views
                 var displayName = GetKeyDisplayNameSimple(key);
                 allKeys.Add(displayName);
                 _logger.LogInformation("🔍 WPF KEY: {Key} → '{DisplayName}'", key, displayName);
-            }
-
-            // Thêm Special VK keys
-            foreach (var specialKey in _specialKeys)
-            {
-                allKeys.Add(specialKey);
-                _logger.LogInformation("🔍 SPECIAL KEY: '{SpecialKey}'", specialKey);
             }
 
             if (allKeys.Count == 0)
@@ -295,11 +222,11 @@ namespace AutoTrans.Presentation.Views
             // Hiển thị tất cả phím
             var displayText = allKeys.Count == 1 ? allKeys[0] : string.Join("+", allKeys);
             ShortcutDisplayTextBlock.Text = displayText;
-            _logger.LogInformation("🔍 FINAL DISPLAY: '{DisplayText}' (from {WPFCount} WPF + {SpecialCount} special keys)",
-                displayText, _pressedKeys.Count, _specialKeys.Count);
+            _logger.LogInformation("🔍 FINAL DISPLAY: '{DisplayText}' (from {WPFCount} WPF keys)",
+                displayText, _pressedKeys.Count);
 
-            // Enable OK nếu có ít nhất 1 phím (WPF main key hoặc special key)
-            bool hasMainKey = _pressedKeys.Any(k => !IsModifierKey(k)) || _specialKeys.Count > 0;
+            // Enable OK nếu có ít nhất 1 main key (không phải modifier)
+            bool hasMainKey = _pressedKeys.Any(k => !IsModifierKey(k));
             if (hasMainKey)
             {
                 _capturedShortcut = displayText;
@@ -308,143 +235,78 @@ namespace AutoTrans.Presentation.Views
             }
             else
             {
-                _logger.LogInformation("⏳ WAITING: Only modifier keys, waiting for main key");
+                OkButton.IsEnabled = false;
+                _logger.LogInformation("❌ OK DISABLED: Only modifier keys, no main key");
             }
         }
 
         private string GetKeyDisplayNameSimple(Key key)
         {
-            // ĐƠN GIẢN: Hiển thị tên phím hoặc mã số
+            // HOÀN CHỈNH: Sao chép logic từ ShortcutService.GetKeyName()
             var keyCode = (int)key;
             _logger.LogInformation("🔍 GET DISPLAY NAME: Key={Key}, KeyCode={KeyCode}", key, keyCode);
 
             return key switch
             {
+                // Modifier keys
                 Key.LeftCtrl or Key.RightCtrl => "Ctrl",
                 Key.LeftAlt or Key.RightAlt => "Alt",
                 Key.LeftShift or Key.RightShift => "Shift",
                 Key.LWin or Key.RWin => "Win",
-                Key.Space => "Space",
-                Key.Enter => "Enter",
-                Key.Escape => "Esc",
-                Key.Tab => "Tab",
-                Key.Back => "Backspace",
-                Key.Delete => "Delete",
-                // Nếu không nhận diện được, hiển thị mã số
-                _ when keyCode >= 0 && keyCode <= 255 => $"Key{keyCode}",
-                _ => $"Unknown{keyCode}"
-            };
-        }
 
-        private static string ConvertKeysToShortcutString(HashSet<Key> keys, List<string> specialKeys = null)
-        {
-            if (keys.Count == 0) return string.Empty;
+                // Letters A-Z
+                Key.A => "A", Key.B => "B", Key.C => "C", Key.D => "D", Key.E => "E",
+                Key.F => "F", Key.G => "G", Key.H => "H", Key.I => "I", Key.J => "J",
+                Key.K => "K", Key.L => "L", Key.M => "M", Key.N => "N", Key.O => "O",
+                Key.P => "P", Key.Q => "Q", Key.R => "R", Key.S => "S", Key.T => "T",
+                Key.U => "U", Key.V => "V", Key.W => "W", Key.X => "X", Key.Y => "Y", Key.Z => "Z",
 
-            var modifiers = new List<string>();
-            var mainKeys = new List<string>();
+                // Numbers 0-9
+                Key.D0 => "0", Key.D1 => "1", Key.D2 => "2", Key.D3 => "3", Key.D4 => "4",
+                Key.D5 => "5", Key.D6 => "6", Key.D7 => "7", Key.D8 => "8", Key.D9 => "9",
 
-            foreach (var key in keys.OrderBy(k => k.ToString()))
-            {
-                switch (key)
-                {
-                    case Key.LeftCtrl:
-                    case Key.RightCtrl:
-                        if (!modifiers.Contains("Ctrl")) modifiers.Add("Ctrl");
-                        break;
-                    case Key.LeftAlt:
-                    case Key.RightAlt:
-                        if (!modifiers.Contains("Alt")) modifiers.Add("Alt");
-                        break;
-                    case Key.LeftShift:
-                    case Key.RightShift:
-                        if (!modifiers.Contains("Shift")) modifiers.Add("Shift");
-                        break;
-                    case Key.LWin:
-                    case Key.RWin:
-                        if (!modifiers.Contains("Win")) modifiers.Add("Win");
-                        break;
-                    default:
-                        mainKeys.Add(key.ToString());
-                        break;
-                }
-            }
-
-            // Show modifiers even without main key for real-time display
-            if (mainKeys.Count == 0 && modifiers.Count > 0)
-            {
-                // Chỉ hiển thị modifier đơn lẻ, không có dấu +
-                if (modifiers.Count == 1)
-                {
-                    return modifiers[0];
-                }
-                // Nhiều modifier thì hiển thị với dấu +
-                return string.Join("+", modifiers);
-            }
-
-            // Must have at least one main key for complete shortcut
-            if (mainKeys.Count == 0) return string.Empty;
-
-            // Add special keys to the result
-            var allKeys = new List<string>();
-            allKeys.AddRange(modifiers);
-            allKeys.AddRange(mainKeys);
-
-            // Add special keys if provided
-            if (specialKeys != null && specialKeys.Count > 0)
-            {
-                allKeys.AddRange(specialKeys);
-            }
-
-            // Combine all keys
-            var result = string.Join("+", allKeys);
-            return result;
-        }
-
-        private static string GetKeyDisplayName(Key key)
-        {
-            return key switch
-            {
-                Key.LeftCtrl or Key.RightCtrl => "Ctrl",
-                Key.LeftAlt or Key.RightAlt => "Alt",
-                Key.LeftShift or Key.RightShift => "Shift",
-                Key.LWin or Key.RWin => "Win",
-                // Handle common keys with better display names
-                Key.Space => "Space",
-                Key.Enter => "Enter",
-                Key.Escape => "Esc",
-                Key.Tab => "Tab",
-                Key.Back => "Backspace",
-                Key.Delete => "Delete",
-                Key.Home => "Home",
-                Key.End => "End",
-                Key.PageUp => "PageUp",
-                Key.PageDown => "PageDown",
-                Key.Left => "Left",
-                Key.Up => "Up",
-                Key.Right => "Right",
-                Key.Down => "Down",
                 // Function keys
                 Key.F1 => "F1", Key.F2 => "F2", Key.F3 => "F3", Key.F4 => "F4",
                 Key.F5 => "F5", Key.F6 => "F6", Key.F7 => "F7", Key.F8 => "F8",
                 Key.F9 => "F9", Key.F10 => "F10", Key.F11 => "F11", Key.F12 => "F12",
-                // Default case - check if it's an unknown special key
-                _ => IsUnknownSpecialKey(key) ? $"Phím {(int)key}" : key.ToString()
+
+                // Navigation keys
+                Key.Up => "Up", Key.Down => "Down", Key.Left => "Left", Key.Right => "Right",
+                Key.Home => "Home", Key.End => "End", Key.PageUp => "PageUp", Key.PageDown => "PageDown",
+                Key.Insert => "Insert", Key.Delete => "Delete",
+
+                // Special keys
+                Key.Space => "Space", Key.Enter => "Enter", Key.Escape => "Esc", Key.Tab => "Tab",
+                Key.Back => "Backspace", Key.CapsLock => "CapsLock", Key.NumLock => "NumLock",
+                Key.Scroll => "ScrollLock", Key.PrintScreen => "PrintScreen", Key.Pause => "Pause",
+
+                // NumPad
+                Key.NumPad0 => "NumPad0", Key.NumPad1 => "NumPad1", Key.NumPad2 => "NumPad2",
+                Key.NumPad3 => "NumPad3", Key.NumPad4 => "NumPad4", Key.NumPad5 => "NumPad5",
+                Key.NumPad6 => "NumPad6", Key.NumPad7 => "NumPad7", Key.NumPad8 => "NumPad8", Key.NumPad9 => "NumPad9",
+                Key.Add => "NumPad+", Key.Subtract => "NumPad-", Key.Multiply => "NumPad*", Key.Divide => "NumPad/",
+                Key.Decimal => "NumPad.", Key.Separator => "NumPadSeparator",
+
+                // Punctuation and symbols
+                Key.OemComma => ",", Key.OemPeriod => ".", Key.OemQuestion => "/", Key.OemSemicolon => ";",
+                Key.OemQuotes => "'", Key.OemOpenBrackets => "[", Key.OemCloseBrackets => "]",
+                Key.OemBackslash => "\\", Key.OemMinus => "-", Key.OemPlus => "=",
+                Key.OemTilde => "`",
+
+                // Fallback for unknown keys
+                _ => key.ToString()
             };
         }
 
-        private static bool IsUnknownSpecialKey(Key key)
-        {
-            // Check if this is a key that doesn't have a standard name
-            var keyCode = (int)key;
-            return keyCode > 255 || (keyCode < 32 && keyCode != 8 && keyCode != 9 && keyCode != 13 && keyCode != 27);
-        }
+        // XÓA LOGIC DƯ THỪA - ConvertKeysToShortcutString() không cần thiết
+        // UpdateDisplaySimple() đã xử lý trực tiếp
+
+        // XÓA LOGIC DƯ THỪA - GetVKCodeDisplayName() và IsCommonVKCode() không cần thiết
+        // WPF GetKeyDisplayNameSimple() đã đủ
 
         protected override void OnClosed(EventArgs e)
         {
-            // Cleanup timer
-            _keyCheckTimer?.Stop();
-            _keyCheckTimer = null;
-
+            // XÓA LOGIC DƯ THỪA - Timer cleanup không cần thiết
             base.OnClosed(e);
         }
     }

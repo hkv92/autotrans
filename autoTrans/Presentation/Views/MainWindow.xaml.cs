@@ -21,6 +21,7 @@ namespace AutoTrans.Presentation.Views
         private readonly MainWindowViewModel _viewModel;
         private readonly ILogger<MainWindow> _logger;
         private readonly UIServiceIntegrator _uiServiceIntegrator;
+        private readonly ILoggerFactory _loggerFactory;
 
         // OLD SYSTEM REMOVED - Using new PreviewKeyDown approach
 
@@ -29,11 +30,12 @@ namespace AutoTrans.Presentation.Views
         /// </summary>
         public MainWindowViewModel ViewModel => _viewModel;
 
-        public MainWindow(MainWindowViewModel viewModel, ILogger<MainWindow> logger, UIServiceIntegrator uiServiceIntegrator)
+        public MainWindow(MainWindowViewModel viewModel, ILogger<MainWindow> logger, UIServiceIntegrator uiServiceIntegrator, ILoggerFactory loggerFactory)
         {
             _viewModel = viewModel;
             _logger = logger;
             _uiServiceIntegrator = uiServiceIntegrator;
+            _loggerFactory = loggerFactory;
 
             InitializeComponent();
 
@@ -894,7 +896,7 @@ namespace AutoTrans.Presentation.Views
                 var dialog = new ShortcutCaptureDialog(
                     "Thiết lập phím tắt dịch",
                     ViewModel?.TranslationShortcut ?? "",
-                    null)
+                    _loggerFactory.CreateLogger<ShortcutCaptureDialog>())
                 {
                     Owner = this
                 };
@@ -933,7 +935,7 @@ namespace AutoTrans.Presentation.Views
                 var dialog = new ShortcutCaptureDialog(
                     "Thiết lập phím tắt thay thế",
                     ViewModel?.ReplaceShortcut ?? "",
-                    null)
+                    _loggerFactory.CreateLogger<ShortcutCaptureDialog>())
                 {
                     Owner = this
                 };
