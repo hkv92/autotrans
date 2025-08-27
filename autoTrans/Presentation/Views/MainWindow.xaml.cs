@@ -896,7 +896,8 @@ namespace AutoTrans.Presentation.Views
                 var dialog = new ShortcutCaptureDialog(
                     "Thiết lập phím tắt dịch",
                     ViewModel?.TranslationShortcut ?? "",
-                    _loggerFactory.CreateLogger<ShortcutCaptureDialog>())
+                    _loggerFactory.CreateLogger<ShortcutCaptureDialog>(),
+                    ViewModel?.ShortcutService)
                 {
                     Owner = this
                 };
@@ -935,7 +936,8 @@ namespace AutoTrans.Presentation.Views
                 var dialog = new ShortcutCaptureDialog(
                     "Thiết lập phím tắt thay thế",
                     ViewModel?.ReplaceShortcut ?? "",
-                    _loggerFactory.CreateLogger<ShortcutCaptureDialog>())
+                    _loggerFactory.CreateLogger<ShortcutCaptureDialog>(),
+                    ViewModel?.ShortcutService)
                 {
                     Owner = this
                 };

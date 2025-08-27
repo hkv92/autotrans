@@ -1179,7 +1179,7 @@ namespace AutoTrans.Infrastructure.Services
         }
 
         /// <summary>
-        /// Resume shortcut processing after capture mode (3old pattern)
+        /// Resume shortcut processing after capture mode
         /// </summary>
         public async Task ResumeShortcutProcessingAsync(string reason)
         {
@@ -1192,9 +1192,9 @@ namespace AutoTrans.Infrastructure.Services
                     _isCapturingShortcut = false;
                     _pressedKeys.Clear();
 
-                    // Clear capture session key counter
+                    // Reset capture session key counter
                     _captureSessionKeyCount.Clear();
-                    _logger.LogInformation("🔄 SESSION CLEANUP: Capture session key counter cleared on resume");
+                    _logger.LogInformation("🔄 SESSION RESET: Capture session key counter cleared");
                 }
 
                 DebugMessage?.Invoke(this, $"🔓 Shortcut processing resumed: {reason}");
@@ -1206,6 +1206,8 @@ namespace AutoTrans.Infrastructure.Services
                 _logger.LogError(ex, "Error resuming shortcut processing");
             }
         }
+
+
 
         /// <summary>
         /// Confirm captured shortcut (called when focus lost or click outside)

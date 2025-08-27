@@ -167,7 +167,12 @@ namespace AutoTrans.Infrastructure.Utils
 
                     _totalKeyEvents++;
 
-                    // DEBUG: Log all key events for troubleshooting
+                    // DEBUG: Log all key events for troubleshooting (especially VK_255 Fn key)
+                    if (vkCode == 255 || vkCode == 231) // Log Fn key and mystery VK_231
+                    {
+                        _logger.LogInformation("🔍 SPECIAL HOOK: Key event - VK={VK} (0x{VK:X2}), Direction={Direction}, nCode={nCode}",
+                            vkCode, vkCode, isKeyDown ? "DOWN" : (isKeyUp ? "UP" : "OTHER"), nCode);
+                    }
                     _logger.LogDebug("🔍 HOOK: Key event - VK={VK} (0x{VK:X2}), Direction={Direction}, nCode={nCode}",
                         vkCode, vkCode, isKeyDown ? "DOWN" : (isKeyUp ? "UP" : "OTHER"), nCode);
 

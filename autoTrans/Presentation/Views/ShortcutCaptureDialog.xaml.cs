@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
 using Microsoft.Extensions.Logging;
+using AutoTrans.Core.Interfaces;
 
 namespace AutoTrans.Presentation.Views
 {
@@ -12,13 +14,17 @@ namespace AutoTrans.Presentation.Views
     /// </summary>
     public partial class ShortcutCaptureDialog : Window
     {
-        // XÓA LOGIC DƯ THỪA - P/Invoke và VK constants không cần thiết
+        #region P/Invoke for Enhanced VK Scanning
+        [DllImport("user32.dll")]
+        private static extern short GetAsyncKeyState(int vKey);
+        #endregion
 
         private readonly ILogger<ShortcutCaptureDialog> _logger;
         private readonly HashSet<Key> _pressedKeys = new();
 
         private string _capturedShortcut = string.Empty;
         private readonly string _originalShortcut;
+        private readonly IShortcutService? _shortcutService;
         // XÓA LOGIC DƯ THỪA - Timer fields không cần thiết
 
         /// <summary>
@@ -31,12 +37,14 @@ namespace AutoTrans.Presentation.Views
         /// </summary>
         public bool IsConfirmed { get; private set; } = false;
 
-        public ShortcutCaptureDialog(string title, string currentShortcut = "", ILogger<ShortcutCaptureDialog>? logger = null)
+        public ShortcutCaptureDialog(string title, string currentShortcut = "", ILogger<ShortcutCaptureDialog>? logger = null, IShortcutService? shortcutService = null)
         {
             InitializeComponent();
 
             _logger = logger ?? Microsoft.Extensions.Logging.LoggerFactory.Create(builder =>
                 builder.AddConsole().SetMinimumLevel(LogLevel.Debug)).CreateLogger<ShortcutCaptureDialog>();
+
+            _shortcutService = shortcutService;
 
             _logger.LogInformation("🎯 DIALOG CONSTRUCTOR: Starting ShortcutCaptureDialog initialization");
             _logger.LogInformation("🎯 DIALOG CONSTRUCTOR: Title='{Title}', CurrentShortcut='{CurrentShortcut}'", title, currentShortcut);
@@ -51,15 +59,31 @@ namespace AutoTrans.Presentation.Views
             OkButton.IsEnabled = !string.IsNullOrEmpty(currentShortcut); // Enable OK if has current shortcut
             _capturedShortcut = currentShortcut; // Keep current as fallback
 
-            // Focus the window for immediate key capture + Timer để scan VK codes
-            this.Loaded += (s, e) =>
+            // Focus the window for immediate key capture + Pause shortcut service
+            this.Loaded += async (s, e) =>
             {
                 _logger.LogInformation("🎯 DIALOG LOADED: Window loaded event triggered");
                 this.Focus();
                 _logger.LogInformation("🎯 DIALOG LOADED: Focus set, IsFocused={IsFocused}", this.IsFocused);
 
-                // XÓA LOGIC DƯ THỪA - Timer VK scanning không cần thiết
+                // Pause shortcut processing to prevent translation during capture
+                if (_shortcutService != null)
+                {
+                    await _shortcutService.PauseShortcutProcessingAsync("ShortcutCaptureDialog opened");
+                    _logger.LogInformation("🔒 DIALOG: Shortcut processing paused during capture");
+                }
+
                 _logger.LogInformation("🔍 DIALOG LOADED: Ready for WPF key events only");
+            };
+
+            // Resume shortcut processing when dialog closes
+            this.Closing += async (s, e) =>
+            {
+                if (_shortcutService != null)
+                {
+                    await _shortcutService.ResumeShortcutProcessingAsync("ShortcutCaptureDialog closed");
+                    _logger.LogInformation("🔓 DIALOG: Shortcut processing resumed after capture");
+                }
             };
 
             _logger.LogInformation("🎯 DIALOG: Shortcut capture dialog initialized - ready for immediate capture");
@@ -73,7 +97,14 @@ namespace AutoTrans.Presentation.Views
                 _logger.LogInformation("🔍 KEY PRESSED: Key={Key}, KeyCode={KeyCode}, SystemKey={SystemKey}",
                     e.Key, (int)e.Key, e.SystemKey);
 
-                // VK SCANNING ĐÃ XÓA - WPF xử lý đủ tốt
+                // Enhanced VK Scanning - check for special keys first
+                if (ScanForSpecialKeys())
+                {
+                    _logger.LogInformation("🔍 SPECIAL KEY: Detected via VK scanning");
+                    UpdateDisplaySimple();
+                    e.Handled = true;
+                    return;
+                }
 
                 // Handle special keys
                 if (e.Key == Key.Escape)
@@ -201,11 +232,20 @@ namespace AutoTrans.Presentation.Views
             _logger.LogInformation("🔍 UPDATE DISPLAY SIMPLE: Called with {PressedCount} pressed keys",
                 _pressedKeys.Count);
 
+            // Check if we have a special key captured via VK scanning
+            if (!string.IsNullOrEmpty(_capturedShortcut) && _pressedKeys.Contains(Key.None))
+            {
+                ShortcutDisplayTextBlock.Text = _capturedShortcut;
+                OkButton.IsEnabled = true;
+                _logger.LogInformation("🔍 DISPLAY: Special key - '{Shortcut}'", _capturedShortcut);
+                return;
+            }
+
             // CHỈ WPF KEYS - đơn giản và rõ ràng
             var allKeys = new List<string>();
 
             // Thêm WPF keys
-            foreach (var key in _pressedKeys)
+            foreach (var key in _pressedKeys.Where(k => k != Key.None))
             {
                 var displayName = GetKeyDisplayNameSimple(key);
                 allKeys.Add(displayName);
@@ -297,11 +337,127 @@ namespace AutoTrans.Presentation.Views
             };
         }
 
-        // XÓA LOGIC DƯ THỪA - ConvertKeysToShortcutString() không cần thiết
-        // UpdateDisplaySimple() đã xử lý trực tiếp
+        /// <summary>
+        /// Enhanced VK Scanning - scan for special keys that WPF can't detect
+        /// </summary>
+        private bool ScanForSpecialKeys()
+        {
+            // Scan range of VK codes for special keys only (skip common keys)
+            for (int vk = 0; vk <= 255; vk++)
+            {
+                if (IsKeyPressed(vk))
+                {
+                    // Skip if it's a common key that WPF already handles
+                    if (IsCommonVKCode(vk))
+                        continue;
 
-        // XÓA LOGIC DƯ THỪA - GetVKCodeDisplayName() và IsCommonVKCode() không cần thiết
-        // WPF GetKeyDisplayNameSimple() đã đủ
+                    string keyName = GetEnhancedVKDisplayName(vk);
+
+                    // Add special key to pressed keys using a unique approach
+                    var specialKeyName = $"VK_{vk:X2}";
+                    if (!_pressedKeys.Any(k => k.ToString().Contains(specialKeyName)))
+                    {
+                        // Use Key.None as marker for special keys
+                        _pressedKeys.Add(Key.None);
+                        _logger.LogInformation("🔍 VK SCAN: Found special key VK_{VK:X2} = {KeyName}", vk, keyName);
+
+                        // Clear existing keys and add the special key
+                        _pressedKeys.Clear();
+                        _pressedKeys.Add(Key.None); // Marker for special key
+
+                        // Store the special key name for display
+                        _capturedShortcut = keyName;
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Check if VK code is pressed
+        /// </summary>
+        private bool IsKeyPressed(int vkCode)
+        {
+            return (GetAsyncKeyState(vkCode) & 0x8000) != 0;
+        }
+
+        /// <summary>
+        /// Enhanced VK display name with comprehensive mapping
+        /// </summary>
+        private string GetEnhancedVKDisplayName(int vk)
+        {
+            return vk switch
+            {
+                // Common keys (A-Z, 0-9, F1-F12) - WPF handles these
+                >= 0x41 and <= 0x5A => ((char)vk).ToString(), // A-Z
+                >= 0x30 and <= 0x39 => ((char)vk).ToString(), // 0-9
+                >= 0x70 and <= 0x87 => $"F{vk - 0x6F}",       // F1-F24
+
+                // Multimedia keys (NEW - not in 1old)
+                0xAD => "Volume Mute",
+                0xAE => "Volume Down",
+                0xAF => "Volume Up",
+                0xB0 => "Next Track",
+                0xB1 => "Previous Track",
+                0xB2 => "Stop Media",
+                0xB3 => "Play/Pause",
+
+                // Browser keys (NEW - not in 1old)
+                0xA6 => "Browser Back",
+                0xA7 => "Browser Forward",
+                0xA8 => "Browser Refresh",
+                0xA9 => "Browser Stop",
+                0xAA => "Browser Search",
+                0xAB => "Browser Favorites",
+                0xAC => "Browser Home",
+
+                // Launch keys (NEW - not in 1old)
+                0xB4 => "Launch Mail",
+                0xB5 => "Launch Media",
+                0xB6 => "Launch App1",
+                0xB7 => "Launch App2",
+
+                // Special keys (from 1old)
+                0xFF => "Fn", // VK_255
+                0x5B => "Win", // VK_LWIN
+                0x5C => "Win", // VK_RWIN
+
+                // Fallback (consistent with 1old format - decimal not hex)
+                _ => $"Phím đặc biệt(VK_{vk})"
+            };
+        }
+
+        /// <summary>
+        /// Check if VK code is a common key that WPF already handles
+        /// </summary>
+        private bool IsCommonVKCode(int vk)
+        {
+            return vk switch
+            {
+                >= 0x41 and <= 0x5A => true, // A-Z
+                >= 0x30 and <= 0x39 => true, // 0-9
+                >= 0x70 and <= 0x7B => true, // F1-F12
+                0x20 => true, // Space
+                0x0D => true, // Enter
+                0x1B => true, // Esc
+                0x09 => true, // Tab
+                0x08 => true, // Backspace
+                0x2E => true, // Delete
+                0x10 => true, // Shift (VK_SHIFT)
+                0x11 => true, // Ctrl (VK_CONTROL)
+                0x12 => true, // Alt (VK_MENU)
+                0xA0 => true, // Left Shift (VK_LSHIFT)
+                0xA1 => true, // Right Shift (VK_RSHIFT)
+                0xA2 => true, // Left Ctrl (VK_LCONTROL) - QUAN TRỌNG
+                0xA3 => true, // Right Ctrl (VK_RCONTROL)
+                0xA4 => true, // Left Alt (VK_LMENU)
+                0xA5 => true, // Right Alt (VK_RMENU)
+                0x5B => true, // Left Win (VK_LWIN)
+                0x5C => true, // Right Win (VK_RWIN)
+                _ => false
+            };
+        }
 
         protected override void OnClosed(EventArgs e)
         {
