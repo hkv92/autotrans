@@ -472,8 +472,8 @@ namespace AutoTrans.Presentation.ViewModels
                     IsRememberPositionEnabled = IsRememberPositionEnabled,
                     Language1 = SelectedLanguage1?.Code ?? defaultSettings.Language1,
                     Language2 = SelectedLanguage2?.Code ?? defaultSettings.Language2,
-                    TranslationShortcut = !string.IsNullOrEmpty(TranslationShortcut) ? TranslationShortcut : defaultSettings.TranslationShortcut,
-                    ReplaceShortcut = !string.IsNullOrEmpty(ReplaceShortcut) ? ReplaceShortcut : defaultSettings.ReplaceShortcut,
+                    TranslationShortcut = TranslationShortcut ?? string.Empty, // Allow empty shortcuts
+                    ReplaceShortcut = ReplaceShortcut ?? string.Empty, // Allow empty shortcuts
                     PopupAutoCloseSeconds = PopupAutoCloseSeconds > 0 ? PopupAutoCloseSeconds : defaultSettings.PopupAutoCloseSeconds,
 
                     // Popup position settings từ defaults (single source of truth)
@@ -1341,7 +1341,7 @@ namespace AutoTrans.Presentation.ViewModels
             {
                 _logger.LogInformation("🔍 REGISTER: Starting shortcut registration");
 
-                // Register translation shortcut
+                // Register translation shortcut (only if not empty)
                 if (!string.IsNullOrEmpty(TranslationShortcut))
                 {
                     var translationConfig = new ShortcutConfiguration
@@ -1358,10 +1358,11 @@ namespace AutoTrans.Presentation.ViewModels
                 }
                 else
                 {
-                    _logger.LogWarning("🔍 REGISTER: Translation shortcut is empty, skipping registration");
+                    _logger.LogInformation("🔍 REGISTER: Translation shortcut is empty - skipping registration");
+                    AppendDebugLog("📝 REGISTER: Translation shortcut = skipped (empty)");
                 }
 
-                // Register replace shortcut
+                // Register replace shortcut (only if not empty)
                 if (!string.IsNullOrEmpty(ReplaceShortcut))
                 {
                     var replaceConfig = new ShortcutConfiguration
@@ -1378,7 +1379,8 @@ namespace AutoTrans.Presentation.ViewModels
                 }
                 else
                 {
-                    _logger.LogWarning("🔍 REGISTER: Replace shortcut is empty, skipping registration");
+                    _logger.LogInformation("🔍 REGISTER: Replace shortcut is empty - skipping registration");
+                    AppendDebugLog("📝 REGISTER: Replace shortcut = skipped (empty)");
                 }
 
                 _logger.LogInformation("🔍 REGISTER: Shortcut registration completed");

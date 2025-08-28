@@ -1,8 +1,4 @@
-tôi muốn thêm quy trình qt/kinh_nghiệm.md để khi hoàn hành 1 nhiệm vụ nếu cần lưu lại kinh nghiệm thì sẽ lưu vào file 1kn.md, 
-mục tiêu của file quy trình qt/kinh_nghiệm.md là đưa ra các câu hỏi và lập luận mở giúp ai khi đọc sẽ hiểu và lưu vào 1kn.md, 
-khi ai đọc 1kn.md sẽ hiểu ngay lập tức, 
-file quy trình ngắn gọn đơn giản, đạt mục tiêu, 100% tiếng việt, và cập nhật 0.md phù hợp quy trình mới
-file 1kn.md 100% tiếng việt, kinh nghiệm mới sẽ ghi lền đầu file
+nút xóa nên màu đỏ chữ đen, nút hủy đồng màu nền thay vì màu xám, bạn hiểu không? 
 
 Tôi hiểu bạn muốn tạo quy trình lưu kinh nghiệm. Trước khi làm, tôi cần xin phép:
 

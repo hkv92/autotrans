@@ -342,16 +342,17 @@ namespace AutoTrans.Core.Services
                 _logger.LogDebug("🔧 VALIDATION FIX: Language2 reset to 'en'");
             }
 
-            // Fix shortcuts
-            if (string.IsNullOrWhiteSpace(settings.TranslationShortcut))
+            // Allow empty shortcuts - don't auto-fix
+            // Users can explicitly set empty shortcuts to disable them
+            if (settings.TranslationShortcut == null)
             {
-                settings.TranslationShortcut = "Ctrl+Shift+T";
-                _logger.LogDebug("🔧 VALIDATION FIX: TranslationShortcut reset to 'Ctrl+Shift+T'");
+                settings.TranslationShortcut = string.Empty;
+                _logger.LogDebug("🔧 VALIDATION FIX: TranslationShortcut null -> empty string");
             }
-            if (string.IsNullOrWhiteSpace(settings.ReplaceShortcut))
+            if (settings.ReplaceShortcut == null)
             {
-                settings.ReplaceShortcut = "Ctrl+Shift+R";
-                _logger.LogDebug("🔧 VALIDATION FIX: ReplaceShortcut reset to 'Ctrl+Shift+R'");
+                settings.ReplaceShortcut = string.Empty;
+                _logger.LogDebug("🔧 VALIDATION FIX: ReplaceShortcut null -> empty string");
             }
 
             // Fix popup width

@@ -55,10 +55,19 @@ namespace AutoTrans.Presentation.Views
             // Set dialog title in window title
             this.Title = title;
             
-            // Always start in capture mode - show placeholder
-            ShortcutDisplayTextBlock.Text = "Nhấn phím tắt...";
-            OkButton.IsEnabled = !string.IsNullOrEmpty(currentShortcut); // Enable OK if has current shortcut
-            _capturedShortcut = currentShortcut; // Keep current as fallback
+            // Show current shortcut or placeholder
+            if (!string.IsNullOrEmpty(currentShortcut))
+            {
+                ShortcutDisplayTextBlock.Text = currentShortcut;
+                OkButton.IsEnabled = true;
+                _capturedShortcut = currentShortcut;
+            }
+            else
+            {
+                ShortcutDisplayTextBlock.Text = "Nhấn phím tắt...";
+                OkButton.IsEnabled = false;
+                _capturedShortcut = string.Empty;
+            }
 
             // Focus the window for immediate key capture + Pause shortcut service
             this.Loaded += async (s, e) =>
@@ -198,6 +207,25 @@ namespace AutoTrans.Presentation.Views
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error handling OK button click");
+            }
+        }
+
+        private void DeleteButton_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                _logger.LogInformation("🗑️ DIALOG: User clicked Delete - clearing shortcut");
+
+                // Clear the shortcut
+                _capturedShortcut = string.Empty;
+                ShortcutDisplayTextBlock.Text = "Nhấn phím tắt...";
+                OkButton.IsEnabled = true; // Allow saving empty shortcut
+
+                _logger.LogInformation("✅ DIALOG: Shortcut cleared successfully");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error handling Delete button click");
             }
         }
 
