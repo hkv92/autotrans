@@ -1,10 +1,22 @@
-đọc 0.md
-tôi thấy cần bổ sung quy trình tạo test.log riêng, 
-mục tiêu tạo 1 quy trình độc lập và nằm trong hệ thống quy trình qt/ nếu cần tới tương tự như các quy trình khác.  
-vậy việc in log này nên nằm trong app hay trong build.bat vì build.bat chỉ thực hiện khi build.
+tôi muốn thêm quy trình qt/kinh_nghiệm.md để khi hoàn hành 1 nhiệm vụ nếu cần lưu lại kinh nghiệm thì sẽ lưu vào file 1kn.md, 
+mục tiêu của file quy trình qt/kinh_nghiệm.md là đưa ra các câu hỏi và lập luận mở giúp ai khi đọc sẽ hiểu và lưu vào 1kn.md, 
+khi ai đọc 1kn.md sẽ hiểu ngay lập tức, 
+file quy trình ngắn gọn đơn giản, đạt mục tiêu, 100% tiếng việt, và cập nhật 0.md phù hợp quy trình mới
+file 1kn.md 100% tiếng việt, kinh nghiệm mới sẽ ghi lền đầu file
 
-đè xuất và trao đổi với tôi
+Tôi hiểu bạn muốn tạo quy trình lưu kinh nghiệm. Trước khi làm, tôi cần xin phép:
 
+Tôi hiểu đúng không? Bạn muốn tôi:
+
+Tạo file qt/kinh_nghiệm.md - quy trình hướng dẫn lưu kinh nghiệm
+Cập nhật 0.md - thêm quy trình kinh nghiệm vào bảng từ khóa
+Tạo template cho 1kn.md - file lưu kinh nghiệm thực tế
+Yêu cầu chi tiết:
+
+File quy trình ngắn gọn, đơn giản, 100% tiếng Việt
+Đưa ra câu hỏi và lập luận mở để hiểu rõ kinh nghiệm
+Kinh nghiệm mới ghi lên đầu file 1kn.md
+Ai đọc 1kn.md sẽ hiểu ngay lập tức
 
 
 - app có thông báo hết dùng thử nhưng khi vào trang thông tin thì vẫn còn thời gian dùng thử
