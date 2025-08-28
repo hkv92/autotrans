@@ -83,7 +83,9 @@
                                       HorizontalAlignment="Left" VerticalAlignment="Center"
                                       Margin="0,0,0,0" Padding="0,0,0,0"
                                       ToolTip="Tự động dịch khi văn bản được sao chép vào clipboard"
-                                      IsChecked="{Binding IsAutoTranslationEnabled}"/>
+                                      IsChecked="{Binding IsAutoTranslationEnabled}"
+                                  Checked="AutoTranslationCheckBox_Changed"
+                                  Unchecked="AutoTranslationCheckBox_Changed"/>
                             <CheckBox x:Name="RememberPositionCheckBox" 
                                       Content="Nhớ vị trí popup"
                                       FontSize="14" FontWeight="SemiBold"

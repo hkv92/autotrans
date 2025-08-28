@@ -108,7 +108,26 @@ namespace AutoTrans.Presentation.Views
 
         #region Event Handlers
 
-        // REMOVED: AutoTranslationCheckBox_Changed - now using explicit Save/Cancel pattern
+        /// <summary>
+        /// Auto translation checkbox changed
+        /// </summary>
+        private void AutoTranslationCheckBox_Changed(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var isEnabled = AutoTranslationCheckBox.IsChecked == true;
+                _logger.LogInformation("🔄 AUTO TRANSLATION CHECKBOX: {Status}", isEnabled ? "ENABLED" : "DISABLED");
+
+                // Update UIServiceIntegrator
+                _uiServiceIntegrator?.SetAutoTranslationEnabled(isEnabled);
+
+                _logger.LogInformation("✅ Auto translation service updated successfully");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error handling auto translation checkbox change");
+            }
+        }
 
         #endregion
 
