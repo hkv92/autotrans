@@ -22,6 +22,7 @@ namespace AutoTrans.Infrastructure.Services
         // Service state
         private bool _isRunning = false;
         private bool _isDisposed = false;
+        private bool _isShortcutMatchingPaused = false;
         
 
 
@@ -356,6 +357,13 @@ namespace AutoTrans.Infrastructure.Services
         {
             try
             {
+                // Skip matching if paused (for capture mode)
+                if (_isShortcutMatchingPaused)
+                {
+                    _logger.LogDebug("🔍 MATCH CHECK: Skipped - shortcut matching is paused");
+                    return;
+                }
+
                 if (_pressedKeys.Count == 0)
                 {
                     _logger.LogDebug("🔍 MATCH CHECK: No pressed keys to check");
@@ -1148,6 +1156,55 @@ namespace AutoTrans.Infrastructure.Services
         }
 
         #region Shortcut Processing Control (3old pattern)
+
+        /// <summary>
+        /// Pause only shortcut matching (not key detection) for capture mode
+        /// This allows Enhanced VK Scanning to work while preventing translation triggers
+        /// </summary>
+        public async Task PauseShortcutMatchingAsync(string reason)
+        {
+            try
+            {
+                _logger.LogInformation("🔒 Pausing shortcut matching only: {Reason}", reason);
+
+                // Only pause matching, keep GlobalKeyboardHook running for Enhanced VK Scanning
+                _isShortcutMatchingPaused = true;
+
+                // Clear current key combination to reset state
+                _pressedKeys.Clear();
+                _logger.LogInformation("🔄 SESSION RESET: Capture session key counter cleared");
+
+                await Task.CompletedTask;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "❌ Error pausing shortcut matching");
+            }
+        }
+
+        /// <summary>
+        /// Resume shortcut matching after capture mode
+        /// </summary>
+        public async Task ResumeShortcutMatchingAsync(string reason)
+        {
+            try
+            {
+                _logger.LogInformation("🔓 Resuming shortcut matching: {Reason}", reason);
+
+                // Resume matching
+                _isShortcutMatchingPaused = false;
+
+                // Clear current key combination to reset state
+                _pressedKeys.Clear();
+                _logger.LogInformation("🔄 SESSION RESET: Capture session key counter cleared");
+
+                await Task.CompletedTask;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "❌ Error resuming shortcut matching");
+            }
+        }
 
         /// <summary>
         /// Pause shortcut processing for capture mode (3old pattern)

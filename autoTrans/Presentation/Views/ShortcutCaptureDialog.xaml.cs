@@ -66,23 +66,23 @@ namespace AutoTrans.Presentation.Views
                 this.Focus();
                 _logger.LogInformation("🎯 DIALOG LOADED: Focus set, IsFocused={IsFocused}", this.IsFocused);
 
-                // Pause shortcut processing to prevent translation during capture
+                // Pause only shortcut matching (not key detection) to allow Enhanced VK Scanning
                 if (_shortcutService != null)
                 {
-                    await _shortcutService.PauseShortcutProcessingAsync("ShortcutCaptureDialog opened");
-                    _logger.LogInformation("🔒 DIALOG: Shortcut processing paused during capture");
+                    await _shortcutService.PauseShortcutMatchingAsync("ShortcutCaptureDialog opened");
+                    _logger.LogInformation("🔒 DIALOG: Shortcut matching paused, but key detection still active for Enhanced VK Scanning");
                 }
 
-                _logger.LogInformation("🔍 DIALOG LOADED: Ready for WPF key events only");
+                _logger.LogInformation("🔍 DIALOG LOADED: Ready for WPF + Enhanced VK Scanning key events");
             };
 
-            // Resume shortcut processing when dialog closes
+            // Resume shortcut matching when dialog closes
             this.Closing += async (s, e) =>
             {
                 if (_shortcutService != null)
                 {
-                    await _shortcutService.ResumeShortcutProcessingAsync("ShortcutCaptureDialog closed");
-                    _logger.LogInformation("🔓 DIALOG: Shortcut processing resumed after capture");
+                    await _shortcutService.ResumeShortcutMatchingAsync("ShortcutCaptureDialog closed");
+                    _logger.LogInformation("🔓 DIALOG: Shortcut matching resumed after capture");
                 }
             };
 

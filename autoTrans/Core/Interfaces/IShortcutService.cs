@@ -136,6 +136,21 @@ namespace AutoTrans.Core.Interfaces
         Task ResumeShortcutProcessingAsync(string reason);
 
         /// <summary>
+        /// Pause only shortcut matching (not key detection) for capture mode
+        /// This allows Enhanced VK Scanning to work while preventing translation triggers
+        /// </summary>
+        /// <param name="reason">Reason for pausing matching</param>
+        /// <returns>Task</returns>
+        Task PauseShortcutMatchingAsync(string reason);
+
+        /// <summary>
+        /// Resume shortcut matching after capture mode
+        /// </summary>
+        /// <param name="reason">Reason for resuming matching</param>
+        /// <returns>Task</returns>
+        Task ResumeShortcutMatchingAsync(string reason);
+
+        /// <summary>
         /// Confirm captured shortcut (called when focus lost or click outside)
         /// </summary>
         void ConfirmCapturedShortcut();
