@@ -377,7 +377,7 @@ namespace AutoTrans.Infrastructure.Services
         }
 
         /// <summary>
-        /// Check if current pressed keys match any registered shortcut
+        /// Check if current pressed keys match any registered shortcut by comparing key codes directly.
         /// </summary>
         private void CheckShortcutMatch()
         {
@@ -392,38 +392,20 @@ namespace AutoTrans.Infrastructure.Services
 
                 if (_pressedKeys.Count == 0)
                 {
-                    _logger.LogDebug("🔍 MATCH CHECK: No pressed keys to check");
-                    return;
+                    return; // Nothing to check
                 }
 
-                // Convert current pressed keys to shortcut string
-                var currentShortcut = ConvertKeysToShortcutString(_pressedKeys);
-                _logger.LogInformation("🔍 MATCH CHECK: Current combination = '{Shortcut}'", currentShortcut);
-
-                if (string.IsNullOrEmpty(currentShortcut))
-                {
-                    _logger.LogDebug("🔍 MATCH CHECK: Could not convert keys to shortcut string");
-                    return;
-                }
-
+                var pressedKeySet = new HashSet<int>(_pressedKeys);
+                
                 // Check against all registered shortcuts
                 foreach (var registeredShortcut in _registeredShortcuts)
                 {
-                    var registeredText = registeredShortcut.Value.DisplayText;
-                    _logger.LogInformation("🔍 MATCH CHECK: Comparing '{Current}' vs '{Registered}' ({Name})",
-                        currentShortcut, registeredText, registeredShortcut.Key);
+                    var registeredKeySet = new HashSet<int>(registeredShortcut.Value.KeyCodes);
 
-                    // Log character-by-character comparison for debugging
-                    if (currentShortcut != registeredText)
+                    // Use SetEquals for a direct, order-insensitive comparison of key codes.
+                    if (pressedKeySet.SetEquals(registeredKeySet))
                     {
-                        _logger.LogDebug("🔍 STRING DIFF: Current='{Current}' (len={CurrentLen}), Registered='{Registered}' (len={RegisteredLen})",
-                            currentShortcut, currentShortcut.Length, registeredText, registeredText.Length);
-                    }
-
-                    if (string.Equals(currentShortcut, registeredText, StringComparison.OrdinalIgnoreCase))
-                    {
-                        _logger.LogInformation("🎯 SHORTCUT MATCH: Found match for '{Shortcut}' -> {Name}",
-                            currentShortcut, registeredShortcut.Key);
+                        _logger.LogInformation("🎯 SHORTCUT MATCH: Found match for '{Name}' by comparing key codes.", registeredShortcut.Key);
 
                         // Fire shortcut pressed event
                         var eventArgs = new ShortcutPressedEventArgs
@@ -432,7 +414,7 @@ namespace AutoTrans.Infrastructure.Services
                             Shortcut = new ShortcutDefinition
                             {
                                 Name = registeredShortcut.Key,
-                                Description = $"Shortcut: {registeredText}"
+                                Description = $"Shortcut: {registeredShortcut.Value.DisplayText}"
                             },
                             Keys = new HashSet<int>(_pressedKeys),
                             Timestamp = DateTime.UtcNow
@@ -447,8 +429,10 @@ namespace AutoTrans.Infrastructure.Services
                         return; // Stop checking after first match
                     }
                 }
-
-                _logger.LogDebug("🔍 MATCH CHECK: No match found for '{Shortcut}'", currentShortcut);
+                
+                // For debugging purposes, log what was pressed if no match was found
+                var currentShortcutText = ConvertKeysToShortcutString(pressedKeySet);
+                _logger.LogDebug("🔍 MATCH CHECK: No match found for key combination: {Combination}", currentShortcutText);
             }
             catch (Exception ex)
             {
@@ -1006,7 +990,7 @@ namespace AutoTrans.Infrastructure.Services
         }
 
         /// <summary>
-        /// Parse individual key part to virtual key code với duplicate keys support
+        /// Parse individual key part to virtual key code with enhanced support for Numpad and VK_XXX format.
         /// </summary>
         private int ParseKeyPart(string keyPart)
         {
@@ -1015,16 +999,25 @@ namespace AutoTrans.Infrastructure.Services
                 // Normalize key part (case insensitive)
                 var normalizedKey = keyPart.ToLowerInvariant();
 
-                // Modifier keys mapping
+                // Handle VK_XXX format first
+                if (normalizedKey.StartsWith("vk_"))
+                {
+                    var vkCodeString = normalizedKey.Substring(3);
+                    if (int.TryParse(vkCodeString, out int vkCode))
+                    {
+                        _logger.LogInformation("🔍 PARSE VK: Parsed '{KeyPart}' as direct virtual key code {VkCode}", keyPart, vkCode);
+                        return vkCode;
+                    }
+                }
+
+                // Main key mapping
                 var keyCode = normalizedKey switch
                 {
-                    // Modifier keys - support both left and right variants
-                    "ctrl" => 0xA2,      // Left Ctrl (primary)
-                    "control" => 0xA2,   // Alternative name
-                    "shift" => 0xA0,     // Left Shift (primary)
-                    "alt" => 0xA4,       // Left Alt (primary)
-                    "win" => 0x5B,       // Left Win (primary)
-                    "windows" => 0x5B,   // Alternative name
+                    // Modifier keys
+                    "ctrl" => 0xA2, "control" => 0xA2,
+                    "shift" => 0xA0,
+                    "alt" => 0xA4,
+                    "win" => 0x5B, "windows" => 0x5B,
 
                     // Function keys
                     "f1" => 0x70, "f2" => 0x71, "f3" => 0x72, "f4" => 0x73,
@@ -1036,6 +1029,11 @@ namespace AutoTrans.Infrastructure.Services
                     "tab" => 0x09, "backspace" => 0x08, "delete" => 0x2E, "del" => 0x2E,
                     "home" => 0x24, "end" => 0x23, "pageup" => 0x21, "pagedown" => 0x22,
                     "left" => 0x25, "up" => 0x26, "right" => 0x27, "down" => 0x28,
+
+                    // Numpad keys
+                    "num0" => 0x60, "num1" => 0x61, "num2" => 0x62, "num3" => 0x63,
+                    "num4" => 0x64, "num5" => 0x65, "num6" => 0x66, "num7" => 0x67,
+                    "num8" => 0x68, "num9" => 0x69,
 
                     // Numbers
                     "0" => 0x30, "1" => 0x31, "2" => 0x32, "3" => 0x33, "4" => 0x34,
