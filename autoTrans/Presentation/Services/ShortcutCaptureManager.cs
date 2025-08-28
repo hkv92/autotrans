@@ -13,7 +13,7 @@ namespace autoTrans.Presentation.Services
 {
     /// <summary>
     /// Manages keyboard shortcut capture with real-time display and focus-based confirmation
-    /// Supports standard keys, modifier keys, duplicate detection (Ctrl+Ctrl), and special VK codes (VK_255)
+    /// Supports standard keys, modifier keys, duplicate detection (Ctrl+Ctrl), and special VK codes
     /// </summary>
     public class ShortcutCaptureManager
     {
@@ -22,7 +22,6 @@ namespace autoTrans.Presentation.Services
         private static extern short GetAsyncKeyState(int vKey);
 
         // Special VK codes
-        private const int VK_255 = 255;
         private const int VK_LWIN = 0x5B;
         private const int VK_RWIN = 0x5C;
         #endregion
@@ -226,15 +225,6 @@ namespace autoTrans.Presentation.Services
 
         private bool CheckSpecialKeys()
         {
-            // Check VK_255 (Fn key on some laptops)
-            if (IsKeyPressed(VK_255))
-            {
-                _orderedKeys.Add("Fn"); // Add to ordered display
-                AddKeyIfNotExists("Fn"); // Keep compatibility
-                _logger.LogDebug("🔍 VK_255 (Fn) detected - added to focus session");
-                return true;
-            }
-
             // Check Windows keys
             if (IsKeyPressed(VK_LWIN) || IsKeyPressed(VK_RWIN))
             {

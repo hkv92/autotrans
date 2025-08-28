@@ -167,35 +167,22 @@ namespace AutoTrans.Infrastructure.Utils
 
                     _totalKeyEvents++;
 
-                    // DEBUG: Log all key events for troubleshooting (especially VK_255 Fn key)
-                    if (vkCode == 255 || vkCode == 231) // Log Fn key and mystery VK_231
+                    // LOG: Track special VK codes to understand their sources
+                    if (vkCode >= 230 && vkCode <= 255) // Special VK range
                     {
-                        _logger.LogInformation("🔍 SPECIAL HOOK: Key event - VK={VK} (0x{VK:X2}), Direction={Direction}, nCode={nCode}",
-                            vkCode, vkCode, isKeyDown ? "DOWN" : (isKeyUp ? "UP" : "OTHER"), nCode);
+                        _logger.LogInformation("🔍 SPECIAL VK: VK={VK} (0x{VK:X2}), Direction={Direction}, Source=LOW_LEVEL_HOOK",
+                            vkCode, vkCode, isKeyDown ? "DOWN" : "UP");
                     }
-                    _logger.LogDebug("🔍 HOOK: Key event - VK={VK} (0x{VK:X2}), Direction={Direction}, nCode={nCode}",
-                        vkCode, vkCode, isKeyDown ? "DOWN" : (isKeyUp ? "UP" : "OTHER"), nCode);
 
                     // Normal processing
                     if (isKeyDown || isKeyUp)
                     {
                         HandleKeyEvent(vkCode, isKeyDown);
 
-                        // DEBUG: Log current pressed keys state
-                        if (isKeyDown)
-                        {
-                            _logger.LogDebug("🔍 PRESSED KEYS: Added {VK}, Total pressed: [{Keys}]",
-                                vkCode, string.Join(", ", _pressedKeys));
-                        }
-                        else
-                        {
-                            _logger.LogDebug("🔍 PRESSED KEYS: Removed {VK}, Remaining: [{Keys}]",
-                                vkCode, string.Join(", ", _pressedKeys));
-                        }
+
                     }
 
-                    // Fire event for normal mode
-                    _logger.LogDebug("🔍 FIRING EVENT: KeyEvent?.Invoke({VK}, {Direction})", vkCode, isKeyDown);
+                    // Fire event for all VK codes
                     KeyEvent?.Invoke(vkCode, isKeyDown);
                 }
             }

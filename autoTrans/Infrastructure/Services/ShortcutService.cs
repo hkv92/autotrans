@@ -157,15 +157,24 @@ namespace AutoTrans.Infrastructure.Services
         {
             try
             {
-                _logger.LogDebug("🔍 SHORTCUT SERVICE: Received key event - VK={KeyCode} (0x{KeyCode:X2}), Direction={Direction}",
-                    keyCode, keyCode, isKeyDown ? "DOWN" : "UP");
+                // LOG: Track all key events, especially VK_255
+                if (keyCode == 255 || keyCode >= 230)
+                {
+                    _logger.LogInformation("🔍 SHORTCUT SERVICE: Received key event - VK={KeyCode} (0x{KeyCode:X2}), Direction={Direction}",
+                        keyCode, keyCode, isKeyDown ? "DOWN" : "UP");
+                }
+                else
+                {
+                    _logger.LogDebug("🔍 SHORTCUT SERVICE: Received key event - VK={KeyCode} (0x{KeyCode:X2}), Direction={Direction}",
+                        keyCode, keyCode, isKeyDown ? "DOWN" : "UP");
+                }
 
-                // Fire KeyboardDebugMessage event for special keys like VK_255 (Fn key)
+                // Bridge special VK codes to dialog (even when shortcut matching is paused)
                 if (keyCode == 255 && isKeyDown)
                 {
                     var debugArgs = new KeyboardDebugEventArgs
                     {
-                        Message = $"Special key VK_255 detected",
+                        Message = $"Bridge VK_255 to dialog",
                         Data = new Dictionary<string, object>
                         {
                             ["VirtualKeyCode"] = keyCode,
@@ -174,7 +183,7 @@ namespace AutoTrans.Infrastructure.Services
                         }
                     };
                     KeyboardDebugMessage?.Invoke(this, debugArgs);
-                    _logger.LogInformation("🔍 ENHANCED VK: Fired KeyboardDebugMessage for VK_255");
+                    _logger.LogInformation("🔍 BRIDGE: VK_255 bridged to dialog");
                 }
 
                 // Handle capture mode (3old pattern)
@@ -708,6 +717,9 @@ namespace AutoTrans.Infrastructure.Services
                 }
                 else
                 {
+                    // LOG: Track special VK processing in ShortcutService
+                    _logger.LogInformation("🔍 SHORTCUT SPECIAL: VK={VK}, Source=SHORTCUT_SERVICE", virtualKey);
+
                     // Special key - display as "Phím đặc biệt(VK_XXX)" (SAME AS MainWindowViewModel)
                     return $"Phím đặc biệt(VK_{virtualKey})";
                 }

@@ -73,7 +73,7 @@ namespace AutoTrans.Presentation.Views
                     await _shortcutService.PauseShortcutMatchingAsync("ShortcutCaptureDialog opened");
                     _logger.LogInformation("🔒 DIALOG: Shortcut matching paused, but key detection still active for Enhanced VK Scanning");
 
-                    // Subscribe to Enhanced VK Scanning events for special keys like Fn
+                    // Subscribe to Enhanced VK Scanning events (kept for compatibility)
                     _shortcutService.KeyboardDebugMessage += OnEnhancedVKDetected;
                     _logger.LogInformation("🔍 DIALOG: Subscribed to Enhanced VK Scanning events");
                 }
@@ -102,9 +102,12 @@ namespace AutoTrans.Presentation.Views
         {
             try
             {
-                // LOG TẤT CẢ PHÍM - để debug
-                _logger.LogInformation("🔍 KEY PRESSED: Key={Key}, KeyCode={KeyCode}, SystemKey={SystemKey}",
-                    e.Key, (int)e.Key, e.SystemKey);
+                // LOG: Track WPF key events to compare with low-level hook
+                var keyCode = (int)e.Key;
+                if (keyCode >= 230 && keyCode <= 255)
+                {
+                    _logger.LogInformation("🔍 WPF SPECIAL: Key={Key}, KeyCode={KeyCode}, Source=WPF_PREVIEW", e.Key, keyCode);
+                }
 
                 // Enhanced VK Scanning - check for special keys first
                 if (ScanForSpecialKeys())
@@ -123,14 +126,22 @@ namespace AutoTrans.Presentation.Views
                     return;
                 }
 
-                if (e.Key == Key.Enter && OkButton.IsEnabled)
+                // Handle Enter key for confirmation (nhưng không cho nhập làm shortcut)
+                if (e.Key == Key.Enter)
                 {
-                    _logger.LogInformation("✅ DIALOG: Enter pressed - confirming");
-                    OkButton_Click(this, new RoutedEventArgs());
-                    return;
+                    if (OkButton.IsEnabled)
+                    {
+                        _logger.LogInformation("✅ DIALOG: Enter pressed - confirming");
+                        OkButton_Click(this, new RoutedEventArgs());
+                    }
+                    else
+                    {
+                        _logger.LogInformation("🚫 DIALOG: Enter pressed but OK disabled - ignoring");
+                    }
+                    return; // Không cho Enter nhập làm shortcut
                 }
 
-                // Clear keys for Delete/Backspace
+                // Clear keys for Delete/Backspace - không cho phép nhập
                 if (e.Key == Key.Delete || e.Key == Key.Back)
                 {
                     _logger.LogInformation("🗑️ DIALOG: Delete/Backspace pressed - clearing");
@@ -140,7 +151,7 @@ namespace AutoTrans.Presentation.Views
 
                 // Add current key (both modifier and non-modifier)
                 _pressedKeys.Add(e.Key);
-                _logger.LogInformation("🔍 ADDED KEY: {Key} to pressed keys, total count: {Count}", e.Key, _pressedKeys.Count);
+                _logger.LogInformation("🔍 WPF ADDED: {Key} (VK={KeyCode}), Source=WPF_PREVIEW", e.Key, (int)e.Key);
 
                 // Update display immediately - ĐƠN GIẢN
                 UpdateDisplaySimple();
@@ -253,12 +264,13 @@ namespace AutoTrans.Presentation.Views
             // CHỈ WPF KEYS - đơn giản và rõ ràng
             var allKeys = new List<string>();
 
-            // Thêm WPF keys
+            // Process WPF keys for display
             foreach (var key in _pressedKeys.Where(k => k != Key.None))
             {
                 var displayName = GetKeyDisplayNameSimple(key);
                 allKeys.Add(displayName);
-                _logger.LogInformation("🔍 WPF KEY: {Key} → '{DisplayName}'", key, displayName);
+                _logger.LogInformation("🔍 DISPLAY: {Key} (VK={KeyCode}) → '{DisplayName}', Source=WPF_PROCESSED",
+                    key, (int)key, displayName);
             }
 
             if (allKeys.Count == 0)
@@ -268,31 +280,33 @@ namespace AutoTrans.Presentation.Views
                 return;
             }
 
-            // Hiển thị tất cả phím
+            // Display final result
             var displayText = allKeys.Count == 1 ? allKeys[0] : string.Join("+", allKeys);
             ShortcutDisplayTextBlock.Text = displayText;
-            _logger.LogInformation("🔍 FINAL DISPLAY: '{DisplayText}' (from {WPFCount} WPF keys)",
-                displayText, _pressedKeys.Count);
+            _logger.LogInformation("🔍 FINAL: '{DisplayText}' from {Count} keys", displayText, allKeys.Count);
 
             // Enable OK nếu có ít nhất 1 phím (bao gồm cả modifier keys)
+            // Enable/disable OK button
             if (allKeys.Count > 0)
             {
                 _capturedShortcut = displayText;
                 OkButton.IsEnabled = true;
-                _logger.LogInformation("✅ OK ENABLED: Has keys, shortcut = '{Shortcut}'", displayText);
             }
             else
             {
                 OkButton.IsEnabled = false;
-                _logger.LogInformation("❌ OK DISABLED: No keys pressed");
             }
         }
 
         private string GetKeyDisplayNameSimple(Key key)
         {
-            // HOÀN CHỈNH: Sao chép logic từ ShortcutService.GetKeyName()
             var keyCode = (int)key;
-            _logger.LogInformation("🔍 GET DISPLAY NAME: Key={Key}, KeyCode={KeyCode}", key, keyCode);
+
+            // LOG: Track special VK processing in display logic
+            if (keyCode >= 230 && keyCode <= 255)
+            {
+                _logger.LogInformation("🔍 DISPLAY SPECIAL: Key={Key}, VK={KeyCode}, Source=DISPLAY_LOGIC", key, keyCode);
+            }
 
             return key switch
             {
@@ -341,7 +355,19 @@ namespace AutoTrans.Presentation.Views
                 Key.OemBackslash => "\\", Key.OemMinus => "-", Key.OemPlus => "=",
                 Key.OemTilde => "`",
 
-                // Special VK codes
+                // Numpad keys (VK_96-VK_105)
+                _ when keyCode >= 96 && keyCode <= 105 => $"Num{keyCode - 96}",
+
+                // Numpad special keys
+                _ when keyCode == 106 => "NumMultiply",
+                _ when keyCode == 107 => "NumAdd",
+                _ when keyCode == 108 => "NumSeparator",
+                _ when keyCode == 109 => "NumSubtract",
+                _ when keyCode == 110 => "NumDecimal",
+                _ when keyCode == 111 => "NumDivide",
+                _ when keyCode == 144 => "NumLock",
+
+                // Special VK codes bridged from LOW_LEVEL_HOOK
                 _ when keyCode == 255 => "VK_255",
 
                 // Fallback for unknown keys
@@ -401,6 +427,18 @@ namespace AutoTrans.Presentation.Views
         {
             return vk switch
             {
+                // Numpad keys (VK_NUMPAD0-VK_NUMPAD9: 0x60-0x69)
+                >= 0x60 and <= 0x69 => $"Num{vk - 0x60}",     // Num0-Num9
+
+                // Numpad special keys
+                0x6A => "NumMultiply",   // VK_MULTIPLY
+                0x6B => "NumAdd",        // VK_ADD
+                0x6C => "NumSeparator",  // VK_SEPARATOR
+                0x6D => "NumSubtract",   // VK_SUBTRACT
+                0x6E => "NumDecimal",    // VK_DECIMAL
+                0x6F => "NumDivide",     // VK_DIVIDE
+                0x90 => "NumLock",       // VK_NUMLOCK
+
                 // Common keys (A-Z, 0-9, F1-F12) - WPF handles these
                 >= 0x41 and <= 0x5A => ((char)vk).ToString(), // A-Z
                 >= 0x30 and <= 0x39 => ((char)vk).ToString(), // 0-9
@@ -430,8 +468,7 @@ namespace AutoTrans.Presentation.Views
                 0xB6 => "Launch App1",
                 0xB7 => "Launch App2",
 
-                // Special keys - hiển thị đúng mã VK cho phím đặc biệt
-                0xFF => "VK_255", // VK_255 - hiển thị đúng mã thay vì "Fn"
+                // Special keys
                 0x5B => "Win", // VK_LWIN
                 0x5C => "Win", // VK_RWIN
 
@@ -478,7 +515,7 @@ namespace AutoTrans.Presentation.Views
         }
 
         /// <summary>
-        /// Handle Enhanced VK Scanning events for special keys like Fn (VK_255)
+        /// Handle Enhanced VK Scanning events for special keys bridged from LOW_LEVEL_HOOK
         /// </summary>
         private void OnEnhancedVKDetected(object? sender, EventArgs e)
         {
@@ -486,29 +523,27 @@ namespace AutoTrans.Presentation.Views
             {
                 if (e is KeyboardDebugEventArgs debugArgs)
                 {
-                    _logger.LogInformation("🔍 ENHANCED VK: Received keyboard debug event - {Message}", debugArgs.Message);
+                    _logger.LogInformation("🔍 BRIDGE RECEIVED: {Message}", debugArgs.Message);
 
-                    // Check if this is VK_255 (Fn key)
+                    // Check if this is VK_255 or other special VK codes
                     if (debugArgs.Data.TryGetValue("VirtualKeyCode", out var vkCodeObj) &&
-                        vkCodeObj is int vkCode && vkCode == 255)
+                        vkCodeObj is int vkCode &&
+                        debugArgs.Data.TryGetValue("KeyName", out var keyNameObj) &&
+                        keyNameObj is string keyName)
                     {
-                        _logger.LogInformation("🔍 ENHANCED VK: Processing VK_255 (Fn key)");
+                        _logger.LogInformation("🔍 BRIDGE PROCESSING: VK_{VK} -> '{KeyName}'", vkCode, keyName);
 
-                        // Add VK_255 to pressed keys using WPF Key enum approach
-                        var specialKey = (Key)255; // Cast to Key enum
+                        // Add to pressed keys using WPF Key enum approach
+                        var specialKey = (Key)vkCode;
                         if (!_pressedKeys.Contains(specialKey))
                         {
                             _pressedKeys.Add(specialKey);
-                            _logger.LogInformation("🔍 ENHANCED VK: Added VK_255 to pressed keys, total count: {Count}", _pressedKeys.Count);
+                            _logger.LogInformation("🔍 BRIDGE ADDED: VK_{VK} added to pressed keys, total: {Count}", vkCode, _pressedKeys.Count);
 
                             // Update display immediately
                             UpdateDisplaySimple();
                         }
                     }
-                }
-                else
-                {
-                    _logger.LogInformation("🔍 ENHANCED VK: Received non-KeyboardDebugEventArgs event");
                 }
             }
             catch (Exception ex)
