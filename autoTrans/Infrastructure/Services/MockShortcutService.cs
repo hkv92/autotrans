@@ -256,6 +256,34 @@ namespace AutoTrans.Infrastructure.Services
             }
         }
 
+        public async Task PauseShortcutMatchingAsync(string reason)
+        {
+            try
+            {
+                await Task.Delay(10); // Simulate async operation
+                _logger.LogInformation("🔒 Mock pausing shortcut matching only: {Reason}", reason);
+                OnDebugMessage($"🔒 SHORTCUT MATCHING: Mock paused - {reason}");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in mock pause shortcut matching");
+            }
+        }
+
+        public async Task ResumeShortcutMatchingAsync(string reason)
+        {
+            try
+            {
+                await Task.Delay(10); // Simulate async operation
+                _logger.LogInformation("🔓 Mock resuming shortcut matching: {Reason}", reason);
+                OnDebugMessage($"🔓 SHORTCUT MATCHING: Mock resumed - {reason}");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in mock resume shortcut matching");
+            }
+        }
+
         public void ConfirmCapturedShortcut()
         {
             try
