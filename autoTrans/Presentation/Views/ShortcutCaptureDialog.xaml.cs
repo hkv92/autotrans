@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Input;
 using Microsoft.Extensions.Logging;
 using AutoTrans.Core.Interfaces;
+using AutoTrans.Core.Models;
 
 namespace AutoTrans.Presentation.Views
 {
@@ -42,7 +43,7 @@ namespace AutoTrans.Presentation.Views
             InitializeComponent();
 
             _logger = logger ?? Microsoft.Extensions.Logging.LoggerFactory.Create(builder =>
-                builder.AddConsole().SetMinimumLevel(LogLevel.Debug)).CreateLogger<ShortcutCaptureDialog>();
+                builder.AddConsole().SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Debug)).CreateLogger<ShortcutCaptureDialog>();
 
             _shortcutService = shortcutService;
 
@@ -71,6 +72,10 @@ namespace AutoTrans.Presentation.Views
                 {
                     await _shortcutService.PauseShortcutMatchingAsync("ShortcutCaptureDialog opened");
                     _logger.LogInformation("🔒 DIALOG: Shortcut matching paused, but key detection still active for Enhanced VK Scanning");
+
+                    // Subscribe to Enhanced VK Scanning events for special keys like Fn
+                    _shortcutService.KeyboardDebugMessage += OnEnhancedVKDetected;
+                    _logger.LogInformation("🔍 DIALOG: Subscribed to Enhanced VK Scanning events");
                 }
 
                 _logger.LogInformation("🔍 DIALOG LOADED: Ready for WPF + Enhanced VK Scanning key events");
@@ -81,6 +86,10 @@ namespace AutoTrans.Presentation.Views
             {
                 if (_shortcutService != null)
                 {
+                    // Unsubscribe from Enhanced VK events
+                    _shortcutService.KeyboardDebugMessage -= OnEnhancedVKDetected;
+                    _logger.LogInformation("🔍 DIALOG: Unsubscribed from Enhanced VK Scanning events");
+
                     await _shortcutService.ResumeShortcutMatchingAsync("ShortcutCaptureDialog closed");
                     _logger.LogInformation("🔓 DIALOG: Shortcut matching resumed after capture");
                 }
@@ -332,8 +341,11 @@ namespace AutoTrans.Presentation.Views
                 Key.OemBackslash => "\\", Key.OemMinus => "-", Key.OemPlus => "=",
                 Key.OemTilde => "`",
 
+                // Special VK codes
+                _ when keyCode == 255 => "VK_255",
+
                 // Fallback for unknown keys
-                _ => key.ToString()
+                _ => $"VK_{keyCode}"
             };
         }
 
@@ -418,13 +430,13 @@ namespace AutoTrans.Presentation.Views
                 0xB6 => "Launch App1",
                 0xB7 => "Launch App2",
 
-                // Special keys (from 1old)
-                0xFF => "Fn", // VK_255
+                // Special keys - hiển thị đúng mã VK cho phím đặc biệt
+                0xFF => "VK_255", // VK_255 - hiển thị đúng mã thay vì "Fn"
                 0x5B => "Win", // VK_LWIN
                 0x5C => "Win", // VK_RWIN
 
-                // Fallback (consistent with 1old format - decimal not hex)
-                _ => $"Phím đặc biệt(VK_{vk})"
+                // Fallback - hiển thị mã VK cho các phím đặc biệt khác
+                _ => $"VK_{vk}"
             };
         }
 
@@ -463,6 +475,46 @@ namespace AutoTrans.Presentation.Views
         {
             // XÓA LOGIC DƯ THỪA - Timer cleanup không cần thiết
             base.OnClosed(e);
+        }
+
+        /// <summary>
+        /// Handle Enhanced VK Scanning events for special keys like Fn (VK_255)
+        /// </summary>
+        private void OnEnhancedVKDetected(object? sender, EventArgs e)
+        {
+            try
+            {
+                if (e is KeyboardDebugEventArgs debugArgs)
+                {
+                    _logger.LogInformation("🔍 ENHANCED VK: Received keyboard debug event - {Message}", debugArgs.Message);
+
+                    // Check if this is VK_255 (Fn key)
+                    if (debugArgs.Data.TryGetValue("VirtualKeyCode", out var vkCodeObj) &&
+                        vkCodeObj is int vkCode && vkCode == 255)
+                    {
+                        _logger.LogInformation("🔍 ENHANCED VK: Processing VK_255 (Fn key)");
+
+                        // Add VK_255 to pressed keys using WPF Key enum approach
+                        var specialKey = (Key)255; // Cast to Key enum
+                        if (!_pressedKeys.Contains(specialKey))
+                        {
+                            _pressedKeys.Add(specialKey);
+                            _logger.LogInformation("🔍 ENHANCED VK: Added VK_255 to pressed keys, total count: {Count}", _pressedKeys.Count);
+
+                            // Update display immediately
+                            UpdateDisplaySimple();
+                        }
+                    }
+                }
+                else
+                {
+                    _logger.LogInformation("🔍 ENHANCED VK: Received non-KeyboardDebugEventArgs event");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in OnEnhancedVKDetected");
+            }
         }
     }
 }

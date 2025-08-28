@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Microsoft.Extensions.Logging;
 
 namespace AutoTrans.Core.Models
 {
@@ -76,7 +77,7 @@ namespace AutoTrans.Core.Models
     public class KeyboardDebugEventArgs : EventArgs
     {
         public string Message { get; set; } = string.Empty;
-        public LogLevel Level { get; set; } = LogLevel.Information;
+        public Microsoft.Extensions.Logging.LogLevel Level { get; set; } = Microsoft.Extensions.Logging.LogLevel.Information;
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
         public Dictionary<string, object> Data { get; set; } = new();
     }

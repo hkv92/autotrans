@@ -160,6 +160,23 @@ namespace AutoTrans.Infrastructure.Services
                 _logger.LogDebug("🔍 SHORTCUT SERVICE: Received key event - VK={KeyCode} (0x{KeyCode:X2}), Direction={Direction}",
                     keyCode, keyCode, isKeyDown ? "DOWN" : "UP");
 
+                // Fire KeyboardDebugMessage event for special keys like VK_255 (Fn key)
+                if (keyCode == 255 && isKeyDown)
+                {
+                    var debugArgs = new KeyboardDebugEventArgs
+                    {
+                        Message = $"Special key VK_255 detected",
+                        Data = new Dictionary<string, object>
+                        {
+                            ["VirtualKeyCode"] = keyCode,
+                            ["KeyName"] = "VK_255",
+                            ["IsKeyDown"] = isKeyDown
+                        }
+                    };
+                    KeyboardDebugMessage?.Invoke(this, debugArgs);
+                    _logger.LogInformation("🔍 ENHANCED VK: Fired KeyboardDebugMessage for VK_255");
+                }
+
                 // Handle capture mode (3old pattern)
                 if (_isCapturingShortcut)
                 {
