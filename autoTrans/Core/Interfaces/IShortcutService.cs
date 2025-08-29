@@ -9,7 +9,7 @@ namespace AutoTrans.Core.Interfaces
     /// <summary>
     /// Interface cho service quản lý keyboard shortcuts
     /// </summary>
-    public interface IShortcutService : IDisposable
+    public interface IShortcutService
     {
         /// <summary>
         /// Event được trigger khi shortcut được nhấn

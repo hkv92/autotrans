@@ -341,12 +341,5 @@ namespace AutoTrans.Infrastructure.Services
                 _logger.LogError(ex, "Error firing mock shortcut captured event");
             }
         }
-
-        public void Dispose()
-        {
-            // This is a mock service, so no real resources to dispose.
-            // We just need to implement the method to satisfy the interface.
-            _logger.LogInformation("MockShortcutService disposed.");
-        }
     }
 }

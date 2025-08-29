@@ -36,7 +36,6 @@ namespace AutoTrans.Presentation.Services
         private bool _isAutoTranslationEnabled = false;
         private bool _isInitialized = false;
         private bool _isDisposed = false;
-        private bool _isAppInitiatedClipboardChange = false; // NEW FIELD
 
         // Simple pause mechanism
         private bool _isShortcutProcessingPaused = false;
@@ -221,14 +220,6 @@ namespace AutoTrans.Presentation.Services
         {
             try
             {
-                // CRITICAL FIX: Prevent re-triggering from app-initiated clipboard changes
-                if (_isAppInitiatedClipboardChange)
-                {
-                    _logger.LogDebug("📋 CLIPBOARD: App-initiated change detected, ignoring OnTextCopied event.");
-                    _isAppInitiatedClipboardChange = false; // Reset the flag
-                    return;
-                }
-
                 var preview = e.Text.Substring(0, Math.Min(50, e.Text.Length));
 
                 _logger.LogInformation("📋 Auto-translation triggered: {Preview}... (Length: {Length})", preview, e.Text.Length);
@@ -631,8 +622,6 @@ namespace AutoTrans.Presentation.Services
 
             try
             {
-                _logger.LogWarning("🔥 UIServiceIntegrator.Dispose() CALLED. Disposing all integrated services...");
-
                 // Unsubscribe from events
                 if (_clipboardService != null)
                 {
@@ -642,16 +631,13 @@ namespace AutoTrans.Presentation.Services
 
                 // Stop services
                 _clipboardService?.StopMonitoringAsync().Wait(1000);
-                
-                // CRITICAL FIX: Dispose ShortcutService to release the global keyboard hook
-                _shortcutService?.Dispose();
 
                 // Dispose popup
                 _translationPopup?.Close();
                 _translationPopup = null;
 
                 _isDisposed = true;
-                _logger.LogInformation("✅ UIServiceIntegrator disposed successfully.");
+                _logger.LogInformation("UIServiceIntegrator disposed successfully");
             }
             catch (Exception ex)
             {

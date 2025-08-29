@@ -1166,7 +1166,6 @@ namespace AutoTrans.Infrastructure.Services
         /// </summary>
         public void Dispose()
         {
-            _logger.LogWarning("🔥 ShortcutService.Dispose() CALLED. Disposing resources...");
             if (!_isDisposed)
             {
                 try
@@ -1176,7 +1175,7 @@ namespace AutoTrans.Infrastructure.Services
 
 
                     _isDisposed = true;
-                    _logger.LogInformation("✅ ShortcutService disposed successfully.");
+                    _logger.LogInformation("ShortcutService disposed");
                 }
                 catch (Exception ex)
                 {
