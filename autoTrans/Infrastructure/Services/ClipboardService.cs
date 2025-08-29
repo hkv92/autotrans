@@ -218,6 +218,14 @@ namespace AutoTrans.Infrastructure.Services
 
         private async Task HandleClipboardUpdateAsync()
         {
+            // CRITICAL FIX: Prevent re-triggering from app-initiated clipboard changes
+            if (_isAppInitiatedClipboardChange)
+            {
+                _logger.LogDebug("📋 CLIPBOARD: App-initiated change detected in HandleClipboardUpdateAsync, ignoring event.");
+                _isAppInitiatedClipboardChange = false; // Reset the flag immediately
+                return;
+            }
+
             // Prevent multiple concurrent processing
             if (!await _processingSemaphore.WaitAsync(0))
             {
@@ -450,6 +458,9 @@ namespace AutoTrans.Infrastructure.Services
         {
             try
             {
+                // Set the flag before modifying the clipboard
+                SetAppInitiatedClipboardChange(true); 
+
                 if (System.Windows.Application.Current?.Dispatcher.CheckAccess() == false)
                 {
                     await System.Windows.Application.Current.Dispatcher.InvokeAsync(() => System.Windows.Clipboard.SetText(text));
@@ -465,6 +476,11 @@ namespace AutoTrans.Infrastructure.Services
             {
                 _logger.LogError(ex, "Failed to set clipboard text");
                 return ServiceResult.Failure(ex.Message);
+            }
+            finally
+            {
+                // Reset the flag after the clipboard operation is complete
+                SetAppInitiatedClipboardChange(false);
             }
         }
 
@@ -634,26 +650,71 @@ namespace AutoTrans.Infrastructure.Services
             }
         }
 
+        // NEW: Flag to prevent infinite loop from app-initiated clipboard changes
+        private bool _isAppInitiatedClipboardChange = false;
+
+        /// <summary>
+        /// Sets a flag to indicate if the next clipboard change is initiated by the application.
+        /// This helps prevent infinite loops when the app modifies the clipboard.
+        /// </summary>
+        /// <param name="isAppInitiated">True if the change is app-initiated, false otherwise.</param>
+        public void SetAppInitiatedClipboardChange(bool isAppInitiated)
+        {
+            _isAppInitiatedClipboardChange = isAppInitiated;
+            _logger.LogTrace("ClipboardService: App-initiated change flag set to {IsAppInitiated}", isAppInitiated);
+        }
 
 
         public void Dispose()
         {
             if (_isDisposed) return;
 
-            try
-            {
-                StopMonitoringAsync().Wait(1000);
+        // NEW: Flag to prevent infinite loop from app-initiated clipboard changes
+        private bool _isAppInitiatedClipboardChange = false;
 
-                // Dispose semaphore
-                _processingSemaphore?.Dispose();
+        /// <summary>
+        /// Sets a flag to indicate if the next clipboard change is initiated by the application.
+        /// This helps prevent infinite loops when the app modifies the clipboard.
+        /// </summary>
+        /// <param name="isAppInitiated">True if the change is app-initiated, false otherwise.</param>
+        public void SetAppInitiatedClipboardChange(bool isAppInitiated)
+        {
+            _isAppInitiatedClipboardChange = isAppInitiated;
+            _logger.LogTrace("ClipboardService: App-initiated change flag set to {IsAppInitiated}", isAppInitiated);
+        }
 
-                _isDisposed = true;
-                _logger.LogInformation("ClipboardService disposed successfully");
+
+        public void Dispose()
+        {
+            if (_isDisposed) return;
+
+
+
+        _logger.LogInformation("Clipboard filtering state reset to normal (all filters disabled)");
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error disposing ClipboardService");
+                _logger.LogError(ex, "Error resetting clipboard filtering state");
             }
         }
+
+        // NEW: Flag to prevent infinite loop from app-initiated clipboard changes
+        private bool _isAppInitiatedClipboardChange = false;
+
+        /// <summary>
+        /// Sets a flag to indicate if the next clipboard change is initiated by the application.
+        /// This helps prevent infinite loops when the app modifies the clipboard.
+        /// </summary>
+        /// <param name="isAppInitiated">True if the change is app-initiated, false otherwise.</param>
+        public void SetAppInitiatedClipboardChange(bool isAppInitiated)
+        {
+            _isAppInitiatedClipboardChange = isAppInitiated;
+            _logger.LogTrace("ClipboardService: App-initiated change flag set to {IsAppInitiated}", isAppInitiated);
+        }
+
+
+        public void Dispose()
+        {
+            if (_isDisposed) return;
     }
 }

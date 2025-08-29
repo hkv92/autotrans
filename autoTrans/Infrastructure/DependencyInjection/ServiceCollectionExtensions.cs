@@ -59,6 +59,7 @@ namespace AutoTrans.Infrastructure.DependencyInjection
             // ===== OTHER SERVICES =====
             services.AddScoped<ILanguageService, LanguageService>();
             services.AddScoped<IShortcutService, ShortcutService>();
+            services.AddSingleton<IInputSimulator, WindowsInputSimulator>();
 
             // Đăng ký ClipboardService và UIServiceIntegrator (từ 3old pattern)
             services.AddScoped<IClipboardService, ClipboardService>();
