@@ -19,7 +19,7 @@ Tôi hiểu bạn muốn:
 ✅ 3 phím: Ctrl+Shift+R, Alt+Ctrl+A, Shift+Alt+F1
 ❌ 4+ phím: Ctrl+Shift+Alt+R (không cho phép)
 
-
+sửa để không in cảnh báo warning chỉ hiển thị error
 
 
 
