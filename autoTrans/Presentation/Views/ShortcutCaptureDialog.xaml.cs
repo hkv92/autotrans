@@ -541,8 +541,38 @@ namespace AutoTrans.Presentation.Views
         /// </summary>
         private string GetEnhancedVKDisplayName(int vk)
         {
-            return vk switch
+            // LOG: Track VK mapping for debugging
+            _logger.LogInformation("🔍 VK MAPPING: Processing VK_{VK} (0x{VK:X2})", vk, vk);
+
+            var result = vk switch
             {
+                // Punctuation keys VK codes (từ log test - CHÍNH XÁC)
+                187 => "=",          // VK_187 (0xBB) - equals key
+                219 => "[",          // VK_219 (0xDB) - left bracket
+                221 => "]",          // VK_221 (0xDD) - right bracket
+                186 => ";",          // VK_186 (0xBA) - semicolon
+                222 => "'",          // VK_222 (0xDE) - apostrophe
+                191 => "/",          // VK_191 (0xBF) - slash
+                188 => ",",          // VK_188 (0xBC) - comma
+                190 => ".",          // VK_190 (0xBE) - period
+                220 => "\\",         // VK_220 (0xDC) - backslash
+                192 => "`",          // VK_192 (0xC0) - backtick
+                189 => "-",          // VK_189 (0xBD) - minus
+
+                // Arrow keys VK codes (từ log test - CHÍNH XÁC)
+                37 => "Left",        // VK_37 (0x25) - left arrow
+                38 => "Up",          // VK_38 (0x26) - up arrow
+                39 => "Right",       // VK_39 (0x27) - right arrow
+                40 => "Down",        // VK_40 (0x28) - down arrow
+
+                // Navigation keys
+                33 => "PageUp",      // VK_33 (0x21) - page up
+                34 => "PageDown",    // VK_34 (0x22) - page down
+                35 => "End",         // VK_35 (0x23) - end
+                36 => "Home",        // VK_36 (0x24) - home
+                45 => "Insert",      // VK_45 (0x2D) - insert
+                46 => "Delete",      // VK_46 (0x2E) - delete
+
                 // Numpad keys (VK_NUMPAD0-VK_NUMPAD9: 0x60-0x69)
                 >= 0x60 and <= 0x69 => $"Num{vk - 0x60}",     // Num0-Num9
 
@@ -584,13 +614,32 @@ namespace AutoTrans.Presentation.Views
                 0xB6 => "Launch App1",
                 0xB7 => "Launch App2",
 
+                // System keys
+                8 => "Backspace",    // VK_BACK
+                9 => "Tab",          // VK_TAB
+                13 => "Enter",       // VK_RETURN
+                16 => "Shift",       // VK_SHIFT
+                17 => "Ctrl",        // VK_CONTROL
+                18 => "Alt",         // VK_MENU (Alt)
+                20 => "CapsLock",    // VK_CAPITAL
+                27 => "Esc",         // VK_ESCAPE
+                32 => "Space",       // VK_SPACE
+                44 => "PrintScreen", // VK_SNAPSHOT
+                19 => "Pause",       // VK_PAUSE
+                145 => "ScrollLock", // VK_SCROLL
+
                 // Special keys
                 0x5B => "Win", // VK_LWIN
                 0x5C => "Win", // VK_RWIN
+                0x5D => "Menu", // VK_APPS
 
                 // Fallback - hiển thị mã VK cho các phím đặc biệt khác
                 _ => $"VK_{vk}"
             };
+
+            // LOG: Track mapping result
+            _logger.LogInformation("🎯 VK MAPPING RESULT: VK_{VK} → '{Result}'", vk, result);
+            return result;
         }
 
         /// <summary>
