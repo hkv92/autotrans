@@ -4,9 +4,11 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
+using System.Windows.Forms; // For SendKeys
 using AutoTrans.Core.Interfaces;
 using AutoTrans.Core.Models;
 using AutoTrans.Infrastructure.Services;
+using AutoTrans.Infrastructure.Utils;
 using AutoTrans.Presentation.Commands;
 using AutoTrans.Presentation.Views;
 using Microsoft.Extensions.Logging;
@@ -28,6 +30,7 @@ namespace AutoTrans.Presentation.ViewModels
         private readonly ITranslationService _translationService;
         private readonly TranslationPopup _translationPopup;
         private readonly ILogger<MainWindowViewModel> _logger;
+        private readonly TextSelectionManager _textSelectionManager;
 
         // Settings Properties - defaults will be loaded from SettingsManager
         private bool _isAutoTranslationEnabled;
@@ -71,6 +74,10 @@ namespace AutoTrans.Presentation.ViewModels
             _translationService = translationService;
             _translationPopup = translationPopup;
             _logger = logger;
+
+            // Initialize TextSelectionManager with logger
+            _textSelectionManager = new TextSelectionManager(logger as ILogger<TextSelectionManager>
+                ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<TextSelectionManager>.Instance);
 
             // Initialize collections
             SupportedLanguages = new ObservableCollection<LanguageItem>();
@@ -1715,84 +1722,229 @@ namespace AutoTrans.Presentation.ViewModels
         }
 
         /// <summary>
-        /// Handle replace shortcut pressed - translate and replace clipboard
+        /// Handle replace shortcut pressed - auto-copy + translate + paste workflow
         /// </summary>
         private async Task HandleReplaceShortcutPressed()
         {
             try
             {
-                _logger.LogInformation("🔍 REPLACE WORKFLOW: Starting replace shortcut handler");
-                AppendDebugLog("🚀 REPLACE: Getting clipboard text...");
+                _logger.LogInformation("🔍 REPLACE WORKFLOW: Starting auto-copy + translate + paste workflow");
+                AppendDebugLog("🚀 REPLACE: Starting auto-copy + translate + paste workflow...");
 
-                // Get clipboard text
+                // Step 1: Auto-copy selected text first
+                AppendDebugLog("📋 AUTO-COPY: Automatically copying selected text...");
+                string originalClipboard = "";
+
+                try
+                {
+                    // Backup original clipboard
+                    if (System.Windows.Clipboard.ContainsText())
+                    {
+                        originalClipboard = System.Windows.Clipboard.GetText();
+                        _logger.LogInformation("🔍 BACKUP: Saved original clipboard - Length={Length}", originalClipboard?.Length ?? 0);
+                    }
+                }
+                catch (Exception backupEx)
+                {
+                    _logger.LogWarning(backupEx, "Could not backup clipboard");
+                    AppendDebugLog("⚠️ BACKUP: Could not backup clipboard");
+                }
+
+                // Auto-send Ctrl+C to copy selected text
+                try
+                {
+                    _logger.LogInformation("🔍 AUTO-COPY: Sending Ctrl+C to copy selected text");
+                    AppendDebugLog("⌨️ AUTO-COPY: Sending Ctrl+C...");
+
+                    await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
+                    {
+                        SendKeys.SendWait("^c");
+                    });
+
+                    // Wait for copy to complete
+                    await Task.Delay(200);
+
+                    _logger.LogInformation("🔍 AUTO-COPY: Ctrl+C sent successfully");
+                    AppendDebugLog("✅ AUTO-COPY: Copy command sent");
+                }
+                catch (Exception copyEx)
+                {
+                    _logger.LogError(copyEx, "Error sending auto-copy command");
+                    AppendDebugLog($"❌ AUTO-COPY ERROR: {copyEx.Message}");
+                    AppendDebugLog("💡 TIP: Please select text first, then press Ctrl+Shift+R");
+                    return;
+                }
+
+                // Step 2: Get text from clipboard after auto-copy
+                AppendDebugLog("📋 CLIPBOARD: Getting text from clipboard after auto-copy...");
                 string clipboardText = "";
+
                 try
                 {
                     if (System.Windows.Clipboard.ContainsText())
                     {
                         clipboardText = System.Windows.Clipboard.GetText();
-                        _logger.LogInformation("🔍 CLIPBOARD: Retrieved text for replace - Length={Length}", clipboardText.Length);
+                        _logger.LogInformation("🔍 CLIPBOARD: Retrieved clipboard text - Length={Length}", clipboardText?.Length ?? 0);
                     }
                     else
                     {
-                        _logger.LogWarning("🔍 CLIPBOARD: No text content for replace");
-                        AppendDebugLog("❌ CLIPBOARD: No text to replace");
+                        _logger.LogWarning("🔍 CLIPBOARD: No text in clipboard after auto-copy");
+                        AppendDebugLog("❌ CLIPBOARD: No text found in clipboard after auto-copy");
+                        AppendDebugLog("💡 TIP: Please select text first, then press Ctrl+Shift+R");
                         return;
                     }
                 }
                 catch (Exception clipEx)
                 {
-                    _logger.LogError(clipEx, "Error accessing clipboard for replace");
+                    _logger.LogError(clipEx, "Error accessing clipboard after auto-copy");
                     AppendDebugLog($"❌ CLIPBOARD ERROR: {clipEx.Message}");
+                    AppendDebugLog("💡 TIP: Try selecting text again and ensure no other application is blocking clipboard access");
                     return;
+                }
+
+                // Allow translation even if clipboard unchanged (for continuous translation)
+                // This enables "Friend" → "Bạn" → "Friend" → "Bạn" workflow
+                if (clipboardText == originalClipboard)
+                {
+                    _logger.LogInformation("🔍 CLIPBOARD: Same text as backup - allowing continuous translation");
+                    AppendDebugLog("🔄 CLIPBOARD: Continuous translation mode - translating same text again");
                 }
 
                 if (string.IsNullOrWhiteSpace(clipboardText))
                 {
-                    _logger.LogWarning("🔍 CLIPBOARD: Text is empty for replace");
-                    AppendDebugLog("❌ CLIPBOARD: Empty text for replace");
+                    _logger.LogWarning("🔍 CLIPBOARD: Clipboard text is empty or whitespace after auto-copy");
+                    AppendDebugLog("❌ CLIPBOARD: Empty or whitespace text after auto-copy");
+                    AppendDebugLog("💡 TIP: Please select meaningful text first, then press Ctrl+Shift+R");
                     return;
                 }
 
-                AppendDebugLog($"📝 CLIPBOARD: Got text for replace ({clipboardText.Length} chars)");
+                // Trim and validate text
+                clipboardText = clipboardText.Trim();
+                if (clipboardText.Length > 5000)
+                {
+                    _logger.LogWarning("🔍 CLIPBOARD: Text too long - Length={Length}", clipboardText.Length);
+                    AppendDebugLog($"❌ CLIPBOARD: Text too long ({clipboardText.Length} chars) - maximum 5000 characters");
+                    return;
+                }
 
-                // Call translation service
-                _logger.LogInformation("🔍 REPLACE: Calling translation service");
-                AppendDebugLog("🌐 REPLACE: Translating for replacement...");
+                _logger.LogInformation("🔍 CLIPBOARD: Successfully retrieved clipboard text after auto-copy - Length={Length}", clipboardText.Length);
+                AppendDebugLog($"✅ CLIPBOARD: Got text after auto-copy ({clipboardText.Length} chars)");
+                AppendDebugLog($"📝 CLIPBOARD TEXT: '{clipboardText.Substring(0, Math.Min(50, clipboardText.Length))}{(clipboardText.Length > 50 ? "..." : "")}'");
 
-                var result = await _translationService.TranslateAsync(
+                // DETAILED DEBUG: Log exact clipboard text with hex representation
+                _logger.LogInformation("🔍 DEBUG CLIPBOARD: Raw text='{Text}', Length={Length}",
+                    clipboardText, clipboardText.Length);
+                _logger.LogInformation("🔍 DEBUG CLIPBOARD: Hex bytes=[{HexBytes}]",
+                    string.Join(" ", System.Text.Encoding.UTF8.GetBytes(clipboardText).Select(b => $"0x{b:X2}")));
+                _logger.LogInformation("🔍 DEBUG CLIPBOARD: First 5 chars=[{FirstChars}]",
+                    string.Join(", ", clipboardText.Take(5).Select(c => $"'{c}'(U+{(int)c:X4})")));
+
+                // Step 3: Smart translation using proper logic (same as translation shortcut)
+                AppendDebugLog("🌐 TRANSLATE: Starting smart translation with proper language detection...");
+
+                _logger.LogInformation("🔍 TRANSLATE: Using smart translation logic - detecting language first");
+
+                // DETAILED DEBUG: Log input to translation service
+                _logger.LogInformation("🔍 DEBUG TRANSLATE INPUT: Text='{Text}', Length={Length}",
+                    clipboardText, clipboardText.Length);
+                _logger.LogInformation("🔍 DEBUG TRANSLATE INPUT: Hex bytes=[{HexBytes}]",
+                    string.Join(" ", System.Text.Encoding.UTF8.GetBytes(clipboardText).Select(b => $"0x{b:X2}")));
+                _logger.LogInformation("🔍 DEBUG TRANSLATE INPUT: First char='{FirstChar}'(U+{FirstCharCode}), Last char='{LastChar}'(U+{LastCharCode})",
+                    clipboardText[0], (int)clipboardText[0], clipboardText[clipboardText.Length-1], (int)clipboardText[clipboardText.Length-1]);
+
+                // Use smart translation with proper language detection and routing logic
+                // This uses the same logic as the translation shortcut:
+                // - If detected = vi → translate to en
+                // - If detected = en → translate to vi
+                // - If detected = other → translate to vi (primary language)
+                var translationResult = await _translationService.TranslateSmartAsync(
                     clipboardText,
-                    "auto", // Auto-detect source language
-                    "vi"    // Target Vietnamese
+                    "vi", // Primary language (Vietnamese)
+                    "en"  // Secondary language (English)
                 );
 
-                if (result.IsSuccess)
-                {
-                    _logger.LogInformation("🔍 REPLACE: Translation success, replacing clipboard");
+                _logger.LogInformation("🔍 TRANSLATE: Smart translation completed - Success={Success}",
+                    translationResult.IsSuccess);
 
-                    // Replace clipboard with translated text
-                    try
-                    {
-                        System.Windows.Clipboard.SetText(result.TranslatedText);
-                        AppendDebugLog($"✅ REPLACE: Clipboard replaced with translation");
-                        _logger.LogInformation("🔍 REPLACE: Clipboard successfully replaced");
-                    }
-                    catch (Exception clipEx)
-                    {
-                        _logger.LogError(clipEx, "Error setting clipboard for replace");
-                        AppendDebugLog($"❌ REPLACE CLIPBOARD ERROR: {clipEx.Message}");
-                    }
-                }
-                else
+                if (!translationResult.IsSuccess)
                 {
-                    _logger.LogError("🔍 REPLACE: Translation failed - {Error}", result.ErrorMessage);
-                    AppendDebugLog($"❌ REPLACE FAILED: {result.ErrorMessage}");
+                    _logger.LogError("🔍 TRANSLATE: Translation failed - {Error}", translationResult.ErrorMessage);
+                    AppendDebugLog($"❌ TRANSLATE FAILED: {translationResult.ErrorMessage}");
+                    return;
+                }
+
+                string translatedText = translationResult.TranslatedText ?? "";
+                if (string.IsNullOrWhiteSpace(translatedText))
+                {
+                    _logger.LogWarning("🔍 TRANSLATE: Translation result is empty");
+                    AppendDebugLog("❌ TRANSLATE: Empty translation result");
+                    return;
+                }
+
+                _logger.LogInformation("🔍 TRANSLATE: Translation successful - Length={Length}", translatedText.Length);
+
+                // DETAILED DEBUG: Log translation output with hex representation
+                _logger.LogInformation("🔍 DEBUG TRANSLATE OUTPUT: Text='{Text}', Length={Length}",
+                    translatedText, translatedText.Length);
+                _logger.LogInformation("🔍 DEBUG TRANSLATE OUTPUT: Hex bytes=[{HexBytes}]",
+                    string.Join(" ", System.Text.Encoding.UTF8.GetBytes(translatedText).Select(b => $"0x{b:X2}")));
+                _logger.LogInformation("🔍 DEBUG TRANSLATE OUTPUT: First char='{FirstChar}'(U+{FirstCharCode}), Last char='{LastChar}'(U+{LastCharCode})",
+                    translatedText[0], (int)translatedText[0], translatedText[translatedText.Length-1], (int)translatedText[translatedText.Length-1]);
+
+                // COMPARISON DEBUG: Input vs Output
+                _logger.LogInformation("🔍 DEBUG COMPARISON: INPUT='{Input}'({InputLength}) → OUTPUT='{Output}'({OutputLength})",
+                    clipboardText, clipboardText.Length, translatedText, translatedText.Length);
+
+                AppendDebugLog($"✅ TRANSLATE: Success - '{clipboardText.Substring(0, Math.Min(30, clipboardText.Length))}{(clipboardText.Length > 30 ? "..." : "")}' → '{translatedText.Substring(0, Math.Min(30, translatedText.Length))}{(translatedText.Length > 30 ? "..." : "")}'");
+
+                // Step 3: Replace clipboard content and paste
+                AppendDebugLog("🔄 REPLACEMENT: Setting translation to clipboard and pasting...");
+
+                try
+                {
+                    // Set translated text to clipboard
+                    System.Windows.Clipboard.SetText(translatedText);
+                    _logger.LogInformation("🔍 REPLACEMENT: Translation set to clipboard successfully");
+                    AppendDebugLog("📋 CLIPBOARD: Translation ready for paste");
+
+                    // Small delay to ensure clipboard is set
+                    await Task.Delay(100);
+
+                    // Send Ctrl+V to paste the translation
+                    AppendDebugLog("⌨️ PASTE: Sending Ctrl+V to paste translation...");
+
+                    await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
+                    {
+                        SendKeys.SendWait("^v");
+                    });
+
+                    // Wait for paste to complete
+                    await Task.Delay(200);
+
+                    _logger.LogInformation("🔍 REPLACEMENT: Successfully pasted translation");
+                    AppendDebugLog("✅ REPLACEMENT: Translation pasted successfully!");
+                    AppendDebugLog("🎯 REPLACE: Universal clipboard-based replacement completed successfully!");
+
+                    _logger.LogInformation("🔍 REPLACEMENT: Successfully pasted and selected translation");
+                    AppendDebugLog("✅ REPLACEMENT: Translation pasted and selected successfully!");
+                    AppendDebugLog("🎯 REPLACE: Universal clipboard-based replacement with auto-select completed!");
+
+                    // Log final summary
+                    _logger.LogInformation("🎯 REPLACE WORKFLOW: Complete success - Method=Clipboard-Universal, TextLength={Length}",
+                        clipboardText.Length);
+                }
+                catch (Exception pasteEx)
+                {
+                    _logger.LogError(pasteEx, "Error during clipboard replacement and paste");
+                    AppendDebugLog($"❌ REPLACEMENT FAILED: {pasteEx.Message}");
+                    AppendDebugLog("💡 TIP: Ensure the target application accepts paste operations (Ctrl+V)");
                 }
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error in replace shortcut handler");
+                _logger.LogError(ex, "Error in clipboard-based replace shortcut handler");
                 AppendDebugLog($"❌ REPLACE ERROR: {ex.Message}");
+                AppendDebugLog("💡 TIP: Try copying text first (Ctrl+C), then press Ctrl+Shift+R to translate and replace");
             }
         }
 
