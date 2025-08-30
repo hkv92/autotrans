@@ -268,7 +268,6 @@ namespace AutoTrans.Core.Services
         {
             return new UserSettings
             {
-                IsAutoTranslationEnabled = false,
                 IsRememberPositionEnabled = false,
                 Language1 = "vi",
                 Language2 = "en",
