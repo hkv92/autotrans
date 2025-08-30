@@ -26,7 +26,12 @@ namespace AutoTrans.Presentation.Views
         private string _capturedShortcut = string.Empty;
         private readonly string _originalShortcut;
         private readonly IShortcutService? _shortcutService;
-        // XÓA LOGIC DƯ THỪA - Timer fields không cần thiết
+
+        // Universal double-press detection for dialog
+        private readonly Dictionary<Key, DateTime> _lastKeyPressTime = new();
+        private readonly Dictionary<Key, int> _keyPressCount = new();
+        private readonly TimeSpan _doublePressTimeout = TimeSpan.FromMilliseconds(400);
+        private readonly object _doublePressLock = new();
 
         /// <summary>
         /// The captured shortcut result
@@ -158,6 +163,22 @@ namespace AutoTrans.Presentation.Views
                     return;
                 }
 
+                // Check for double-press first
+                if (CheckForDoublePress(e.Key))
+                {
+                    var keyDisplayName = GetKeyDisplayNameForDoublePress(e.Key);
+                    var doublePressResult = $"Double {keyDisplayName}";
+
+                    // Set double-press as captured shortcut
+                    _capturedShortcut = doublePressResult;
+                    ShortcutDisplayTextBlock.Text = doublePressResult;
+                    OkButton.IsEnabled = true;
+
+                    _logger.LogInformation("🎯 DIALOG DOUBLE-PRESS CAPTURED: {DoublePressResult}", doublePressResult);
+                    e.Handled = true;
+                    return;
+                }
+
                 // Add current key (both modifier and non-modifier)
                 _pressedKeys.Add(e.Key);
                 _logger.LogInformation("🔍 WPF ADDED: {Key} (VK={KeyCode}), Source=WPF_PREVIEW", e.Key, (int)e.Key);
@@ -253,6 +274,13 @@ namespace AutoTrans.Presentation.Views
                 _capturedShortcut = string.Empty;
                 ShortcutDisplayTextBlock.Text = "Nhấn phím tắt...";
                 OkButton.IsEnabled = false;
+
+                // Clear double-press state
+                lock (_doublePressLock)
+                {
+                    _lastKeyPressTime.Clear();
+                    _keyPressCount.Clear();
+                }
 
                 _logger.LogInformation("🗑️ DIALOG: Clear clicked - Ready for new input");
             }
@@ -489,6 +517,69 @@ namespace AutoTrans.Presentation.Views
         {
             _logger.LogInformation("🎯 MAPPING SUCCESS: VK_{KeyCode} → '{DisplayName}' ({Info})", keyCode, displayName, mappingInfo);
             return displayName;
+        }
+
+        /// <summary>
+        /// Universal double-press detection for dialog
+        /// </summary>
+        private bool CheckForDoublePress(Key key)
+        {
+            lock (_doublePressLock)
+            {
+                var now = DateTime.UtcNow;
+                var keyCode = (int)key;
+
+                // Get last press time and count
+                var lastPressTime = _lastKeyPressTime.GetValueOrDefault(key, DateTime.MinValue);
+                var currentCount = _keyPressCount.GetValueOrDefault(key, 0);
+
+                // Check if within timeout window
+                if (now - lastPressTime <= _doublePressTimeout)
+                {
+                    // Increment count
+                    currentCount++;
+                    _keyPressCount[key] = currentCount;
+                    _lastKeyPressTime[key] = now;
+
+                    if (currentCount >= 2)
+                    {
+                        // Double-press detected!
+                        var keyDisplayName = GetKeyDisplayNameForDoublePress(key);
+                        var doublePressResult = $"Double {keyDisplayName}";
+
+                        _logger.LogInformation("🔄 DIALOG DOUBLE-PRESS: {DoublePressResult} detected (VK_{KeyCode}, time: {TimeDiff}ms)",
+                            doublePressResult, keyCode, (now - lastPressTime).TotalMilliseconds);
+
+                        // Clear state and return double-press result
+                        _keyPressCount.Clear();
+                        _lastKeyPressTime.Clear();
+
+                        return true;
+                    }
+                }
+                else
+                {
+                    // Reset - new timing window
+                    _keyPressCount[key] = 1;
+                    _lastKeyPressTime[key] = now;
+                }
+
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Get display name for double-press format
+        /// </summary>
+        private string GetKeyDisplayNameForDoublePress(Key key)
+        {
+            var keyCode = (int)key;
+
+            // Use existing display name logic
+            var displayName = GetKeyDisplayNameSimple(key);
+
+            // Remove spaces and special characters for clean double-press format
+            return displayName.Replace(" ", "").Replace("+", "");
         }
 
         /// <summary>
