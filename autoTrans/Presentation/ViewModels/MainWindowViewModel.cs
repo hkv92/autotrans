@@ -1802,13 +1802,12 @@ namespace AutoTrans.Presentation.ViewModels
                     return;
                 }
 
-                // Check if clipboard text changed (not same as backup)
+                // Allow translation even if clipboard unchanged (for continuous translation)
+                // This enables "Friend" → "Bạn" → "Friend" → "Bạn" workflow
                 if (clipboardText == originalClipboard)
                 {
-                    _logger.LogWarning("🔍 CLIPBOARD: Text unchanged after auto-copy - no text was selected");
-                    AppendDebugLog("❌ CLIPBOARD: No new text copied - please select text first");
-                    AppendDebugLog("💡 TIP: Select text first, then press Ctrl+Shift+R to translate");
-                    return;
+                    _logger.LogInformation("🔍 CLIPBOARD: Same text as backup - allowing continuous translation");
+                    AppendDebugLog("🔄 CLIPBOARD: Continuous translation mode - translating same text again");
                 }
 
                 if (string.IsNullOrWhiteSpace(clipboardText))
@@ -1840,41 +1839,32 @@ namespace AutoTrans.Presentation.ViewModels
                 _logger.LogInformation("🔍 DEBUG CLIPBOARD: First 5 chars=[{FirstChars}]",
                     string.Join(", ", clipboardText.Take(5).Select(c => $"'{c}'(U+{(int)c:X4})")));
 
-                // Step 2: Smart language detection and translation
-                AppendDebugLog("🌐 TRANSLATE: Starting smart translation...");
+                // Step 3: Smart translation using proper logic (same as translation shortcut)
+                AppendDebugLog("🌐 TRANSLATE: Starting smart translation with proper language detection...");
 
-                // Detect source language and determine target
-                string sourceLanguage = "auto";
-                string targetLanguage = "vi"; // Default to Vietnamese
-
-                // Smart language logic: if Vietnamese detected, translate to English
-                if (clipboardText.Contains("ă") || clipboardText.Contains("ê") || clipboardText.Contains("ô") ||
-                    clipboardText.Contains("ư") || clipboardText.Contains("đ"))
-                {
-                    targetLanguage = "en"; // Vietnamese → English
-                    AppendDebugLog("🔍 LANGUAGE: Detected Vietnamese → Translating to English");
-                }
-                else
-                {
-                    AppendDebugLog("🔍 LANGUAGE: Auto-detect → Translating to Vietnamese");
-                }
-
-                _logger.LogInformation("🔍 TRANSLATE: Calling translation service - Source={Source}, Target={Target}",
-                    sourceLanguage, targetLanguage);
+                _logger.LogInformation("🔍 TRANSLATE: Using smart translation logic - detecting language first");
 
                 // DETAILED DEBUG: Log input to translation service
-                _logger.LogInformation("🔍 DEBUG TRANSLATE INPUT: Text='{Text}', Length={Length}, Source={Source}, Target={Target}",
-                    clipboardText, clipboardText.Length, sourceLanguage, targetLanguage);
+                _logger.LogInformation("🔍 DEBUG TRANSLATE INPUT: Text='{Text}', Length={Length}",
+                    clipboardText, clipboardText.Length);
                 _logger.LogInformation("🔍 DEBUG TRANSLATE INPUT: Hex bytes=[{HexBytes}]",
                     string.Join(" ", System.Text.Encoding.UTF8.GetBytes(clipboardText).Select(b => $"0x{b:X2}")));
                 _logger.LogInformation("🔍 DEBUG TRANSLATE INPUT: First char='{FirstChar}'(U+{FirstCharCode}), Last char='{LastChar}'(U+{LastCharCode})",
                     clipboardText[0], (int)clipboardText[0], clipboardText[clipboardText.Length-1], (int)clipboardText[clipboardText.Length-1]);
 
-                var translationResult = await _translationService.TranslateAsync(
+                // Use smart translation with proper language detection and routing logic
+                // This uses the same logic as the translation shortcut:
+                // - If detected = vi → translate to en
+                // - If detected = en → translate to vi
+                // - If detected = other → translate to vi (primary language)
+                var translationResult = await _translationService.TranslateSmartAsync(
                     clipboardText,
-                    sourceLanguage,
-                    targetLanguage
+                    "vi", // Primary language (Vietnamese)
+                    "en"  // Secondary language (English)
                 );
+
+                _logger.LogInformation("🔍 TRANSLATE: Smart translation completed - Success={Success}",
+                    translationResult.IsSuccess);
 
                 if (!translationResult.IsSuccess)
                 {
@@ -1931,9 +1921,32 @@ namespace AutoTrans.Presentation.ViewModels
                     // Wait for paste to complete
                     await Task.Delay(200);
 
-                    _logger.LogInformation("🔍 REPLACEMENT: Successfully pasted translation");
-                    AppendDebugLog("✅ REPLACEMENT: Translation pasted successfully!");
-                    AppendDebugLog("🎯 REPLACE: Universal clipboard-based replacement completed successfully!");
+                    // Auto-select the pasted translation for continuous translation
+                    AppendDebugLog("🔍 AUTO-SELECT: Selecting pasted translation for continuous workflow...");
+
+                    try
+                    {
+                        // Send Ctrl+A to select all pasted text (works in most applications)
+                        await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
+                        {
+                            SendKeys.SendWait("^a");
+                        });
+
+                        // Small delay to ensure selection completes
+                        await Task.Delay(100);
+
+                        _logger.LogInformation("🔍 AUTO-SELECT: Translation auto-selected for continuous workflow");
+                        AppendDebugLog("✅ AUTO-SELECT: Translation selected - ready for next translation!");
+                    }
+                    catch (Exception selectEx)
+                    {
+                        _logger.LogWarning(selectEx, "Could not auto-select pasted translation");
+                        AppendDebugLog("⚠️ AUTO-SELECT: Could not select translation, but paste was successful");
+                    }
+
+                    _logger.LogInformation("🔍 REPLACEMENT: Successfully pasted and selected translation");
+                    AppendDebugLog("✅ REPLACEMENT: Translation pasted and selected successfully!");
+                    AppendDebugLog("🎯 REPLACE: Universal clipboard-based replacement with auto-select completed!");
 
                     // Log final summary
                     _logger.LogInformation("🎯 REPLACE WORKFLOW: Complete success - Method=Clipboard-Universal, TextLength={Length}",

@@ -104,6 +104,17 @@ namespace AutoTrans.Presentation.Views
             {
                 _logger.LogError(ex, "Exception during UI service integrator disposal");
             }
+
+            // Shutdown entire application when main window closes
+            try
+            {
+                _logger.LogInformation("🔄 MainWindow closed - shutting down application");
+                System.Windows.Application.Current.Shutdown();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Exception during application shutdown");
+            }
         }
 
         #region Event Handlers
