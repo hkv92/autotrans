@@ -1,18 +1,28 @@
-nút xóa nên màu đỏ chữ đen, nút hủy đồng màu nền thay vì màu xám, bạn hiểu không? 
+tại sao lại gặp lỗi nfinite loop? tôi muốn set phím tắt sẽ dùng đc bao gồm các phím độc lập và cả tổ hợp 3 phím, 
+mục tiêu sẽ sử dụng đc 1 phím, tổ hợp 2, tổ hợp 3 phím, 4 phím trở lên không set đc, chỉ giới hạn tổ hợp 3 phím
+bạn hiểu không?
+Tôi hiểu rồi! Vấn đề infinite loop và yêu cầu của bạn về phím tắt.
 
-Tôi hiểu bạn muốn tạo quy trình lưu kinh nghiệm. Trước khi làm, tôi cần xin phép:
+🔍 NGUYÊN NHÂN INFINITE LOOP
+🚨 Tại sao có infinite loop:
+Phím tắt "Shift" → User ấn Shift
+App trigger replace workflow → Gọi HandleReplaceShortcutPressed()
+SendKeys.SendWait("^c") → App tự động ấn Ctrl+C
+Trong quá trình ấn Ctrl+C, app vẫn giữ Shift → Trigger lại "Shift" shortcut
+Loop vô tận: Shift → Replace → Ctrl+C → Shift → Replace → ...
+💡 Giải pháp: Cần tạm dừng shortcut detection khi đang thực hiện replace workflow
+🎯 YÊU CẦU PHÍM TẮT CỦA BẠN
+Tôi hiểu bạn muốn:
 
-Tôi hiểu đúng không? Bạn muốn tôi:
+✅ 1 phím: A, Shift, Ctrl, F1, VK_255
+✅ 2 phím: Ctrl+A, Shift+F1, Alt+Space
+✅ 3 phím: Ctrl+Shift+R, Alt+Ctrl+A, Shift+Alt+F1
+❌ 4+ phím: Ctrl+Shift+Alt+R (không cho phép)
 
-Tạo file qt/kinh_nghiệm.md - quy trình hướng dẫn lưu kinh nghiệm
-Cập nhật 0.md - thêm quy trình kinh nghiệm vào bảng từ khóa
-Tạo template cho 1kn.md - file lưu kinh nghiệm thực tế
-Yêu cầu chi tiết:
 
-File quy trình ngắn gọn, đơn giản, 100% tiếng Việt
-Đưa ra câu hỏi và lập luận mở để hiểu rõ kinh nghiệm
-Kinh nghiệm mới ghi lên đầu file 1kn.md
-Ai đọc 1kn.md sẽ hiểu ngay lập tức
+
+
+
 
 
 - app có thông báo hết dùng thử nhưng khi vào trang thông tin thì vẫn còn thời gian dùng thử
