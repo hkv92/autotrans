@@ -33,7 +33,6 @@ namespace AutoTrans.Presentation.ViewModels
         private readonly TextSelectionManager _textSelectionManager;
 
         // Settings Properties - defaults will be loaded from SettingsManager
-        private bool _isAutoTranslationEnabled;
         private bool _isRememberPositionEnabled;
         private LanguageItem? _selectedLanguage1;
         private LanguageItem? _selectedLanguage2;
@@ -107,21 +106,7 @@ namespace AutoTrans.Presentation.ViewModels
         /// </summary>
         public ObservableCollection<LanguageItem> SupportedLanguages { get; }
 
-        /// <summary>
-        /// Tự động dịch khi copy text
-        /// </summary>
-        public bool IsAutoTranslationEnabled
-        {
-            get => _isAutoTranslationEnabled;
-            set
-            {
-                if (SetProperty(ref _isAutoTranslationEnabled, value))
-                {
-                    // NEW: Track dirty state instead of auto-save
-                    MarkAsChanged(nameof(IsAutoTranslationEnabled), value);
-                }
-            }
-        }
+
 
         /// <summary>
         /// Nhớ vị trí popup
@@ -405,8 +390,8 @@ namespace AutoTrans.Presentation.ViewModels
                     _settingsManager.IsCacheHit ? "HIT" : "MISS");
 
                 // Log loaded values for debugging (Task 11.53) - INFORMATION level để always show
-                _logger.LogInformation("📊 LOADED VALUES: AutoTranslation={AutoTrans}, Language1={Lang1}, Language2={Lang2}, PopupAutoClose={PopupTime}s",
-                    settings.IsAutoTranslationEnabled, settings.Language1, settings.Language2, settings.PopupAutoCloseSeconds);
+                _logger.LogInformation("📊 LOADED VALUES: Language1={Lang1}, Language2={Lang2}, PopupAutoClose={PopupTime}s",
+                    settings.Language1, settings.Language2, settings.PopupAutoCloseSeconds);
 
                 // DEBUG: Log shortcut values specifically
                 _logger.LogInformation("🔍 SHORTCUTS LOADED: Translation='{TranslationShortcut}', Replace='{ReplaceShortcut}'",
@@ -415,7 +400,6 @@ namespace AutoTrans.Presentation.ViewModels
 
                 // Batch update approach: Update backing fields directly to avoid auto-save during load
                 _logger.LogInformation("🔄 BATCH UPDATE: Applying settings to backing fields");
-                _isAutoTranslationEnabled = settings.IsAutoTranslationEnabled;
                 _isRememberPositionEnabled = settings.IsRememberPositionEnabled;
                 _translationShortcut = settings.TranslationShortcut;
                 _replaceShortcut = settings.ReplaceShortcut;
@@ -437,7 +421,6 @@ namespace AutoTrans.Presentation.ViewModels
                 _logger.LogInformation("🌐 LANGUAGE: SelectedLanguage2 = {Name} ({Code})", _selectedLanguage2?.Name, _selectedLanguage2?.Code);
 
                 // Notify all property changes at once (batch notification)
-                OnPropertyChanged(nameof(IsAutoTranslationEnabled));
                 OnPropertyChanged(nameof(IsRememberPositionEnabled));
                 OnPropertyChanged(nameof(TranslationShortcut));
                 OnPropertyChanged(nameof(ReplaceShortcut));
@@ -446,8 +429,8 @@ namespace AutoTrans.Presentation.ViewModels
                 OnPropertyChanged(nameof(SelectedLanguage2));
 
                 _logger.LogInformation("✅ LOAD SUCCESS: All settings applied to ViewModel properties");
-                _logger.LogInformation("📊 FINAL STATE: AutoTranslation={AutoTrans}, Language1={Lang1}, Language2={Lang2}, PopupAutoClose={PopupTime}s",
-                    IsAutoTranslationEnabled, SelectedLanguage1?.Code, SelectedLanguage2?.Code, PopupAutoCloseSeconds);
+                _logger.LogInformation("📊 FINAL STATE: Language1={Lang1}, Language2={Lang2}, PopupAutoClose={PopupTime}s",
+                    SelectedLanguage1?.Code, SelectedLanguage2?.Code, PopupAutoCloseSeconds);
                 AppendDebugLog("✅ SETTINGS: User settings loaded and applied successfully");
             }
             catch (Exception ex)
@@ -467,15 +450,14 @@ namespace AutoTrans.Presentation.ViewModels
             {
                 _logger.LogInformation("💾 SAVE START: Beginning save sequence (Enterprise Architecture)");
 
-                _logger.LogDebug("📊 CURRENT STATE: AutoTranslation={AutoTrans}, Language1={Lang1}, Language2={Lang2}, PopupAutoClose={PopupTime}s",
-                    IsAutoTranslationEnabled, SelectedLanguage1?.Code, SelectedLanguage2?.Code, PopupAutoCloseSeconds);
+                _logger.LogDebug("📊 CURRENT STATE: Language1={Lang1}, Language2={Lang2}, PopupAutoClose={PopupTime}s",
+                    SelectedLanguage1?.Code, SelectedLanguage2?.Code, PopupAutoCloseSeconds);
 
                 // NEW: Use SettingsManager default settings
                 var defaultSettings = _settingsManager.GetDefaultSettings();
                 var settings = new UserSettings
                 {
                     // Core translation settings từ ViewModel với fallback
-                    IsAutoTranslationEnabled = IsAutoTranslationEnabled,
                     IsRememberPositionEnabled = IsRememberPositionEnabled,
                     Language1 = SelectedLanguage1?.Code ?? defaultSettings.Language1,
                     Language2 = SelectedLanguage2?.Code ?? defaultSettings.Language2,
@@ -491,8 +473,8 @@ namespace AutoTrans.Presentation.ViewModels
                     PopupWidth = defaultSettings.PopupWidth
                 };
 
-                _logger.LogDebug("📦 SETTINGS OBJECT: Created with AutoTranslation={AutoTrans}, Language1={Lang1}, Language2={Lang2}, PopupAutoClose={PopupTime}s",
-                    settings.IsAutoTranslationEnabled, settings.Language1, settings.Language2, settings.PopupAutoCloseSeconds);
+                _logger.LogDebug("📦 SETTINGS OBJECT: Created with Language1={Lang1}, Language2={Lang2}, PopupAutoClose={PopupTime}s",
+                    settings.Language1, settings.Language2, settings.PopupAutoCloseSeconds);
 
                 // NEW: Use SettingsManager for save (Write-Through pattern)
                 _logger.LogInformation("💾 CALLING MANAGER: Saving settings via SettingsManager");
@@ -792,7 +774,6 @@ namespace AutoTrans.Presentation.ViewModels
         {
             return propertyName switch
             {
-                nameof(IsAutoTranslationEnabled) => _isAutoTranslationEnabled,
                 nameof(IsRememberPositionEnabled) => _isRememberPositionEnabled,
                 nameof(TranslationShortcut) => _translationShortcut,
                 nameof(ReplaceShortcut) => _replaceShortcut,
@@ -894,10 +875,6 @@ namespace AutoTrans.Presentation.ViewModels
 
             switch (propertyName)
             {
-                case nameof(IsAutoTranslationEnabled):
-                    _isAutoTranslationEnabled = (bool)originalValue;
-                    OnPropertyChanged(nameof(IsAutoTranslationEnabled));
-                    break;
                 case nameof(IsRememberPositionEnabled):
                     _isRememberPositionEnabled = (bool)originalValue;
                     OnPropertyChanged(nameof(IsRememberPositionEnabled));

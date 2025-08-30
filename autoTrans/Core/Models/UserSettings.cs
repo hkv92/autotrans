@@ -8,8 +8,6 @@ namespace AutoTrans.Core.Models
     /// </summary>
     public class UserSettings
     {
-        // Auto Translation Settings
-        public bool IsAutoTranslationEnabled { get; set; } = false;
 
         // Popup Position Settings - for popup position management
         public bool IsRememberPositionEnabled { get; set; } = false;
@@ -43,7 +41,6 @@ namespace AutoTrans.Core.Models
         {
             return new UserSettings
             {
-                IsAutoTranslationEnabled = this.IsAutoTranslationEnabled,
                 IsRememberPositionEnabled = this.IsRememberPositionEnabled,
                 Language1 = this.Language1,
                 Language2 = this.Language2,

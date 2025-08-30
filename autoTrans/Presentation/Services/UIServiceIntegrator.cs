@@ -33,7 +33,6 @@ namespace AutoTrans.Presentation.Services
         private TranslationPopup? _translationPopup;
 
         // State
-        private bool _isAutoTranslationEnabled = false;
         private bool _isInitialized = false;
         private bool _isDisposed = false;
 
@@ -103,8 +102,7 @@ namespace AutoTrans.Presentation.Services
         {
             try
             {
-                // Clipboard service events
-                _clipboardService.TextCopied += OnTextCopied;
+                // Clipboard service events (auto translation removed)
                 _clipboardService.DebugMessage += OnClipboardDebugMessage;
 
                 // Shortcut service events (thay vì keyboard service)
@@ -170,8 +168,7 @@ namespace AutoTrans.Presentation.Services
                     _logger.LogDebug("Clipboard monitoring is now active - copy text to test");
                 }
 
-                // Load auto-translation setting từ config
-                await LoadAutoTranslationSettingAsync();
+                // Auto translation feature removed
             }
             catch (Exception ex)
             {
@@ -180,91 +177,9 @@ namespace AutoTrans.Presentation.Services
             }
         }
 
-        /// <summary>
-        /// Load auto-translation setting từ MainWindow ViewModel
-        /// </summary>
-        private async Task LoadAutoTranslationSettingAsync()
-        {
-            try
-            {
-                _logger.LogDebug("Loading auto-translation setting...");
 
-                // Load từ MainWindow ViewModel thay vì hardcode
-                if (_mainWindow?.DataContext is MainWindowViewModel viewModel)
-                {
-                    _isAutoTranslationEnabled = viewModel.IsAutoTranslationEnabled;
-                    _logger.LogInformation("✅ Auto-translation setting loaded from ViewModel: {Enabled}", _isAutoTranslationEnabled);
-                }
-                else
-                {
-                    // Fallback to default (disabled)
-                    _isAutoTranslationEnabled = false;
-                    _logger.LogWarning("⚠️ MainWindow ViewModel not available, defaulting to disabled");
-                    _logger.LogInformation("💡 Setting source: DEFAULT (disabled)");
-                }
 
-                _logger.LogInformation("✅ Auto-translation setting loaded: {Status}", _isAutoTranslationEnabled ? "ENABLED" : "DISABLED");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "❌ Failed to load auto-translation setting");
-                _isAutoTranslationEnabled = false; // Safe default
-                _logger.LogInformation("❌ Auto-translation setting failed, defaulted to disabled");
-            }
-        }
 
-        /// <summary>
-        /// Handle text copied event
-        /// </summary>
-        private async void OnTextCopied(object? sender, TextCopiedEventArgs e)
-        {
-            try
-            {
-                var preview = e.Text.Substring(0, Math.Min(50, e.Text.Length));
-
-                _logger.LogInformation("📋 Auto-translation triggered: {Preview}... (Length: {Length})", preview, e.Text.Length);
-
-                if (!_isAutoTranslationEnabled)
-                {
-                    _logger.LogWarning("❌ AUTO TRANSLATION DISABLED - Ignoring copied text");
-                    _logger.LogInformation("💡 To enable: Check app settings or configuration");
-
-                    return;
-                }
-
-                _logger.LogInformation("✅ AUTO TRANSLATION ENABLED - Starting translation process");
-                _logger.LogInformation("📍 Calculating center screen position for popup placement...");
-
-                // Center screen positioning (user preference)
-                var screenWidth = SystemParameters.PrimaryScreenWidth;
-                var screenHeight = SystemParameters.PrimaryScreenHeight;
-                var popupWidth = 400; // Estimated popup width
-                var popupHeight = 200; // Estimated popup height
-
-                var centerX = (screenWidth - popupWidth) / 2;
-                var centerY = (screenHeight - popupHeight) / 2;
-                var wpfPosition = new System.Windows.Point(centerX, centerY);
-
-                _logger.LogInformation("📍 Center Position: Screen({ScreenW}x{ScreenH}) → Popup({X}, {Y})",
-                    screenWidth, screenHeight, centerX, centerY);
-
-                _logger.LogInformation("🔄 Calling ShowTranslationAsync with text: '{Preview}...'", preview);
-
-                // Show translation
-                await ShowTranslationAsync(e.Text, wpfPosition);
-
-                _logger.LogInformation("✅ ShowTranslationAsync completed successfully");
-
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "🚨 CRITICAL ERROR in OnTextCopied");
-                _logger.LogError("🚨 Exception Type: {Type}", ex.GetType().Name);
-                _logger.LogError("🚨 Exception Message: {Message}", ex.Message);
-                _logger.LogError("🚨 Stack Trace: {StackTrace}", ex.StackTrace);
-
-            }
-        }
 
         /// <summary>
         /// Handle clipboard debug message
@@ -531,21 +446,7 @@ namespace AutoTrans.Presentation.Services
             }
         }
 
-        /// <summary>
-        /// Enable/disable auto translation (called from MainWindow)
-        /// </summary>
-        public void SetAutoTranslationEnabled(bool enabled)
-        {
-            try
-            {
-                _isAutoTranslationEnabled = enabled;
-                _logger.LogInformation("🔧 Auto-translation setting updated: {Enabled}", enabled);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to update auto-translation setting");
-            }
-        }
+
 
         /// <summary>
         /// Wire up popup interaction tracking cho refined clipboard filtering
@@ -625,7 +526,7 @@ namespace AutoTrans.Presentation.Services
                 // Unsubscribe from events
                 if (_clipboardService != null)
                 {
-                    _clipboardService.TextCopied -= OnTextCopied;
+                    // Auto translation event removed
                     _clipboardService.DebugMessage -= OnClipboardDebugMessage;
                 }
 

@@ -119,26 +119,7 @@ namespace AutoTrans.Presentation.Views
 
         #region Event Handlers
 
-        /// <summary>
-        /// Auto translation checkbox changed
-        /// </summary>
-        private void AutoTranslationCheckBox_Changed(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                var isEnabled = AutoTranslationCheckBox.IsChecked == true;
-                _logger.LogInformation("🔄 AUTO TRANSLATION CHECKBOX: {Status}", isEnabled ? "ENABLED" : "DISABLED");
 
-                // Update UIServiceIntegrator
-                _uiServiceIntegrator?.SetAutoTranslationEnabled(isEnabled);
-
-                _logger.LogInformation("✅ Auto translation service updated successfully");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error handling auto translation checkbox change");
-            }
-        }
 
         #endregion
 
@@ -810,12 +791,7 @@ namespace AutoTrans.Presentation.Views
                 }
 
                 // Add buttons and other clickable elements
-                if (AutoTranslationCheckBox.IsVisible)
-                {
-                    bounds.Add(new Rect(
-                        AutoTranslationCheckBox.TranslatePoint(new System.Windows.Point(0, 0), this),
-                        new System.Windows.Size(AutoTranslationCheckBox.ActualWidth, AutoTranslationCheckBox.ActualHeight)));
-                }
+                // AutoTranslationCheckBox removed
             }
             catch (Exception ex)
             {
