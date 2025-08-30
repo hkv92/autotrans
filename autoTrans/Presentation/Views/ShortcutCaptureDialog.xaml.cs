@@ -127,7 +127,12 @@ namespace AutoTrans.Presentation.Views
                 if (ScanForSpecialKeys())
                 {
                     _logger.LogInformation("🔍 SPECIAL KEY: Detected via VK scanning");
-                    UpdateDisplaySimple();
+                    // Don't call UpdateDisplaySimple() if double-press was captured
+                    // Double-press already updated the display in ScanForSpecialKeys()
+                    if (string.IsNullOrEmpty(_capturedShortcut) || !_capturedShortcut.StartsWith("Double "))
+                    {
+                        UpdateDisplaySimple();
+                    }
                     e.Handled = true;
                     return;
                 }
@@ -696,7 +701,7 @@ namespace AutoTrans.Presentation.Views
                         OkButton.IsEnabled = true;
 
                         _logger.LogInformation("🎯 VK SCAN DOUBLE-PRESS CAPTURED: {DoublePressResult} (VK_{VK}) - Dialog updated", doublePressResult, vk);
-                        return true; // Double-press captured, exit scanning
+                        return true; // Double-press captured, exit scanning immediately
                     }
 
                     _logger.LogInformation("🔍 VK SCAN WORKFLOW: No double-press for VK_{VK} - Continue to single key processing", vk);
