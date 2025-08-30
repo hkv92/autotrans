@@ -413,14 +413,24 @@ namespace AutoTrans.Infrastructure.Services
                     _logger.LogInformation("🔍 MATCH CHECK: Comparing '{Current}' vs '{Registered}' ({Name})",
                         currentShortcut, registeredText, registeredShortcut.Key);
 
+                    // Normalize both strings for comparison (handle special key format consistency)
+                    var normalizedCurrent = NormalizeShortcutString(currentShortcut);
+                    var normalizedRegistered = NormalizeShortcutString(registeredText);
+
                     // Log character-by-character comparison for debugging
                     if (currentShortcut != registeredText)
                     {
                         _logger.LogDebug("🔍 STRING DIFF: Current='{Current}' (len={CurrentLen}), Registered='{Registered}' (len={RegisteredLen})",
                             currentShortcut, currentShortcut.Length, registeredText, registeredText.Length);
+                        _logger.LogDebug("🔍 NORMALIZED: Current='{NormalizedCurrent}', Registered='{NormalizedRegistered}'",
+                            normalizedCurrent, normalizedRegistered);
                     }
 
-                    if (string.Equals(currentShortcut, registeredText, StringComparison.OrdinalIgnoreCase))
+                    // Try both exact match and normalized match
+                    bool isMatch = string.Equals(currentShortcut, registeredText, StringComparison.OrdinalIgnoreCase) ||
+                                   string.Equals(normalizedCurrent, normalizedRegistered, StringComparison.OrdinalIgnoreCase);
+
+                    if (isMatch)
                     {
                         _logger.LogInformation("🎯 SHORTCUT MATCH: Found match for '{Shortcut}' -> {Name}",
                             currentShortcut, registeredShortcut.Key);
@@ -685,6 +695,41 @@ namespace AutoTrans.Infrastructure.Services
         }
 
         /// <summary>
+        /// Normalize shortcut string for consistent matching
+        /// </summary>
+        private string NormalizeShortcutString(string shortcutString)
+        {
+            if (string.IsNullOrEmpty(shortcutString))
+                return string.Empty;
+
+            try
+            {
+                // Handle special key format conversion
+                // Convert "Phím đặc biệt(VK_XXX)" to "VK_XXX" for consistency
+                var normalized = shortcutString;
+
+                // Pattern: "Phím đặc biệt(VK_255)" -> "VK_255"
+                if (normalized.Contains("Phím đặc biệt(VK_") && normalized.Contains(")"))
+                {
+                    var startIndex = normalized.IndexOf("VK_");
+                    var endIndex = normalized.IndexOf(")", startIndex);
+                    if (startIndex >= 0 && endIndex > startIndex)
+                    {
+                        normalized = normalized.Substring(startIndex, endIndex - startIndex);
+                        _logger.LogDebug("🔍 NORMALIZE: Converted special key format to '{Normalized}'", normalized);
+                    }
+                }
+
+                return normalized;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error normalizing shortcut string: {ShortcutString}", shortcutString);
+                return shortcutString;
+            }
+        }
+
+        /// <summary>
         /// Get key name from virtual key code - MUST MATCH MainWindowViewModel.GetKeyName()
         /// </summary>
         private string GetKeyName(int virtualKey)
@@ -712,6 +757,11 @@ namespace AutoTrans.Infrastructure.Services
                         0x08 => "Backspace", 0x2E => "Delete", 0x24 => "Home", 0x23 => "End",
                         0x21 => "PageUp", 0x22 => "PageDown",
                         0x25 => "Left", 0x26 => "Up", 0x27 => "Right", 0x28 => "Down",
+                        // Numpad keys - return consistent format
+                        0x60 => "Num0", 0x61 => "Num1", 0x62 => "Num2", 0x63 => "Num3", 0x64 => "Num4",
+                        0x65 => "Num5", 0x66 => "Num6", 0x67 => "Num7", 0x68 => "Num8", 0x69 => "Num9",
+                        0x6A => "NumMultiply", 0x6B => "NumAdd", 0x6D => "NumSubtract", 0x6E => "NumDecimal", 0x6F => "NumDivide",
+                        0x90 => "NumLock",
                         _ => $"Key{virtualKey}" // Fallback for unmapped common keys
                     };
                 }
@@ -720,13 +770,14 @@ namespace AutoTrans.Infrastructure.Services
                     // LOG: Track special VK processing in ShortcutService
                     _logger.LogInformation("🔍 SHORTCUT SPECIAL: VK={VK}, Source=SHORTCUT_SERVICE", virtualKey);
 
-                    // Special key - display as "Phím đặc biệt(VK_XXX)" (SAME AS MainWindowViewModel)
-                    return $"Phím đặc biệt(VK_{virtualKey})";
+                    // Special key - return VK_XXX format for consistency with parsing
+                    // This ensures "VK_255" matches "VK_255" instead of "Phím đặc biệt(VK_255)" vs "VK_255"
+                    return $"VK_{virtualKey}";
                 }
             }
             catch
             {
-                return $"Phím đặc biệt(VK_{virtualKey})";
+                return $"VK_{virtualKey}";
             }
         }
 
@@ -752,6 +803,14 @@ namespace AutoTrans.Infrastructure.Services
 
             // F1-F12 keys (0x70-0x7B)
             if (virtualKey >= 0x70 && virtualKey <= 0x7B)
+                return true;
+
+            // Numpad keys (0x60-0x69, 0x6A-0x6F, 0x90)
+            if (virtualKey >= 0x60 && virtualKey <= 0x69) // Numpad 0-9
+                return true;
+            if (virtualKey >= 0x6A && virtualKey <= 0x6F) // Numpad operators
+                return true;
+            if (virtualKey == 0x90) // Num Lock
                 return true;
 
             // Common special keys
@@ -1015,7 +1074,58 @@ namespace AutoTrans.Infrastructure.Services
                 // Normalize key part (case insensitive)
                 var normalizedKey = keyPart.ToLowerInvariant();
 
-                // Modifier keys mapping
+                // Handle VK_XXX format (e.g., VK_255, VK_61)
+                if (normalizedKey.StartsWith("vk_"))
+                {
+                    var vkNumberStr = normalizedKey.Substring(3);
+                    if (int.TryParse(vkNumberStr, out var vkNumber) && vkNumber >= 0 && vkNumber <= 255)
+                    {
+                        _logger.LogDebug("🔍 PARSE VK: '{KeyPart}' → VK {VkNumber} (0x{VkNumber:X2})",
+                            keyPart, vkNumber, vkNumber);
+                        return vkNumber;
+                    }
+                    else
+                    {
+                        _logger.LogWarning("🔍 PARSE VK: Invalid VK format '{KeyPart}' - VK number must be 0-255", keyPart);
+                        return 0;
+                    }
+                }
+
+                // Handle Num keys (Num0-Num9, NumPad keys)
+                if (normalizedKey.StartsWith("num"))
+                {
+                    var numPart = normalizedKey.Substring(3);
+                    var numKeyCode = numPart switch
+                    {
+                        "0" => 0x60,  // Numpad 0
+                        "1" => 0x61,  // Numpad 1
+                        "2" => 0x62,  // Numpad 2
+                        "3" => 0x63,  // Numpad 3
+                        "4" => 0x64,  // Numpad 4
+                        "5" => 0x65,  // Numpad 5
+                        "6" => 0x66,  // Numpad 6
+                        "7" => 0x67,  // Numpad 7
+                        "8" => 0x68,  // Numpad 8
+                        "9" => 0x69,  // Numpad 9
+                        "lock" => 0x90,  // Num Lock
+                        "enter" => 0x0D, // Numpad Enter (same as regular Enter)
+                        "add" => 0x6B,   // Numpad +
+                        "subtract" => 0x6D, // Numpad -
+                        "multiply" => 0x6A, // Numpad *
+                        "divide" => 0x6F,   // Numpad /
+                        "decimal" => 0x6E,  // Numpad .
+                        _ => 0
+                    };
+
+                    if (numKeyCode != 0)
+                    {
+                        _logger.LogDebug("🔍 PARSE NUM: '{KeyPart}' → VK {NumKeyCode} (0x{NumKeyCode:X2})",
+                            keyPart, numKeyCode, numKeyCode);
+                        return numKeyCode;
+                    }
+                }
+
+                // Standard key mapping
                 var keyCode = normalizedKey switch
                 {
                     // Modifier keys - support both left and right variants
