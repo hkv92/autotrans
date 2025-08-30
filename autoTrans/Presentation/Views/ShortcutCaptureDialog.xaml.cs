@@ -26,7 +26,12 @@ namespace AutoTrans.Presentation.Views
         private string _capturedShortcut = string.Empty;
         private readonly string _originalShortcut;
         private readonly IShortcutService? _shortcutService;
-        // XÓA LOGIC DƯ THỪA - Timer fields không cần thiết
+
+        // Universal double-press detection for dialog
+        private readonly Dictionary<Key, DateTime> _lastKeyPressTime = new();
+        private readonly Dictionary<Key, int> _keyPressCount = new();
+        private readonly TimeSpan _doublePressTimeout = TimeSpan.FromMilliseconds(400);
+        private readonly object _doublePressLock = new();
 
         /// <summary>
         /// The captured shortcut result
@@ -122,7 +127,12 @@ namespace AutoTrans.Presentation.Views
                 if (ScanForSpecialKeys())
                 {
                     _logger.LogInformation("🔍 SPECIAL KEY: Detected via VK scanning");
-                    UpdateDisplaySimple();
+                    // Don't call UpdateDisplaySimple() if double-press was captured
+                    // Double-press already updated the display in ScanForSpecialKeys()
+                    if (string.IsNullOrEmpty(_capturedShortcut) || !_capturedShortcut.StartsWith("Double "))
+                    {
+                        UpdateDisplaySimple();
+                    }
                     e.Handled = true;
                     return;
                 }
@@ -157,6 +167,30 @@ namespace AutoTrans.Presentation.Views
                     ClearShortcut();
                     return;
                 }
+
+                // Check for double-press first
+                _logger.LogInformation("🔍 WPF WORKFLOW: About to check double-press for Key={Key} (VK={(int)e.Key})", e.Key, (int)e.Key);
+
+                if (CheckForDoublePress(e.Key))
+                {
+                    _logger.LogInformation("🎯 WPF WORKFLOW: Double-press confirmed for Key={Key} - Getting display name", e.Key);
+
+                    var keyDisplayName = GetKeyDisplayNameForDoublePress(e.Key);
+                    var doublePressResult = $"Double {keyDisplayName}";
+
+                    _logger.LogInformation("🎯 WPF WORKFLOW: Display name '{DisplayName}' -> Result '{Result}'", keyDisplayName, doublePressResult);
+
+                    // Set double-press as captured shortcut
+                    _capturedShortcut = doublePressResult;
+                    ShortcutDisplayTextBlock.Text = doublePressResult;
+                    OkButton.IsEnabled = true;
+
+                    _logger.LogInformation("🎯 WPF DOUBLE-PRESS CAPTURED: {DoublePressResult} (Key={Key}) - Dialog updated", doublePressResult, e.Key);
+                    e.Handled = true;
+                    return;
+                }
+
+                _logger.LogInformation("🔍 WPF WORKFLOW: No double-press for Key={Key} - Continue to normal processing", e.Key);
 
                 // Add current key (both modifier and non-modifier)
                 _pressedKeys.Add(e.Key);
@@ -253,6 +287,13 @@ namespace AutoTrans.Presentation.Views
                 _capturedShortcut = string.Empty;
                 ShortcutDisplayTextBlock.Text = "Nhấn phím tắt...";
                 OkButton.IsEnabled = false;
+
+                // Clear double-press state
+                lock (_doublePressLock)
+                {
+                    _lastKeyPressTime.Clear();
+                    _keyPressCount.Clear();
+                }
 
                 _logger.LogInformation("🗑️ DIALOG: Clear clicked - Ready for new input");
             }
@@ -492,6 +533,137 @@ namespace AutoTrans.Presentation.Views
         }
 
         /// <summary>
+        /// Universal double-press detection for dialog
+        /// </summary>
+        private bool CheckForDoublePress(Key key)
+        {
+            lock (_doublePressLock)
+            {
+                var now = DateTime.UtcNow;
+                var keyCode = (int)key;
+
+                // Get last press time and count
+                var lastPressTime = _lastKeyPressTime.GetValueOrDefault(key, DateTime.MinValue);
+                var currentCount = _keyPressCount.GetValueOrDefault(key, 0);
+
+                // Check if within timeout window
+                if (now - lastPressTime <= _doublePressTimeout)
+                {
+                    // Increment count
+                    currentCount++;
+                    _keyPressCount[key] = currentCount;
+                    _lastKeyPressTime[key] = now;
+
+                    if (currentCount >= 2)
+                    {
+                        // Double-press detected!
+                        var keyDisplayName = GetKeyDisplayNameForDoublePress(key);
+                        var doublePressResult = $"Double {keyDisplayName}";
+
+                        _logger.LogInformation("🔄 DIALOG DOUBLE-PRESS: {DoublePressResult} detected (VK_{KeyCode}, time: {TimeDiff}ms)",
+                            doublePressResult, keyCode, (now - lastPressTime).TotalMilliseconds);
+
+                        // Clear state and return double-press result
+                        _keyPressCount.Clear();
+                        _lastKeyPressTime.Clear();
+
+                        return true;
+                    }
+                }
+                else
+                {
+                    // Reset - new timing window
+                    _keyPressCount[key] = 1;
+                    _lastKeyPressTime[key] = now;
+                }
+
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Check for VK double-press within time window (VK Codes)
+        /// </summary>
+        private bool CheckForVKDoublePress(int vkCode)
+        {
+            _logger.LogInformation("🔍 VK DOUBLE-PRESS CHECK: Starting check for VK_{VK}", vkCode);
+
+            lock (_doublePressLock)
+            {
+                var now = DateTime.UtcNow;
+
+                // Use VK code as key for tracking
+                var vkKey = (Key)(-vkCode); // Negative to avoid conflict with WPF Key enum
+                _logger.LogInformation("🔍 VK DOUBLE-PRESS CHECK: Using tracking key {VkKey} for VK_{VK}", (int)vkKey, vkCode);
+
+                // Get last press time and count
+                var lastPressTime = _lastKeyPressTime.GetValueOrDefault(vkKey, DateTime.MinValue);
+                var currentCount = _keyPressCount.GetValueOrDefault(vkKey, 0);
+
+                _logger.LogInformation("🔍 VK DOUBLE-PRESS CHECK: VK_{VK} - LastPress: {LastPress}, Count: {Count}, Now: {Now}",
+                    vkCode, lastPressTime, currentCount, now);
+
+                // Check if within timeout window
+                var timeDiff = now - lastPressTime;
+                if (timeDiff <= _doublePressTimeout)
+                {
+                    _logger.LogInformation("🔍 VK DOUBLE-PRESS CHECK: VK_{VK} - Within timeout ({TimeDiff}ms <= {Timeout}ms)",
+                        vkCode, timeDiff.TotalMilliseconds, _doublePressTimeout.TotalMilliseconds);
+
+                    // Increment count
+                    currentCount++;
+                    _keyPressCount[vkKey] = currentCount;
+                    _lastKeyPressTime[vkKey] = now;
+
+                    _logger.LogInformation("🔍 VK DOUBLE-PRESS CHECK: VK_{VK} - Updated count to {Count}", vkCode, currentCount);
+
+                    if (currentCount >= 2)
+                    {
+                        // VK Double-press detected!
+                        _logger.LogInformation("🎯 VK DOUBLE-PRESS DETECTED: VK_{VK} detected (time: {TimeDiff}ms, count: {Count})",
+                            vkCode, timeDiff.TotalMilliseconds, currentCount);
+
+                        // Clear counters to prevent triple-press
+                        _keyPressCount.Remove(vkKey);
+                        _lastKeyPressTime.Remove(vkKey);
+                        return true;
+                    }
+                }
+                else
+                {
+                    _logger.LogInformation("🔍 VK DOUBLE-PRESS CHECK: VK_{VK} - Outside timeout ({TimeDiff}ms > {Timeout}ms) - Reset",
+                        vkCode, timeDiff.TotalMilliseconds, _doublePressTimeout.TotalMilliseconds);
+
+                    // Reset - new timing window
+                    _keyPressCount[vkKey] = 1;
+                    _lastKeyPressTime[vkKey] = now;
+                }
+
+                _logger.LogInformation("🔍 VK DOUBLE-PRESS CHECK: VK_{VK} - No double-press detected", vkCode);
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Get display name for double-press format
+        /// </summary>
+        private string GetKeyDisplayNameForDoublePress(Key key)
+        {
+            var keyCode = (int)key;
+            _logger.LogInformation("🔍 DISPLAY NAME DEBUG: Key={Key}, VK={VK}", key, keyCode);
+
+            // ALWAYS use WPF mapping for WPF keys (not Enhanced VK mapping)
+            // This fixes the issue where Key.LeftCtrl=118 was mapped to F7 instead of Ctrl
+            _logger.LogInformation("🔍 DISPLAY NAME DEBUG: Using WPF mapping for Key={Key}", key);
+            var displayName = GetKeyDisplayNameSimple(key);
+            var finalResult = displayName.Replace(" ", "").Replace("+", "");
+            _logger.LogInformation("🔍 DISPLAY NAME DEBUG: Key={Key} -> '{DisplayName}' -> '{FinalResult}'", key, displayName, finalResult);
+
+            // Remove spaces and special characters for clean double-press format
+            return finalResult;
+        }
+
+        /// <summary>
         /// Enhanced VK Scanning - scan for special keys that WPF can't detect
         /// </summary>
         private bool ScanForSpecialKeys()
@@ -503,9 +675,36 @@ namespace AutoTrans.Presentation.Views
                 {
                     // Skip if it's a common key that WPF already handles
                     if (IsCommonVKCode(vk))
+                    {
+                        _logger.LogInformation("🔍 VK SCAN DEBUG: VK_{VK} is common key - SKIPPED by VK SCAN", vk);
                         continue;
+                    }
+
+                    _logger.LogInformation("🔍 VK SCAN DEBUG: VK_{VK} is special key - PROCESSING by VK SCAN", vk);
 
                     string keyName = GetEnhancedVKDisplayName(vk);
+
+                    // Check for VK double-press first (VK SCAN workflow)
+                    _logger.LogInformation("🔍 VK SCAN WORKFLOW: About to check double-press for VK_{VK}", vk);
+
+                    if (CheckForVKDoublePress(vk))
+                    {
+                        _logger.LogInformation("🎯 VK SCAN WORKFLOW: Double-press confirmed for VK_{VK} - Getting display name", vk);
+
+                        var doublePressResult = $"Double {keyName}";
+
+                        _logger.LogInformation("🎯 VK SCAN WORKFLOW: Display name '{DisplayName}' -> Result '{Result}'", keyName, doublePressResult);
+
+                        // Set double-press as captured shortcut
+                        _capturedShortcut = doublePressResult;
+                        ShortcutDisplayTextBlock.Text = doublePressResult;
+                        OkButton.IsEnabled = true;
+
+                        _logger.LogInformation("🎯 VK SCAN DOUBLE-PRESS CAPTURED: {DoublePressResult} (VK_{VK}) - Dialog updated", doublePressResult, vk);
+                        return true; // Double-press captured, exit scanning immediately
+                    }
+
+                    _logger.LogInformation("🔍 VK SCAN WORKFLOW: No double-press for VK_{VK} - Continue to single key processing", vk);
 
                     // Add special key to pressed keys using a unique approach
                     var specialKeyName = $"VK_{vk:X2}";
@@ -585,6 +784,8 @@ namespace AutoTrans.Presentation.Views
                 0x6F => "NumDivide",     // VK_DIVIDE
                 0x90 => "NumLock",       // VK_NUMLOCK
 
+
+
                 // Common keys (A-Z, 0-9, F1-F12) - WPF handles these
                 >= 0x41 and <= 0x5A => ((char)vk).ToString(), // A-Z
                 >= 0x30 and <= 0x39 => ((char)vk).ToString(), // 0-9
@@ -628,6 +829,14 @@ namespace AutoTrans.Presentation.Views
                 19 => "Pause",       // VK_PAUSE
                 145 => "ScrollLock", // VK_SCROLL
 
+                // Left/Right variants of modifier keys (VK codes)
+                160 => "Shift",      // VK_LSHIFT (0xA0)
+                161 => "Shift",      // VK_RSHIFT (0xA1)
+                162 => "Ctrl",       // VK_LCONTROL (0xA2)
+                163 => "Ctrl",       // VK_RCONTROL (0xA3)
+                164 => "Alt",        // VK_LMENU (0xA4) - Left Alt
+                165 => "Alt",        // VK_RMENU (0xA5) - Right Alt
+
                 // Special keys
                 0x5B => "Win", // VK_LWIN
                 0x5C => "Win", // VK_RWIN
@@ -669,6 +878,8 @@ namespace AutoTrans.Presentation.Views
                 0xA5 => true, // Right Alt (VK_RMENU)
                 0x5B => true, // Left Win (VK_LWIN)
                 0x5C => true, // Right Win (VK_RWIN)
+                // Special VK codes that interfere with WPF keys
+                0xE7 => true, // VK_231 - interferes with A, E keys (IME/keyboard driver issue)
                 _ => false
             };
         }
@@ -696,10 +907,35 @@ namespace AutoTrans.Presentation.Views
                         debugArgs.Data.TryGetValue("KeyName", out var keyNameObj) &&
                         keyNameObj is string keyName)
                     {
-                        _logger.LogInformation("🔍 BRIDGE PROCESSING: VK_{VK} -> '{KeyName}'", vkCode, keyName);
+                        _logger.LogInformation("🔍 BRIDGE PROCESSING: VK_{VK} -> '{KeyName}' - Starting VK double-press check", vkCode, keyName);
+
+                        // Check for VK double-press first (using VK code directly)
+                        _logger.LogInformation("🔍 VK WORKFLOW: About to check double-press for VK_{VK}", vkCode);
+
+                        if (CheckForVKDoublePress(vkCode))
+                        {
+                            _logger.LogInformation("🎯 VK WORKFLOW: Double-press confirmed for VK_{VK} - Getting display name", vkCode);
+
+                            var keyDisplayName = GetEnhancedVKDisplayName(vkCode);
+                            var doublePressResult = $"Double {keyDisplayName}";
+
+                            _logger.LogInformation("🎯 VK WORKFLOW: Display name '{DisplayName}' -> Result '{Result}'", keyDisplayName, doublePressResult);
+
+                            // Set double-press as captured shortcut
+                            _capturedShortcut = doublePressResult;
+                            ShortcutDisplayTextBlock.Text = doublePressResult;
+                            OkButton.IsEnabled = true;
+
+                            _logger.LogInformation("🎯 VK DOUBLE-PRESS CAPTURED: {DoublePressResult} (VK_{VK}) - Dialog updated", doublePressResult, vkCode);
+                            return;
+                        }
+
+                        _logger.LogInformation("🔍 VK WORKFLOW: No double-press for VK_{VK} - Continue to single key processing", vkCode);
+
+                        // Convert VK code to Key for pressed keys tracking
+                        var specialKey = (Key)vkCode;
 
                         // Add to pressed keys using WPF Key enum approach
-                        var specialKey = (Key)vkCode;
                         if (!_pressedKeys.Contains(specialKey))
                         {
                             _pressedKeys.Add(specialKey);

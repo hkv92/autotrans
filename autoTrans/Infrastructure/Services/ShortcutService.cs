@@ -37,10 +37,10 @@ namespace AutoTrans.Infrastructure.Services
         // Double-press detection state (for normal mode only, keep timeout)
         private readonly Dictionary<int, DateTime> _lastKeyPressTime = new();
         private readonly Dictionary<int, int> _keyPressCount = new();
-        private readonly TimeSpan _doublePressTimeout = TimeSpan.FromMilliseconds(500);
+        private readonly TimeSpan _doublePressTimeout = TimeSpan.FromMilliseconds(400); // Optimized timing
         private readonly object _doublePressLock = new();
 
-        // Modifier keys that support double-press
+        // Modifier keys that support double-press (legacy support)
         private readonly HashSet<int> _doublePressModifiers = new()
         {
             0xA0, 0xA1, // Left/Right Shift
@@ -48,6 +48,9 @@ namespace AutoTrans.Infrastructure.Services
             0xA4, 0xA5, // Left/Right Alt
             0x5B, 0x5C  // Left/Right Win
         };
+
+        // Universal double-press support - ALL keys can be double-pressed
+        private readonly bool _universalDoublePressEnabled = true;
 
         // Events
         public event EventHandler<ShortcutPressedEventArgs>? ShortcutPressed;
@@ -206,8 +209,26 @@ namespace AutoTrans.Infrastructure.Services
                 // Implement shortcut matching logic
                 if (isKeyDown)
                 {
-                    // Check for double-press on modifier keys in normal mode
-                    if (_doublePressModifiers.Contains(keyCode))
+                    // Universal double-press detection for ALL keys - SKIP if capturing shortcut
+                    if (_universalDoublePressEnabled && !_isCapturingShortcut)
+                    {
+                        var doublePressDetected = CheckUniversalDoublePressInNormalMode(keyCode);
+                        if (doublePressDetected)
+                        {
+                            var keyDisplayName = GetKeyDisplayName(keyCode);
+                            _logger.LogInformation("🔄 UNIVERSAL DOUBLE-PRESS: Double {KeyName} detected (VK_{KeyCode})", keyDisplayName, keyCode);
+
+                            // Create double-press shortcut string with space
+                            var doublePressShortcut = $"Double {keyDisplayName}";
+
+                            // Check if this double-press matches any registered shortcut OR trigger default translation
+                            CheckUniversalDoublePressShortcutMatch(doublePressShortcut, keyCode);
+                            return; // Don't process as normal key
+                        }
+                    }
+
+                    // Legacy: Check for double-press on modifier keys in normal mode (backward compatibility)
+                    else if (_doublePressModifiers.Contains(keyCode))
                     {
                         var doublePressDetected = CheckDoublePressInNormalMode(keyCode);
                         if (doublePressDetected)
@@ -284,8 +305,45 @@ namespace AutoTrans.Infrastructure.Services
 
                     if (isKeyDown)
                     {
-                        // Check for double-press on modifier keys (session-based, no timeout)
-                        if (_doublePressModifiers.Contains(keyCode))
+                        // Universal double-press detection in capture mode (session-based, no timeout)
+                        if (_universalDoublePressEnabled)
+                        {
+                            var currentCount = _captureSessionKeyCount.GetValueOrDefault(keyCode, 0) + 1;
+                            _captureSessionKeyCount[keyCode] = Math.Min(currentCount, 2); // Cap at 2
+
+                            var keyDisplayName = GetKeyDisplayName(keyCode);
+                            _logger.LogInformation("🔄 UNIVERSAL SESSION COUNT: {KeyName} (VK_{KeyCode}) pressed {Count} times in capture session",
+                                keyDisplayName, keyCode, currentCount);
+
+                            if (currentCount == 2)
+                            {
+                                _logger.LogInformation("🔄 UNIVERSAL SESSION DOUBLE-PRESS: Double{KeyName} detected (session-based, VK_{KeyCode})",
+                                    keyDisplayName, keyCode);
+
+                                // ACCUMULATION MODE: Set double-press in pressed keys
+                                _pressedKeys.Clear(); // Clear previous state
+                                _pressedKeys.Add(keyCode); // Add first
+                                _pressedKeys.Add(keyCode); // Add second (conceptual double)
+
+                                // Fire real-time display update event with double-press marker
+                                var doublePressSet = new HashSet<int>();
+                                doublePressSet.Add(keyCode);
+                                doublePressSet.Add(-keyCode); // Negative as duplicate marker
+
+                                ShortcutDisplayUpdate?.Invoke(this, new ShortcutDisplayUpdateEventArgs(doublePressSet));
+
+                                _logger.LogInformation("🎯 UNIVERSAL SESSION ACCUMULATION: Double{KeyName} accumulated with marker", keyDisplayName);
+                                return; // Don't process as normal key
+                            }
+                            else if (currentCount > 2)
+                            {
+                                // Already in double-press state, don't change anything
+                                _logger.LogDebug("🔄 UNIVERSAL SESSION CAP: {KeyName} already in double-press state, ignoring additional press", keyDisplayName);
+                                return; // Don't process additional presses
+                            }
+                        }
+                        // Legacy: Check for double-press on modifier keys (session-based, no timeout)
+                        else if (_doublePressModifiers.Contains(keyCode))
                         {
                             var currentCount = _captureSessionKeyCount.GetValueOrDefault(keyCode, 0) + 1;
                             _captureSessionKeyCount[keyCode] = Math.Min(currentCount, 2); // Cap at 2
@@ -469,7 +527,58 @@ namespace AutoTrans.Infrastructure.Services
 
 
         /// <summary>
-        /// Check for double-press in normal mode
+        /// Universal double-press detection for ALL keys (Timer-based)
+        /// </summary>
+        private bool CheckUniversalDoublePressInNormalMode(int keyCode)
+        {
+            lock (_doublePressLock)
+            {
+                var now = DateTime.UtcNow;
+
+                if (_lastKeyPressTime.TryGetValue(keyCode, out var lastTime))
+                {
+                    var timeDiff = now - lastTime;
+                    if (timeDiff <= _doublePressTimeout)
+                    {
+                        // Double-press detected within timeout window
+                        _keyPressCount[keyCode] = _keyPressCount.GetValueOrDefault(keyCode, 0) + 1;
+
+                        if (_keyPressCount[keyCode] >= 2)
+                        {
+                            // Reset for next detection
+                            _lastKeyPressTime.Remove(keyCode);
+                            _keyPressCount.Remove(keyCode);
+
+                            var keyDisplayName = GetKeyDisplayName(keyCode);
+                            _logger.LogInformation("🔄 UNIVERSAL DOUBLE-PRESS: Double{KeyName} detected (VK_{KeyCode}, time: {TimeDiff}ms)",
+                                keyDisplayName, keyCode, timeDiff.TotalMilliseconds);
+
+                            return true;
+                        }
+                    }
+                    else
+                    {
+                        // Too much time passed, reset counter
+                        _keyPressCount[keyCode] = 1;
+                        _logger.LogDebug("🔄 TIMEOUT: VK_{KeyCode} timeout ({TimeDiff}ms > {Timeout}ms), reset counter",
+                            keyCode, timeDiff.TotalMilliseconds, _doublePressTimeout.TotalMilliseconds);
+                    }
+                }
+                else
+                {
+                    // First press - start tracking
+                    _keyPressCount[keyCode] = 1;
+                    _logger.LogDebug("🔄 FIRST PRESS: VK_{KeyCode} first press, starting timer", keyCode);
+                }
+
+                // Update last press time
+                _lastKeyPressTime[keyCode] = now;
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Check for double-press in normal mode (Legacy for modifiers)
         /// </summary>
         private bool CheckDoublePressInNormalMode(int keyCode)
         {
@@ -512,6 +621,129 @@ namespace AutoTrans.Infrastructure.Services
                 _lastKeyPressTime[keyCode] = now;
                 return false;
             }
+        }
+
+        /// <summary>
+        /// Check if universal double-press shortcut matches any registered shortcut OR trigger default translation
+        /// </summary>
+        private void CheckUniversalDoublePressShortcutMatch(string doublePressShortcut, int keyCode)
+        {
+            try
+            {
+                // Skip if shortcut matching is paused (for capture mode)
+                if (_isShortcutMatchingPaused)
+                {
+                    _logger.LogDebug("🔍 UNIVERSAL DOUBLE-PRESS MATCH: Skipped - shortcut matching is paused");
+                    return;
+                }
+                _logger.LogInformation("🔍 UNIVERSAL DOUBLE-PRESS MATCH: Checking '{DoublePressShortcut}' (VK_{KeyCode})", doublePressShortcut, keyCode);
+
+                // First, check against registered shortcuts
+                foreach (var registeredShortcut in _registeredShortcuts)
+                {
+                    var registeredText = registeredShortcut.Value.DisplayText;
+
+                    // Exact match: 'DoubleA' matches 'DoubleA'
+                    if (string.Equals(doublePressShortcut, registeredText, StringComparison.OrdinalIgnoreCase))
+                    {
+                        _logger.LogInformation("🎯 REGISTERED MATCH: '{DoublePressShortcut}' matches registered '{RegisteredText}' -> {Name}",
+                            doublePressShortcut, registeredText, registeredShortcut.Key);
+
+                        // Fire registered shortcut event
+                        var eventArgs = new ShortcutPressedEventArgs
+                        {
+                            ShortcutName = registeredShortcut.Key,
+                            Shortcut = new ShortcutDefinition
+                            {
+                                Name = registeredShortcut.Key,
+                                Description = $"Universal double-press: {doublePressShortcut}"
+                            },
+                            Keys = new HashSet<int> { keyCode, -keyCode }, // Use negative as double marker
+                            Timestamp = DateTime.UtcNow
+                        };
+
+                        ShortcutPressed?.Invoke(this, eventArgs);
+                        DebugMessage?.Invoke(this, $"🎯 REGISTERED DOUBLE-PRESS: {registeredShortcut.Key}");
+                        return; // Stop after registered match
+                    }
+                }
+
+                // No registered shortcut found - trigger DEFAULT TRANSLATION for any double-press
+                _logger.LogInformation("🚀 DEFAULT TRANSLATION: No registered shortcut for '{DoublePressShortcut}', triggering default translation", doublePressShortcut);
+
+                // Fire default translation event
+                var defaultEventArgs = new ShortcutPressedEventArgs
+                {
+                    ShortcutName = "translation", // Default to translation
+                    Shortcut = new ShortcutDefinition
+                    {
+                        Name = "translation",
+                        Description = $"Universal double-press translation: {doublePressShortcut}"
+                    },
+                    Keys = new HashSet<int> { keyCode, -keyCode }, // Use negative as double marker
+                    Timestamp = DateTime.UtcNow
+                };
+
+                _logger.LogInformation("🔥 FIRING DEFAULT TRANSLATION: {DoublePressShortcut} -> translation workflow", doublePressShortcut);
+                ShortcutPressed?.Invoke(this, defaultEventArgs);
+                DebugMessage?.Invoke(this, $"🚀 UNIVERSAL DOUBLE-PRESS: {doublePressShortcut} -> Translation");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error checking universal double-press shortcut match");
+            }
+        }
+
+        /// <summary>
+        /// Get display name for any key (universal key name mapping)
+        /// </summary>
+        private string GetKeyDisplayName(int keyCode)
+        {
+            // Use existing VK mapping logic from ShortcutCaptureDialog
+            return keyCode switch
+            {
+                // Letters (A-Z)
+                >= 65 and <= 90 => $"{(char)keyCode}",
+
+                // Numbers (0-9)
+                >= 48 and <= 57 => $"{keyCode - 48}",
+
+                // Function keys (F1-F12)
+                >= 112 and <= 123 => $"F{keyCode - 111}",
+
+                // Arrow keys
+                37 => "Left",
+                38 => "Up",
+                39 => "Right",
+                40 => "Down",
+
+                // Common keys
+                8 => "Backspace",
+                9 => "Tab",
+                13 => "Enter",
+                16 => "Shift",
+                17 => "Ctrl",
+                18 => "Alt",
+                20 => "CapsLock",
+                27 => "Esc",
+                32 => "Space",
+
+                // Punctuation
+                186 => "Semicolon",
+                187 => "Equals",
+                188 => "Comma",
+                189 => "Minus",
+                190 => "Period",
+                191 => "Slash",
+                192 => "Backtick",
+                219 => "LeftBracket",
+                220 => "Backslash",
+                221 => "RightBracket",
+                222 => "Apostrophe",
+
+                // Fallback
+                _ => $"VK_{keyCode}"
+            };
         }
 
         /// <summary>
@@ -613,15 +845,28 @@ namespace AutoTrans.Infrastructure.Services
                 var positiveKeys = keys.Where(k => k > 0).ToList();
                 var negativeKeys = keys.Where(k => k < 0).Select(k => -k).ToList();
 
-                // If we have both positive and negative of same key, it's a duplicate
+                // Universal double-press detection: If we have both positive and negative of same key
                 foreach (var positiveKey in positiveKeys)
                 {
-                    if (negativeKeys.Contains(positiveKey) && _doublePressModifiers.Contains(positiveKey))
+                    if (negativeKeys.Contains(positiveKey))
                     {
-                        var modifierName = GetModifierName(positiveKey);
-                        var doublePressResult = $"{modifierName}+{modifierName}";
-                        _logger.LogInformation("🔄 CONVERT: Duplicate marker detected - {DoublePressResult}", doublePressResult);
-                        return doublePressResult;
+                        // Universal double-press format: "Double X"
+                        if (_universalDoublePressEnabled)
+                        {
+                            var keyDisplayName = GetKeyDisplayName(positiveKey);
+                            var doublePressResult = $"Double {keyDisplayName}";
+                            _logger.LogInformation("🔄 UNIVERSAL CONVERT: Duplicate marker detected - {DoublePressResult} (VK_{KeyCode})",
+                                doublePressResult, positiveKey);
+                            return doublePressResult;
+                        }
+                        // Legacy modifier double-press format: "Modifier+Modifier"
+                        else if (_doublePressModifiers.Contains(positiveKey))
+                        {
+                            var modifierName = GetModifierName(positiveKey);
+                            var doublePressResult = $"{modifierName}+{modifierName}";
+                            _logger.LogInformation("🔄 CONVERT: Duplicate marker detected - {DoublePressResult}", doublePressResult);
+                            return doublePressResult;
+                        }
                     }
                 }
 
@@ -762,6 +1007,9 @@ namespace AutoTrans.Infrastructure.Services
                         0x65 => "Num5", 0x66 => "Num6", 0x67 => "Num7", 0x68 => "Num8", 0x69 => "Num9",
                         0x6A => "NumMultiply", 0x6B => "NumAdd", 0x6D => "NumSubtract", 0x6E => "NumDecimal", 0x6F => "NumDivide",
                         0x90 => "NumLock",
+                        // Punctuation keys (FIX: Match dialog display names exactly)
+                        0xBA => ";", 0xBB => "=", 0xBC => ",", 0xBD => "-", 0xBE => ".",
+                        0xBF => "/", 0xC0 => "`", 0xDB => "[", 0xDC => "\\", 0xDD => "]", 0xDE => "'",
                         _ => $"Key{virtualKey}" // Fallback for unmapped common keys
                     };
                 }
@@ -830,6 +1078,20 @@ namespace AutoTrans.Infrastructure.Services
                 0x26 => true, // Up
                 0x27 => true, // Right
                 0x28 => true, // Down
+
+                // Punctuation keys (FIX: Make them common keys to match dialog display)
+                0xBA => true, // Semicolon (;)
+                0xBB => true, // Equals (=)
+                0xBC => true, // Comma (,)
+                0xBD => true, // Minus (-)
+                0xBE => true, // Period (.)
+                0xBF => true, // Slash (/)
+                0xC0 => true, // Backtick (`)
+                0xDB => true, // LeftBracket ([)
+                0xDC => true, // Backslash (\)
+                0xDD => true, // RightBracket (])
+                0xDE => true, // Apostrophe (')
+
                 _ => false    // All other keys are special
             };
         }
@@ -1431,7 +1693,18 @@ namespace AutoTrans.Infrastructure.Services
                             var keyCode = kvp.Key;
                             var count = kvp.Value;
 
-                            if (count >= 2 && _doublePressModifiers.Contains(keyCode))
+                            // Universal double-press support
+                            if (count >= 2 && _universalDoublePressEnabled)
+                            {
+                                // Double-press: add with duplicate marker
+                                capturedKeys.Add(keyCode);
+                                capturedKeys.Add(-keyCode); // Negative as duplicate marker
+                                var keyDisplayName = GetKeyDisplayName(keyCode);
+                                _logger.LogInformation("🎯 UNIVERSAL CONFIRM DOUBLE: Adding Double {KeyName} (VK_{KeyCode}) with marker",
+                                    keyDisplayName, keyCode);
+                            }
+                            // Legacy modifier double-press support
+                            else if (count >= 2 && _doublePressModifiers.Contains(keyCode))
                             {
                                 // Double-press: add with duplicate marker
                                 capturedKeys.Add(keyCode);
