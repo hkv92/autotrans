@@ -54,6 +54,14 @@ namespace AutoTrans.Infrastructure.Services
                 _logger.LogInformation("Starting translation: {Text} from {Source} to {Target}",
                     text.Substring(0, Math.Min(50, text.Length)), sourceLanguage, targetLanguage);
 
+                // DETAILED DEBUG: Log input to translation service
+                _logger.LogInformation("🔍 DEBUG TRANSLATION SERVICE INPUT: FullText='{Text}', Length={Length}",
+                    text, text.Length);
+                _logger.LogInformation("🔍 DEBUG TRANSLATION SERVICE INPUT: Hex bytes=[{HexBytes}]",
+                    string.Join(" ", System.Text.Encoding.UTF8.GetBytes(text).Select(b => $"0x{b:X2}")));
+                _logger.LogInformation("🔍 DEBUG TRANSLATION SERVICE INPUT: First 3 chars=[{FirstChars}]",
+                    string.Join(", ", text.Take(3).Select(c => $"'{c}'(U+{(int)c:X4})")));
+
                 // Input validation
                 if (string.IsNullOrWhiteSpace(text))
                 {
@@ -79,6 +87,17 @@ namespace AutoTrans.Infrastructure.Services
                 // Single translation
                 var translatedText = await TranslateSingleAsync(text, "auto", targetLanguage, cancellationToken);
 
+                // DETAILED DEBUG: Log translation output from Google
+                _logger.LogInformation("🔍 DEBUG TRANSLATION SERVICE OUTPUT: TranslatedText='{Text}', Length={Length}",
+                    translatedText, translatedText?.Length ?? 0);
+                if (!string.IsNullOrEmpty(translatedText))
+                {
+                    _logger.LogInformation("🔍 DEBUG TRANSLATION SERVICE OUTPUT: Hex bytes=[{HexBytes}]",
+                        string.Join(" ", System.Text.Encoding.UTF8.GetBytes(translatedText).Select(b => $"0x{b:X2}")));
+                    _logger.LogInformation("🔍 DEBUG TRANSLATION SERVICE OUTPUT: First 3 chars=[{FirstChars}]",
+                        string.Join(", ", translatedText.Take(3).Select(c => $"'{c}'(U+{(int)c:X4})")));
+                }
+
                 var result = new TranslationResult
                 {
                     OriginalText = text,
@@ -93,6 +112,10 @@ namespace AutoTrans.Infrastructure.Services
 
                 _logger.LogInformation("Translation completed successfully in {Duration}ms",
                     result.Duration.TotalMilliseconds);
+
+                // FINAL DEBUG: Log comparison
+                _logger.LogInformation("🔍 DEBUG FINAL COMPARISON: INPUT='{Input}'({InputLen}) → OUTPUT='{Output}'({OutputLen})",
+                    text, text.Length, translatedText, translatedText?.Length ?? 0);
 
                 return result;
             }
@@ -330,8 +353,23 @@ namespace AutoTrans.Infrastructure.Services
                     // Make HTTP request
                     var response = await _httpClient.GetStringAsync(url, cancellationToken);
 
+                    // DETAILED DEBUG: Log raw Google response
+                    _logger.LogInformation("🔍 DEBUG GOOGLE RAW RESPONSE: Length={Length}, Content='{Content}'",
+                        response?.Length ?? 0, response?.Substring(0, Math.Min(200, response?.Length ?? 0)));
+
                     // Parse response
                     var translatedText = ParseGoogleTranslateResponse(response);
+
+                    // DETAILED DEBUG: Log parsed result
+                    _logger.LogInformation("🔍 DEBUG GOOGLE PARSED RESULT: TranslatedText='{Text}', Length={Length}",
+                        translatedText, translatedText?.Length ?? 0);
+                    if (!string.IsNullOrEmpty(translatedText))
+                    {
+                        _logger.LogInformation("🔍 DEBUG GOOGLE PARSED RESULT: Hex bytes=[{HexBytes}]",
+                            string.Join(" ", System.Text.Encoding.UTF8.GetBytes(translatedText).Select(b => $"0x{b:X2}")));
+                        _logger.LogInformation("🔍 DEBUG GOOGLE PARSED RESULT: First 3 chars=[{FirstChars}]",
+                            string.Join(", ", translatedText.Take(3).Select(c => $"'{c}'(U+{(int)c:X4})")));
+                    }
 
                     if (!string.IsNullOrEmpty(translatedText))
                     {
@@ -366,30 +404,52 @@ namespace AutoTrans.Infrastructure.Services
         {
             try
             {
+                // DETAILED DEBUG: Log parsing process
+                _logger.LogInformation("🔍 DEBUG PARSE START: Response length={Length}", response?.Length ?? 0);
+
                 // Google returns JSON array format: [[["translated","original",null,null,3]],null,"en"]
                 var jsonDoc = JsonDocument.Parse(response);
                 var root = jsonDoc.RootElement;
 
+                _logger.LogInformation("🔍 DEBUG PARSE: Root is array={IsArray}, Length={Length}",
+                    root.ValueKind == JsonValueKind.Array, root.ValueKind == JsonValueKind.Array ? root.GetArrayLength() : 0);
+
                 if (root.ValueKind == JsonValueKind.Array && root.GetArrayLength() > 0)
                 {
                     var firstElement = root[0];
+                    _logger.LogInformation("🔍 DEBUG PARSE: FirstElement is array={IsArray}",
+                        firstElement.ValueKind == JsonValueKind.Array);
+
                     if (firstElement.ValueKind == JsonValueKind.Array)
                     {
                         var translations = new StringBuilder();
+                        int partIndex = 0;
 
                         foreach (var item in firstElement.EnumerateArray())
                         {
                             if (item.ValueKind == JsonValueKind.Array && item.GetArrayLength() > 0)
                             {
                                 var translatedPart = item[0].GetString();
+                                _logger.LogInformation("🔍 DEBUG PARSE: Part[{Index}]='{Part}', Length={Length}",
+                                    partIndex, translatedPart, translatedPart?.Length ?? 0);
+
                                 if (!string.IsNullOrEmpty(translatedPart))
                                 {
+                                    _logger.LogInformation("🔍 DEBUG PARSE: Part[{Index}] hex bytes=[{HexBytes}]",
+                                        partIndex, string.Join(" ", System.Text.Encoding.UTF8.GetBytes(translatedPart).Select(b => $"0x{b:X2}")));
                                     translations.Append(translatedPart);
                                 }
+                                partIndex++;
                             }
                         }
 
-                        return translations.ToString();
+                        var finalResult = translations.ToString();
+                        _logger.LogInformation("🔍 DEBUG PARSE FINAL: Result='{Result}', Length={Length}",
+                            finalResult, finalResult.Length);
+                        _logger.LogInformation("🔍 DEBUG PARSE FINAL: Hex bytes=[{HexBytes}]",
+                            string.Join(" ", System.Text.Encoding.UTF8.GetBytes(finalResult).Select(b => $"0x{b:X2}")));
+
+                        return finalResult;
                     }
                 }
 

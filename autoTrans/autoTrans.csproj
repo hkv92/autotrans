@@ -55,7 +55,7 @@
 
   <!-- Windows API and UI Automation -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.WindowsAPICodePack-Core" Version="1.1.4" />
+    <PackageReference Include="Microsoft.WindowsAPICodePack-Core" Version="1.1.0.2" />
   </ItemGroup>
 
   <!-- Configuration Files -->
