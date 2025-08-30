@@ -8,6 +8,7 @@ using System.Windows.Forms; // For SendKeys
 using AutoTrans.Core.Interfaces;
 using AutoTrans.Core.Models;
 using AutoTrans.Infrastructure.Services;
+using AutoTrans.Infrastructure.Utils;
 using AutoTrans.Presentation.Commands;
 using AutoTrans.Presentation.Views;
 using Microsoft.Extensions.Logging;
@@ -29,6 +30,7 @@ namespace AutoTrans.Presentation.ViewModels
         private readonly ITranslationService _translationService;
         private readonly TranslationPopup _translationPopup;
         private readonly ILogger<MainWindowViewModel> _logger;
+        private readonly TextSelectionManager _textSelectionManager;
 
         // Settings Properties - defaults will be loaded from SettingsManager
         private bool _isAutoTranslationEnabled;
@@ -72,6 +74,10 @@ namespace AutoTrans.Presentation.ViewModels
             _translationService = translationService;
             _translationPopup = translationPopup;
             _logger = logger;
+
+            // Initialize TextSelectionManager with logger
+            _textSelectionManager = new TextSelectionManager(logger as ILogger<TextSelectionManager>
+                ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<TextSelectionManager>.Instance);
 
             // Initialize collections
             SupportedLanguages = new ObservableCollection<LanguageItem>();
@@ -1722,224 +1728,105 @@ namespace AutoTrans.Presentation.ViewModels
         {
             try
             {
-                _logger.LogInformation("🔍 REPLACE WORKFLOW: Starting replace shortcut handler");
-                AppendDebugLog("🚀 REPLACE: Starting text replacement workflow...");
+                _logger.LogInformation("🔍 REPLACE WORKFLOW: Starting Windows API-based replace shortcut handler");
+                AppendDebugLog("🚀 REPLACE: Starting advanced text replacement workflow...");
 
-                // Step 1: Backup current clipboard
-                string originalClipboard = "";
-                try
+                // Step 1: Get selected text using Windows API + UI Automation + SendKeys fallback
+                AppendDebugLog("📋 SELECTION: Getting selected text with multi-approach method...");
+                var selectionResult = await _textSelectionManager.GetSelectedTextAsync();
+
+                if (!selectionResult.Success)
                 {
-                    if (System.Windows.Clipboard.ContainsText())
-                    {
-                        originalClipboard = System.Windows.Clipboard.GetText();
-                        _logger.LogInformation("🔍 BACKUP: Saved original clipboard - Length={Length}", originalClipboard.Length);
-                        AppendDebugLog($"💾 BACKUP: Saved clipboard ({originalClipboard.Length} chars)");
-                    }
-                }
-                catch (Exception backupEx)
-                {
-                    _logger.LogWarning(backupEx, "Could not backup clipboard, continuing anyway");
-                    AppendDebugLog("⚠️ BACKUP: Could not backup clipboard");
-                }
-
-                // Step 2: Copy selected text using Ctrl+C with retry mechanism
-                AppendDebugLog("📋 COPY: Copying selected text...");
-                bool copySuccess = false;
-                int copyRetries = 0;
-                const int maxCopyRetries = 3;
-
-                while (!copySuccess && copyRetries < maxCopyRetries)
-                {
-                    try
-                    {
-                        copyRetries++;
-                        _logger.LogInformation("🔍 COPY: Attempt {Attempt}/{Max} - Sending Ctrl+C", copyRetries, maxCopyRetries);
-
-                        // Use Dispatcher to ensure UI thread execution
-                        await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
-                        {
-                            SendKeys.SendWait("^c");
-                        });
-
-                        _logger.LogInformation("🔍 COPY: Ctrl+C sent successfully on attempt {Attempt}", copyRetries);
-
-                        // Wait for copy operation to complete
-                        await Task.Delay(150);
-                        copySuccess = true;
-                        AppendDebugLog($"📋 COPY: Copy successful on attempt {copyRetries}");
-                    }
-                    catch (Exception copyEx)
-                    {
-                        _logger.LogWarning(copyEx, "Copy attempt {Attempt}/{Max} failed: {Error}", copyRetries, maxCopyRetries, copyEx.Message);
-
-                        if (copyRetries >= maxCopyRetries)
-                        {
-                            _logger.LogError(copyEx, "All copy attempts failed");
-                            AppendDebugLog($"❌ COPY ERROR: All {maxCopyRetries} attempts failed - {copyEx.Message}");
-                            return;
-                        }
-                        else
-                        {
-                            AppendDebugLog($"⚠️ COPY: Attempt {copyRetries} failed, retrying...");
-                            await Task.Delay(100); // Wait before retry
-                        }
-                    }
-                }
-
-                // Step 3: Get the copied selected text
-                string selectedText = "";
-                try
-                {
-                    if (System.Windows.Clipboard.ContainsText())
-                    {
-                        selectedText = System.Windows.Clipboard.GetText();
-                        _logger.LogInformation("🔍 SELECTED: Retrieved selected text - Length={Length}", selectedText.Length);
-                        AppendDebugLog($"📝 SELECTED: Got selected text ({selectedText.Length} chars)");
-                    }
-                    else
-                    {
-                        _logger.LogWarning("🔍 SELECTED: No text was selected");
-                        AppendDebugLog("❌ SELECTED: No text selected - please select text first");
-
-                        // Restore original clipboard if possible
-                        if (!string.IsNullOrEmpty(originalClipboard))
-                        {
-                            System.Windows.Clipboard.SetText(originalClipboard);
-                            AppendDebugLog("🔄 RESTORE: Original clipboard restored");
-                        }
-                        return;
-                    }
-                }
-                catch (Exception clipEx)
-                {
-                    _logger.LogError(clipEx, "Error accessing clipboard after copy");
-                    AppendDebugLog($"❌ CLIPBOARD ERROR: {clipEx.Message}");
+                    _logger.LogError("🔍 SELECTION: Failed to get selected text - {Error}", selectionResult.ErrorMessage);
+                    AppendDebugLog($"❌ SELECTION FAILED: {selectionResult.ErrorMessage}");
+                    AppendDebugLog("💡 TIP: Please select text first, then press the replace shortcut");
                     return;
                 }
 
+                string selectedText = selectionResult.Text ?? "";
                 if (string.IsNullOrWhiteSpace(selectedText))
                 {
-                    _logger.LogWarning("🔍 SELECTED: Selected text is empty");
-                    AppendDebugLog("❌ SELECTED: Empty text - please select text first");
-
-                    // Restore original clipboard
-                    if (!string.IsNullOrEmpty(originalClipboard))
-                    {
-                        System.Windows.Clipboard.SetText(originalClipboard);
-                        AppendDebugLog("🔄 RESTORE: Original clipboard restored");
-                    }
+                    _logger.LogWarning("🔍 SELECTION: Selected text is empty");
+                    AppendDebugLog("❌ SELECTION: Empty text - please select text first");
                     return;
                 }
 
-                // Step 4: Translate the selected text
-                _logger.LogInformation("🔍 REPLACE: Calling translation service");
-                AppendDebugLog("🌐 TRANSLATE: Translating selected text...");
+                _logger.LogInformation("🔍 SELECTION: Successfully retrieved selected text - Method={Method}, Length={Length}",
+                    selectionResult.Method, selectedText.Length);
+                AppendDebugLog($"✅ SELECTION: Got text via {selectionResult.Method} ({selectedText.Length} chars)");
+                AppendDebugLog($"📝 SELECTED TEXT: '{selectedText.Substring(0, Math.Min(50, selectedText.Length))}{(selectedText.Length > 50 ? "..." : "")}'");
 
-                var result = await _translationService.TranslateAsync(
-                    selectedText,
-                    "auto", // Auto-detect source language
-                    "vi"    // Target Vietnamese
-                );
+                // Step 2: Smart language detection and translation
+                AppendDebugLog("🌐 TRANSLATE: Starting smart translation...");
 
-                if (result.IsSuccess)
+                // Detect source language and determine target
+                string sourceLanguage = "auto";
+                string targetLanguage = "vi"; // Default to Vietnamese
+
+                // Smart language logic: if Vietnamese detected, translate to English
+                if (selectedText.Contains("ă") || selectedText.Contains("ê") || selectedText.Contains("ô") ||
+                    selectedText.Contains("ư") || selectedText.Contains("đ"))
                 {
-                    _logger.LogInformation("🔍 REPLACE: Translation success, preparing to paste");
-                    AppendDebugLog($"✅ TRANSLATE: Success - '{selectedText}' → '{result.TranslatedText}'");
-
-                    // Step 5: Set translated text to clipboard
-                    try
-                    {
-                        System.Windows.Clipboard.SetText(result.TranslatedText);
-                        _logger.LogInformation("🔍 REPLACE: Translation set to clipboard");
-                        AppendDebugLog("📋 CLIPBOARD: Translation ready for paste");
-                    }
-                    catch (Exception clipEx)
-                    {
-                        _logger.LogError(clipEx, "Error setting translation to clipboard");
-                        AppendDebugLog($"❌ CLIPBOARD ERROR: {clipEx.Message}");
-                        return;
-                    }
-
-                    // Step 6: Paste translated text using Ctrl+V with retry mechanism
-                    bool pasteSuccess = false;
-                    int pasteRetries = 0;
-                    const int maxPasteRetries = 3;
-
-                    while (!pasteSuccess && pasteRetries < maxPasteRetries)
-                    {
-                        try
-                        {
-                            pasteRetries++;
-                            _logger.LogInformation("🔍 PASTE: Attempt {Attempt}/{Max} - Sending Ctrl+V", pasteRetries, maxPasteRetries);
-
-                            await Task.Delay(50); // Small delay before paste
-
-                            // Use Dispatcher to ensure UI thread execution
-                            await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
-                            {
-                                SendKeys.SendWait("^v");
-                            });
-
-                            _logger.LogInformation("🔍 PASTE: Ctrl+V sent successfully on attempt {Attempt}", pasteRetries);
-                            AppendDebugLog($"📋 PASTE: Translation pasted successfully on attempt {pasteRetries} - text replaced!");
-
-                            // Wait for paste to complete
-                            await Task.Delay(150);
-                            pasteSuccess = true;
-                        }
-                        catch (Exception pasteEx)
-                        {
-                            _logger.LogWarning(pasteEx, "Paste attempt {Attempt}/{Max} failed: {Error}", pasteRetries, maxPasteRetries, pasteEx.Message);
-
-                            if (pasteRetries >= maxPasteRetries)
-                            {
-                                _logger.LogError(pasteEx, "All paste attempts failed");
-                                AppendDebugLog($"❌ PASTE ERROR: All {maxPasteRetries} attempts failed - {pasteEx.Message}");
-                            }
-                            else
-                            {
-                                AppendDebugLog($"⚠️ PASTE: Attempt {pasteRetries} failed, retrying...");
-                                await Task.Delay(100); // Wait before retry
-                            }
-                        }
-                    }
-
-                    // Step 7: Restore original clipboard (optional - user preference)
-                    try
-                    {
-                        if (!string.IsNullOrEmpty(originalClipboard))
-                        {
-                            await Task.Delay(200); // Wait for paste to complete
-                            System.Windows.Clipboard.SetText(originalClipboard);
-                            _logger.LogInformation("🔍 RESTORE: Original clipboard restored");
-                            AppendDebugLog("🔄 RESTORE: Original clipboard restored");
-                        }
-                    }
-                    catch (Exception restoreEx)
-                    {
-                        _logger.LogWarning(restoreEx, "Could not restore original clipboard");
-                        AppendDebugLog("⚠️ RESTORE: Could not restore original clipboard");
-                    }
-
-                    AppendDebugLog("🎯 REPLACE: Text replacement completed successfully!");
+                    targetLanguage = "en"; // Vietnamese → English
+                    AppendDebugLog("🔍 LANGUAGE: Detected Vietnamese → Translating to English");
                 }
                 else
                 {
-                    _logger.LogError("🔍 REPLACE: Translation failed - {Error}", result.ErrorMessage);
-                    AppendDebugLog($"❌ TRANSLATE FAILED: {result.ErrorMessage}");
-
-                    // Restore original clipboard on failure
-                    if (!string.IsNullOrEmpty(originalClipboard))
-                    {
-                        System.Windows.Clipboard.SetText(originalClipboard);
-                        AppendDebugLog("🔄 RESTORE: Original clipboard restored after failure");
-                    }
+                    AppendDebugLog("🔍 LANGUAGE: Auto-detect → Translating to Vietnamese");
                 }
+
+                _logger.LogInformation("🔍 TRANSLATE: Calling translation service - Source={Source}, Target={Target}",
+                    sourceLanguage, targetLanguage);
+
+                var translationResult = await _translationService.TranslateAsync(
+                    selectedText,
+                    sourceLanguage,
+                    targetLanguage
+                );
+
+                if (!translationResult.IsSuccess)
+                {
+                    _logger.LogError("🔍 TRANSLATE: Translation failed - {Error}", translationResult.ErrorMessage);
+                    AppendDebugLog($"❌ TRANSLATE FAILED: {translationResult.ErrorMessage}");
+                    return;
+                }
+
+                string translatedText = translationResult.TranslatedText ?? "";
+                if (string.IsNullOrWhiteSpace(translatedText))
+                {
+                    _logger.LogWarning("🔍 TRANSLATE: Translation result is empty");
+                    AppendDebugLog("❌ TRANSLATE: Empty translation result");
+                    return;
+                }
+
+                _logger.LogInformation("🔍 TRANSLATE: Translation successful - Length={Length}", translatedText.Length);
+                AppendDebugLog($"✅ TRANSLATE: Success - '{selectedText.Substring(0, Math.Min(30, selectedText.Length))}{(selectedText.Length > 30 ? "..." : "")}' → '{translatedText.Substring(0, Math.Min(30, translatedText.Length))}{(translatedText.Length > 30 ? "..." : "")}'");
+
+                // Step 3: Replace selected text using Windows API + UI Automation + SendKeys fallback
+                AppendDebugLog("🔄 REPLACEMENT: Replacing selected text with translation...");
+                var replacementResult = await _textSelectionManager.ReplaceSelectedTextAsync(translatedText, selectionResult);
+
+                if (!replacementResult.Success)
+                {
+                    _logger.LogError("🔍 REPLACEMENT: Failed to replace text - {Error}", replacementResult.ErrorMessage);
+                    AppendDebugLog($"❌ REPLACEMENT FAILED: {replacementResult.ErrorMessage}");
+                    AppendDebugLog("💡 TIP: Try selecting the text again and ensure the target application supports text replacement");
+                    return;
+                }
+
+                _logger.LogInformation("🔍 REPLACEMENT: Successfully replaced text - Method={Method}", replacementResult.Method);
+                AppendDebugLog($"✅ REPLACEMENT: Success via {replacementResult.Method}");
+                AppendDebugLog("🎯 REPLACE: Text replacement completed successfully!");
+
+                // Log final summary
+                _logger.LogInformation("🎯 REPLACE WORKFLOW: Complete success - Selection={SelectionMethod}, Replacement={ReplacementMethod}, TextLength={Length}",
+                    selectionResult.Method, replacementResult.Method, selectedText.Length);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error in replace shortcut handler");
+                _logger.LogError(ex, "Error in Windows API-based replace shortcut handler");
                 AppendDebugLog($"❌ REPLACE ERROR: {ex.Message}");
+                AppendDebugLog("💡 TIP: Try the operation again or check if the target application supports text operations");
             }
         }
 

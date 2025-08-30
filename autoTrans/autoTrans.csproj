@@ -53,6 +53,11 @@
     <PackageReference Include="System.Text.Json" Version="9.0.0" />
   </ItemGroup>
 
+  <!-- Windows API and UI Automation -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAPICodePack-Core" Version="1.1.4" />
+  </ItemGroup>
+
   <!-- Configuration Files -->
   <ItemGroup>
     <None Update="appsettings.json">
