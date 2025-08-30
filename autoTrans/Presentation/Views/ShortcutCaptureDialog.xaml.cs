@@ -330,6 +330,9 @@ namespace AutoTrans.Presentation.Views
         {
             var keyCode = (int)key;
 
+            // LOG: Track ALL VK processing in display logic for debugging
+            _logger.LogInformation("🔍 DISPLAY DEBUG: Key={Key}, VK={KeyCode}, Source=DISPLAY_LOGIC", key, keyCode);
+
             // LOG: Track special VK processing in display logic
             if (keyCode >= 230 && keyCode <= 255)
             {
@@ -355,6 +358,19 @@ namespace AutoTrans.Presentation.Views
                 Key.D0 => "0", Key.D1 => "1", Key.D2 => "2", Key.D3 => "3", Key.D4 => "4",
                 Key.D5 => "5", Key.D6 => "6", Key.D7 => "7", Key.D8 => "8", Key.D9 => "9",
 
+                // Punctuation and Symbol keys (thông dụng)
+                Key.OemTilde => "`",           // ` ~ (backtick/tilde)
+                Key.OemMinus => "-",           // - _ (minus/underscore)
+                Key.OemPlus => "=",            // = + (equals/plus)
+                Key.OemOpenBrackets => "[",    // [ { (open bracket/brace)
+                Key.OemCloseBrackets => "]",   // ] } (close bracket/brace)
+                Key.OemPipe => "\\",           // \ | (backslash/pipe)
+                Key.OemSemicolon => ";",       // ; : (semicolon/colon)
+                Key.OemQuotes => "'",          // ' " (apostrophe/quote)
+                Key.OemComma => ",",           // , < (comma/less than)
+                Key.OemPeriod => ".",          // . > (period/greater than)
+                Key.OemQuestion => "/",        // / ? (slash/question mark)
+
                 // Function keys
                 Key.F1 => "F1", Key.F2 => "F2", Key.F3 => "F3", Key.F4 => "F4",
                 Key.F5 => "F5", Key.F6 => "F6", Key.F7 => "F7", Key.F8 => "F8",
@@ -369,6 +385,7 @@ namespace AutoTrans.Presentation.Views
                 Key.Space => "Space", Key.Enter => "Enter", Key.Escape => "Esc", Key.Tab => "Tab",
                 Key.Back => "Backspace", Key.CapsLock => "CapsLock", Key.NumLock => "NumLock",
                 Key.Scroll => "ScrollLock", Key.PrintScreen => "PrintScreen", Key.Pause => "Pause",
+                Key.Apps => "Menu", Key.Sleep => "Sleep",
 
                 // NumPad
                 Key.NumPad0 => "NumPad0", Key.NumPad1 => "NumPad1", Key.NumPad2 => "NumPad2",
@@ -377,11 +394,7 @@ namespace AutoTrans.Presentation.Views
                 Key.Add => "NumPad+", Key.Subtract => "NumPad-", Key.Multiply => "NumPad*", Key.Divide => "NumPad/",
                 Key.Decimal => "NumPad.", Key.Separator => "NumPadSeparator",
 
-                // Punctuation and symbols
-                Key.OemComma => ",", Key.OemPeriod => ".", Key.OemQuestion => "/", Key.OemSemicolon => ";",
-                Key.OemQuotes => "'", Key.OemOpenBrackets => "[", Key.OemCloseBrackets => "]",
-                Key.OemBackslash => "\\", Key.OemMinus => "-", Key.OemPlus => "=",
-                Key.OemTilde => "`",
+
 
                 // Numpad keys (VK_96-VK_105)
                 _ when keyCode >= 96 && keyCode <= 105 => $"Num{keyCode - 96}",
@@ -395,12 +408,87 @@ namespace AutoTrans.Presentation.Views
                 _ when keyCode == 111 => "NumDivide",
                 _ when keyCode == 144 => "NumLock",
 
+                // Additional common VK codes (từ log test)
+                _ when keyCode == 156 => "Alt",        // VK_156 từ log - Alt key
+                _ when keyCode == 192 => "`",          // VK_192 - backtick key
+                _ when keyCode == 189 => "-",          // VK_189 - minus key
+
+                // Punctuation keys VK codes (từ log test - low-level hook) - WITH DEBUG LOGGING
+                _ when keyCode == 187 => LogAndReturn("=", keyCode, "VK_187 Equals"),
+                _ when keyCode == 219 => LogAndReturn("[", keyCode, "VK_219 Left Bracket"),
+                _ when keyCode == 221 => LogAndReturn("]", keyCode, "VK_221 Right Bracket"),
+                _ when keyCode == 186 => LogAndReturn(";", keyCode, "VK_186 Semicolon"),
+                _ when keyCode == 222 => LogAndReturn("'", keyCode, "VK_222 Apostrophe"),
+                _ when keyCode == 191 => LogAndReturn("/", keyCode, "VK_191 Slash"),
+                _ when keyCode == 188 => LogAndReturn(",", keyCode, "VK_188 Comma"),
+                _ when keyCode == 190 => LogAndReturn(".", keyCode, "VK_190 Period"),
+                _ when keyCode == 220 => LogAndReturn("\\", keyCode, "VK_220 Backslash"),
+
+                // Arrow keys VK codes (từ log test) - WITH DEBUG LOGGING
+                _ when keyCode == 37 => LogAndReturn("Left", keyCode, "VK_37 Arrow Left"),
+                _ when keyCode == 38 => LogAndReturn("Up", keyCode, "VK_38 Arrow Up"),
+                _ when keyCode == 39 => LogAndReturn("Right", keyCode, "VK_39 Arrow Right"),
+                _ when keyCode == 40 => LogAndReturn("Down", keyCode, "VK_40 Arrow Down"),
+
+                // Common system keys VK codes
+                _ when keyCode == 8 => "Backspace",       // VK_BACK
+                _ when keyCode == 9 => "Tab",             // VK_TAB
+                _ when keyCode == 13 => "Enter",          // VK_RETURN
+                _ when keyCode == 16 => "Shift",          // VK_SHIFT
+                _ when keyCode == 17 => "Ctrl",           // VK_CONTROL
+                _ when keyCode == 18 => "Alt",            // VK_MENU (Alt)
+                _ when keyCode == 20 => "CapsLock",       // VK_CAPITAL
+                _ when keyCode == 27 => "Esc",            // VK_ESCAPE
+                _ when keyCode == 32 => "Space",          // VK_SPACE
+                _ when keyCode == 33 => "PageUp",         // VK_PRIOR
+                _ when keyCode == 34 => "PageDown",       // VK_NEXT
+                _ when keyCode == 35 => "End",            // VK_END
+                _ when keyCode == 36 => "Home",           // VK_HOME
+                _ when keyCode == 45 => "Insert",         // VK_INSERT
+                _ when keyCode == 46 => "Delete",         // VK_DELETE
+
+                // Media and browser keys (thông dụng)
+                _ when keyCode == 173 => "VolumeMute",     // VK_VOLUME_MUTE
+                _ when keyCode == 174 => "VolumeDown",     // VK_VOLUME_DOWN
+                _ when keyCode == 175 => "VolumeUp",       // VK_VOLUME_UP
+                _ when keyCode == 176 => "MediaNext",      // VK_MEDIA_NEXT_TRACK
+                _ when keyCode == 177 => "MediaPrev",      // VK_MEDIA_PREV_TRACK
+                _ when keyCode == 178 => "MediaStop",      // VK_MEDIA_STOP
+                _ when keyCode == 179 => "MediaPlay",      // VK_MEDIA_PLAY_PAUSE
+
+                // Numbers VK codes (VK_48-VK_57)
+                _ when keyCode >= 48 && keyCode <= 57 => $"{keyCode - 48}",    // VK_0 to VK_9
+
+                // Letters VK codes (VK_65-VK_90)
+                _ when keyCode >= 65 && keyCode <= 90 => $"{(char)keyCode}",   // VK_A to VK_Z
+
+                // Function keys VK codes (VK_112-VK_135)
+                _ when keyCode >= 112 && keyCode <= 123 => $"F{keyCode - 111}", // VK_F1 to VK_F12
+                _ when keyCode >= 124 && keyCode <= 135 => $"F{keyCode - 111}", // VK_F13 to VK_F24
+
+                // Extended keys
+                _ when keyCode == 91 => "Win",            // VK_LWIN
+                _ when keyCode == 92 => "Win",            // VK_RWIN
+                _ when keyCode == 93 => "Menu",           // VK_APPS
+                _ when keyCode == 44 => "PrintScreen",    // VK_SNAPSHOT
+                _ when keyCode == 145 => "ScrollLock",    // VK_SCROLL
+                _ when keyCode == 19 => "Pause",          // VK_PAUSE
+
                 // Special VK codes bridged from LOW_LEVEL_HOOK
                 _ when keyCode == 255 => "VK_255",
 
                 // Fallback for unknown keys
-                _ => $"VK_{keyCode}"
+                _ => LogAndReturn($"VK_{keyCode}", keyCode, "FALLBACK - Unknown key")
             };
+        }
+
+        /// <summary>
+        /// Helper method to log mapping results and return display name
+        /// </summary>
+        private string LogAndReturn(string displayName, int keyCode, string mappingInfo)
+        {
+            _logger.LogInformation("🎯 MAPPING SUCCESS: VK_{KeyCode} → '{DisplayName}' ({Info})", keyCode, displayName, mappingInfo);
+            return displayName;
         }
 
         /// <summary>
