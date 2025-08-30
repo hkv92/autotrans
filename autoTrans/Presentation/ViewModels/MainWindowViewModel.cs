@@ -1921,52 +1921,9 @@ namespace AutoTrans.Presentation.ViewModels
                     // Wait for paste to complete
                     await Task.Delay(200);
 
-                    // Auto-select the pasted translation for continuous translation
-                    AppendDebugLog("🔍 AUTO-SELECT: Selecting pasted translation for continuous workflow...");
-
-                    try
-                    {
-                        // Strategy 1: Use Shift+Left Arrow to select the exact length of translated text
-                        int translatedLength = translatedText.Length;
-                        _logger.LogInformation("🔍 AUTO-SELECT: Selecting {Length} characters of pasted translation", translatedLength);
-
-                        await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
-                        {
-                            // Move cursor to end of pasted text, then select backwards
-                            for (int i = 0; i < translatedLength; i++)
-                            {
-                                SendKeys.SendWait("+{LEFT}"); // Shift+Left Arrow to select backwards
-                            }
-                        });
-
-                        // Small delay to ensure selection completes
-                        await Task.Delay(150);
-
-                        _logger.LogInformation("🔍 AUTO-SELECT: Translation auto-selected ({Length} chars) for continuous workflow", translatedLength);
-                        AppendDebugLog($"✅ AUTO-SELECT: {translatedLength} chars selected - ready for next translation!");
-                    }
-                    catch (Exception selectEx)
-                    {
-                        _logger.LogWarning(selectEx, "Could not auto-select pasted translation");
-                        AppendDebugLog("⚠️ AUTO-SELECT: Could not select translation, but paste was successful");
-
-                        // Fallback: Try simple Ctrl+A as backup
-                        try
-                        {
-                            AppendDebugLog("🔄 AUTO-SELECT: Trying fallback Ctrl+A selection...");
-                            await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
-                            {
-                                SendKeys.SendWait("^a");
-                            });
-                            await Task.Delay(100);
-                            AppendDebugLog("✅ AUTO-SELECT: Fallback selection completed");
-                        }
-                        catch (Exception fallbackEx)
-                        {
-                            _logger.LogWarning(fallbackEx, "Fallback auto-select also failed");
-                            AppendDebugLog("⚠️ AUTO-SELECT: Both selection methods failed - manual selection needed");
-                        }
-                    }
+                    _logger.LogInformation("🔍 REPLACEMENT: Successfully pasted translation");
+                    AppendDebugLog("✅ REPLACEMENT: Translation pasted successfully!");
+                    AppendDebugLog("🎯 REPLACE: Universal clipboard-based replacement completed successfully!");
 
                     _logger.LogInformation("🔍 REPLACEMENT: Successfully pasted and selected translation");
                     AppendDebugLog("✅ REPLACEMENT: Translation pasted and selected successfully!");
