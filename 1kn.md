@@ -1,5 +1,45 @@
 # KINH NGHIỆM LẬP TRÌNH
 
+## 31/08/2025 - Đồng bộ hóa nhiều hệ thống mapping dữ liệu
+
+**🔍 BẢN CHẤT VẤN ĐỀ**: Nhiều hệ thống xử lý cùng dữ liệu nhưng dùng logic mapping khác nhau, dẫn đến không đồng bộ và logic vô lý.
+
+### **🧩 PHÂN TÍCH THÀNH PHẦN**:
+- **Dialog Capture System**: Nhận input từ user, hiển thị shortcut với enhanced mapping (VK_190 → ".")
+- **ShortcutService Matching System**: So sánh shortcut với input thực tế, dùng raw VK mapping (VK_190 → "VK_190")
+- **Mâu thuẫn**: Dialog lưu "." nhưng Service tìm "VK_190" → Không match → Logic vô lý
+
+### **⚡ CÁC CÁCH XỬ LÝ**:
+1. **WPF System**: Xử lý A-Z, 0-9, modifiers với WPF Key enum
+2. **VK Scan System**: Xử lý punctuation, arrow keys với VK codes
+3. **Vấn đề**: 2 hệ thống dùng 2 bộ mapping khác nhau cho cùng 1 phím
+
+### **🎯 MÔ HÌNH TỔNG QUÁT**:
+**Pattern**: "Nhiều đường xử lý không đồng bộ mapping"
+**Nguyên lý**: "Single Source of Truth" bị vi phạm - cùng 1 phím có 2 cách biểu diễn
+**Dấu hiệu**: Set single-press nhưng phải double-press mới hoạt động
+
+### **✅ GIẢI PHÁP TỔNG QUÁT**:
+**Nguyên tắc**: Đồng bộ mapping giữa tất cả hệ thống xử lý cùng dữ liệu
+**Kỹ thuật**: Thêm punctuation keys vào common keys và mapping tương ứng
+**Triển khai**:
+```csharp
+// Trong IsCommonKey() - thêm punctuation keys
+0xBE => true, // Period (.)
+0xBC => true, // Comma (,)
+
+// Trong GetKeyName() - mapping tương ứng
+0xBE => ".", // Period
+0xBC => ",", // Comma
+```
+
+### **🔄 ÁP DỤNG RỘNG**:
+**Lĩnh vực**: UI input validation, API data transformation, Database schema mapping
+**Tình huống**: Khi có nhiều layer xử lý cùng dữ liệu với logic khác nhau
+**Điều chỉnh**: Tạo shared mapping constants hoặc centralized mapping service
+
+---
+
 ## 28/08/2025 - Hệ thống nhận diện và hiển thị phím tắt toàn diện
 
 **🔍 VẤN ĐỀ**: Hệ thống phím tắt phức tạp với nhiều loại phím, nhiều cách nhận diện, hiển thị không nhất quán.

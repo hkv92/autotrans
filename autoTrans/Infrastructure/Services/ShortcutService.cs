@@ -1007,6 +1007,9 @@ namespace AutoTrans.Infrastructure.Services
                         0x65 => "Num5", 0x66 => "Num6", 0x67 => "Num7", 0x68 => "Num8", 0x69 => "Num9",
                         0x6A => "NumMultiply", 0x6B => "NumAdd", 0x6D => "NumSubtract", 0x6E => "NumDecimal", 0x6F => "NumDivide",
                         0x90 => "NumLock",
+                        // Punctuation keys (FIX: Match dialog display names exactly)
+                        0xBA => ";", 0xBB => "=", 0xBC => ",", 0xBD => "-", 0xBE => ".",
+                        0xBF => "/", 0xC0 => "`", 0xDB => "[", 0xDC => "\\", 0xDD => "]", 0xDE => "'",
                         _ => $"Key{virtualKey}" // Fallback for unmapped common keys
                     };
                 }
@@ -1075,6 +1078,20 @@ namespace AutoTrans.Infrastructure.Services
                 0x26 => true, // Up
                 0x27 => true, // Right
                 0x28 => true, // Down
+
+                // Punctuation keys (FIX: Make them common keys to match dialog display)
+                0xBA => true, // Semicolon (;)
+                0xBB => true, // Equals (=)
+                0xBC => true, // Comma (,)
+                0xBD => true, // Minus (-)
+                0xBE => true, // Period (.)
+                0xBF => true, // Slash (/)
+                0xC0 => true, // Backtick (`)
+                0xDB => true, // LeftBracket ([)
+                0xDC => true, // Backslash (\)
+                0xDD => true, // RightBracket (])
+                0xDE => true, // Apostrophe (')
+
                 _ => false    // All other keys are special
             };
         }
