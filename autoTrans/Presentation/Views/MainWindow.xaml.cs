@@ -18,34 +18,24 @@ namespace AutoTrans.Presentation.Views
     /// </summary>
     public partial class MainWindow : Window
     {
-        private readonly MainWindowViewModel _viewModel;
         private readonly ILogger<MainWindow> _logger;
-        private readonly UIServiceIntegrator _uiServiceIntegrator;
-        private readonly ILoggerFactory _loggerFactory;
 
         // OLD SYSTEM REMOVED - Using new PreviewKeyDown approach
 
         /// <summary>
-        /// ViewModel property for focus management access
+        /// ViewModel property for focus management access - DISABLED FOR RAM TEST
         /// </summary>
-        public MainWindowViewModel ViewModel => _viewModel;
+        // public LightweightMainWindowViewModel ViewModel => _viewModel;
 
-        public MainWindow(MainWindowViewModel viewModel, ILogger<MainWindow> logger, UIServiceIntegrator uiServiceIntegrator, ILoggerFactory loggerFactory)
+        // SIMPLE CONSTRUCTOR FOR LAZY LOADING TEST
+        public MainWindow()
         {
-            _viewModel = viewModel;
-            _logger = logger;
-            _uiServiceIntegrator = uiServiceIntegrator;
-            _loggerFactory = loggerFactory;
+            _logger = Microsoft.Extensions.Logging.Abstractions.NullLogger<MainWindow>.Instance;
 
             InitializeComponent();
 
-            // Set DataContext để enable data binding
-            DataContext = _viewModel;
-
-
-
-            // Subscribe to PropertyChanged events for real-time shortcut updates
-            _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+            // NO VIEWMODEL - NO SERVICES - MINIMAL SETUP
+            // DataContext = null; // No data binding
 
             // Subscribe to Window events for focus management
             this.Deactivated += MainWindow_Deactivated;
