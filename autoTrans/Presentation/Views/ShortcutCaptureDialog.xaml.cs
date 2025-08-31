@@ -47,8 +47,7 @@ namespace AutoTrans.Presentation.Views
         {
             InitializeComponent();
 
-            _logger = logger ?? Microsoft.Extensions.Logging.LoggerFactory.Create(builder =>
-                builder.AddConsole().SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Debug)).CreateLogger<ShortcutCaptureDialog>();
+            _logger = logger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<ShortcutCaptureDialog>.Instance;
 
             _shortcutService = shortcutService;
 

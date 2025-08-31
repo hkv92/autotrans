@@ -28,13 +28,13 @@ namespace AutoTrans.Infrastructure.DependencyInjection
         public static IServiceCollection AddAutoTransServices(this IServiceCollection services)
         {
             // Đăng ký Core Services (Interfaces)
-            // Enterprise TranslationService với HttpClient configuration
-            services.AddHttpClient<TranslationService>(client =>
-            {
-                client.Timeout = TimeSpan.FromSeconds(30);
-                client.DefaultRequestHeaders.Add("User-Agent",
-                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
-            });
+            // Enterprise TranslationService với HttpClient configuration - DISABLED FOR RAM TEST
+            // services.AddHttpClient<TranslationService>(client =>
+            // {
+            //     client.Timeout = TimeSpan.FromSeconds(30);
+            //     client.DefaultRequestHeaders.Add("User-Agent",
+            //         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
+            // });
 
             // Google Translation Service - now primary service for both detection and translation
             services.AddScoped<GoogleTranslationService>();

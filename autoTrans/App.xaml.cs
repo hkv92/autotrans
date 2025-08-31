@@ -49,41 +49,9 @@ namespace AutoTrans
                 var loggerFactory = NullLoggerFactory.Instance;
                 var logger = loggerFactory.CreateLogger<App>();
 
-                // Tạo services thủ công - no DI overhead
-                // Tạo Repository và Cache layers thủ công
-                var settingsRepository = new FileSettingsRepository(loggerFactory.CreateLogger<FileSettingsRepository>());
-                var settingsCache = new InMemorySettingsCacheService(loggerFactory.CreateLogger<InMemorySettingsCacheService>());
-                var settingsManager = new SettingsManager(settingsRepository, settingsCache, loggerFactory.CreateLogger<SettingsManager>());
-
-                var languageService = new LanguageService();
-                var shortcutService = new ShortcutService(loggerFactory.CreateLogger<ShortcutService>());
-
-                // Tạo TranslationPopupViewModel và TranslationPopup
-                var translationPopupViewModel = new TranslationPopupViewModel(
-                    settingsManager,
-                    loggerFactory.CreateLogger<TranslationPopupViewModel>());
-
-                var translationPopup = new TranslationPopup(
-                    translationPopupViewModel,
-                    loggerFactory.CreateLogger<TranslationPopup>());
-
-                // Tạo ViewModels
-                var mainWindowViewModel = new MainWindowViewModel(
-                    settingsManager,
-                    languageService,
-                    shortcutService,
-                    null, // translationService - will be null for now
-                    translationPopup,
-                    loggerFactory.CreateLogger<MainWindowViewModel>());
-
-                var uiServiceIntegrator = new UIServiceIntegrator();
-
-                // Tạo và hiển thị MainWindow thủ công
-                var mainWindow = new MainWindow(
-                    mainWindowViewModel,
-                    loggerFactory.CreateLogger<MainWindow>(),
-                    uiServiceIntegrator,
-                    loggerFactory);
+                // MINIMAL SERVICES ONLY - RAM TEST MODE
+                // Tạo MainWindow với constructor tối thiểu (không services)
+                var mainWindow = new MainWindow();
 
                 mainWindow.Show();
 
