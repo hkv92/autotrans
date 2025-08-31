@@ -1,6 +1,5 @@
 using System.Runtime.InteropServices;
 using System.Windows.Interop;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using AutoTrans.Core.Interfaces;
 using AutoTrans.Core.Models;
@@ -14,7 +13,6 @@ namespace AutoTrans.Infrastructure.Services
     public class ClipboardService : IClipboardService
     {
         private readonly ILogger<ClipboardService> _logger;
-        private readonly IConfiguration _configuration;
 
         // Windows API constants (core logic từ 3old)
         private const int WM_CLIPBOARDUPDATE = 0x031D;
@@ -67,18 +65,17 @@ namespace AutoTrans.Infrastructure.Services
         private readonly bool _historyEnabled;
         private readonly int _historyMaxItems;
 
-        public ClipboardService(ILogger<ClipboardService> logger, IConfiguration configuration)
+        public ClipboardService(ILogger<ClipboardService> logger)
         {
             _logger = logger;
-            _configuration = configuration;
 
-            // Load enterprise configuration (enhanced từ 3old hardcoded values)
-            _debounceDelayMs = _configuration.GetValue("Clipboard:DebounceDelayMs", 500);
-            _maxTextLength = _configuration.GetValue("Clipboard:MaxTextLength", 10000);
-            _historyEnabled = _configuration.GetValue("Clipboard:HistoryEnabled", false);
-            _historyMaxItems = _configuration.GetValue("Clipboard:HistoryMaxItems", 50);
+            // Hardcoded configuration for RAM optimization (no IConfiguration dependency)
+            _debounceDelayMs = 500;
+            _maxTextLength = 10000;
+            _historyEnabled = false;
+            _historyMaxItems = 50;
 
-            _logger.LogDebug("ClipboardService initialized with debounce: {Debounce}ms, maxLength: {MaxLength}", 
+            _logger.LogDebug("ClipboardService initialized with debounce: {Debounce}ms, maxLength: {MaxLength}",
                 _debounceDelayMs, _maxTextLength);
         }
 

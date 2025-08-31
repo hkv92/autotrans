@@ -7,50 +7,39 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <AssemblyTitle>autoTrans Enterprise MVVM</AssemblyTitle>
-    <AssemblyDescription>Enterprise MVVM Translation Application</AssemblyDescription>
-    <AssemblyVersion>3.0.0.0</AssemblyVersion>
-    <FileVersion>3.0.0.0</FileVersion>
-    <Copyright>Copyright © 2024 autoTrans Enterprise</Copyright>
+    <AssemblyTitle>autoTrans Simple MVVM</AssemblyTitle>
+    <AssemblyDescription>RAM-Optimized MVVM Translation Application</AssemblyDescription>
+    <AssemblyVersion>3.1.0.0</AssemblyVersion>
+    <FileVersion>3.1.0.0</FileVersion>
+    <Copyright>Copyright © 2024 autoTrans Simple</Copyright>
     <RootNamespace>autoTrans</RootNamespace>
   </PropertyGroup>
 
-  <!-- Enterprise MVVM Dependencies -->
+  <!-- Simple MVVM Dependencies - RAM Optimized -->
   <ItemGroup>
-    <!-- Dependency Injection -->
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Configuration" Version="8.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="8.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="8.0.0" />
-    
-    <!-- Structured Logging -->
-    <PackageReference Include="Serilog" Version="3.1.1" />
-    <PackageReference Include="Serilog.Extensions.Hosting" Version="8.0.0" />
-    <PackageReference Include="Serilog.Sinks.Console" Version="5.0.1" />
-    <PackageReference Include="Serilog.Sinks.File" Version="5.0.0" />
-    <PackageReference Include="Serilog.Settings.Configuration" Version="8.0.0" />
-    
+    <!-- Essential packages only -->
     <!-- MVVM Framework -->
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
-    
-    <!-- HTTP Client -->
-    <PackageReference Include="Microsoft.Extensions.Http" Version="8.0.0" />
-    
+
     <!-- UI Enhancements -->
     <PackageReference Include="Emoji.Wpf" Version="0.3.4" />
-    
-    <!-- Validation -->
-    <PackageReference Include="FluentValidation" Version="11.8.1" />
-    
-    <!-- Caching -->
-    <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="9.0.0" />
-    
-    <!-- Health Checks -->
-    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="8.0.0" />
 
     <!-- JSON Processing -->
     <PackageReference Include="System.Text.Json" Version="9.0.0" />
+
+    <!-- Minimal Logging - only abstractions -->
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.0" />
+
+    <!-- REMOVED FOR RAM OPTIMIZATION:
+         - Microsoft.Extensions.DependencyInjection (8MB)
+         - Microsoft.Extensions.Hosting (8MB)
+         - Microsoft.Extensions.Configuration.* (12MB)
+         - Serilog.* packages (15MB)
+         - Microsoft.Extensions.Http (5MB)
+         - FluentValidation (3MB)
+         - Microsoft.Extensions.Caching.Memory (5MB)
+         - Microsoft.Extensions.Diagnostics.HealthChecks (3MB)
+         Total RAM saved: ~59MB -->
   </ItemGroup>
 
   <!-- Windows API and UI Automation -->

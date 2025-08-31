@@ -1,22 +1,26 @@
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Serilog;
 using System;
 using System.Runtime.InteropServices;
 using System.Windows;
-using AutoTrans.Infrastructure.DependencyInjection;
 using AutoTrans.Presentation.ViewModels;
 using AutoTrans.Presentation.Views;
+using AutoTrans.Infrastructure.Services;
+using AutoTrans.Core.Services;
+using AutoTrans.Presentation.Services;
+using autoTrans.Presentation.Services;
+using AutoTrans.Infrastructure.Repositories;
+using AutoTrans.Infrastructure.Cache;
+using AutoTrans.Core.Interfaces;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace AutoTrans
 {
     /// <summary>
-    /// Enterprise MVVM Application với Dependency Injection và Structured Logging
+    /// Simple MVVM Application without DI Container - Optimized for RAM usage
     /// </summary>
     public partial class App : System.Windows.Application
     {
-        private IHost? _host;
+        // No more DI Host - manual object creation for RAM optimization
 
         // Console allocation for debug output (ported from 3old)
         [DllImport("kernel32.dll", SetLastError = true)]
@@ -28,55 +32,65 @@ namespace AutoTrans
         private static extern bool FreeConsole();
 
         /// <summary>
-        /// Application startup - khởi tạo DI container và services
+        /// Application startup - tạo objects thủ công để tối ưu RAM
         /// </summary>
-        protected override async void OnStartup(StartupEventArgs e)
+        protected override void OnStartup(StartupEventArgs e)
         {
             try
             {
                 // Console allocation disabled for UI testing
                 // AllocConsole();
-                // Console.WriteLine("=== autoTrans Enterprise Debug Console ===");
+                // Console.WriteLine("=== autoTrans Simple Application ===");
                 // Console.WriteLine($"Started at: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
-                // Console.WriteLine("Translation service debugging enabled");
+                // Console.WriteLine("Manual object creation for RAM optimization");
                 // Console.WriteLine("==========================================");
 
-                // Khởi tạo Serilog từ configuration
-                var configuration = new ConfigurationBuilder()
-                    .SetBasePath(AppDomain.CurrentDomain.BaseDirectory)
-                    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-                    .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") ?? "Production"}.json", optional: true)
-                    .AddEnvironmentVariables()
-                    .Build();
+                // Simple logging - no Serilog overhead
+                var loggerFactory = NullLoggerFactory.Instance;
+                var logger = loggerFactory.CreateLogger<App>();
 
-                Log.Logger = new LoggerConfiguration()
-                    .ReadFrom.Configuration(configuration)
-                    .CreateLogger();
+                // Tạo services thủ công - no DI overhead
+                // Tạo Repository và Cache layers thủ công
+                var settingsRepository = new FileSettingsRepository(loggerFactory.CreateLogger<FileSettingsRepository>());
+                var settingsCache = new InMemorySettingsCacheService(loggerFactory.CreateLogger<InMemorySettingsCacheService>());
+                var settingsManager = new SettingsManager(settingsRepository, settingsCache, loggerFactory.CreateLogger<SettingsManager>());
 
-                Log.Debug("autoTrans Enterprise MVVM Application starting...");
+                var languageService = new LanguageService();
+                var shortcutService = new ShortcutService(loggerFactory.CreateLogger<ShortcutService>());
 
-                // Tạo Host với DI container
-                _host = Host.CreateDefaultBuilder()
-                    .UseSerilog()
-                    .ConfigureServices((context, services) =>
-                    {
-                        // Đăng ký tất cả services
-                        services.AddAutoTransServices();
-                    })
-                    .Build();
+                // Tạo TranslationPopupViewModel và TranslationPopup
+                var translationPopupViewModel = new TranslationPopupViewModel(
+                    settingsManager,
+                    loggerFactory.CreateLogger<TranslationPopupViewModel>());
 
-                // Khởi động host
-                await _host.StartAsync();
+                var translationPopup = new TranslationPopup(
+                    translationPopupViewModel,
+                    loggerFactory.CreateLogger<TranslationPopup>());
 
-                // Tạo và hiển thị MainWindow với DI
-                var mainWindow = _host.Services.GetRequiredService<MainWindow>();
+                // Tạo ViewModels
+                var mainWindowViewModel = new MainWindowViewModel(
+                    settingsManager,
+                    languageService,
+                    shortcutService,
+                    null, // translationService - will be null for now
+                    translationPopup,
+                    loggerFactory.CreateLogger<MainWindowViewModel>());
+
+                var uiServiceIntegrator = new UIServiceIntegrator();
+
+                // Tạo và hiển thị MainWindow thủ công
+                var mainWindow = new MainWindow(
+                    mainWindowViewModel,
+                    loggerFactory.CreateLogger<MainWindow>(),
+                    uiServiceIntegrator,
+                    loggerFactory);
+
                 mainWindow.Show();
 
                 base.OnStartup(e);
             }
             catch (Exception ex)
             {
-                Log.Fatal(ex, "❌ Application failed to start");
                 System.Windows.MessageBox.Show($"Ứng dụng không thể khởi động:\n{ex.Message}", "Lỗi khởi động",
                     MessageBoxButton.OK, MessageBoxImage.Error);
                 Current.Shutdown();
@@ -84,37 +98,24 @@ namespace AutoTrans
         }
 
         /// <summary>
-        /// Application shutdown - cleanup resources
+        /// Application shutdown - simple cleanup
         /// </summary>
-        protected override async void OnExit(ExitEventArgs e)
+        protected override void OnExit(ExitEventArgs e)
         {
             try
             {
                 Console.WriteLine("==========================================");
-                Console.WriteLine("autoTrans Enterprise shutting down...");
+                Console.WriteLine("autoTrans Simple Application shutting down...");
                 Console.WriteLine($"Stopped at: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
                 Console.WriteLine("==========================================");
 
-                Log.Information("🔄 Application shutting down...");
-
-                // Cleanup host
-                if (_host != null)
-                {
-                    await _host.StopAsync();
-                    _host.Dispose();
-                }
-
-                // Cleanup Serilog
-                Log.Information("✅ Application shutdown completed");
-                Log.CloseAndFlush();
-
+                // Simple cleanup - no DI host to dispose
                 // Free console (ported from 3old)
                 FreeConsole();
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"ERROR during shutdown: {ex.Message}");
-                Log.Fatal(ex, "❌ Error during application shutdown");
             }
             finally
             {
