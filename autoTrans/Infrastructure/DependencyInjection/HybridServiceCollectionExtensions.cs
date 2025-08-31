@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using AutoTrans.Core.Interfaces;
 using AutoTrans.Infrastructure.Factories;
 using AutoTrans.Infrastructure.Services;
+using AutoTrans.Infrastructure.Utils;
 using AutoTrans.Presentation.ViewModels;
 using AutoTrans.Presentation.Views;
 using AutoTrans.Presentation.Services;
@@ -48,6 +49,10 @@ namespace AutoTrans.Infrastructure.DependencyInjection
             // Translation History Service - cần cho MainViewModel
             services.AddSingleton<ITranslationHistoryService>(provider =>
                 ServiceFactory.CreateTranslationHistoryService());
+
+            // Text Selection Manager - cần cho MainWindowViewModel
+            services.AddSingleton<TextSelectionManager>(provider =>
+                ServiceFactory.CreateTextSelectionManager());
 
             // UI Service Integrator - cần cho MainWindow
             services.AddSingleton<UIServiceIntegrator>(provider =>

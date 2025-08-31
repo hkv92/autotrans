@@ -65,6 +65,7 @@ namespace AutoTrans.Presentation.ViewModels
             ITranslationService translationService,
             IClipboardService clipboardService,
             TranslationPopup translationPopup,
+            TextSelectionManager textSelectionManager,
             ILogger<MainWindowViewModel> logger)
         {
             // Enterprise Architecture
@@ -75,11 +76,8 @@ namespace AutoTrans.Presentation.ViewModels
             _translationService = translationService;
             _clipboardService = clipboardService ?? throw new ArgumentNullException(nameof(clipboardService));
             _translationPopup = translationPopup;
+            _textSelectionManager = textSelectionManager;
             _logger = logger;
-
-            // Initialize TextSelectionManager with logger
-            _textSelectionManager = new TextSelectionManager(logger as ILogger<TextSelectionManager>
-                ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<TextSelectionManager>.Instance);
 
             // Initialize collections
             SupportedLanguages = new ObservableCollection<LanguageItem>();

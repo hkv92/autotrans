@@ -113,6 +113,19 @@ namespace AutoTrans.Infrastructure.Factories
         }
 
         /// <summary>
+        /// Text Selection Manager - Simple approach với SimpleLogger
+        /// </summary>
+        public static TextSelectionManager CreateTextSelectionManager()
+        {
+            var logger = GetLogger();
+            // Tạo wrapper để convert SimpleLogger thành ILogger<TextSelectionManager>
+            var typedLogger = new SimpleLoggerWrapper<TextSelectionManager>(logger);
+            return new TextSelectionManager(typedLogger);
+        }
+
+
+
+        /// <summary>
         /// UI Service Integrator với simplified dependencies
         /// NOTE: UIServiceIntegrator vẫn cần ILogger từ DI vì nó là global service
         /// </summary>
@@ -428,6 +441,47 @@ namespace AutoTrans.Infrastructure.Factories
                 new() { Code = "ru", Name = "Nga", NativeName = "Русский", IsSupported = true },
                 new() { Code = "th", Name = "Thái", NativeName = "ไทย", IsSupported = true }
             };
+        }
+    }
+
+    /// <summary>
+    /// Wrapper để convert SimpleLogger thành ILogger<T> cho compatibility
+    /// </summary>
+    public class SimpleLoggerWrapper<T> : ILogger<T>
+    {
+        private readonly SimpleLogger _logger;
+
+        public SimpleLoggerWrapper(SimpleLogger logger)
+        {
+            _logger = logger;
+        }
+
+        public IDisposable BeginScope<TState>(TState state) => null!;
+
+        public bool IsEnabled(Microsoft.Extensions.Logging.LogLevel logLevel) => true;
+
+        public void Log<TState>(Microsoft.Extensions.Logging.LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            var message = formatter(state, exception);
+            var level = logLevel switch
+            {
+                Microsoft.Extensions.Logging.LogLevel.Trace => "TRACE",
+                Microsoft.Extensions.Logging.LogLevel.Debug => "DEBUG",
+                Microsoft.Extensions.Logging.LogLevel.Information => "INFO",
+                Microsoft.Extensions.Logging.LogLevel.Warning => "WARN",
+                Microsoft.Extensions.Logging.LogLevel.Error => "ERROR",
+                Microsoft.Extensions.Logging.LogLevel.Critical => "CRITICAL",
+                _ => "INFO"
+            };
+
+            if (exception != null)
+            {
+                _logger.LogError($"[{level}] {message} - Exception: {exception}");
+            }
+            else
+            {
+                _logger.LogInformation($"[{level}] {message}");
+            }
         }
     }
 }

@@ -8,6 +8,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using AutoTrans.Infrastructure.DependencyInjection;
 using AutoTrans.Infrastructure.Factories;
+using AutoTrans.Infrastructure.Utils;
 using AutoTrans.Presentation.ViewModels;
 using AutoTrans.Presentation.Views;
 using AutoTrans.Presentation.Services;
@@ -100,6 +101,7 @@ namespace AutoTrans
             var languageService = _host.Services.GetRequiredService<Core.Interfaces.ILanguageService>();
 
             // Lấy UI Services từ DI
+            var textSelectionManager = _host.Services.GetRequiredService<TextSelectionManager>();
             var uiServiceIntegrator = _host.Services.GetRequiredService<UIServiceIntegrator>();
 
             // Lấy loggers từ DI cho UI components
@@ -115,6 +117,7 @@ namespace AutoTrans
                 translationService,
                 clipboardService,
                 translationPopup,
+                textSelectionManager,
                 mainViewModelLogger);
 
             // Tạo MainWindow với correct constructor
