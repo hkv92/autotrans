@@ -49,6 +49,10 @@ namespace AutoTrans.Infrastructure.Services
         private DateTime _lastProcessedTime = DateTime.MinValue;
         private readonly SemaphoreSlim _processingSemaphore = new(1, 1);
 
+        // Replace workflow tracking để tránh vòng lặp khi paste
+        private bool _isInReplaceWorkflow = false;
+        private DateTime _replaceWorkflowStartTime = DateTime.MinValue;
+
         // WndProc rate limiting
         private DateTime _lastWndProcTime = DateTime.MinValue;
         private int _wndProcCallCount = 0;
@@ -85,6 +89,23 @@ namespace AutoTrans.Infrastructure.Services
         public bool IsMonitoring => _isMonitoring;
 
         public IReadOnlyCollection<ClipboardHistoryItem> History => _history.AsReadOnly();
+
+        /// <summary>
+        /// Đánh dấu bắt đầu replace workflow để tránh vòng lặp
+        /// </summary>
+        public void SetReplaceWorkflowActive(bool isActive)
+        {
+            _isInReplaceWorkflow = isActive;
+            if (isActive)
+            {
+                _replaceWorkflowStartTime = DateTime.UtcNow;
+                _logger.LogInformation("🔄 REPLACE: Workflow started - clipboard monitoring temporarily adjusted");
+            }
+            else
+            {
+                _logger.LogInformation("🔄 REPLACE: Workflow ended - clipboard monitoring restored");
+            }
+        }
 
         public async Task<ServiceResult> StartMonitoringAsync(IntPtr windowHandle, CancellationToken cancellationToken = default)
         {
@@ -274,6 +295,24 @@ namespace AutoTrans.Infrastructure.Services
                 // Update last processed tracking
                 _lastProcessedText = clipboardText;
                 _lastProcessedTime = now;
+
+                // Check if we're in replace workflow to prevent infinite loop
+                if (_isInReplaceWorkflow)
+                {
+                    var timeSinceWorkflowStart = (now - _replaceWorkflowStartTime).TotalMilliseconds;
+                    if (timeSinceWorkflowStart < 3000) // 3 seconds protection
+                    {
+                        _logger.LogDebug("🔄 REPLACE: Skipping clipboard change during replace workflow ({Time}ms ago)",
+                            timeSinceWorkflowStart);
+                        return;
+                    }
+                    else
+                    {
+                        // Auto-reset after 3 seconds
+                        _isInReplaceWorkflow = false;
+                        _logger.LogInformation("🔄 REPLACE: Workflow auto-reset after timeout");
+                    }
+                }
 
                 // Refined popup filtering - phân biệt copy button vs text selection vs external copy
                 if (ShouldBlockClipboardChange())

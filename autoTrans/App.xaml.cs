@@ -10,6 +10,7 @@ using AutoTrans.Infrastructure.DependencyInjection;
 using AutoTrans.Infrastructure.Factories;
 using AutoTrans.Presentation.ViewModels;
 using AutoTrans.Presentation.Views;
+using AutoTrans.Presentation.Services;
 
 namespace AutoTrans
 {
@@ -65,6 +66,9 @@ namespace AutoTrans
                 // Khởi động host
                 await _host.StartAsync();
 
+                // Test tất cả services trước khi tạo MainWindow
+                TestAllServices();
+
                 // Tạo MainWindow với Hybrid approach
                 var mainWindow = CreateMainWindowHybrid();
                 mainWindow.Show();
@@ -90,14 +94,13 @@ namespace AutoTrans
             var clipboardService = _host.Services.GetRequiredService<Core.Interfaces.IClipboardService>();
             var translationPopup = _host.Services.GetRequiredService<TranslationPopup>();
 
-            // Tạo Business Services qua Factory
-            var translationService = ServiceFactory.CreateTranslationService();
-            var settingsManager = ServiceFactory.CreateSettingsManager();
-            var languageService = ServiceFactory.CreateLanguageService();
+            // Lấy Business Services từ DI (đã được đăng ký qua Factory)
+            var translationService = _host.Services.GetRequiredService<Core.Interfaces.ITranslationService>();
+            var settingsManager = _host.Services.GetRequiredService<Core.Interfaces.ISettingsManager>();
+            var languageService = _host.Services.GetRequiredService<Core.Interfaces.ILanguageService>();
 
-            // Tạo UI Services
-            var uiServiceIntegrator = ServiceFactory.CreateUIServiceIntegrator(
-                shortcutService, clipboardService, _host.Services);
+            // Lấy UI Services từ DI
+            var uiServiceIntegrator = _host.Services.GetRequiredService<UIServiceIntegrator>();
 
             // Lấy loggers từ DI cho UI components
             var mainWindowLogger = _host.Services.GetRequiredService<ILogger<MainWindow>>();
@@ -110,6 +113,7 @@ namespace AutoTrans
                 languageService,
                 shortcutService,
                 translationService,
+                clipboardService,
                 translationPopup,
                 mainViewModelLogger);
 
@@ -121,6 +125,61 @@ namespace AutoTrans
                 loggerFactory);
 
             return mainWindow;
+        }
+
+        /// <summary>
+        /// Test tất cả services để đảm bảo DI hoạt động đúng
+        /// </summary>
+        private void TestAllServices()
+        {
+            try
+            {
+                Console.WriteLine($"[INFO] {DateTime.Now:HH:mm:ss} Testing all services...");
+
+                // Test Global Services
+                var shortcutService = _host.Services.GetRequiredService<Core.Interfaces.IShortcutService>();
+                Console.WriteLine($"[INFO] ✅ IShortcutService: {shortcutService.GetType().Name}");
+
+                var clipboardService = _host.Services.GetRequiredService<Core.Interfaces.IClipboardService>();
+                Console.WriteLine($"[INFO] ✅ IClipboardService: {clipboardService.GetType().Name}");
+
+                // Test Business Services (Factory created)
+                var settingsManager = _host.Services.GetRequiredService<Core.Interfaces.ISettingsManager>();
+                Console.WriteLine($"[INFO] ✅ ISettingsManager: {settingsManager.GetType().Name}");
+
+                var translationService = _host.Services.GetRequiredService<Core.Interfaces.ITranslationService>();
+                Console.WriteLine($"[INFO] ✅ ITranslationService: {translationService.GetType().Name}");
+
+                var languageService = _host.Services.GetRequiredService<Core.Interfaces.ILanguageService>();
+                Console.WriteLine($"[INFO] ✅ ILanguageService: {languageService.GetType().Name}");
+
+                var historyService = _host.Services.GetRequiredService<Core.Interfaces.ITranslationHistoryService>();
+                Console.WriteLine($"[INFO] ✅ ITranslationHistoryService: {historyService.GetType().Name}");
+
+                var uiServiceIntegrator = _host.Services.GetRequiredService<AutoTrans.Presentation.Services.UIServiceIntegrator>();
+                Console.WriteLine($"[INFO] ✅ UIServiceIntegrator: {uiServiceIntegrator.GetType().Name}");
+
+                // Test UI Components
+                var translationPopupViewModel = _host.Services.GetRequiredService<TranslationPopupViewModel>();
+                Console.WriteLine($"[INFO] ✅ TranslationPopupViewModel: {translationPopupViewModel.GetType().Name}");
+
+                var translationPopup = _host.Services.GetRequiredService<TranslationPopup>();
+                Console.WriteLine($"[INFO] ✅ TranslationPopup: {translationPopup.GetType().Name}");
+
+                // Test Transient Services
+                var mainWindow = _host.Services.GetRequiredService<MainWindow>();
+                Console.WriteLine($"[INFO] ✅ MainWindow: {mainWindow.GetType().Name}");
+
+                var mainWindowViewModel = _host.Services.GetRequiredService<MainWindowViewModel>();
+                Console.WriteLine($"[INFO] ✅ MainWindowViewModel: {mainWindowViewModel.GetType().Name}");
+
+                Console.WriteLine($"[INFO] {DateTime.Now:HH:mm:ss} ✅ All services resolved successfully!");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[ERROR] {DateTime.Now:HH:mm:ss} Service resolution failed: {ex.Message}");
+                throw;
+            }
         }
 
         /// <summary>

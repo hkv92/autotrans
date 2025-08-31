@@ -5,6 +5,7 @@ using AutoTrans.Infrastructure.Factories;
 using AutoTrans.Infrastructure.Services;
 using AutoTrans.Presentation.ViewModels;
 using AutoTrans.Presentation.Views;
+using AutoTrans.Presentation.Services;
 
 namespace AutoTrans.Infrastructure.DependencyInjection
 {
@@ -44,6 +45,17 @@ namespace AutoTrans.Infrastructure.DependencyInjection
             services.AddSingleton<ILanguageService>(provider =>
                 ServiceFactory.CreateLanguageService());
 
+            // Translation History Service - cần cho MainViewModel
+            services.AddSingleton<ITranslationHistoryService>(provider =>
+                ServiceFactory.CreateTranslationHistoryService());
+
+            // UI Service Integrator - cần cho MainWindow
+            services.AddSingleton<UIServiceIntegrator>(provider =>
+                ServiceFactory.CreateUIServiceIntegrator(
+                    provider.GetRequiredService<IShortcutService>(),
+                    provider.GetRequiredService<IClipboardService>(),
+                    provider));
+
             // ===== SINGLETON UI COMPONENTS - CẦN DI LIFECYCLE =====
             
             // Singleton UI components cần careful lifecycle management
@@ -55,7 +67,7 @@ namespace AutoTrans.Infrastructure.DependencyInjection
             // MainWindow và ViewModel - transient vì được tạo 1 lần
             services.AddTransient<MainWindow>();
             services.AddTransient<MainWindowViewModel>();
-            services.AddTransient<MainViewModel>();
+            // MainViewModel removed - không được sử dụng trong app hiện tại
 
             return services;
         }

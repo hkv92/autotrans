@@ -28,6 +28,7 @@ namespace AutoTrans.Presentation.ViewModels
         private readonly ILanguageService _languageService;
         private readonly IShortcutService _shortcutService;
         private readonly ITranslationService _translationService;
+        private readonly IClipboardService _clipboardService;
         private readonly TranslationPopup _translationPopup;
         private readonly ILogger<MainWindowViewModel> _logger;
         private readonly TextSelectionManager _textSelectionManager;
@@ -62,6 +63,7 @@ namespace AutoTrans.Presentation.ViewModels
             ILanguageService languageService,
             IShortcutService shortcutService,
             ITranslationService translationService,
+            IClipboardService clipboardService,
             TranslationPopup translationPopup,
             ILogger<MainWindowViewModel> logger)
         {
@@ -71,6 +73,7 @@ namespace AutoTrans.Presentation.ViewModels
             _languageService = languageService;
             _shortcutService = shortcutService;
             _translationService = translationService;
+            _clipboardService = clipboardService ?? throw new ArgumentNullException(nameof(clipboardService));
             _translationPopup = translationPopup;
             _logger = logger;
 
@@ -1708,6 +1711,9 @@ namespace AutoTrans.Presentation.ViewModels
                 _logger.LogInformation("🔍 REPLACE WORKFLOW: Starting auto-copy + translate + paste workflow");
                 AppendDebugLog("🚀 REPLACE: Starting auto-copy + translate + paste workflow...");
 
+                // Đánh dấu bắt đầu replace workflow để tránh vòng lặp
+                _clipboardService.SetReplaceWorkflowActive(true);
+
                 // Step 1: Auto-copy selected text first
                 AppendDebugLog("📋 AUTO-COPY: Automatically copying selected text...");
                 string originalClipboard = "";
@@ -1922,6 +1928,12 @@ namespace AutoTrans.Presentation.ViewModels
                 _logger.LogError(ex, "Error in clipboard-based replace shortcut handler");
                 AppendDebugLog($"❌ REPLACE ERROR: {ex.Message}");
                 AppendDebugLog("💡 TIP: Try copying text first (Ctrl+C), then press Ctrl+Shift+R to translate and replace");
+            }
+            finally
+            {
+                // Luôn reset replace workflow state để tránh bị stuck
+                _clipboardService.SetReplaceWorkflowActive(false);
+                _logger.LogInformation("🔄 REPLACE: Workflow cleanup completed");
             }
         }
 

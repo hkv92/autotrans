@@ -108,5 +108,11 @@ namespace AutoTrans.Core.Interfaces
         /// Reset tất cả clipboard filtering state về trạng thái bình thường
         /// </summary>
         void ResetClipboardFilteringState();
+
+        /// <summary>
+        /// Đánh dấu bắt đầu/kết thúc replace workflow để tránh vòng lặp
+        /// </summary>
+        /// <param name="isActive">True để bắt đầu workflow, false để kết thúc</param>
+        void SetReplaceWorkflowActive(bool isActive);
     }
 }
