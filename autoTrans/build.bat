@@ -136,6 +136,5 @@ echo.
 :: Chạy app bằng file .exe và tắt console
 start "" "%EXE_PATH%"
 echo [DONE] Console dong. App van chay trong background.
-pause
 exit
 
