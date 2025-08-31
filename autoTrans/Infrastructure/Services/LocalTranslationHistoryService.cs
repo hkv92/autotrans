@@ -16,6 +16,8 @@ namespace AutoTrans.Infrastructure.Services
     {
         private readonly string _historyFilePath;
         private readonly object _fileLock = new object();
+        private readonly object _logger; // SimpleLogger or ILogger
+        private readonly int _maxItems;
 
         public LocalTranslationHistoryService()
         {
@@ -23,6 +25,17 @@ namespace AutoTrans.Infrastructure.Services
             var appFolder = Path.Combine(appDataPath, "AutoTrans");
             Directory.CreateDirectory(appFolder);
             _historyFilePath = Path.Combine(appFolder, "translation_history.json");
+            _maxItems = 1000; // Default
+        }
+
+        public LocalTranslationHistoryService(object logger, int maxItems = 100)
+        {
+            var appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            var appFolder = Path.Combine(appDataPath, "AutoTrans");
+            Directory.CreateDirectory(appFolder);
+            _historyFilePath = Path.Combine(appFolder, "translation_history.json");
+            _logger = logger;
+            _maxItems = maxItems;
         }
 
         public async Task SaveTranslationAsync(TranslationModel translation)
@@ -34,10 +47,10 @@ namespace AutoTrans.Infrastructure.Services
                 // Thêm translation mới vào đầu danh sách
                 history.Insert(0, translation);
                 
-                // Giới hạn số lượng items trong history (giữ 1000 items gần nhất)
-                if (history.Count > 1000)
+                // Giới hạn số lượng items trong history (configurable)
+                if (history.Count > _maxItems)
                 {
-                    history = history.Take(1000).ToList();
+                    history = history.Take(_maxItems).ToList();
                 }
 
                 await SaveHistoryToFileAsync(history);

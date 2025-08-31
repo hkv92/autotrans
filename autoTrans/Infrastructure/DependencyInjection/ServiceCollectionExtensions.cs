@@ -11,9 +11,11 @@ using AutoTrans.Presentation.Views;
 namespace AutoTrans.Infrastructure.DependencyInjection
 {
     /// <summary>
-    /// Extension methods để cấu hình Dependency Injection
+    /// LEGACY Extension methods - DEPRECATED
+    /// Use HybridServiceCollectionExtensions instead
     /// </summary>
-    public static class ServiceCollectionExtensions
+    [Obsolete("Use HybridServiceCollectionExtensions instead")]
+    public static class LegacyServiceCollectionExtensions
     {
         /// <summary>
         /// Đăng ký tất cả services cho ứng dụng - Enterprise Architecture

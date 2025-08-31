@@ -1,11 +1,13 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Serilog;
 using System;
 using System.Runtime.InteropServices;
 using System.Windows;
 using AutoTrans.Infrastructure.DependencyInjection;
+using AutoTrans.Infrastructure.Factories;
 using AutoTrans.Presentation.ViewModels;
 using AutoTrans.Presentation.Views;
 
@@ -41,46 +43,84 @@ namespace AutoTrans
                 // Console.WriteLine("Translation service debugging enabled");
                 // Console.WriteLine("==========================================");
 
-                // Khởi tạo Serilog từ configuration
-                var configuration = new ConfigurationBuilder()
-                    .SetBasePath(AppDomain.CurrentDomain.BaseDirectory)
-                    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-                    .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") ?? "Production"}.json", optional: true)
-                    .AddEnvironmentVariables()
-                    .Build();
+                // HYBRID APPROACH: Simple logging thay thế Serilog (tiết kiệm 13MB)
+                Console.WriteLine($"[INFO] {DateTime.Now:HH:mm:ss} autoTrans Hybrid Application starting...");
 
-                Log.Logger = new LoggerConfiguration()
-                    .ReadFrom.Configuration(configuration)
-                    .CreateLogger();
-
-                Log.Debug("autoTrans Enterprise MVVM Application starting...");
-
-                // Tạo Host với DI container
+                // Tạo Host với Hybrid DI - chỉ Global Services
                 _host = Host.CreateDefaultBuilder()
-                    .UseSerilog()
+                    .ConfigureLogging(logging =>
+                    {
+                        // Minimal logging cho global services
+                        logging.ClearProviders();
+                        logging.AddConsole();
+                        logging.SetMinimumLevel(LogLevel.Warning); // Chỉ log warnings và errors
+                    })
                     .ConfigureServices((context, services) =>
                     {
-                        // Đăng ký tất cả services
-                        services.AddAutoTransServices();
+                        // Chỉ đăng ký Global Services cần DI lifecycle
+                        services.AddHybridAutoTransServices();
                     })
                     .Build();
 
                 // Khởi động host
                 await _host.StartAsync();
 
-                // Tạo và hiển thị MainWindow với DI
-                var mainWindow = _host.Services.GetRequiredService<MainWindow>();
+                // Tạo MainWindow với Hybrid approach
+                var mainWindow = CreateMainWindowHybrid();
                 mainWindow.Show();
 
                 base.OnStartup(e);
             }
             catch (Exception ex)
             {
-                Log.Fatal(ex, "❌ Application failed to start");
+                Console.WriteLine($"[ERROR] {DateTime.Now:HH:mm:ss} Application failed to start: {ex.Message}");
                 System.Windows.MessageBox.Show($"Ứng dụng không thể khởi động:\n{ex.Message}", "Lỗi khởi động",
                     MessageBoxButton.OK, MessageBoxImage.Error);
                 Current.Shutdown();
             }
+        }
+
+        /// <summary>
+        /// Tạo MainWindow với Hybrid approach - Factory + DI
+        /// </summary>
+        private MainWindow CreateMainWindowHybrid()
+        {
+            // Lấy Global Services từ DI
+            var shortcutService = _host.Services.GetRequiredService<Core.Interfaces.IShortcutService>();
+            var clipboardService = _host.Services.GetRequiredService<Core.Interfaces.IClipboardService>();
+            var translationPopup = _host.Services.GetRequiredService<TranslationPopup>();
+
+            // Tạo Business Services qua Factory
+            var translationService = ServiceFactory.CreateTranslationService();
+            var settingsManager = ServiceFactory.CreateSettingsManager();
+            var languageService = ServiceFactory.CreateLanguageService();
+
+            // Tạo UI Services
+            var uiServiceIntegrator = ServiceFactory.CreateUIServiceIntegrator(
+                shortcutService, clipboardService, _host.Services);
+
+            // Lấy loggers từ DI cho UI components
+            var mainWindowLogger = _host.Services.GetRequiredService<ILogger<MainWindow>>();
+            var mainViewModelLogger = _host.Services.GetRequiredService<ILogger<MainWindowViewModel>>();
+            var loggerFactory = _host.Services.GetRequiredService<ILoggerFactory>();
+
+            // Tạo MainWindowViewModel với correct constructor
+            var mainWindowViewModel = new MainWindowViewModel(
+                settingsManager,
+                languageService,
+                shortcutService,
+                translationService,
+                translationPopup,
+                mainViewModelLogger);
+
+            // Tạo MainWindow với correct constructor
+            var mainWindow = new MainWindow(
+                mainWindowViewModel,
+                mainWindowLogger,
+                uiServiceIntegrator,
+                loggerFactory);
+
+            return mainWindow;
         }
 
         /// <summary>
@@ -90,12 +130,10 @@ namespace AutoTrans
         {
             try
             {
-                Console.WriteLine("==========================================");
-                Console.WriteLine("autoTrans Enterprise shutting down...");
-                Console.WriteLine($"Stopped at: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
-                Console.WriteLine("==========================================");
+                Console.WriteLine($"[INFO] {DateTime.Now:HH:mm:ss} autoTrans Hybrid Application shutting down...");
 
-                Log.Information("🔄 Application shutting down...");
+                // Cleanup ServiceFactory resources
+                ServiceFactory.Cleanup();
 
                 // Cleanup host
                 if (_host != null)
@@ -104,17 +142,14 @@ namespace AutoTrans
                     _host.Dispose();
                 }
 
-                // Cleanup Serilog
-                Log.Information("✅ Application shutdown completed");
-                Log.CloseAndFlush();
+                Console.WriteLine($"[INFO] {DateTime.Now:HH:mm:ss} Application shutdown completed");
 
                 // Free console (ported from 3old)
                 FreeConsole();
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"ERROR during shutdown: {ex.Message}");
-                Log.Fatal(ex, "❌ Error during application shutdown");
+                Console.WriteLine($"[ERROR] {DateTime.Now:HH:mm:ss} Error during shutdown: {ex.Message}");
             }
             finally
             {

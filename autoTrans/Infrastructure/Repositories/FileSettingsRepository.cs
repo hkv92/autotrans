@@ -15,7 +15,7 @@ namespace AutoTrans.Infrastructure.Repositories
     /// </summary>
     public class FileSettingsRepository : ISettingsRepository
     {
-        private readonly ILogger<FileSettingsRepository> _logger;
+        private readonly object _logger; // ILogger or SimpleLogger
         private readonly string _settingsFilePath;
         private readonly string _backupFilePath;
         private readonly object _fileLock = new object();
@@ -31,13 +31,60 @@ namespace AutoTrans.Infrastructure.Repositories
         {
             _logger = logger;
 
-            // Setup file paths
+            // Setup file paths in constructor
             var appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
             var appFolder = Path.Combine(appDataPath, "AutoTrans");
             Directory.CreateDirectory(appFolder);
 
             _settingsFilePath = Path.Combine(appFolder, "user_settings.json");
             _backupFilePath = Path.Combine(appFolder, "user_settings.backup.json");
+        }
+
+        // Constructor cho SimpleLogger (Factory pattern)
+        public FileSettingsRepository(object simpleLogger)
+        {
+            _logger = simpleLogger;
+
+            // Setup file paths in constructor
+            var appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            var appFolder = Path.Combine(appDataPath, "AutoTrans");
+            Directory.CreateDirectory(appFolder);
+
+            _settingsFilePath = Path.Combine(appFolder, "user_settings.json");
+            _backupFilePath = Path.Combine(appFolder, "user_settings.backup.json");
+        }
+
+        // Helper methods để hỗ trợ cả ILogger và SimpleLogger
+        private void LogDebug(string message)
+        {
+            if (_logger is ILogger<FileSettingsRepository> iLogger)
+                iLogger.LogDebug(message);
+            else if (_logger is AutoTrans.Infrastructure.Factories.SimpleLogger simpleLogger)
+                simpleLogger.LogDebug(message);
+        }
+
+        private void LogWarning(string message)
+        {
+            if (_logger is ILogger<FileSettingsRepository> iLogger)
+                iLogger.LogWarning(message);
+            else if (_logger is AutoTrans.Infrastructure.Factories.SimpleLogger simpleLogger)
+                simpleLogger.LogWarning(message);
+        }
+
+        private void LogError(string message)
+        {
+            if (_logger is ILogger<FileSettingsRepository> iLogger)
+                iLogger.LogError(message);
+            else if (_logger is AutoTrans.Infrastructure.Factories.SimpleLogger simpleLogger)
+                simpleLogger.LogError(message);
+        }
+
+        private void LogError(Exception ex, string message)
+        {
+            if (_logger is ILogger<FileSettingsRepository> iLogger)
+                iLogger.LogError(ex, message);
+            else if (_logger is AutoTrans.Infrastructure.Factories.SimpleLogger simpleLogger)
+                simpleLogger.LogError(ex, message);
         }
 
         /// <summary>
@@ -47,11 +94,11 @@ namespace AutoTrans.Infrastructure.Repositories
         {
             try
             {
-                _logger.LogDebug("📁 REPO LOAD: Reading from {Path}", _settingsFilePath);
+                LogDebug($"📁 REPO LOAD: Reading from {_settingsFilePath}");
 
                 if (!File.Exists(_settingsFilePath))
                 {
-                    _logger.LogDebug("📁 FILE NOT FOUND: {Path}", _settingsFilePath);
+                    LogDebug($"📁 FILE NOT FOUND: {_settingsFilePath}");
                     throw new FileNotFoundException($"Settings file not found: {_settingsFilePath}");
                 }
 
@@ -63,32 +110,31 @@ namespace AutoTrans.Infrastructure.Repositories
 
                 if (string.IsNullOrWhiteSpace(json))
                 {
-                    _logger.LogWarning("📁 EMPTY FILE: {Path}", _settingsFilePath);
+                    LogWarning($"📁 EMPTY FILE: {_settingsFilePath}");
                     throw new InvalidDataException("Settings file is empty");
                 }
 
                 // Log JSON metrics
                 var fileInfo = new FileInfo(_settingsFilePath);
                 var jsonSize = json.Length;
-                _logger.LogDebug("📊 JSON METRICS: Size={JsonSize} chars, File={FileSize} bytes", jsonSize, fileInfo.Length);
+                LogDebug($"📊 JSON METRICS: Size={jsonSize} chars, File={fileInfo.Length} bytes");
 
                 var settings = JsonSerializer.Deserialize<UserSettings>(json, JsonOptions);
                 if (settings == null)
                 {
-                    _logger.LogError("📁 DESERIALIZE FAILED: {Path}", _settingsFilePath);
+                    LogError($"📁 DESERIALIZE FAILED: {_settingsFilePath}");
                     throw new InvalidDataException("Failed to deserialize settings");
                 }
 
                 // Log settings properties count (basic count)
-                _logger.LogDebug("📊 SETTINGS LOADED: Lang1={Lang1}, Lang2={Lang2}, PopupAutoClose={PopupAutoClose}s",
-                    settings.Language1, settings.Language2, settings.PopupAutoCloseSeconds);
+                LogDebug($"📊 SETTINGS LOADED: Lang1={settings.Language1}, Lang2={settings.Language2}, PopupAutoClose={settings.PopupAutoCloseSeconds}s");
 
-                _logger.LogDebug("✅ REPO LOAD SUCCESS: {Path}", _settingsFilePath);
+                LogDebug($"✅ REPO LOAD SUCCESS: {_settingsFilePath}");
                 return settings;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "❌ REPO LOAD ERROR: {Path}", _settingsFilePath);
+                LogError(ex, $"❌ REPO LOAD ERROR: {_settingsFilePath}");
                 throw;
             }
         }
@@ -100,15 +146,14 @@ namespace AutoTrans.Infrastructure.Repositories
         {
             try
             {
-                _logger.LogDebug("💾 REPO SAVE: Writing to {Path}", _settingsFilePath);
+                LogDebug($"💾 REPO SAVE: Writing to {_settingsFilePath}");
 
                 // Serialize settings
                 var json = JsonSerializer.Serialize(settings, JsonOptions);
 
                 // Log JSON metrics before save
                 var jsonSize = json.Length;
-                _logger.LogDebug("📊 JSON SERIALIZE: Size={JsonSize} chars, Lang1={Lang1}, Lang2={Lang2}",
-                    jsonSize, settings.Language1, settings.Language2);
+                LogDebug($"📊 JSON SERIALIZE: Size={jsonSize} chars, Lang1={settings.Language1}, Lang2={settings.Language2}");
 
                 // Ensure directory exists
                 var directory = Path.GetDirectoryName(_settingsFilePath);
@@ -123,11 +168,11 @@ namespace AutoTrans.Infrastructure.Repositories
                     File.WriteAllText(_settingsFilePath, json);
                 }
 
-                _logger.LogDebug("✅ REPO SAVE SUCCESS: {Path}", _settingsFilePath);
+                LogDebug($"✅ REPO SAVE SUCCESS: {_settingsFilePath}");
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "❌ REPO SAVE ERROR: {Path}", _settingsFilePath);
+                LogError(ex, $"❌ REPO SAVE ERROR: {_settingsFilePath}");
                 throw;
             }
         }
@@ -153,12 +198,12 @@ namespace AutoTrans.Infrastructure.Repositories
                     {
                         File.Copy(_settingsFilePath, _backupFilePath, overwrite: true);
                     }
-                    _logger.LogDebug("✅ BACKUP SUCCESS: {Path}", _backupFilePath);
+                    LogDebug($"✅ BACKUP SUCCESS: {_backupFilePath}");
                 }
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "❌ BACKUP ERROR: {Path}", _backupFilePath);
+                LogError(ex, $"❌ BACKUP ERROR: {_backupFilePath}");
                 throw;
             }
         }
@@ -176,7 +221,7 @@ namespace AutoTrans.Infrastructure.Repositories
                     {
                         File.Copy(_backupFilePath, _settingsFilePath, overwrite: true);
                     }
-                    _logger.LogDebug("✅ RESTORE SUCCESS: {Path}", _settingsFilePath);
+                    LogDebug($"✅ RESTORE SUCCESS: {_settingsFilePath}");
                 }
                 else
                 {
@@ -185,7 +230,7 @@ namespace AutoTrans.Infrastructure.Repositories
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "❌ RESTORE ERROR: {Path}", _backupFilePath);
+                LogError(ex, $"❌ RESTORE ERROR: {_backupFilePath}");
                 throw;
             }
         }
