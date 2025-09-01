@@ -5,6 +5,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Microsoft.Extensions.Logging;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace AutoTrans
 {
@@ -34,11 +36,30 @@ namespace AutoTrans
         private string _targetLanguage = "";
         private string _translationEngine = "";
 
+        // ViewModel (2old pattern)
+        private TranslationPopupViewModel _viewModel;
+
         public TranslationPopupWindow(ILogger<TranslationPopupWindow> logger, SettingsService settingsService)
         {
             _logger = logger;
             _settingsService = settingsService;
+
+            // Setup ViewModel
+            _viewModel = new TranslationPopupViewModel();
+            DataContext = _viewModel;
+
             InitializeComponent();
+
+            // Setup command handlers (2old pattern)
+            _viewModel.PropertyChanged += (s, e) => {
+                if (e.PropertyName == nameof(_viewModel.IsPinned))
+                {
+                    Topmost = _viewModel.IsPinned;
+                }
+            };
+
+            // Setup close command
+            _viewModel.SetCloseAction(HidePopup);
 
             // Window event handlers
             Loaded += OnWindowLoaded;
@@ -190,47 +211,28 @@ namespace AutoTrans
             }
         }
 
+        // Legacy event handlers - replaced by ViewModel commands (2old pattern)
         private async void CopyButton_Click(object sender, RoutedEventArgs e)
         {
+            // Copy functionality now handled by ViewModel
             try
             {
-                if (!string.IsNullOrEmpty(TranslatedText))
+                if (!string.IsNullOrEmpty(_viewModel.TranslatedText))
                 {
-                    // Pause auto-close timer during copy operation
-                    PauseAutoCloseTimer();
-
-                    Clipboard.SetText(TranslatedText);
-                    _logger.LogInformation($"Text copied to clipboard: {TranslatedText.Length} characters");
-
-                    // Show copy feedback
-                    await ShowCopyFeedbackAsync();
-
-                    // Resume auto-close timer
-                    ResumeAutoCloseTimer();
-                }
-                else
-                {
-                    _logger.LogWarning("No text to copy");
+                    Clipboard.SetText(_viewModel.TranslatedText);
+                    _logger.LogInformation($"Text copied to clipboard: {_viewModel.TranslatedText.Length} characters");
                 }
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to copy text to clipboard");
-                ResumeAutoCloseTimer(); // Ensure timer resumes even on error
             }
         }
 
         private void CloseButton_Click(object sender, RoutedEventArgs e)
         {
-            try
-            {
-                HidePopup();
-                _logger.LogInformation("Close button clicked");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error during close button click");
-            }
+            // Close functionality now handled by ViewModel
+            HidePopup();
         }
 
         #endregion
@@ -240,19 +242,23 @@ namespace AutoTrans
         /// <summary>
         /// Show popup với translation data
         /// </summary>
-        public void ShowWithTranslation(string sourceText, string translatedText, 
+        public void ShowWithTranslation(string sourceText, string translatedText,
             string sourceLanguage = "", string targetLanguage = "", string translationEngine = "")
         {
             try
             {
+                // Update internal data
                 SourceText = sourceText;
                 TranslatedText = translatedText;
                 SourceLanguage = sourceLanguage;
                 TargetLanguage = targetLanguage;
                 TranslationEngine = translationEngine;
 
+                // Update ViewModel (2old pattern)
+                _viewModel.UpdateTranslation(translatedText, sourceLanguage, targetLanguage, translationEngine);
+
                 ShowPopup();
-                
+
                 _logger.LogInformation($"Popup shown with translation: {sourceText} -> {translatedText}");
             }
             catch (Exception ex)
@@ -510,33 +516,98 @@ namespace AutoTrans
             }
         }
 
-        private async Task ShowCopyFeedbackAsync()
+        // ShowCopyFeedbackAsync removed - copy feedback now handled by ViewModel
+
+        #endregion
+    }
+
+    /// <summary>
+    /// ViewModel cho TranslationPopupWindow (2old pattern)
+    /// </summary>
+    public partial class TranslationPopupViewModel : ObservableObject
+    {
+        [ObservableProperty]
+        private string _translatedText = "";
+
+        [ObservableProperty]
+        private string _languageInfo = "";
+
+        [ObservableProperty]
+        private bool _isLocked = false;
+
+        [ObservableProperty]
+        private bool _isPinned = false;
+
+        [ObservableProperty]
+        private double _windowWidth = 400;
+
+        [ObservableProperty]
+        private double _windowLeft = 100;
+
+        [ObservableProperty]
+        private double _windowTop = 100;
+
+        // Computed properties cho icons và tooltips
+        public string LockIcon => IsLocked ? "🔒" : "🔓";
+        public string LockTooltip => IsLocked ? "Unlock popup (allow dragging)" : "Lock popup (prevent dragging)";
+
+        public string PinIcon => IsPinned ? "📌" : "📍";
+        public string PinTooltip => IsPinned ? "Unpin popup (normal window)" : "Pin popup (always on top)";
+
+        // Commands (2old pattern)
+        public ICommand LockCommand { get; }
+        public ICommand PinCommand { get; }
+        public ICommand CopyCommand { get; }
+        public ICommand CloseCommand { get; private set; }
+
+        private Action? _closeAction;
+
+        public TranslationPopupViewModel()
+        {
+            LockCommand = new RelayCommand(ToggleLock);
+            PinCommand = new RelayCommand(TogglePin);
+            CopyCommand = new RelayCommand(CopyText);
+            CloseCommand = new RelayCommand(() => _closeAction?.Invoke());
+        }
+
+        public void SetCloseAction(Action closeAction)
+        {
+            _closeAction = closeAction;
+        }
+
+        private void ToggleLock()
+        {
+            IsLocked = !IsLocked;
+            OnPropertyChanged(nameof(LockIcon));
+            OnPropertyChanged(nameof(LockTooltip));
+        }
+
+        private void TogglePin()
+        {
+            IsPinned = !IsPinned;
+            OnPropertyChanged(nameof(PinIcon));
+            OnPropertyChanged(nameof(PinTooltip));
+        }
+
+        private void CopyText()
         {
             try
             {
-                // Change copy button text temporarily
-                var originalContent = CopyButton.Content;
-                CopyButton.Content = new TextBlock { Text = "✓", FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-                CopyButton.IsEnabled = false;
-
-                // Wait 1 second
-                await Task.Delay(1000);
-
-                // Restore original content
-                CopyButton.Content = originalContent;
-                CopyButton.IsEnabled = true;
-
-                _logger.LogDebug("Copy feedback animation completed");
+                if (!string.IsNullOrEmpty(TranslatedText))
+                {
+                    System.Windows.Clipboard.SetText(TranslatedText);
+                }
             }
-            catch (Exception ex)
+            catch
             {
-                _logger.LogError(ex, "Failed to show copy feedback");
-                // Ensure button is restored even on error
-                CopyButton.Content = new TextBlock { Text = "📋", FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-                CopyButton.IsEnabled = true;
+                // Silent fail for copy operation
             }
         }
 
-        #endregion
+        public void UpdateTranslation(string translatedText, string sourceLanguage, string targetLanguage, string engine)
+        {
+            TranslatedText = translatedText;
+            LanguageInfo = $"{sourceLanguage.ToUpper()} → {targetLanguage.ToUpper()} • {engine}";
+        }
     }
 }

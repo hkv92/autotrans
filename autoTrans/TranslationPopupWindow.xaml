@@ -3,18 +3,19 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Kết quả dịch"
         WindowStyle="None" AllowsTransparency="True"
-        Topmost="True" ShowInTaskbar="False"
+        Topmost="{Binding IsPinned}" ShowInTaskbar="False"
         SizeToContent="Height" ResizeMode="CanResize"
-        MinWidth="100" MaxWidth="1200" Width="400"
+        MinWidth="100" MaxWidth="1200" Width="{Binding WindowWidth, Mode=TwoWay}"
         MinHeight="20" MaxHeight="600"
+        Left="{Binding WindowLeft, Mode=TwoWay}" Top="{Binding WindowTop, Mode=TwoWay}"
         Visibility="Hidden"
         Background="Transparent">
 
     <Window.Resources>
         <!-- Built-in Converters -->
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
-        
-        <!-- Content TextBox Style -->
+
+        <!-- Content TextBox Style (2old pattern) -->
         <Style x:Key="ContentTextBoxStyle" TargetType="TextBox">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -26,16 +27,18 @@
             <Setter Property="IsReadOnly" Value="True"/>
             <Setter Property="Cursor" Value="Arrow"/>
             <Setter Property="Focusable" Value="False"/>
+            <Setter Property="SelectionBrush" Value="#3399FF"/>
         </Style>
 
-        <!-- Button Base Style -->
-        <Style x:Key="BaseButtonStyle" TargetType="Button">
+        <!-- Emoji Button Style (2old pattern) -->
+        <Style x:Key="EmojiButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Width" Value="24"/>
             <Setter Property="Height" Value="24"/>
             <Setter Property="Margin" Value="2"/>
+            <Setter Property="FontSize" Value="12"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -58,21 +61,48 @@
             </Setter>
         </Style>
 
-        <!-- Copy Button Style -->
-        <Style x:Key="CopyButtonStyle" TargetType="Button" BasedOn="{StaticResource BaseButtonStyle}">
-            <Setter Property="ToolTip" Value="Copy text to clipboard"/>
+        <!-- Close Button Style (2old pattern) -->
+        <Style x:Key="CloseButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Width" Value="24"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#666"/>
+            <Setter Property="Content" Value="✕"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="3"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                BorderBrush="{TemplateBinding BorderBrush}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#FFCCCC"/>
+                                <Setter Property="Foreground" Value="#FF0000"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#FF9999"/>
+                                <Setter Property="Foreground" Value="#CC0000"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
-        <!-- Close Button Style -->
-        <Style x:Key="CloseButtonStyle" TargetType="Button" BasedOn="{StaticResource BaseButtonStyle}">
-            <Setter Property="ToolTip" Value="Đóng popup"/>
-        </Style>
     </Window.Resources>
 
-    <!-- Main Container với drop shadow -->
-    <Border Background="White" 
-            CornerRadius="8" 
-            BorderThickness="1" 
+    <!-- Main Container với drop shadow (2old pattern) -->
+    <Border Background="White"
+            CornerRadius="8"
+            BorderThickness="1"
             BorderBrush="#CCCCCC">
         <Border.Effect>
             <DropShadowEffect Color="Black" Direction="315" ShadowDepth="3" Opacity="0.3" BlurRadius="8"/>
@@ -87,14 +117,14 @@
             <!-- Content Widget (fills remaining space) như 2old -->
             <Border Grid.Row="0"
                     x:Name="ContentWidget"
-                    Background="#f8f8f8"
+                    Background="#e8e8e8"
                     Margin="5,5,5,0"
                     CornerRadius="8,8,0,0">
 
                 <Grid>
                     <!-- Translation Text Display -->
                     <TextBox x:Name="TranslationTextBox"
-                             Text="Sample translation text here..."
+                             Text="{Binding TranslatedText}"
                              Style="{StaticResource ContentTextBoxStyle}"
                              MinHeight="40"
                              MaxHeight="400"
@@ -103,7 +133,7 @@
                     <!-- Drag overlay khi locked -->
                     <Rectangle x:Name="DragOverlay"
                                Fill="Transparent"
-                               Visibility="Visible"/>
+                               Visibility="{Binding IsLocked, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                 </Grid>
             </Border>
 
@@ -124,31 +154,55 @@
                     <!-- Language Info (left side) -->
                     <TextBlock x:Name="LanguageInfoTextBlock"
                                Grid.Column="0"
-                               Text="EN → VI • Google"
+                               Text="{Binding LanguageInfo}"
                                FontSize="10"
                                Foreground="#666666"
                                VerticalAlignment="Center"
                                Margin="10,0,0,0"/>
 
-                    <!-- Control Buttons (right side) -->
-                    <StackPanel Grid.Column="1" 
-                                Orientation="Horizontal" 
+                    <!-- Control Buttons (right side) như 2old -->
+                    <StackPanel Grid.Column="1"
+                                Orientation="Horizontal"
                                 VerticalAlignment="Center"
                                 Margin="0,0,5,0">
 
-                        <!-- Copy Button -->
-                        <Button x:Name="CopyButton"
-                                Style="{StaticResource CopyButtonStyle}"
-                                Click="CopyButton_Click">
-                            <TextBlock Text="📋" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <!-- Copy Button với Emoji -->
+                        <Button Style="{StaticResource EmojiButtonStyle}"
+                                Command="{Binding CopyCommand}"
+                                ToolTip="Copy text to clipboard">
+                            <TextBlock Text="📋" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-1,0,0">
+                                <TextBlock.Effect>
+                                    <DropShadowEffect Color="Black" Direction="315" ShadowDepth="1" Opacity="0.3" BlurRadius="1"/>
+                                </TextBlock.Effect>
+                            </TextBlock>
                         </Button>
 
-                        <!-- Close Button -->
-                        <Button x:Name="CloseButton"
-                                Style="{StaticResource CloseButtonStyle}"
-                                Click="CloseButton_Click">
-                            <TextBlock Text="✕" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <!-- Lock Button với Emoji -->
+                        <Button Style="{StaticResource EmojiButtonStyle}"
+                                Command="{Binding LockCommand}"
+                                ToolTip="{Binding LockTooltip}">
+                            <TextBlock Text="{Binding LockIcon}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-1,0,0">
+                                <TextBlock.Effect>
+                                    <DropShadowEffect Color="Black" Direction="315" ShadowDepth="1" Opacity="0.3" BlurRadius="1"/>
+                                </TextBlock.Effect>
+                            </TextBlock>
                         </Button>
+
+                        <!-- Pin Button với Emoji -->
+                        <Button Style="{StaticResource EmojiButtonStyle}"
+                                Command="{Binding PinCommand}"
+                                ToolTip="{Binding PinTooltip}">
+                            <TextBlock Text="{Binding PinIcon}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-1,0,0">
+                                <TextBlock.Effect>
+                                    <DropShadowEffect Color="Black" Direction="315" ShadowDepth="1" Opacity="0.3" BlurRadius="1"/>
+                                </TextBlock.Effect>
+                            </TextBlock>
+                        </Button>
+
+                        <!-- Close Button với enhanced styling -->
+                        <Button Style="{StaticResource CloseButtonStyle}"
+                                Command="{Binding CloseCommand}"
+                                ToolTip="Đóng popup"/>
                     </StackPanel>
                 </Grid>
             </Border>
