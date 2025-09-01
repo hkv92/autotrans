@@ -1,7 +1,7 @@
 <Window x:Class="AutoTrans.Presentation.Views.TranslationPopup"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:emoji="clr-namespace:Emoji.Wpf;assembly=Emoji.Wpf"
+
         Title="Kết quả dịch"
         WindowStyle="None" AllowsTransparency="True"
         Topmost="{Binding IsPinned}" ShowInTaskbar="False"
@@ -173,37 +173,37 @@
                                 VerticalAlignment="Center"
                                 Margin="2,1,2,1">
                         
-                        <!-- Copy Button với Emoji.Wpf -->
+                        <!-- Copy Button với Unicode Emoji -->
                         <Button Style="{StaticResource EmojiButtonStyle}"
                                 Command="{Binding CopyCommand}"
                                 ToolTip="Copy toàn bộ văn bản">
-                            <emoji:TextBlock Text="📋" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-1,0,0">
-                                <emoji:TextBlock.Effect>
+                            <TextBlock Text="📋" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-1,0,0">
+                                <TextBlock.Effect>
                                     <DropShadowEffect Color="Black" Direction="315" ShadowDepth="1" Opacity="0.3" BlurRadius="1"/>
-                                </emoji:TextBlock.Effect>
-                            </emoji:TextBlock>
+                                </TextBlock.Effect>
+                            </TextBlock>
                         </Button>
 
-                        <!-- Lock Button với Emoji.Wpf -->
+                        <!-- Lock Button với Unicode Emoji -->
                         <Button Style="{StaticResource EmojiButtonStyle}"
                                 Command="{Binding LockCommand}"
                                 ToolTip="{Binding LockTooltip}">
-                            <emoji:TextBlock Text="{Binding LockIcon}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-1,0,0">
-                                <emoji:TextBlock.Effect>
+                            <TextBlock Text="{Binding LockIcon}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-1,0,0">
+                                <TextBlock.Effect>
                                     <DropShadowEffect Color="Black" Direction="315" ShadowDepth="1" Opacity="0.3" BlurRadius="1"/>
-                                </emoji:TextBlock.Effect>
-                            </emoji:TextBlock>
+                                </TextBlock.Effect>
+                            </TextBlock>
                         </Button>
 
-                        <!-- Pin Button với Emoji.Wpf -->
+                        <!-- Pin Button với Unicode Emoji -->
                         <Button Style="{StaticResource EmojiButtonStyle}"
                                 Command="{Binding PinCommand}"
                                 ToolTip="{Binding PinTooltip}">
-                            <emoji:TextBlock Text="{Binding PinIcon}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-1,0,0">
-                                <emoji:TextBlock.Effect>
+                            <TextBlock Text="{Binding PinIcon}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-1,0,0">
+                                <TextBlock.Effect>
                                     <DropShadowEffect Color="Black" Direction="315" ShadowDepth="1" Opacity="0.3" BlurRadius="1"/>
-                                </emoji:TextBlock.Effect>
-                            </emoji:TextBlock>
+                                </TextBlock.Effect>
+                            </TextBlock>
                         </Button>
 
                         <!-- Close Button với enhanced styling -->
