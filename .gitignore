@@ -11,7 +11,6 @@ augment-vip-windows-x86_64.exe
 test-pioneer/
 test-google/
 test-FastText/
-2old/
 logs/
 .vs/
 
