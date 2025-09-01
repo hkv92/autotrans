@@ -1,5 +1,153 @@
 # KINH NGHIỆM LẬP TRÌNH
 
+## 02/09/2025 - Hệ thống hiển thị VK codes cho phím đặc biệt
+
+**🔍 BẢN CHẤT VẤN ĐỀ**: Phím đặc biệt (VK_255, media keys, browser keys) hiển thị tên thân thiện thay vì mã VK, gây khó khăn cho debug và technical users.
+
+### **🎯 TÌNH HUỐNG CỤ THỂ**:
+
+**Yêu cầu**: Khi ấn VK_255 (Fn key) → Hiển thị "VK_255" thay vì "Fn"
+
+**Vấn đề hiện tại**:
+- **VK_255** → Hiển thị "Fn" (user-friendly)
+- **VK_173** → Hiển thị "VolumeMute" (user-friendly)
+- **VK_180** → Hiển thị "LaunchMail" (user-friendly)
+
+**Yêu cầu mới**:
+- **VK_255** → Hiển thị "VK_255" (technical)
+- **VK_173** → Hiển thị "VK_173" (technical)
+- **VK_180** → Hiển thị "VK_180" (technical)
+
+### **🔍 PHÂN TÍCH HỆ THỐNG**:
+
+#### **1. KIẾN TRÚC HIỂN THỊ PHÍM**:
+```
+Hardware Key Press
+       ↓
+LowLevelKeyboardHook (VK code detection)
+       ↓
+GetVirtualKeyName(vkCode) → Display name
+       ↓
+ShortcutInputDialog (UI display)
+```
+
+#### **2. LOGIC MAPPING HIỆN TẠI**:
+```csharp
+// LowLevelKeyboardHook.cs - GetVirtualKeyName()
+private static string GetVirtualKeyName(int vkCode) {
+    return vkCode switch {
+        0xFF => "Fn",           // User-friendly
+        0xAD => "VolumeMute",   // User-friendly
+        0xB4 => "LaunchMail",   // User-friendly
+        _ => $"VK_{vkCode:X2}"  // Fallback to VK code
+    };
+}
+```
+
+#### **3. LUỒNG XỬ LÝ TRONG DIALOG**:
+```csharp
+// ShortcutInputDialog.cs - OnLowLevelKeyDown()
+var wpfKey = VirtualKeyToWpfKey(e.VirtualKeyCode);
+if (wpfKey != null) {
+    // WPF có mapping → Xử lý bình thường
+    ProcessKeyPress(wpfKey.Value);
+} else {
+    // WPF không có mapping → Dùng e.KeyName từ hook
+    _orderedKeys.Add(e.KeyName); // ← Dùng tên từ GetVirtualKeyName()
+}
+```
+
+### **✅ GIẢI PHÁP THỰC HIỆN**:
+
+#### **1. SỬA MAPPING TRONG GetVirtualKeyName()**:
+```csharp
+// TRƯỚC (User-friendly):
+0xFF => "Fn",           // VK_255
+0x5D => "Apps",         // VK_93
+0xAD => "VolumeMute",   // VK_173
+0xAE => "VolumeDown",   // VK_174
+0xB4 => "LaunchMail",   // VK_180
+
+// SAU (Technical VK codes):
+0xFF => "VK_255",       // Function key
+0x5D => "VK_93",        // Context menu key
+0xAD => "VK_173",       // VolumeMute
+0xAE => "VK_174",       // VolumeDown
+0xB4 => "VK_180",       // LaunchMail
+```
+
+#### **2. PHẠM VI THAY ĐỔI**:
+- **Media Keys**: VK_173-179 (Volume, Media controls)
+- **Browser Keys**: VK_166-172 (Browser navigation)
+- **Application Keys**: VK_180-183 (Launch applications)
+- **Special Keys**: VK_255, VK_93, VK_95 (Fn, Apps, Sleep)
+
+#### **3. LOGIC KHÔNG THAY ĐỔI**:
+- **Common keys**: A-Z, 0-9, F1-F12 → Vẫn hiển thị tên bình thường
+- **Modifier keys**: Ctrl, Shift, Alt → Vẫn hiển thị tên bình thường
+- **Fallback logic**: Vẫn dùng `$"VK_{vkCode:X2}"` cho unknown keys
+
+### **🎯 KẾT QUẢ HOÀN CHỈNH**:
+
+#### **✅ PHÍM THÔNG DỤNG (Không đổi)**:
+```
+A, B, C → "A", "B", "C"
+F1, F2 → "F1", "F2"
+Ctrl, Shift → "Ctrl", "Shift"
+Space, Enter → "Space", "Enter"
+```
+
+#### **✅ PHÍM ĐẶC BIỆT (Đã đổi)**:
+```
+VK_255 (Fn) → "VK_255"
+VK_173 (Volume Mute) → "VK_173"
+VK_174 (Volume Down) → "VK_174"
+VK_175 (Volume Up) → "VK_175"
+VK_180 (Launch Mail) → "VK_180"
+```
+
+### **🔄 LUỒNG XỬ LÝ HOÀN CHỈNH**:
+
+1. **User ấn VK_255** (Fn key)
+2. **LowLevelKeyboardHook** detect VK code 255
+3. **GetVirtualKeyName(255)** → return "VK_255"
+4. **ShortcutInputDialog** nhận `e.KeyName = "VK_255"`
+5. **VirtualKeyToWpfKey(255)** → return null (không có WPF mapping)
+6. **Fallback logic** → Sử dụng `e.KeyName` trực tiếp
+7. **UI hiển thị** → "VK_255"
+
+### **🎯 BÀI HỌC QUAN TRỌNG**:
+
+1. **2 loại hiển thị**: User-friendly vs Technical - tùy theo audience
+2. **Centralized mapping**: Tất cả VK code mapping ở 1 chỗ (GetVirtualKeyName)
+3. **Fallback strategy**: Luôn có fallback cho unknown keys
+4. **Consistent approach**: Áp dụng đồng nhất cho tất cả special keys
+5. **Debug-friendly**: VK codes giúp debug và technical analysis
+
+### **💡 KHI NÀO DÙNG**:
+
+**Technical display (VK codes)**:
+- Debug tools, developer utilities
+- Power user applications
+- System monitoring tools
+- Keyboard testing applications
+
+**User-friendly display (tên thân thiện)**:
+- End-user applications
+- Gaming software
+- Productivity tools
+- General consumer software
+
+### **⚡ IMPLEMENTATION TIPS**:
+
+1. **Centralize mapping**: Đặt tất cả VK mapping ở 1 method
+2. **Consistent format**: Dùng format "VK_XXX" cho tất cả special keys
+3. **Preserve common keys**: Giữ nguyên hiển thị cho phím thông dụng
+4. **Document changes**: Ghi rõ lý do thay đổi trong comments
+5. **Test thoroughly**: Test tất cả special keys sau khi thay đổi
+
+---
+
 ## 02/09/2025 - Hệ thống thiết lập phím tắt thông minh hoàn chỉnh
 
 **🔍 BẢN CHẤT VẤN ĐỀ**: Xây dựng hệ thống nhập phím tắt thông minh với logic phức tạp, xử lý mọi trường hợp input và hiển thị nhất quán.
