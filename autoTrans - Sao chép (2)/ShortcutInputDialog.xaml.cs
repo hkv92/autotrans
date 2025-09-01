@@ -20,6 +20,7 @@ public partial class ShortcutInputDialog : Window
     private readonly List<string> _orderedKeys = new();       // Thứ tự hiển thị
     private readonly Dictionary<Key, int> _sessionCount = new(); // Đếm trong session
     private bool _isCapturing = false;
+    private bool _hasStartedNewInput = false; // Flag để detect session mới
 
     // Double-press timing detection (học từ 2old)
     private readonly Dictionary<Key, DateTime> _lastKeyPressTime = new();
@@ -61,7 +62,7 @@ public partial class ShortcutInputDialog : Window
         if (!string.IsNullOrEmpty(currentShortcut))
         {
             CurrentShortcut = currentShortcut;
-            ShortcutTextBox.Text = currentShortcut;
+            // ShortcutLabel.Content sẽ được set trong UpdateDisplay()
 
             // Parse shortcut hiện tại vào _orderedKeys để có thể edit
             var keys = currentShortcut.Split('+');
@@ -72,22 +73,19 @@ public partial class ShortcutInputDialog : Window
         // Start capturing immediately
         Loaded += (s, e) =>
         {
-            ShortcutTextBox.Focus();
             StartCapture();
             ApplyRoundedCorners();
 
-            // Chỉ update display nếu chưa có shortcut từ constructor
-            if (_orderedKeys.Count == 0)
+            // LUÔN LUÔN update display để hiển thị shortcut hiện có (nếu có)
+            UpdateDisplay();
+
+            if (_orderedKeys.Count > 0)
             {
-                UpdateDisplay();
-            }
-            else
-            {
-                _logger.LogInformation("🎯 LOADED: Giữ nguyên shortcut từ constructor: '{Shortcut}'", CurrentShortcut);
+                _logger.LogInformation("🎯 LOADED: Hiển thị shortcut từ constructor: '{Shortcut}'", CurrentShortcut);
             }
 
-            // Auto focus vào textbox để bắt đầu capture
-            ShortcutTextBox.Focus();
+            // Focus vào window để bắt đầu capture (không cần focus TextBox nữa)
+            Focus();
         };
 
         // Handle key events
@@ -128,6 +126,7 @@ public partial class ShortcutInputDialog : Window
         _currentlyPressed.Clear();
         _sessionCount.Clear();
         _lastKeyPressTime.Clear(); // Reset timing
+        _hasStartedNewInput = false; // Reset session flag
 
         // KHÔNG clear _orderedKeys và CurrentShortcut nếu đã có từ constructor
         if (_orderedKeys.Count == 0)
@@ -180,13 +179,13 @@ public partial class ShortcutInputDialog : Window
     }
 
     /// <summary>
-    /// Kiểm tra tổ hợp phím có hợp lệ theo quy tắc không
+    /// Kiểm tra tổ hợp phím có hợp lệ theo quy tắc THÔNG MINH HOÀN CHỈNH
     /// </summary>
     private bool IsValidCombination(List<string> keys)
     {
         if (keys.Count == 0) return false;
         if (keys.Count == 1) return true; // Single key luôn OK
-        if (keys.Count > 3) return false; // Không cho phép 4+ phím
+        if (keys.Count > 3) return false; // Giới hạn tối đa 3 phím
 
         // Đếm số modifier keys và non-modifier keys
         int modifierCount = 0;
@@ -206,8 +205,12 @@ public partial class ShortcutInputDialog : Window
 
         return keys.Count switch
         {
-            2 => modifierCount >= 1, // 2 phím: ít nhất 1 modifier
-            3 => modifierCount >= 2 && nonModifierCount >= 1, // 3 phím: ít nhất 2 modifier + 1 non-modifier
+            // 2 phím: Ctrl+A, Ctrl+Ctrl (double), Shift+F1
+            2 => modifierCount >= 1, // Ít nhất 1 modifier
+
+            // 3 phím: Ctrl+Shift+T (2 modifier + 1 key) - LUÔN có ít nhất 2 modifier
+            3 => modifierCount >= 2 && nonModifierCount >= 1,
+
             _ => false
         };
     }
@@ -404,13 +407,15 @@ public partial class ShortcutInputDialog : Window
 
     private void OnKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
     {
+        // LUÔN LUÔN set e.Handled = true NGAY ĐẦU để ngăn chặn mọi default behavior
+        e.Handled = true;
+
         if (!_isCapturing)
         {
             _logger.LogDebug("🔍 KEY DOWN: Không capture, bỏ qua key {Key}", e.Key);
             return;
         }
 
-        e.Handled = true;
         _logger.LogInformation("🔍 KEY DOWN: Nhận key {Key} (SystemKey: {SystemKey})", e.Key, e.SystemKey);
 
         // Handle special keys
@@ -508,6 +513,7 @@ public partial class ShortcutInputDialog : Window
         _sessionCount.Clear();
         _lastKeyPressTime.Clear(); // Reset timing
         _lastKeyReleaseTime.Clear(); // Reset KeyUp timing
+        _hasStartedNewInput = false; // Reset session flag
         CurrentShortcut = "";
         UpdateDisplay();
     }
@@ -518,17 +524,41 @@ public partial class ShortcutInputDialog : Window
 
         if (_orderedKeys.Count > 0)
         {
-            CurrentShortcut = string.Join("+", _orderedKeys);
+            // Sử dụng format đẹp cho double phím
+            CurrentShortcut = FormatShortcutDisplay(_orderedKeys);
         }
         else
         {
             CurrentShortcut = ""; // Bỏ text "Nhấn phím tắt..." - để trống
         }
 
-        ShortcutTextBox.Text = CurrentShortcut;
+        ShortcutLabel.Content = CurrentShortcut;
 
         _logger.LogInformation("🔍 UPDATE DISPLAY: '{OldDisplay}' -> '{NewDisplay}'", oldDisplay, CurrentShortcut);
     }
+
+    /// <summary>
+    /// Format shortcut display đẹp - chuyển "Ctrl+Ctrl" thành "Double Ctrl"
+    /// </summary>
+    private string FormatShortcutDisplay(List<string> keys)
+    {
+        if (keys.Count == 2 && keys[0] == keys[1])
+        {
+            // Double phím: "Ctrl+Ctrl" -> "Double Ctrl"
+            var keyName = keys[0];
+            if (IsModifierKeyName(keyName))
+            {
+                var formatted = $"Double {keyName}";
+                _logger.LogInformation("🎨 FORMAT: '{Original}' -> '{Formatted}'", string.Join("+", keys), formatted);
+                return formatted;
+            }
+        }
+
+        // Trường hợp bình thường: "Ctrl+A", "F1", etc.
+        return string.Join("+", keys);
+    }
+
+
 
     /// <summary>
     /// Core engine: Xử lý key press với logic single/combination thông minh
@@ -585,55 +615,124 @@ public partial class ShortcutInputDialog : Window
                 _currentlyPressed.Add(key);
                 _orderedKeys.Add(keyName);
                 _orderedKeys.Add(keyName); // Add twice for Ctrl+Ctrl
-                _logger.LogInformation("🔍 PROCESS: Set double-press display: '{Display}' - TIẾP TỤC capture", string.Join("+", _orderedKeys));
+                _hasStartedNewInput = false; // RESET session để cho phép nhập phím mới
+                _logger.LogInformation("🔍 PROCESS: Set double-press display: '{Display}' - RESET session", string.Join("+", _orderedKeys));
                 UpdateDisplay();
-                // BỎ return - tiếp tục capture để có thể nhập phím khác
+                // Double-press hoàn thành, session reset, sẵn sàng nhận phím mới
             }
         }
 
-        // Nếu có double-press, không cần xử lý thêm - đã xong
+        // Nếu có double-press, không cần xử lý thêm - đã xong và session reset
         if (isDoublePressDetected)
         {
-            _logger.LogInformation("🔍 PROCESS: Double-press đã xử lý xong, tiếp tục capture cho phím tiếp theo");
-            return; // Thoát để tiếp tục capture
+            _logger.LogInformation("🔍 PROCESS: Double-press đã xử lý xong - session reset, sẵn sàng nhận phím mới");
+            return; // Thoát - double-press đã hoàn thành, session reset
         }
 
         // Track key đang được ấn
         _currentlyPressed.Add(key);
         _logger.LogInformation("🔍 PROCESS: Thêm key {Key}, tổng {Count} keys đang ấn", key, _currentlyPressed.Count);
 
-        // NEW LOGIC: Single vs Combination detection
-        if (_currentlyPressed.Count == 1)
+        // 🧠 LOGIC THÔNG MINH HOÀN CHỈNH
+        if (!_hasStartedNewInput)
         {
-            // SINGLE KEY MODE: Thay thế key cũ, không cộng dồn
+            // TRƯỜNG HỢP: Lần đầu nhập phím → CLEAR và bắt đầu session mới
             _orderedKeys.Clear();
-            _orderedKeys.Add(keyName);
-            _logger.LogInformation("🔍 PROCESS: SINGLE KEY mode - thay thế bằng '{KeyName}'", keyName);
+            _hasStartedNewInput = true;
+            _logger.LogInformation("🧠 SMART: Lần đầu nhập phím → Clear và bắt đầu session mới");
         }
-        else
-        {
-            // COMBINATION MODE: Chỉ add nếu chưa có (cộng dồn khi giữ nhiều phím)
-            if (!_orderedKeys.Contains(keyName))
-            {
-                // Tạo temporary list để test validation
-                var tempKeys = new List<string>(_orderedKeys) { keyName };
 
-                // Kiểm tra tổ hợp có hợp lệ không
-                if (IsValidCombination(tempKeys))
-                {
-                    _orderedKeys.Add(keyName);
-                    _logger.LogInformation("🔍 PROCESS: COMBINATION mode - thêm '{KeyName}' vào tổ hợp. Total: {Count}", keyName, _orderedKeys.Count);
-                }
-                else
-                {
-                    _logger.LogWarning("🔍 PROCESS: Tổ hợp '{Combination}' không hợp lệ - bỏ qua '{KeyName}'",
-                        string.Join("+", tempKeys), keyName);
-                    // Không thêm key, nhưng vẫn giữ trong _currentlyPressed để track
-                }
+        // Phân loại loại phím
+        bool isModifier = IsModifierKeyName(keyName);
+
+        if (!isModifier)
+        {
+            if (_currentlyPressed.Count == 1)
+            {
+                // TRƯỜNG HỢP 1: THẬT SỰ LÀ SINGLE KEY (chỉ có 1 phím) → CLEAR + THAY THẾ
+                _orderedKeys.Clear();
+                _orderedKeys.Add(keyName);
+                _logger.LogInformation("🧠 SMART: True single key '{KeyName}' → Clear và thay thế", keyName);
             }
             else
             {
-                _logger.LogInformation("🔍 PROCESS: '{KeyName}' đã có trong tổ hợp, bỏ qua", keyName);
+                // TRƯỜNG HỢP 3: NON-MODIFIER trong COMBINATION (Ctrl+Shift+T) → ADD VÀO
+                // NHƯNG CHỈ KHI ĐÃ CÓ MODIFIER TRƯỚC ĐÓ
+                var hasModifierInCombination = _orderedKeys.Any(IsModifierKeyName);
+                var hasNonModifierInCombination = _orderedKeys.Any(key => !IsModifierKeyName(key));
+
+                if (hasNonModifierInCombination)
+                {
+                    // Đã có non-modifier → KHÔNG cho phép add thêm bất kỳ phím nào (A+Ctrl không được phép)
+                    _logger.LogWarning("🧠 SMART: Đã có non-modifier, không cho phép add thêm '{KeyName}'. Bỏ qua.", keyName);
+                }
+                else if (!hasModifierInCombination)
+                {
+                    // Không có modifier nào → Không cho phép non-modifier (Z+Ctrl không được phép)
+                    _logger.LogWarning("🧠 SMART: Non-modifier '{KeyName}' không được phép khi chưa có modifier. Bỏ qua.", keyName);
+                }
+                else if (!_orderedKeys.Contains(keyName))
+                {
+                    // Có modifier rồi, chưa có non-modifier → Cho phép add non-modifier (Ctrl+Z được phép)
+                    var tempKeys = new List<string>(_orderedKeys) { keyName };
+
+                    if (IsValidCombination(tempKeys))
+                    {
+                        _orderedKeys.Add(keyName);
+                        _logger.LogInformation("🧠 SMART: Non-modifier trong combination '{KeyName}' → Add vào. Total: {Count} keys", keyName, _orderedKeys.Count);
+                    }
+                    else
+                    {
+                        _logger.LogWarning("🧠 SMART: Combination '{Combination}' không hợp lệ - bỏ qua '{KeyName}'",
+                            string.Join("+", tempKeys), keyName);
+                    }
+                }
+                else
+                {
+                    _logger.LogInformation("🧠 SMART: '{KeyName}' đã có trong combination, bỏ qua", keyName);
+                }
+            }
+        }
+        else
+        {
+            // TRƯỜNG HỢP 2,4: MODIFIER KEYS → Logic đơn giản hóa
+            if (_currentlyPressed.Count == 1)
+            {
+                // Single modifier → LUÔN LUÔN thay thế (A → Ctrl = "Ctrl", Ctrl → Shift = "Shift")
+                _orderedKeys.Clear();
+                _orderedKeys.Add(keyName);
+                _logger.LogInformation("🧠 SMART: Single modifier '{KeyName}' → Clear và thay thế", keyName);
+            }
+            else
+            {
+                // Combination: Ctrl+Shift, Ctrl+Alt (ấn giữ cùng lúc)
+                var hasNonModifierInCombination = _orderedKeys.Any(key => !IsModifierKeyName(key));
+
+                if (hasNonModifierInCombination)
+                {
+                    // Đã có non-modifier → KHÔNG cho phép add modifier (A+Ctrl không được phép)
+                    _logger.LogWarning("🧠 SMART: Đã có non-modifier, không cho phép add modifier '{KeyName}'. Bỏ qua.", keyName);
+                }
+                else if (!_orderedKeys.Contains(keyName))
+                {
+                    // Chỉ có modifier → Cho phép add modifier khác (Ctrl+Shift được phép)
+                    var tempKeys = new List<string>(_orderedKeys) { keyName };
+
+                    if (IsValidCombination(tempKeys))
+                    {
+                        _orderedKeys.Add(keyName);
+                        _logger.LogInformation("🧠 SMART: Modifier combination '{KeyName}' → Add vào. Total: {Count} keys", keyName, _orderedKeys.Count);
+                    }
+                    else
+                    {
+                        _logger.LogWarning("🧠 SMART: Modifier combination '{Combination}' không hợp lệ - bỏ qua '{KeyName}'",
+                            string.Join("+", tempKeys), keyName);
+                    }
+                }
+                else
+                {
+                    _logger.LogInformation("🧠 SMART: '{KeyName}' đã có trong combination, bỏ qua", keyName);
+                }
             }
         }
 
@@ -850,14 +949,15 @@ public partial class ShortcutInputDialog : Window
         }
         else if (ValidateShortcut())
         {
-            // Có phím tắt hợp lệ → trả về phím tắt
+            // Có phím tắt hợp lệ → trả về format gốc (không phải display format)
             Result = string.Join("+", _orderedKeys);
             DialogResult = true;
+            _logger.LogInformation("🎯 OK: Trả về shortcut '{Result}' (gốc: '{Display}')", Result, CurrentShortcut);
         }
         else
         {
-            // Phím tắt không hợp lệ → hiển thị lỗi
-            MessageBox.Show("Phím tắt không hợp lệ! Hỗ trợ: Single key (F1, A), Double-press (Ctrl+Ctrl), Combination (Ctrl+A, Ctrl+Shift+T)",
+            // Phím tắt không hợp lệ → hiển thị lỗi với format đẹp
+            MessageBox.Show("Phím tắt không hợp lệ! Hỗ trợ: Single key (F1, A), Double-press (Double Ctrl), Combination (Ctrl+A, Ctrl+Shift+T)",
                 "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
             return; // Don't close dialog
         }
@@ -870,23 +970,7 @@ public partial class ShortcutInputDialog : Window
         Close();
     }
 
-    /// <summary>
-    /// Bắt đầu hook khi focus vào textbox
-    /// </summary>
-    private void ShortcutTextBox_GotFocus(object sender, RoutedEventArgs e)
-    {
-        _logger.LogInformation("🎯 FOCUS: TextBox got focus - bắt đầu hook");
-        _keyboardHook.StartHook();
-    }
 
-    /// <summary>
-    /// Dừng hook khi mất focus khỏi textbox
-    /// </summary>
-    private void ShortcutTextBox_LostFocus(object sender, RoutedEventArgs e)
-    {
-        _logger.LogInformation("🎯 FOCUS: TextBox lost focus - dừng hook");
-        _keyboardHook.StopHook();
-    }
 
     protected override void OnClosed(EventArgs e)
     {

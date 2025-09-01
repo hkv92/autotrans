@@ -95,6 +95,9 @@ public partial class ShortcutInputDialog : Window
         // Handle focus lost
         Deactivated += (s, e) => StopCapture();
 
+        // Handle focus gained - RESTART capture khi dialog được focus lại
+        Activated += (s, e) => StartCapture();
+
         // Enable drag from anywhere
         MouseDown += (s, e) =>
         {
@@ -140,7 +143,9 @@ public partial class ShortcutInputDialog : Window
             _logger.LogInformation("🎯 START CAPTURE: Giữ nguyên shortcut hiện tại: '{Shortcut}'", CurrentShortcut);
         }
 
-        // KHÔNG start hook ngay - chỉ start khi focus vào textbox
+        // START hook ngay khi StartCapture (không cần TextBox focus nữa)
+        _keyboardHook.StartHook();
+        _logger.LogInformation("🎯 START CAPTURE: Hook started");
     }
     
     private void StopCapture()
