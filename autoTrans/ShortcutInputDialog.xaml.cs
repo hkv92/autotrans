@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -28,6 +29,9 @@ public partial class ShortcutInputDialog : Window
     // Logger để debug - tạo đơn giản
     private readonly ILogger _logger;
 
+    // Low-Level Keyboard Hook cho phím đặc biệt
+    private readonly LowLevelKeyboardHook _keyboardHook;
+
     // Windows API for rounded corners
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
@@ -47,6 +51,17 @@ public partial class ShortcutInputDialog : Window
             builder.AddConsole().SetMinimumLevel(LogLevel.Information)).CreateLogger<ShortcutInputDialog>();
 
         _logger.LogInformation("🎯 SHORTCUT DIALOG: Khởi tạo với shortcut hiện tại: '{CurrentShortcut}'", currentShortcut);
+
+        // Khởi tạo Low-Level Keyboard Hook với warm-up
+        var hookLogger = LoggerFactory.Create(builder =>
+            builder.AddConsole().SetMinimumLevel(LogLevel.Information)).CreateLogger<LowLevelKeyboardHook>();
+        _keyboardHook = new LowLevelKeyboardHook(hookLogger);
+        _keyboardHook.KeyDown += OnLowLevelKeyDown;
+
+        // WARM-UP: Start và stop ngay để initialize system resources
+        _logger.LogInformation("🔥 WARM-UP: Khởi tạo hook resources...");
+        _keyboardHook.StartHook();
+        Task.Delay(10).ContinueWith(_ => _keyboardHook.StopHook());
 
         if (!string.IsNullOrEmpty(currentShortcut))
         {
@@ -75,6 +90,9 @@ public partial class ShortcutInputDialog : Window
             {
                 _logger.LogInformation("🎯 LOADED: Giữ nguyên shortcut từ constructor: '{Shortcut}'", CurrentShortcut);
             }
+
+            // Auto focus vào textbox để bắt đầu capture
+            ShortcutTextBox.Focus();
         };
 
         // Handle key events
@@ -127,11 +145,16 @@ public partial class ShortcutInputDialog : Window
         {
             _logger.LogInformation("🎯 START CAPTURE: Giữ nguyên shortcut hiện tại: '{Shortcut}'", CurrentShortcut);
         }
+
+        // KHÔNG start hook ngay - chỉ start khi focus vào textbox
     }
     
     private void StopCapture()
     {
         _isCapturing = false;
+
+        // Dừng Low-Level Hook
+        _keyboardHook.StopHook();
 
         if (_orderedKeys.Count > 0)
         {
@@ -145,8 +168,152 @@ public partial class ShortcutInputDialog : Window
 
         UpdateDisplay();
     }
-    
-    private void OnKeyDown(object sender, KeyEventArgs e)
+
+    /// <summary>
+    /// Kiểm tra xem phím có phải là modifier key không
+    /// </summary>
+    private static bool IsModifierKey(Key key)
+    {
+        return key switch
+        {
+            Key.LeftCtrl or Key.RightCtrl => true,
+            Key.LeftShift or Key.RightShift => true,
+            Key.LeftAlt or Key.RightAlt => true,
+            Key.LWin or Key.RWin => true,
+            _ => false
+        };
+    }
+
+    /// <summary>
+    /// Kiểm tra tổ hợp phím có hợp lệ theo quy tắc không
+    /// </summary>
+    private bool IsValidCombination(List<string> keys)
+    {
+        if (keys.Count == 0) return false;
+        if (keys.Count == 1) return true; // Single key luôn OK
+        if (keys.Count > 3) return false; // Không cho phép 4+ phím
+
+        // Đếm số modifier keys và non-modifier keys
+        int modifierCount = 0;
+        int nonModifierCount = 0;
+
+        foreach (var keyName in keys)
+        {
+            if (IsModifierKeyName(keyName))
+            {
+                modifierCount++;
+            }
+            else
+            {
+                nonModifierCount++;
+            }
+        }
+
+        return keys.Count switch
+        {
+            2 => modifierCount >= 1, // 2 phím: ít nhất 1 modifier
+            3 => modifierCount >= 2 && nonModifierCount >= 1, // 3 phím: ít nhất 2 modifier + 1 non-modifier
+            _ => false
+        };
+    }
+
+    /// <summary>
+    /// Kiểm tra tên phím có phải modifier không
+    /// </summary>
+    private static bool IsModifierKeyName(string keyName)
+    {
+        return keyName switch
+        {
+            "Ctrl" or "Shift" or "Alt" or "Win" => true,
+            _ => false
+        };
+    }
+
+    /// <summary>
+    /// Xử lý phím đặc biệt từ Low-Level Hook
+    /// </summary>
+    private void OnLowLevelKeyDown(object? sender, LowLevelKeyEventArgs e)
+    {
+        if (!_isCapturing) return;
+
+        // Chỉ xử lý phím đặc biệt (không phải common keys)
+        if (IsCommonKey(e.VirtualKeyCode))
+        {
+            _logger.LogDebug("🔗 HOOK: Bỏ qua common key VK_{VkCode:X2}, để WPF xử lý", e.VirtualKeyCode);
+            return;
+        }
+
+        _logger.LogInformation("🔗 HOOK: Nhận phím đặc biệt VK_{VkCode:X2} -> '{KeyName}'", e.VirtualKeyCode, e.KeyName);
+
+        // Xử lý như single key mode (phím đặc biệt thường là single)
+        _orderedKeys.Clear();
+        _orderedKeys.Add(e.KeyName);
+
+        // Dispatch to UI thread
+        Dispatcher.Invoke(() =>
+        {
+            CurrentShortcut = e.KeyName;
+            UpdateDisplay();
+        });
+    }
+
+    /// <summary>
+    /// Kiểm tra xem có phải common key (đã được WPF xử lý) không
+    /// </summary>
+    private static bool IsCommonKey(int vkCode)
+    {
+        return vkCode switch
+        {
+            >= 0x41 and <= 0x5A => true, // A-Z
+            >= 0x30 and <= 0x39 => true, // 0-9
+            >= 0x70 and <= 0x7B => true, // F1-F12
+            >= 0x60 and <= 0x6F => true, // NumPad 0-9, operators
+            0x20 => true, // Space
+            0x0D => true, // Enter
+            0x1B => true, // Escape
+            0x08 => true, // Backspace
+            0x2E => true, // Delete
+            0x2D => true, // Insert
+            0x24 => true, // Home
+            0x23 => true, // End
+            0x21 => true, // PageUp
+            0x22 => true, // PageDown
+            0x25 => true, // Left
+            0x26 => true, // Up
+            0x27 => true, // Right
+            0x28 => true, // Down
+            0x09 => true, // Tab
+
+            // Modifier keys - TẤT CẢ variants
+            0x10 => true, // VK_SHIFT (generic)
+            0x11 => true, // VK_CONTROL (generic)
+            0x12 => true, // VK_MENU (Alt generic)
+            0xA0 => true, // VK_LSHIFT (Left Shift)
+            0xA1 => true, // VK_RSHIFT (Right Shift)
+            0xA2 => true, // VK_LCONTROL (Left Ctrl)
+            0xA3 => true, // VK_RCONTROL (Right Ctrl)
+            0xA4 => true, // VK_LMENU (Left Alt)
+            0xA5 => true, // VK_RMENU (Right Alt)
+            0x5B => true, // VK_LWIN (Left Win)
+            0x5C => true, // VK_RWIN (Right Win)
+
+            // OEM keys (punctuation)
+            0xBA => true, // OEM_1 (;)
+            0xBB => true, // OEM_PLUS (=)
+            0xBC => true, // OEM_COMMA (,)
+            0xBD => true, // OEM_MINUS (-)
+            0xBE => true, // OEM_PERIOD (.)
+            0xBF => true, // OEM_2 (/)
+            0xC0 => true, // OEM_3 (`)
+            0xDB => true, // OEM_4 ([)
+            0xDC => true, // OEM_5 (\)
+            0xDD => true, // OEM_6 (])
+            0xDE => true, // OEM_7 (')
+            _ => false // Phím đặc biệt
+        };
+    }
+
+    private void OnKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
     {
         if (!_isCapturing)
         {
@@ -195,7 +362,7 @@ public partial class ShortcutInputDialog : Window
         ProcessKeyPress(key);
     }
     
-    private void OnKeyUp(object sender, KeyEventArgs e)
+    private void OnKeyUp(object sender, System.Windows.Input.KeyEventArgs e)
     {
         if (!_isCapturing)
         {
@@ -359,8 +526,21 @@ public partial class ShortcutInputDialog : Window
             // COMBINATION MODE: Chỉ add nếu chưa có (cộng dồn khi giữ nhiều phím)
             if (!_orderedKeys.Contains(keyName))
             {
-                _orderedKeys.Add(keyName);
-                _logger.LogInformation("🔍 PROCESS: COMBINATION mode - thêm '{KeyName}' vào tổ hợp. Total: {Count}", keyName, _orderedKeys.Count);
+                // Tạo temporary list để test validation
+                var tempKeys = new List<string>(_orderedKeys) { keyName };
+
+                // Kiểm tra tổ hợp có hợp lệ không
+                if (IsValidCombination(tempKeys))
+                {
+                    _orderedKeys.Add(keyName);
+                    _logger.LogInformation("🔍 PROCESS: COMBINATION mode - thêm '{KeyName}' vào tổ hợp. Total: {Count}", keyName, _orderedKeys.Count);
+                }
+                else
+                {
+                    _logger.LogWarning("🔍 PROCESS: Tổ hợp '{Combination}' không hợp lệ - bỏ qua '{KeyName}'",
+                        string.Join("+", tempKeys), keyName);
+                    // Không thêm key, nhưng vẫn giữ trong _currentlyPressed để track
+                }
             }
             else
             {
@@ -396,16 +576,7 @@ public partial class ShortcutInputDialog : Window
         UpdateDisplay();
     }
 
-    /// <summary>
-    /// Kiểm tra có phải modifier key không (hỗ trợ double-press)
-    /// </summary>
-    private bool IsModifierKey(Key key)
-    {
-        return key == Key.LeftCtrl || key == Key.RightCtrl ||
-               key == Key.LeftShift || key == Key.RightShift ||
-               key == Key.LeftAlt || key == Key.RightAlt ||
-               key == Key.LWin || key == Key.RWin;
-    }
+
 
     private bool IsUIKey(Key key)
     {
@@ -608,5 +779,32 @@ public partial class ShortcutInputDialog : Window
     {
         DialogResult = false;
         Close();
+    }
+
+    /// <summary>
+    /// Bắt đầu hook khi focus vào textbox
+    /// </summary>
+    private void ShortcutTextBox_GotFocus(object sender, RoutedEventArgs e)
+    {
+        _logger.LogInformation("🎯 FOCUS: TextBox got focus - bắt đầu hook");
+        _keyboardHook.StartHook();
+    }
+
+    /// <summary>
+    /// Dừng hook khi mất focus khỏi textbox
+    /// </summary>
+    private void ShortcutTextBox_LostFocus(object sender, RoutedEventArgs e)
+    {
+        _logger.LogInformation("🎯 FOCUS: TextBox lost focus - dừng hook");
+        _keyboardHook.StopHook();
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        // Cleanup Low-Level Hook khi đóng dialog
+        _keyboardHook?.StopHook();
+        _keyboardHook?.Dispose();
+
+        base.OnClosed(e);
     }
 }

@@ -55,7 +55,9 @@
                          IsReadOnly="True"
                          Text=""
                          Foreground="Black"
-                         FontFamily="Segoe UI"/>
+                         FontFamily="Segoe UI"
+                         GotFocus="ShortcutTextBox_GotFocus"
+                         LostFocus="ShortcutTextBox_LostFocus"/>
             </Border>
 
             <!-- Instructions compact -->
