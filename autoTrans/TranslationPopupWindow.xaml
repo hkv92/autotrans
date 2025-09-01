@@ -3,11 +3,10 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Kết quả dịch"
         WindowStyle="None" AllowsTransparency="True"
-        Topmost="{Binding IsPinned}" ShowInTaskbar="False"
+        Topmost="True" ShowInTaskbar="False"
         SizeToContent="Height" ResizeMode="CanResize"
-        MinWidth="100" MaxWidth="1200" Width="{Binding WindowWidth, Mode=TwoWay}"
+        MinWidth="100" MaxWidth="1200" Width="400"
         MinHeight="20" MaxHeight="600"
-        Left="{Binding WindowLeft, Mode=TwoWay}" Top="{Binding WindowTop, Mode=TwoWay}"
         Visibility="Hidden"
         Background="Transparent">
 
@@ -124,7 +123,7 @@
                 <Grid>
                     <!-- Translation Text Display -->
                     <TextBox x:Name="TranslationTextBox"
-                             Text="{Binding TranslatedText}"
+                             Text="Sample translation text here..."
                              Style="{StaticResource ContentTextBoxStyle}"
                              MinHeight="40"
                              MaxHeight="400"
@@ -133,7 +132,7 @@
                     <!-- Drag overlay khi locked -->
                     <Rectangle x:Name="DragOverlay"
                                Fill="Transparent"
-                               Visibility="{Binding IsLocked, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                               Visibility="Visible"/>
                 </Grid>
             </Border>
 
@@ -154,7 +153,7 @@
                     <!-- Language Info (left side) -->
                     <TextBlock x:Name="LanguageInfoTextBlock"
                                Grid.Column="0"
-                               Text="{Binding LanguageInfo}"
+                               Text="EN → VI • Google"
                                FontSize="10"
                                Foreground="#666666"
                                VerticalAlignment="Center"
@@ -167,8 +166,9 @@
                                 Margin="0,0,5,0">
 
                         <!-- Copy Button với Emoji -->
-                        <Button Style="{StaticResource EmojiButtonStyle}"
-                                Command="{Binding CopyCommand}"
+                        <Button x:Name="CopyButton"
+                                Style="{StaticResource EmojiButtonStyle}"
+                                Click="CopyButton_Click"
                                 ToolTip="Copy text to clipboard">
                             <TextBlock Text="📋" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-1,0,0">
                                 <TextBlock.Effect>
@@ -178,10 +178,11 @@
                         </Button>
 
                         <!-- Lock Button với Emoji -->
-                        <Button Style="{StaticResource EmojiButtonStyle}"
-                                Command="{Binding LockCommand}"
-                                ToolTip="{Binding LockTooltip}">
-                            <TextBlock Text="{Binding LockIcon}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-1,0,0">
+                        <Button x:Name="LockButton"
+                                Style="{StaticResource EmojiButtonStyle}"
+                                Click="LockButton_Click"
+                                ToolTip="Lock popup (prevent dragging)">
+                            <TextBlock x:Name="LockIcon" Text="🔓" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-1,0,0">
                                 <TextBlock.Effect>
                                     <DropShadowEffect Color="Black" Direction="315" ShadowDepth="1" Opacity="0.3" BlurRadius="1"/>
                                 </TextBlock.Effect>
@@ -189,10 +190,11 @@
                         </Button>
 
                         <!-- Pin Button với Emoji -->
-                        <Button Style="{StaticResource EmojiButtonStyle}"
-                                Command="{Binding PinCommand}"
-                                ToolTip="{Binding PinTooltip}">
-                            <TextBlock Text="{Binding PinIcon}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-1,0,0">
+                        <Button x:Name="PinButton"
+                                Style="{StaticResource EmojiButtonStyle}"
+                                Click="PinButton_Click"
+                                ToolTip="Pin popup (always on top)">
+                            <TextBlock x:Name="PinIcon" Text="📍" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-1,0,0">
                                 <TextBlock.Effect>
                                     <DropShadowEffect Color="Black" Direction="315" ShadowDepth="1" Opacity="0.3" BlurRadius="1"/>
                                 </TextBlock.Effect>
@@ -200,8 +202,9 @@
                         </Button>
 
                         <!-- Close Button với enhanced styling -->
-                        <Button Style="{StaticResource CloseButtonStyle}"
-                                Command="{Binding CloseCommand}"
+                        <Button x:Name="CloseButton"
+                                Style="{StaticResource CloseButtonStyle}"
+                                Click="CloseButton_Click"
                                 ToolTip="Đóng popup"/>
                     </StackPanel>
                 </Grid>

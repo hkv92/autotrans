@@ -867,22 +867,26 @@ public partial class ShortcutInputDialog : Window
         // Học từ 2old: Hỗ trợ nhiều loại shortcut
         if (_orderedKeys.Count == 0) return false;
 
-        // 1. Single key - HỖ TRỢ NHIỀU LOẠI
+        // 1. Single key - HỖ TRỢ NHIỀU LOẠI (EXCEPT single modifiers)
         if (_orderedKeys.Count == 1)
         {
             var key = _orderedKeys[0];
-            // Hỗ trợ: modifier keys, function keys, letters, numbers, special keys
 
-            // Modifier keys
-            if (key is "Ctrl" or "Shift" or "Alt" or "Win") return true;
+            // REJECT single modifier keys (Windows API không support)
+            if (key is "Ctrl" or "Shift" or "Alt" or "Win")
+            {
+                _logger.LogWarning("🚫 SINGLE MODIFIER REJECTED: '{Key}' - Windows API không support single modifiers. " +
+                    "Hãy dùng combination như {Key}+T, {Key}+Space, {Key}+F1", key, key, key, key);
+                return false;
+            }
 
-            // Function keys (F1-F12)
+            // Function keys (F1-F12) - OK
             if (key.StartsWith("F") && key.Length <= 3) return true;
 
-            // Single letters/numbers (A, 1, etc.)
+            // Single letters/numbers (A, 1, etc.) - OK
             if (key.Length == 1) return true;
 
-            // Numpad keys
+            // Numpad keys - OK
             if (key.StartsWith("Num")) return true;
 
             return false;
@@ -1038,9 +1042,30 @@ public partial class ShortcutInputDialog : Window
         }
         else
         {
-            // Phím tắt không hợp lệ → hiển thị lỗi với format đẹp
-            MessageBox.Show("Phím tắt không hợp lệ! Hỗ trợ: Single key (F1, A), Double-press (Double Ctrl), Combination (Ctrl+A, Ctrl+Shift+T)",
-                "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+            // Phím tắt không hợp lệ → hiển thị lỗi với format đẹp và suggestions
+            var currentShortcut = string.Join("+", _orderedKeys);
+            var errorMessage = "Phím tắt không hợp lệ!\n\n";
+
+            // Check if it's single modifier
+            if (_orderedKeys.Count == 1 && _orderedKeys[0] is "Ctrl" or "Shift" or "Alt" or "Win")
+            {
+                var modifier = _orderedKeys[0];
+                errorMessage += $"❌ Single modifier '{modifier}' không được support.\n\n" +
+                              $"✅ Hãy thử:\n" +
+                              $"• {modifier}+T\n" +
+                              $"• {modifier}+Space\n" +
+                              $"• {modifier}+F1\n" +
+                              $"• {modifier}+Shift+T";
+            }
+            else
+            {
+                errorMessage += "✅ Hỗ trợ:\n" +
+                              "• Single key: F1, A, Space\n" +
+                              "• Double-press: Double Ctrl, Double Alt\n" +
+                              "• Combination: Ctrl+T, Ctrl+Shift+T";
+            }
+
+            MessageBox.Show(errorMessage, "Phím tắt không hợp lệ", MessageBoxButton.OK, MessageBoxImage.Information);
             return; // Don't close dialog
         }
         Close();

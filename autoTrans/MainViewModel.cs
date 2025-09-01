@@ -75,18 +75,23 @@ public class MainViewModel : INotifyPropertyChanged
     {
         try
         {
+            _logger.LogInformation("🔄 HOTKEY UPDATE: Starting hotkey update process");
+            _logger.LogInformation("🔄 HOTKEY UPDATE: Current shortcuts - Translate: '{Translate}', Replace: '{Replace}'",
+                TranslateShortcut, ReplaceShortcut);
+
             // Unregister old hotkeys
             _hotkeyService.UnregisterHotkey("Translate");
             _hotkeyService.UnregisterHotkey("Replace");
+            _logger.LogInformation("🔄 HOTKEY UPDATE: Old hotkeys unregistered");
 
             // Register new hotkeys
             RegisterHotkeys();
 
-            _logger.LogInformation("Hotkeys updated successfully");
+            _logger.LogInformation("✅ HOTKEY UPDATE: Hotkeys updated successfully with new shortcuts");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to update hotkeys");
+            _logger.LogError(ex, "❌ HOTKEY UPDATE: Failed to update hotkeys");
         }
     }
 
@@ -94,17 +99,30 @@ public class MainViewModel : INotifyPropertyChanged
     {
         try
         {
+            _logger.LogInformation("🔧 HOTKEY REGISTER: Starting hotkey registration");
+
             // Register translation hotkey
-            _hotkeyService.RegisterHotkey("Translate", TranslateShortcut);
+            var translateSuccess = _hotkeyService.RegisterHotkey("Translate", TranslateShortcut);
+            _logger.LogInformation("🔧 HOTKEY REGISTER: Translate hotkey '{Shortcut}' → {Result}",
+                TranslateShortcut, translateSuccess ? "SUCCESS" : "FAILED");
 
             // Register replace hotkey
-            _hotkeyService.RegisterHotkey("Replace", ReplaceShortcut);
+            var replaceSuccess = _hotkeyService.RegisterHotkey("Replace", ReplaceShortcut);
+            _logger.LogInformation("🔧 HOTKEY REGISTER: Replace hotkey '{Shortcut}' → {Result}",
+                ReplaceShortcut, replaceSuccess ? "SUCCESS" : "FAILED");
 
-            _logger.LogInformation("Hotkeys registered successfully");
+            if (translateSuccess && replaceSuccess)
+            {
+                _logger.LogInformation("✅ HOTKEY REGISTER: All hotkeys registered successfully");
+            }
+            else
+            {
+                _logger.LogWarning("⚠️ HOTKEY REGISTER: Some hotkeys failed to register");
+            }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to register hotkeys");
+            _logger.LogError(ex, "❌ HOTKEY REGISTER: Failed to register hotkeys");
         }
     }
 
@@ -309,7 +327,11 @@ public class MainViewModel : INotifyPropertyChanged
             _settingsService.Current.RememberPosition = RememberPosition;
 
             await _settingsService.SaveAsync();
-            _logger.LogInformation("Settings saved successfully");
+
+            // Update hotkeys với phím tắt mới (FIX: đây là vấn đề chính!)
+            UpdateHotkeys();
+
+            _logger.LogInformation("Settings saved successfully with updated hotkeys");
         }
         catch (Exception ex)
         {
@@ -325,6 +347,11 @@ public class MainViewModel : INotifyPropertyChanged
         ReplaceShortcut = "Ctrl+Shift+R";
         AutoCloseSeconds = 10;
         RememberPosition = false;
+
+        // Update hotkeys với phím tắt reset
+        UpdateHotkeys();
+
+        _logger.LogInformation("Settings reset to default with updated hotkeys");
     }
 
     private void TestPopup()

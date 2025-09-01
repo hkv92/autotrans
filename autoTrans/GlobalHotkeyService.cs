@@ -68,9 +68,16 @@ public class GlobalHotkeyService : IDisposable
             }
 
             var (modifiers, key) = ParseShortcut(shortcutText);
+            if (modifiers == 0 && key == 0)
+            {
+                _logger.LogWarning("🚫 INVALID SHORTCUT: '{Shortcut}' - Parse failed completely", shortcutText);
+                return false;
+            }
+
             if (key == 0)
             {
-                _logger.LogWarning("Invalid shortcut: {Shortcut}", shortcutText);
+                _logger.LogWarning("🚫 INVALID SHORTCUT: '{Shortcut}' - Single modifiers không được support. " +
+                    "Hãy dùng combination như Ctrl+T, Shift+Space, Alt+F1, v.v.", shortcutText);
                 return false;
             }
 
@@ -218,13 +225,47 @@ public class GlobalHotkeyService : IDisposable
                 }
             }
 
+            // Validation: Single modifier keys không được support bởi Windows API
+            if (modifiers != 0 && key == 0)
+            {
+                var modifierName = GetModifierName(modifiers);
+                _logger.LogWarning("🚫 SINGLE MODIFIER REJECTED: '{Shortcut}' - Single modifier '{Modifier}' không được support. " +
+                    "Hãy dùng combination như '{Modifier}+T', '{Modifier}+Space', v.v.",
+                    shortcutText, modifierName, modifierName, modifierName);
+                return (0, 0); // Invalid shortcut
+            }
+
+            // Validation: Phải có ít nhất modifier hoặc key
+            if (modifiers == 0 && key == 0)
+            {
+                _logger.LogWarning("🚫 EMPTY SHORTCUT REJECTED: '{Shortcut}' - Không có modifier hoặc key hợp lệ", shortcutText);
+                return (0, 0); // Invalid shortcut
+            }
+
+            _logger.LogInformation("✅ SHORTCUT PARSED: '{Shortcut}' → Modifiers={Modifiers:X}, Key={Key:X}",
+                shortcutText, modifiers, key);
             return (modifiers, key);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error parsing shortcut: {Shortcut}", shortcutText);
+            _logger.LogError(ex, "💥 PARSE ERROR: Failed to parse shortcut '{Shortcut}' - {Error}", shortcutText, ex.Message);
             return (0, 0);
         }
+    }
+
+    /// <summary>
+    /// Get modifier name for logging (helper method)
+    /// </summary>
+    private string GetModifierName(uint modifiers)
+    {
+        var names = new List<string>();
+
+        if ((modifiers & MOD_CONTROL) != 0) names.Add("Ctrl");
+        if ((modifiers & MOD_SHIFT) != 0) names.Add("Shift");
+        if ((modifiers & MOD_ALT) != 0) names.Add("Alt");
+        if ((modifiers & MOD_WIN) != 0) names.Add("Win");
+
+        return string.Join("+", names);
     }
 
     public void Dispose()
