@@ -18,10 +18,6 @@ if not exist "Logs" mkdir "Logs"
 echo [CLEAN] Cleaning build artifacts...
 if exist "bin" rmdir /s /q "bin" 2>nul
 if exist "obj" rmdir /s /q "obj" 2>nul
-for /d %%d in (src\*) do (
-    if exist "%%d\bin" rmdir /s /q "%%d\bin" 2>nul
-    if exist "%%d\obj" rmdir /s /q "%%d\obj" 2>nul
-)
 
 :: Restore packages
 echo [RESTORE] Restoring NuGet packages...
@@ -37,8 +33,8 @@ if not exist "obj\project.assets.json" (
 
 :: Build with optimizations
 echo [BUILD] Building AutoTrans Modern...
-echo [BUILD] Target: RAM optimized ^(~20MB^)
-echo [BUILD] Architecture: Clean Architecture + MVVM
+echo [BUILD] Target: RAM optimized (~20MB)
+echo [BUILD] Architecture: Single Project + MVVM
 echo [BUILD] Framework: .NET 8.0
 
 echo [BUILD] Starting build and logging to Logs\build.log...
@@ -53,24 +49,20 @@ if %ERRORLEVEL% equ 0 (
     if exist "bin\Release\net8.0-windows\AutoTrans.exe" (
         echo [READY] AutoTrans Modern is ready to run
         echo [RAM] Expected usage: ~20MB
-        echo [ARCH] Clean Architecture with lazy loading
+        echo [ARCH] Modern MVVM with lazy loading
     ) else (
         echo [WARNING] Executable not found, check build.log
     )
 ) else (
     echo [ERROR] Build failed! Check Logs\build.log for details
     echo [SUGGEST] Common issues:
-    echo   - Missing dependencies
+    echo   - Missing using statements
     echo   - Compilation errors
-    echo   - Project reference issues
+    echo   - Package compatibility issues
 )
 
 echo ===================================================
 echo =              BUILD COMPLETED                   =
 echo ===================================================
-
-:: Optional: Start the application
-:: echo [START] Starting AutoTrans Modern...
-:: start "" "bin\Release\net8.0-windows\AutoTrans.exe"
 
 pause
