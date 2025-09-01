@@ -54,6 +54,7 @@ public partial class App : System.Windows.Application
             // ViewModels and Views
             services.AddTransient<MainViewModel>();
             services.AddTransient<MainWindow>();
+            services.AddTransient<TranslationPopupWindow>();
             
             _serviceProvider = services.BuildServiceProvider();
             

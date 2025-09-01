@@ -14,6 +14,7 @@ public class MainViewModel : INotifyPropertyChanged
     private readonly SettingsService _settingsService;
     private readonly GlobalHotkeyService _hotkeyService;
     private readonly ClipboardService _clipboardService;
+    private readonly TranslationPopupWindow _popupWindow;
     private readonly ILogger<MainViewModel> _logger;
     
     private string _sourceLanguage = "en";
@@ -30,16 +31,19 @@ public class MainViewModel : INotifyPropertyChanged
         SettingsService settingsService,
         GlobalHotkeyService hotkeyService,
         ClipboardService clipboardService,
+        TranslationPopupWindow popupWindow,
         ILogger<MainViewModel> logger)
     {
         _translationService = translationService;
         _settingsService = settingsService;
         _hotkeyService = hotkeyService;
         _clipboardService = clipboardService;
+        _popupWindow = popupWindow;
         _logger = logger;
         
         SaveSettingsCommand = new AsyncRelayCommand(SaveSettingsAsync);
         ResetSettingsCommand = new RelayCommand(ResetSettings);
+        TestPopupCommand = new RelayCommand(TestPopup);
 
         // Initialize supported languages
         SupportedLanguages = new ObservableCollection<LanguageItem>();
@@ -244,6 +248,7 @@ public class MainViewModel : INotifyPropertyChanged
     
     public ICommand SaveSettingsCommand { get; }
     public ICommand ResetSettingsCommand { get; }
+    public ICommand TestPopupCommand { get; }
     
     private async Task SaveSettingsAsync()
     {
@@ -273,6 +278,29 @@ public class MainViewModel : INotifyPropertyChanged
         ReplaceShortcut = "Ctrl+Shift+R";
         AutoCloseSeconds = 10;
         RememberPosition = false;
+    }
+
+    private void TestPopup()
+    {
+        try
+        {
+            _logger.LogInformation("🧪 TEST: Testing popup window");
+
+            // Test with sample translation data
+            _popupWindow.ShowWithTranslation(
+                sourceText: "Hello, this is a test translation!",
+                translatedText: "Xin chào, đây là bản dịch thử nghiệm!",
+                sourceLanguage: "en",
+                targetLanguage: "vi",
+                translationEngine: "Google"
+            );
+
+            _logger.LogInformation("🧪 TEST: Popup shown successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "🧪 TEST: Failed to show popup");
+        }
     }
 
     private void InitializeSupportedLanguages()
