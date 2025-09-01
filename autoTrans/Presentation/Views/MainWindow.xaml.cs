@@ -679,20 +679,7 @@ namespace AutoTrans.Presentation.Views
         {
             try
             {
-                // Check debug log textbox (if it becomes editable in future)
-                if (DebugLogTextBox.IsFocused)
-                {
-                    var textBoxBounds = new Rect(
-                        DebugLogTextBox.TranslatePoint(new System.Windows.Point(0, 0), this),
-                        new System.Windows.Size(DebugLogTextBox.ActualWidth, DebugLogTextBox.ActualHeight));
-
-                    if (!textBoxBounds.Contains(clickPosition))
-                    {
-                        // Click outside - lose focus (3old behavior)
-                        Keyboard.ClearFocus();
-                        _logger.LogDebug("🔍 FOCUS: Debug log lost focus");
-                    }
-                }
+                // Debug log textbox removed with tab removal
             }
             catch (Exception ex)
             {
