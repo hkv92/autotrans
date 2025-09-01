@@ -169,6 +169,20 @@
                         ToolTip="Test popup window với dữ liệu mẫu"/>
             </Grid>
 
+            <!-- 8. Test Smart Routing Button -->
+            <Grid Margin="0,4,0,4">
+                <Button Content="🧪 Test Smart Routing"
+                        Command="{Binding TestSmartRoutingCommand}"
+                        Height="32"
+                        Background="#FF9800"
+                        Foreground="White"
+                        BorderThickness="0"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Cursor="Hand"
+                        ToolTip="Test smart routing logic: VI→EN, EN→VI, Other→VI"/>
+            </Grid>
+
         </StackPanel>
     </Grid>
 </Window>

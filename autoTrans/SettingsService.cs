@@ -32,8 +32,15 @@ public class LanguageItem
 
 public class AppSettings
 {
+    // Legacy properties - giữ để backward compatibility
     public string SourceLanguage { get; set; } = "en";
     public string TargetLanguage { get; set; } = "vi";
+
+    // New smart translation properties
+    public string PrimaryLanguage { get; set; } = "vi";    // Ngôn ngữ 1 (mặc định Tiếng Việt)
+    public string SecondaryLanguage { get; set; } = "en";  // Ngôn ngữ 2 (mặc định Tiếng Anh)
+    public bool AutoDetectEnabled { get; set; } = true;    // Auto detect luôn bật
+
     public string TranslateShortcut { get; set; } = "Ctrl+Shift+T";
     public string ReplaceShortcut { get; set; } = "Ctrl+Shift+R";
     public int AutoCloseSeconds { get; set; } = 10;
