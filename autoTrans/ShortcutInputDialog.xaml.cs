@@ -52,16 +52,11 @@ public partial class ShortcutInputDialog : Window
 
         _logger.LogInformation("🎯 SHORTCUT DIALOG: Khởi tạo với shortcut hiện tại: '{CurrentShortcut}'", currentShortcut);
 
-        // Khởi tạo Low-Level Keyboard Hook với warm-up
+        // Khởi tạo Low-Level Keyboard Hook (không start ngay)
         var hookLogger = LoggerFactory.Create(builder =>
             builder.AddConsole().SetMinimumLevel(LogLevel.Information)).CreateLogger<LowLevelKeyboardHook>();
         _keyboardHook = new LowLevelKeyboardHook(hookLogger);
         _keyboardHook.KeyDown += OnLowLevelKeyDown;
-
-        // WARM-UP: Start và stop ngay để initialize system resources
-        _logger.LogInformation("🔥 WARM-UP: Khởi tạo hook resources...");
-        _keyboardHook.StartHook();
-        Task.Delay(10).ContinueWith(_ => _keyboardHook.StopHook());
 
         if (!string.IsNullOrEmpty(currentShortcut))
         {

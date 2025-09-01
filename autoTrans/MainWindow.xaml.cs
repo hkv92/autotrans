@@ -1,3 +1,5 @@
+using System;
+using System.Threading.Tasks;
 using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -19,6 +21,40 @@ public partial class MainWindow : Window
         {
             if (DataContext is MainViewModel vm)
                 vm.InitializeHotkeys(this);
+
+            // PRE-INITIALIZE ShortcutInputDialog để tránh cold start
+            Task.Run(() =>
+            {
+                try
+                {
+                    _logger.LogInformation("🔥 PRE-INIT: Bắt đầu pre-initialize ShortcutInputDialog...");
+
+                    // Tạo dialog trên UI thread
+                    Dispatcher.Invoke(() =>
+                    {
+                        // Tạo logger cho ShortcutInputDialog
+                        var dialogLogger = LoggerFactory.Create(builder =>
+                            builder.AddConsole().SetMinimumLevel(LogLevel.Information))
+                            .CreateLogger<ShortcutInputDialog>();
+                        var preInitDialog = new ShortcutInputDialog("", dialogLogger);
+                        preInitDialog.Opacity = 0; // Invisible
+                        preInitDialog.WindowState = WindowState.Minimized;
+                        preInitDialog.ShowInTaskbar = false;
+                        preInitDialog.Show();
+
+                        // Đóng ngay sau khi initialize xong
+                        Task.Delay(50).ContinueWith(_ =>
+                        {
+                            Dispatcher.Invoke(() => preInitDialog.Close());
+                            _logger.LogInformation("🔥 PRE-INIT: ShortcutInputDialog đã được pre-initialized");
+                        });
+                    });
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "🔥 PRE-INIT: Lỗi khi pre-initialize dialog");
+                }
+            });
         };
 
         // Event handlers are now in XAML
