@@ -37,9 +37,6 @@
     <!-- HTTP Client -->
     <PackageReference Include="Microsoft.Extensions.Http" Version="8.0.0" />
     
-    <!-- UI Enhancements -->
-    <PackageReference Include="Emoji.Wpf" Version="0.3.4" />
-    
     <!-- Validation -->
     <PackageReference Include="FluentValidation" Version="11.8.1" />
     
