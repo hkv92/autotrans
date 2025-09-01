@@ -113,11 +113,20 @@ public partial class ShortcutInputDialog : Window
     {
         _isCapturing = true;
         _currentlyPressed.Clear();
-        _orderedKeys.Clear();
         _sessionCount.Clear();
         _lastKeyPressTime.Clear(); // Reset timing
-        CurrentShortcut = "";
-        UpdateDisplay();
+
+        // KHÔNG clear _orderedKeys và CurrentShortcut nếu đã có từ constructor
+        if (_orderedKeys.Count == 0)
+        {
+            CurrentShortcut = "";
+            UpdateDisplay();
+            _logger.LogInformation("🎯 START CAPTURE: Bắt đầu capture mới");
+        }
+        else
+        {
+            _logger.LogInformation("🎯 START CAPTURE: Giữ nguyên shortcut hiện tại: '{Shortcut}'", CurrentShortcut);
+        }
     }
     
     private void StopCapture()
