@@ -231,25 +231,119 @@ public partial class ShortcutInputDialog : Window
     {
         if (!_isCapturing) return;
 
-        // Chỉ xử lý phím đặc biệt (không phải common keys)
-        if (IsCommonKey(e.VirtualKeyCode))
+        // Xử lý phím đặc biệt HOẶC phím bị Windows intercept
+        if (IsCommonKey(e.VirtualKeyCode) && !IsWindowsInterceptedKey(e.VirtualKeyCode))
         {
             _logger.LogDebug("🔗 HOOK: Bỏ qua common key VK_{VkCode:X2}, để WPF xử lý", e.VirtualKeyCode);
             return;
         }
 
-        _logger.LogInformation("🔗 HOOK: Nhận phím đặc biệt VK_{VkCode:X2} -> '{KeyName}'", e.VirtualKeyCode, e.KeyName);
+        _logger.LogInformation("🔗 HOOK: Nhận phím VK_{VkCode:X2} -> '{KeyName}' (bypass Windows)", e.VirtualKeyCode, e.KeyName);
 
-        // Xử lý như single key mode (phím đặc biệt thường là single)
-        _orderedKeys.Clear();
-        _orderedKeys.Add(e.KeyName);
-
-        // Dispatch to UI thread
-        Dispatcher.Invoke(() =>
+        // Xử lý như WPF KeyDown để tương thích với logic hiện tại
+        var wpfKey = VirtualKeyToWpfKey(e.VirtualKeyCode);
+        if (wpfKey != null)
         {
-            CurrentShortcut = e.KeyName;
-            UpdateDisplay();
-        });
+            // Dispatch to UI thread và xử lý như WPF KeyDown
+            Dispatcher.Invoke(() =>
+            {
+                ProcessKeyPress(wpfKey.Value);
+            });
+        }
+        else
+        {
+            // Xử lý như single key mode cho phím đặc biệt
+            _orderedKeys.Clear();
+            _orderedKeys.Add(e.KeyName);
+
+            Dispatcher.Invoke(() =>
+            {
+                CurrentShortcut = e.KeyName;
+                UpdateDisplay();
+            });
+        }
+    }
+
+    /// <summary>
+    /// Kiểm tra phím có bị Windows intercept không
+    /// Các phím này bị Windows xử lý trước khi gửi đến app
+    /// </summary>
+    private static bool IsWindowsInterceptedKey(int vkCode)
+    {
+        return vkCode switch
+        {
+            // === CLIPBOARD OPERATIONS (Bị intercept mạnh nhất) ===
+            0x5A => true, // Z - Ctrl+Z (Undo)
+            0x59 => true, // Y - Ctrl+Y (Redo)
+            0x58 => true, // X - Ctrl+X (Cut)
+            0x43 => true, // C - Ctrl+C (Copy)
+            0x56 => true, // V - Ctrl+V (Paste)
+
+            // === FILE OPERATIONS ===
+            0x41 => true, // A - Ctrl+A (Select All)
+            0x53 => true, // S - Ctrl+S (Save)
+            0x4F => true, // O - Ctrl+O (Open)
+            0x4E => true, // N - Ctrl+N (New)
+            0x50 => true, // P - Ctrl+P (Print)
+
+            // === NAVIGATION & SEARCH ===
+            0x46 => true, // F - Ctrl+F (Find)
+            0x48 => true, // H - Ctrl+H (Replace)
+            0x47 => true, // G - Ctrl+G (Go to)
+
+            // === FORMATTING ===
+            0x42 => true, // B - Ctrl+B (Bold)
+            0x49 => true, // I - Ctrl+I (Italic)
+            0x55 => true, // U - Ctrl+U (Underline)
+
+            // === WINDOW MANAGEMENT ===
+            0x57 => true, // W - Ctrl+W (Close Window/Tab)
+            0x54 => true, // T - Ctrl+T (New Tab)
+            0x52 => true, // R - Ctrl+R (Refresh)
+
+            // === ZOOM ===
+            0xBB => true, // OEM_PLUS (=) - Ctrl+= (Zoom In)
+            0xBD => true, // OEM_MINUS (-) - Ctrl+- (Zoom Out)
+            0x30 => true, // 0 - Ctrl+0 (Reset Zoom)
+
+            // === BROWSER SPECIFIC ===
+            0x4C => true, // L - Ctrl+L (Address Bar)
+            0x44 => true, // D - Ctrl+D (Bookmark)
+            0x4A => true, // J - Ctrl+J (Downloads)
+            0x4B => true, // K - Ctrl+K (Search)
+
+            // === SYSTEM SHORTCUTS ===
+            0x45 => true, // E - Ctrl+E (Explorer Search)
+            0x51 => true, // Q - Ctrl+Q (Quit - some apps)
+
+            _ => false
+        };
+    }
+
+    /// <summary>
+    /// Chuyển đổi VK code sang WPF Key cho các phím bị Windows intercept
+    /// </summary>
+    private static Key? VirtualKeyToWpfKey(int vkCode)
+    {
+        return vkCode switch
+        {
+            // === LETTERS A-Z ===
+            0x41 => Key.A, 0x42 => Key.B, 0x43 => Key.C, 0x44 => Key.D, 0x45 => Key.E,
+            0x46 => Key.F, 0x47 => Key.G, 0x48 => Key.H, 0x49 => Key.I, 0x4A => Key.J,
+            0x4B => Key.K, 0x4C => Key.L, 0x4D => Key.M, 0x4E => Key.N, 0x4F => Key.O,
+            0x50 => Key.P, 0x51 => Key.Q, 0x52 => Key.R, 0x53 => Key.S, 0x54 => Key.T,
+            0x55 => Key.U, 0x56 => Key.V, 0x57 => Key.W, 0x58 => Key.X, 0x59 => Key.Y,
+            0x5A => Key.Z,
+
+            // === NUMBERS ===
+            0x30 => Key.D0, // 0 key
+
+            // === OEM KEYS ===
+            0xBB => Key.OemPlus,   // = key (Ctrl+= Zoom In)
+            0xBD => Key.OemMinus,  // - key (Ctrl+- Zoom Out)
+
+            _ => null
+        };
     }
 
     /// <summary>
