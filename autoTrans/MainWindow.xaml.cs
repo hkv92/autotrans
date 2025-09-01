@@ -1,11 +1,15 @@
 using System.Windows;
+using Microsoft.Extensions.Logging;
 
 namespace AutoTrans;
 
 public partial class MainWindow : Window
 {
-    public MainWindow(MainViewModel viewModel)
+    private readonly ILogger<MainWindow> _logger;
+
+    public MainWindow(MainViewModel viewModel, ILogger<MainWindow> logger)
     {
+        _logger = logger;
         InitializeComponent();
         DataContext = viewModel;
 
@@ -34,7 +38,11 @@ public partial class MainWindow : Window
         {
             try
             {
-                var dialog = new ShortcutInputDialog(vm.TranslateShortcut)
+                var loggerFactory = LoggerFactory.Create(builder =>
+                    builder.AddConsole().SetMinimumLevel(LogLevel.Warning));
+                var dialogLogger = loggerFactory.CreateLogger<ShortcutInputDialog>();
+
+                var dialog = new ShortcutInputDialog(vm.TranslateShortcut, dialogLogger)
                 {
                     Owner = this
                 };
@@ -61,7 +69,11 @@ public partial class MainWindow : Window
         {
             try
             {
-                var dialog = new ShortcutInputDialog(vm.ReplaceShortcut)
+                var loggerFactory = LoggerFactory.Create(builder =>
+                    builder.AddConsole().SetMinimumLevel(LogLevel.Warning));
+                var dialogLogger = loggerFactory.CreateLogger<ShortcutInputDialog>();
+
+                var dialog = new ShortcutInputDialog(vm.ReplaceShortcut, dialogLogger)
                 {
                     Owner = this
                 };

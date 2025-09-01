@@ -4,6 +4,7 @@ using System.Text;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
+using Microsoft.Extensions.Logging;
 
 namespace AutoTrans;
 
@@ -19,6 +20,9 @@ public partial class ShortcutInputDialog : Window
     private readonly Dictionary<Key, int> _sessionCount = new(); // Đếm trong session
     private bool _isCapturing = false;
 
+    // Logger để debug - tạo đơn giản
+    private readonly ILogger _logger;
+
     // Windows API for rounded corners
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
@@ -29,9 +33,15 @@ public partial class ShortcutInputDialog : Window
     public string? Result { get; private set; }
     public string CurrentShortcut { get; private set; } = "Nhấn phím tắt...";
     
-    public ShortcutInputDialog(string currentShortcut = "")
+    public ShortcutInputDialog(string currentShortcut = "", ILogger<ShortcutInputDialog>? logger = null)
     {
         InitializeComponent();
+
+        // Sử dụng logger từ DI hoặc tạo fallback
+        _logger = logger ?? LoggerFactory.Create(builder =>
+            builder.AddConsole().SetMinimumLevel(LogLevel.Information)).CreateLogger<ShortcutInputDialog>();
+
+        _logger.LogInformation("🎯 SHORTCUT DIALOG: Khởi tạo với shortcut hiện tại: '{CurrentShortcut}'", currentShortcut);
 
         if (!string.IsNullOrEmpty(currentShortcut))
         {
@@ -108,13 +118,19 @@ public partial class ShortcutInputDialog : Window
     
     private void OnKeyDown(object sender, KeyEventArgs e)
     {
-        if (!_isCapturing) return;
+        if (!_isCapturing)
+        {
+            _logger.LogDebug("🔍 KEY DOWN: Không capture, bỏ qua key {Key}", e.Key);
+            return;
+        }
 
         e.Handled = true;
+        _logger.LogInformation("🔍 KEY DOWN: Nhận key {Key} (SystemKey: {SystemKey})", e.Key, e.SystemKey);
 
         // Handle special keys
         if (e.Key == Key.Escape)
         {
+            _logger.LogWarning("🔍 KEY DOWN: Escape - đóng dialog");
             DialogResult = false;
             Close();
             return;
@@ -122,16 +138,19 @@ public partial class ShortcutInputDialog : Window
 
         if (e.Key == Key.Delete || e.Key == Key.Back)
         {
+            _logger.LogWarning("🔍 KEY DOWN: Delete/Back - clear shortcut");
             ClearShortcut();
             return;
         }
 
         // Process key combination
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        _logger.LogWarning("🔍 KEY DOWN: Xử lý key {Key}", key);
 
         // Skip UI keys that shouldn't be part of shortcuts
         if (IsUIKey(key))
         {
+            _logger.LogWarning("🔍 KEY DOWN: Bỏ qua UI key {Key}", key);
             return;
         }
 
@@ -141,14 +160,35 @@ public partial class ShortcutInputDialog : Window
     
     private void OnKeyUp(object sender, KeyEventArgs e)
     {
-        if (!_isCapturing) return;
+        if (!_isCapturing)
+        {
+            _logger.LogDebug("🔍 KEY UP: Không capture, bỏ qua key {Key}", e.Key);
+            return;
+        }
 
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        _logger.LogInformation("🔍 KEY UP: Thả key {Key}, trước đó có {Count} keys đang ấn", key, _currentlyPressed.Count);
+
         _currentlyPressed.Remove(key);
+        _logger.LogInformation("🔍 KEY UP: Sau khi remove, còn {Count} keys đang ấn: [{Keys}]",
+            _currentlyPressed.Count, string.Join(", ", _currentlyPressed));
+
+        // KHÔNG update display khi thả phím - giữ nguyên hiển thị
+        // Chỉ update khi có combination đang được giữ
+        if (_currentlyPressed.Count > 0)
+        {
+            _logger.LogInformation("🔍 KEY UP: Còn keys đang ấn, update display");
+            UpdateRealTimeDisplay();
+        }
+        else
+        {
+            _logger.LogInformation("🔍 KEY UP: Không còn keys nào, giữ nguyên display: '{Display}'", CurrentShortcut);
+        }
 
         // Smart completion: Hoàn thành khi thả hết tay
         if (_currentlyPressed.Count == 0 && _orderedKeys.Count > 0)
         {
+            _logger.LogInformation("🔍 KEY UP: Hoàn thành capture với shortcut: '{Shortcut}'", string.Join("+", _orderedKeys));
             StopCapture();
         }
     }
@@ -164,6 +204,8 @@ public partial class ShortcutInputDialog : Window
     
     private void UpdateDisplay()
     {
+        var oldDisplay = CurrentShortcut;
+
         if (_orderedKeys.Count > 0)
         {
             CurrentShortcut = string.Join("+", _orderedKeys);
@@ -174,36 +216,85 @@ public partial class ShortcutInputDialog : Window
         }
 
         ShortcutTextBox.Text = CurrentShortcut;
+
+        _logger.LogInformation("🔍 UPDATE DISPLAY: '{OldDisplay}' -> '{NewDisplay}'", oldDisplay, CurrentShortcut);
     }
 
     /// <summary>
-    /// Core engine: Xử lý key press với real-time display và double-press detection
+    /// Core engine: Xử lý key press theo UX của 2old
     /// </summary>
     private void ProcessKeyPress(Key key)
     {
-        // Track key đang được ấn
-        _currentlyPressed.Add(key);
+        var keyName = GetKeyDisplayName(key);
+        if (string.IsNullOrEmpty(keyName))
+        {
+            _logger.LogWarning("🔍 PROCESS: Key {Key} không có display name", key);
+            return;
+        }
+
+        _logger.LogInformation("🔍 PROCESS: Xử lý key {Key} -> '{KeyName}'", key, keyName);
 
         // Đếm số lần ấn trong session (cho double-press)
         _sessionCount[key] = _sessionCount.GetValueOrDefault(key, 0) + 1;
         int pressCount = _sessionCount[key];
-
-        var keyName = GetKeyDisplayName(key);
-        if (string.IsNullOrEmpty(keyName)) return;
+        _logger.LogInformation("🔍 PROCESS: Key {Key} đã ấn {Count} lần trong session", key, pressCount);
 
         // Double-press detection cho modifier keys
         if (IsModifierKey(key) && pressCount >= 2)
         {
-            // Thêm key lần 2 cho double-press (Ctrl+Ctrl)
+            _logger.LogInformation("🔍 PROCESS: Double-press detected cho {Key}", key);
+            // Double-press detected: Clear và set double-press
+            _currentlyPressed.Clear();
+            _orderedKeys.Clear();
+            _currentlyPressed.Add(key);
             _orderedKeys.Add(keyName);
+            _orderedKeys.Add(keyName); // Add twice for Ctrl+Ctrl
+            _logger.LogInformation("🔍 PROCESS: Set double-press display: '{Display}'", string.Join("+", _orderedKeys));
+            UpdateDisplay();
+            return;
+        }
+
+        // Nếu không có phím nào đang được giữ, đây là phím mới → xóa display cũ
+        if (_currentlyPressed.Count == 0)
+        {
+            _logger.LogInformation("🔍 PROCESS: Không có key nào đang ấn, clear display cũ");
+            _orderedKeys.Clear();
         }
         else
         {
-            // Thêm key bình thường (luôn add để có real-time display)
-            _orderedKeys.Add(keyName);
+            _logger.LogInformation("🔍 PROCESS: Có {Count} keys đang ấn: [{Keys}]",
+                _currentlyPressed.Count, string.Join(", ", _currentlyPressed));
         }
 
-        // Real-time update display
+        // Track key đang được ấn
+        _currentlyPressed.Add(key);
+        _logger.LogInformation("🔍 PROCESS: Thêm key {Key}, tổng {Count} keys đang ấn", key, _currentlyPressed.Count);
+
+        // Update real-time display dựa trên keys đang được giữ
+        UpdateRealTimeDisplay();
+    }
+
+    /// <summary>
+    /// Update display dựa trên keys đang được giữ cùng lúc (2old logic)
+    /// </summary>
+    private void UpdateRealTimeDisplay()
+    {
+        _logger.LogInformation("🔍 UPDATE REAL-TIME: Bắt đầu update với {Count} keys đang ấn", _currentlyPressed.Count);
+
+        _orderedKeys.Clear();
+
+        // Chỉ hiển thị keys đang được giữ cùng lúc
+        foreach (var key in _currentlyPressed)
+        {
+            var keyName = GetKeyDisplayName(key);
+            if (!string.IsNullOrEmpty(keyName))
+            {
+                _orderedKeys.Add(keyName);
+                _logger.LogDebug("🔍 UPDATE REAL-TIME: Thêm '{KeyName}' vào display", keyName);
+            }
+        }
+
+        _logger.LogInformation("🔍 UPDATE REAL-TIME: Display sẽ là: '{Display}'", string.Join("+", _orderedKeys));
         UpdateDisplay();
     }
 
