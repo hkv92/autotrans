@@ -90,8 +90,9 @@ public partial class MainWindow : Window
 
                 if (dialog.ShowDialog() == true)
                 {
-                    // Cho phép empty string để xóa phím tắt
-                    vm.TranslateShortcut = dialog.Result ?? "";
+                    // Format shortcut đẹp trước khi hiển thị
+                    var shortcut = FormatShortcutForDisplay(dialog.Result ?? "");
+                    vm.TranslateShortcut = shortcut;
                     vm.UpdateHotkeys();
                 }
             }
@@ -126,8 +127,9 @@ public partial class MainWindow : Window
 
                 if (dialog.ShowDialog() == true)
                 {
-                    // Cho phép empty string để xóa phím tắt
-                    vm.ReplaceShortcut = dialog.Result ?? "";
+                    // Format shortcut đẹp trước khi hiển thị
+                    var shortcut = FormatShortcutForDisplay(dialog.Result ?? "");
+                    vm.ReplaceShortcut = shortcut;
                     vm.UpdateHotkeys();
                 }
             }
@@ -137,5 +139,43 @@ public partial class MainWindow : Window
                     MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
+    }
+
+    /// <summary>
+    /// Format shortcut đẹp cho hiển thị - chuyển "Ctrl+Ctrl" thành "Double Ctrl"
+    /// </summary>
+    private string FormatShortcutForDisplay(string shortcut)
+    {
+        if (string.IsNullOrEmpty(shortcut))
+            return shortcut;
+
+        var keys = shortcut.Split('+');
+
+        // Double phím: "Ctrl+Ctrl" -> "Double Ctrl"
+        if (keys.Length == 2 && keys[0] == keys[1])
+        {
+            var keyName = keys[0];
+            if (IsModifierKey(keyName))
+            {
+                var formatted = $"Double {keyName}";
+                _logger.LogInformation("🎨 MAIN FORMAT: '{Original}' -> '{Formatted}'", shortcut, formatted);
+                return formatted;
+            }
+        }
+
+        // Trường hợp bình thường: "Ctrl+A", "F1", etc.
+        return shortcut;
+    }
+
+    /// <summary>
+    /// Kiểm tra có phải modifier key không
+    /// </summary>
+    private bool IsModifierKey(string keyName)
+    {
+        return keyName switch
+        {
+            "Ctrl" or "Shift" or "Alt" or "Win" => true,
+            _ => false
+        };
     }
 }

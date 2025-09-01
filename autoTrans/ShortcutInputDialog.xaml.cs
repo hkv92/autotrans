@@ -65,9 +65,8 @@ public partial class ShortcutInputDialog : Window
             // ShortcutLabel.Content sẽ được set trong UpdateDisplay()
 
             // Parse shortcut hiện tại vào _orderedKeys để có thể edit
-            var keys = currentShortcut.Split('+');
-            _orderedKeys.AddRange(keys);
-            _logger.LogInformation("🎯 SHORTCUT DIALOG: Parse shortcut hiện tại: [{Keys}]", string.Join(", ", keys));
+            ParseCurrentShortcut(currentShortcut);
+            _logger.LogInformation("🎯 SHORTCUT DIALOG: Parse shortcut hiện tại: [{Keys}]", string.Join(", ", _orderedKeys));
         }
         
         // Start capturing immediately
@@ -543,6 +542,31 @@ public partial class ShortcutInputDialog : Window
     }
 
     /// <summary>
+    /// Parse shortcut hiện tại từ string vào _orderedKeys
+    /// </summary>
+    private void ParseCurrentShortcut(string shortcut)
+    {
+        _orderedKeys.Clear();
+
+        // Xử lý format đẹp: "Double Ctrl" -> ["Ctrl", "Ctrl"]
+        if (shortcut.StartsWith("Double "))
+        {
+            var keyName = shortcut.Substring(7); // Remove "Double "
+            if (IsModifierKeyName(keyName))
+            {
+                _orderedKeys.Add(keyName);
+                _orderedKeys.Add(keyName);
+                _logger.LogInformation("🎨 PARSE: '{Original}' -> [{Keys}]", shortcut, string.Join(", ", _orderedKeys));
+                return;
+            }
+        }
+
+        // Trường hợp bình thường: "Ctrl+A" -> ["Ctrl", "A"]
+        var keys = shortcut.Split('+');
+        _orderedKeys.AddRange(keys);
+    }
+
+    /// <summary>
     /// Format shortcut display đẹp - chuyển "Ctrl+Ctrl" thành "Double Ctrl"
     /// </summary>
     private string FormatShortcutDisplay(List<string> keys)
@@ -661,15 +685,45 @@ public partial class ShortcutInputDialog : Window
             }
             else
             {
-                // TRƯỜNG HỢP 3: NON-MODIFIER trong COMBINATION (Ctrl+Shift+T) → ADD VÀO
-                // NHƯNG CHỈ KHI ĐÃ CÓ MODIFIER TRƯỚC ĐÓ
+                // TRƯỜNG HỢP 3: NON-MODIFIER trong COMBINATION
                 var hasModifierInCombination = _orderedKeys.Any(IsModifierKeyName);
                 var hasNonModifierInCombination = _orderedKeys.Any(key => !IsModifierKeyName(key));
+                var hasModifierCurrentlyPressed = _currentlyPressed.Any(IsModifierKey);
 
-                if (hasNonModifierInCombination)
+                if (hasModifierCurrentlyPressed)
                 {
-                    // Đã có non-modifier → KHÔNG cho phép add thêm bất kỳ phím nào (A+Ctrl không được phép)
-                    _logger.LogWarning("🧠 SMART: Đã có non-modifier, không cho phép add thêm '{KeyName}'. Bỏ qua.", keyName);
+                    // CÓ MODIFIER ĐANG ĐƯỢC GIỮ → Cho phép thay thế non-modifier (Ctrl+A → Ctrl+B)
+                    if (hasNonModifierInCombination)
+                    {
+                        // Remove non-modifier cũ và add non-modifier mới
+                        _orderedKeys.RemoveAll(key => !IsModifierKeyName(key));
+                        _logger.LogInformation("🧠 SMART: Modifier đang giữ - remove non-modifier cũ");
+                    }
+
+                    if (!_orderedKeys.Contains(keyName))
+                    {
+                        var tempKeys = new List<string>(_orderedKeys) { keyName };
+
+                        if (IsValidCombination(tempKeys))
+                        {
+                            _orderedKeys.Add(keyName);
+                            _logger.LogInformation("🧠 SMART: Modifier đang giữ - thay thế/add '{KeyName}'. Total: {Count} keys", keyName, _orderedKeys.Count);
+                        }
+                        else
+                        {
+                            _logger.LogWarning("🧠 SMART: Combination '{Combination}' không hợp lệ - bỏ qua '{KeyName}'",
+                                string.Join("+", tempKeys), keyName);
+                        }
+                    }
+                    else
+                    {
+                        _logger.LogInformation("🧠 SMART: '{KeyName}' đã có trong combination, bỏ qua", keyName);
+                    }
+                }
+                else if (hasNonModifierInCombination)
+                {
+                    // KHÔNG có modifier đang giữ + đã có non-modifier → KHÔNG cho phép add thêm
+                    _logger.LogWarning("🧠 SMART: Đã có non-modifier, không có modifier đang giữ - bỏ qua '{KeyName}'", keyName);
                 }
                 else if (!hasModifierInCombination)
                 {
@@ -712,15 +766,38 @@ public partial class ShortcutInputDialog : Window
             {
                 // Combination: Ctrl+Shift, Ctrl+Alt (ấn giữ cùng lúc)
                 var hasNonModifierInCombination = _orderedKeys.Any(key => !IsModifierKeyName(key));
+                var hasModifierCurrentlyPressed = _currentlyPressed.Any(IsModifierKey);
 
-                if (hasNonModifierInCombination)
+                if (hasModifierCurrentlyPressed && hasNonModifierInCombination)
                 {
-                    // Đã có non-modifier → KHÔNG cho phép add modifier (A+Ctrl không được phép)
-                    _logger.LogWarning("🧠 SMART: Đã có non-modifier, không cho phép add modifier '{KeyName}'. Bỏ qua.", keyName);
+                    // CÓ MODIFIER ĐANG GIỮ + có non-modifier → Remove non-modifier, add modifier (Ctrl+A → Ctrl+Shift)
+                    _orderedKeys.RemoveAll(key => !IsModifierKeyName(key));
+                    _logger.LogInformation("🧠 SMART: Modifier đang giữ - remove non-modifier, add modifier '{KeyName}'", keyName);
+
+                    if (!_orderedKeys.Contains(keyName))
+                    {
+                        var tempKeys = new List<string>(_orderedKeys) { keyName };
+
+                        if (IsValidCombination(tempKeys))
+                        {
+                            _orderedKeys.Add(keyName);
+                            _logger.LogInformation("🧠 SMART: Modifier combination '{KeyName}' → Add vào. Total: {Count} keys", keyName, _orderedKeys.Count);
+                        }
+                        else
+                        {
+                            _logger.LogWarning("🧠 SMART: Modifier combination '{Combination}' không hợp lệ - bỏ qua '{KeyName}'",
+                                string.Join("+", tempKeys), keyName);
+                        }
+                    }
+                }
+                else if (hasNonModifierInCombination && !hasModifierCurrentlyPressed)
+                {
+                    // Đã có non-modifier + KHÔNG có modifier đang giữ → KHÔNG cho phép add modifier
+                    _logger.LogWarning("🧠 SMART: Đã có non-modifier, không có modifier đang giữ - bỏ qua modifier '{KeyName}'", keyName);
                 }
                 else if (!_orderedKeys.Contains(keyName))
                 {
-                    // Chỉ có modifier → Cho phép add modifier khác (Ctrl+Shift được phép)
+                    // Chỉ có modifier hoặc chưa có gì → Cho phép add modifier khác (Ctrl+Shift được phép)
                     var tempKeys = new List<string>(_orderedKeys) { keyName };
 
                     if (IsValidCombination(tempKeys))
@@ -954,7 +1031,7 @@ public partial class ShortcutInputDialog : Window
         }
         else if (ValidateShortcut())
         {
-            // Có phím tắt hợp lệ → trả về format gốc (không phải display format)
+            // Có phím tắt hợp lệ → trả về format gốc (main window sẽ format lại)
             Result = string.Join("+", _orderedKeys);
             DialogResult = true;
             _logger.LogInformation("🎯 OK: Trả về shortcut '{Result}' (gốc: '{Display}')", Result, CurrentShortcut);

@@ -324,8 +324,8 @@ public class MainViewModel : INotifyPropertyChanged
             await _settingsService.LoadAsync();
             SourceLanguage = _settingsService.Current.SourceLanguage;
             TargetLanguage = _settingsService.Current.TargetLanguage;
-            TranslateShortcut = _settingsService.Current.TranslateShortcut;
-            ReplaceShortcut = _settingsService.Current.ReplaceShortcut;
+            TranslateShortcut = FormatShortcutForDisplay(_settingsService.Current.TranslateShortcut);
+            ReplaceShortcut = FormatShortcutForDisplay(_settingsService.Current.ReplaceShortcut);
             AutoCloseSeconds = _settingsService.Current.AutoCloseSeconds;
             RememberPosition = _settingsService.Current.RememberPosition;
 
@@ -337,6 +337,44 @@ public class MainViewModel : INotifyPropertyChanged
         {
             _logger.LogError(ex, "Failed to load settings");
         }
+    }
+
+    /// <summary>
+    /// Format shortcut đẹp cho hiển thị - chuyển "Ctrl+Ctrl" thành "Double Ctrl"
+    /// </summary>
+    private string FormatShortcutForDisplay(string shortcut)
+    {
+        if (string.IsNullOrEmpty(shortcut))
+            return shortcut;
+
+        var keys = shortcut.Split('+');
+
+        // Double phím: "Ctrl+Ctrl" -> "Double Ctrl"
+        if (keys.Length == 2 && keys[0] == keys[1])
+        {
+            var keyName = keys[0];
+            if (IsModifierKey(keyName))
+            {
+                var formatted = $"Double {keyName}";
+                _logger.LogInformation("🎨 VM FORMAT: '{Original}' -> '{Formatted}'", shortcut, formatted);
+                return formatted;
+            }
+        }
+
+        // Trường hợp bình thường: "Ctrl+A", "F1", etc.
+        return shortcut;
+    }
+
+    /// <summary>
+    /// Kiểm tra có phải modifier key không
+    /// </summary>
+    private bool IsModifierKey(string keyName)
+    {
+        return keyName switch
+        {
+            "Ctrl" or "Shift" or "Alt" or "Win" => true,
+            _ => false
+        };
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
