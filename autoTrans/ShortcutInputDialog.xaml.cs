@@ -190,21 +190,22 @@ public partial class ShortcutInputDialog : Window
             _logger.LogInformation("🔍 KEY UP: Không còn keys nào, giữ nguyên display: '{Display}'", CurrentShortcut);
         }
 
-        // Smart completion: Hoàn thành theo logic của 2old
+        // Smart completion: CHỈ auto-complete tổ hợp phím (2+ keys), KHÔNG auto-complete single key
         if (_currentlyPressed.Count == 0 && _orderedKeys.Count > 0)
         {
             var shortcutType = GetShortcutType();
             _logger.LogInformation("🔍 KEY UP: Phát hiện loại shortcut: {Type} với '{Shortcut}'", shortcutType, string.Join("+", _orderedKeys));
 
-            if (shortcutType != "Invalid")
+            // CHỈ auto-complete khi có tổ hợp phím thực sự (2+ keys) hoặc double-press
+            if (_orderedKeys.Count >= 2 && shortcutType != "Invalid")
             {
-                _logger.LogInformation("🔍 KEY UP: Hoàn thành capture với {Type}: '{Shortcut}'", shortcutType, string.Join("+", _orderedKeys));
+                _logger.LogInformation("🔍 KEY UP: Auto-complete tổ hợp phím {Type}: '{Shortcut}'", shortcutType, string.Join("+", _orderedKeys));
                 StopCapture();
             }
             else
             {
-                _logger.LogInformation("🔍 KEY UP: Shortcut chưa hợp lệ: '{Shortcut}', tiếp tục capture", string.Join("+", _orderedKeys));
-                // KHÔNG StopCapture() - tiếp tục cho phép nhập phím
+                _logger.LogInformation("🔍 KEY UP: Single key '{Shortcut}', KHÔNG auto-complete, tiếp tục capture", string.Join("+", _orderedKeys));
+                // KHÔNG StopCapture() - cho phép nhập phím tiếp theo để tạo tổ hợp
             }
         }
     }
@@ -363,11 +364,25 @@ public partial class ShortcutInputDialog : Window
         // Học từ 2old: Hỗ trợ nhiều loại shortcut
         if (_orderedKeys.Count == 0) return false;
 
-        // 1. Single modifier key (Ctrl, Shift, Alt, Win) - HỖ TRỢ
+        // 1. Single key - HỖ TRỢ NHIỀU LOẠI
         if (_orderedKeys.Count == 1)
         {
             var key = _orderedKeys[0];
-            return key is "Ctrl" or "Shift" or "Alt" or "Win";
+            // Hỗ trợ: modifier keys, function keys, letters, numbers, special keys
+
+            // Modifier keys
+            if (key is "Ctrl" or "Shift" or "Alt" or "Win") return true;
+
+            // Function keys (F1-F12)
+            if (key.StartsWith("F") && key.Length <= 3) return true;
+
+            // Single letters/numbers (A, 1, etc.)
+            if (key.Length == 1) return true;
+
+            // Numpad keys
+            if (key.StartsWith("Num")) return true;
+
+            return false;
         }
 
         // 2. Double-press (Ctrl+Ctrl, Shift+Shift) - HỖ TRỢ
@@ -377,11 +392,12 @@ public partial class ShortcutInputDialog : Window
             return key is "Ctrl" or "Shift" or "Alt" or "Win";
         }
 
-        // 3. Combination (2+ keys với ít nhất 1 modifier) - HỖ TRỢ
+        // 3. Combination (2+ keys) - HỖ TRỢ TẤT CẢ
         if (_orderedKeys.Count >= 2)
         {
-            var hasModifier = _orderedKeys.Any(k => k is "Ctrl" or "Shift" or "Alt" or "Win");
-            return hasModifier; // Chỉ cần có modifier, không cần main key
+            // Học từ 2old: Tất cả combination đều hợp lệ
+            // Ví dụ: Ctrl+A, Shift+F1, Ctrl+Shift+T, A+B, F1+F2
+            return true;
         }
 
         return false;
@@ -519,7 +535,7 @@ public partial class ShortcutInputDialog : Window
             }
             else if (!ValidateShortcut())
             {
-                MessageBox.Show("Phím tắt phải có ít nhất 1 modifier (Ctrl/Shift/Alt/Win) + 1 phím khác!",
+                MessageBox.Show("Phím tắt không hợp lệ! Hỗ trợ: Single key (F1, A), Double-press (Ctrl+Ctrl), Combination (Ctrl+A, Ctrl+Shift+T)",
                     "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             return; // Don't close dialog
