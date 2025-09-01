@@ -149,34 +149,34 @@ namespace AutoTrans
             // Comprehensive VK mapping cho tất cả phím đặc biệt
             return vkCode switch
             {
-                // Media Keys
-                0xAD => "VolumeMute",
-                0xAE => "VolumeDown",
-                0xAF => "VolumeUp",
-                0xB0 => "NextTrack",
-                0xB1 => "PrevTrack",
-                0xB2 => "MediaStop",
-                0xB3 => "PlayPause",
+                // Media Keys - hiển thị VK code
+                0xAD => "VK_173", // VolumeMute
+                0xAE => "VK_174", // VolumeDown
+                0xAF => "VK_175", // VolumeUp
+                0xB0 => "VK_176", // NextTrack
+                0xB1 => "VK_177", // PrevTrack
+                0xB2 => "VK_178", // MediaStop
+                0xB3 => "VK_179", // PlayPause
 
-                // Browser Keys
-                0xA6 => "BrowserBack",
-                0xA7 => "BrowserForward",
-                0xA8 => "BrowserRefresh",
-                0xA9 => "BrowserStop",
-                0xAA => "BrowserSearch",
-                0xAB => "BrowserFavorites",
-                0xAC => "BrowserHome",
+                // Browser Keys - hiển thị VK code
+                0xA6 => "VK_166", // BrowserBack
+                0xA7 => "VK_167", // BrowserForward
+                0xA8 => "VK_168", // BrowserRefresh
+                0xA9 => "VK_169", // BrowserStop
+                0xAA => "VK_170", // BrowserSearch
+                0xAB => "VK_171", // BrowserFavorites
+                0xAC => "VK_172", // BrowserHome
 
-                // Application Keys
-                0xB4 => "LaunchMail",
-                0xB5 => "LaunchMediaSelect",
-                0xB6 => "LaunchApp1",
-                0xB7 => "LaunchApp2",
+                // Application Keys - hiển thị VK code
+                0xB4 => "VK_180", // LaunchMail
+                0xB5 => "VK_181", // LaunchMediaSelect
+                0xB6 => "VK_182", // LaunchApp1
+                0xB7 => "VK_183", // LaunchApp2
 
-                // Special Keys
-                0xFF => "Fn", // Function key (may not work on all keyboards)
-                0x5D => "Apps", // Context menu key
-                0x5F => "Sleep",
+                // Special Keys - hiển thị VK code thay vì tên
+                0xFF => "VK_255", // Function key (hiển thị mã thay vì "Fn")
+                0x5D => "VK_93", // Context menu key (hiển thị mã thay vì "Apps")
+                0x5F => "VK_95", // Sleep key (hiển thị mã thay vì "Sleep")
 
                 // Unknown special keys - hiển thị VK code
                 _ when vkCode >= 0x07 && vkCode <= 0x0F => $"VK_{vkCode:X2}",
