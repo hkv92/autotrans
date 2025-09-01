@@ -1,5 +1,300 @@
 # KINH NGHIỆM LẬP TRÌNH
 
+## 02/09/2025 - Hệ thống thiết lập phím tắt thông minh hoàn chỉnh
+
+**🔍 BẢN CHẤT VẤN ĐỀ**: Xây dựng hệ thống nhập phím tắt thông minh với logic phức tạp, xử lý mọi trường hợp input và hiển thị nhất quán.
+
+### **🎯 TỔNG QUAN HỆ THỐNG**:
+
+**Thành phần chính**:
+- **ShortcutInputDialog**: Dialog nhập phím tắt với Label (không phải TextBox)
+- **GlobalKeyboardHook**: Hook low-level để capture mọi phím
+- **Smart Logic Engine**: Xử lý logic thông minh cho mọi trường hợp
+- **Display Sync System**: Đồng bộ hiển thị giữa dialog và main window
+
+### **🎹 PHÂN LOẠI PHÍM VÀ XỬ LÝ**:
+
+#### **1. SINGLE KEYS (Phím đơn)**:
+```
+✅ ĐƯỢC PHÉP:
+- Chữ cái: A, B, C, ..., Z
+- Số: 1, 2, 3, ..., 0
+- Function: F1, F2, ..., F12
+- Đặc biệt: Space, Enter, Tab, Esc
+
+❌ KHÔNG ĐƯỢC PHÉP:
+- Modifier đơn lẻ: Ctrl, Shift, Alt (trừ khi là single modifier)
+
+🔄 LOGIC:
+- Ấn A → Hiển thị "A" ngay lập tức
+- Ấn A → Ấn B → Hiển thị "B" (thay thế A)
+- Clear và thay thế cho mọi single key
+```
+
+#### **2. SINGLE MODIFIERS (Modifier đơn)**:
+```
+✅ ĐƯỢC PHÉP:
+- Ctrl, Shift, Alt, Win (từng cái một)
+
+🔄 LOGIC:
+- Ấn Ctrl → Hiển thị "Ctrl"
+- Ấn Ctrl → Ấn Shift → Hiển thị "Shift" (thay thế)
+- Sequential modifier luôn thay thế
+```
+
+#### **3. DOUBLE-PRESS (Ấn nhanh 2 lần)**:
+```
+✅ ĐƯỢC PHÉP:
+- Double Ctrl, Double Shift, Double Alt, Double Win
+
+🔄 LOGIC:
+- Ấn nhanh Ctrl+Ctrl → Hiển thị "Double Ctrl"
+- Timing detection: < 500ms giữa 2 lần ấn
+- Session reset sau double-press
+- Double Ctrl → Ấn A → Hiển thị "A" (thay thế)
+
+🎨 HIỂN THỊ:
+- Internal: ["Ctrl", "Ctrl"]
+- Display: "Double Ctrl" (format đẹp)
+- Save/Load: "Double Ctrl" (nhất quán)
+```
+
+#### **4. TRUE COMBINATIONS (Ấn giữ cùng lúc)**:
+```
+✅ ĐƯỢC PHÉP:
+- 2 phím: Ctrl+A, Shift+F1, Alt+Tab
+- 3 phím: Ctrl+Shift+T, Ctrl+Alt+Del
+- Modifier + Modifier: Ctrl+Shift, Ctrl+Alt
+
+❌ KHÔNG ĐƯỢC PHÉP:
+- 4+ phím: Ctrl+Shift+Alt+T
+- Non-modifier + Non-modifier: A+B, F1+F2
+- Non-modifier + Modifier: A+Ctrl (sequential)
+
+🔄 LOGIC:
+- Phải ấn giữ cùng lúc (không sequential)
+- Modifier phải đi trước non-modifier
+- 3 phím phải có ít nhất 2 modifier
+```
+
+### **🧠 SMART LOGIC ENGINE**:
+
+#### **1. SESSION TRACKING**:
+```csharp
+private readonly HashSet<Key> _currentlyPressed = new();  // Phím đang ấn
+private readonly List<string> _orderedKeys = new();       // Thứ tự hiển thị
+private readonly Dictionary<Key, int> _sessionCount = new(); // Đếm trong session
+private bool _hasStartedNewInput = false; // Flag session mới
+```
+
+#### **2. DOUBLE-PRESS DETECTION**:
+```csharp
+// Timing-based detection
+private readonly Dictionary<Key, DateTime> _lastKeyPressTime = new();
+private readonly Dictionary<Key, DateTime> _lastKeyReleaseTime = new();
+
+// Logic: Ấn → Thả → Ấn lại trong < 500ms
+var timeSinceLastRelease = now - _lastKeyReleaseTime[key];
+var isDoublePressDetected = timeSinceLastRelease.TotalMilliseconds < 500;
+```
+
+#### **3. SMART CLEAR LOGIC**:
+```csharp
+// True single key → Clear và thay thế
+if (_currentlyPressed.Count == 1 && !isModifier) {
+    _orderedKeys.Clear();
+    _orderedKeys.Add(keyName);
+}
+
+// Sequential modifier → Clear và thay thế
+if (_currentlyPressed.Count == 1 && isModifier) {
+    _orderedKeys.Clear();
+    _orderedKeys.Add(keyName);
+}
+```
+
+#### **4. MODIFIER HOLD & REPLACE**:
+```csharp
+// Giữ Ctrl+A, thả A, ấn B → "Ctrl+B"
+var hasModifierCurrentlyPressed = _currentlyPressed.Any(IsModifierKey);
+if (hasModifierCurrentlyPressed && hasNonModifierInCombination) {
+    _orderedKeys.RemoveAll(key => !IsModifierKeyName(key)); // Remove A
+    _orderedKeys.Add(keyName); // Add B
+}
+```
+
+### **🚫 CÁC TRƯỜNG HỢP BỊ REJECT**:
+
+#### **1. SEQUENTIAL INVALID**:
+```
+❌ A → Ctrl: Non-modifier trước, modifier sau
+❌ Z → Shift: Non-modifier trước, modifier sau
+❌ F1 → Alt: Non-modifier trước, modifier sau
+
+🔄 LOGIC: Sequential press với non-modifier trước → REJECT modifier
+```
+
+#### **2. NON-MODIFIER PROTECTION**:
+```
+❌ A + Ctrl: Giữ A, ấn Ctrl → Vẫn hiển thị "A"
+❌ F1 + Shift: Giữ F1, ấn Shift → Vẫn hiển thị "F1"
+
+🔄 LOGIC: Đã có non-modifier → REJECT mọi phím tiếp theo
+```
+
+#### **3. INVALID COMBINATIONS**:
+```
+❌ A+B: 2 non-modifier
+❌ F1+F2: 2 function key
+❌ Ctrl+Shift+Alt+T: 4 phím (quá nhiều)
+❌ A+B+C: 3 non-modifier
+
+🔄 LOGIC: Validation rules reject invalid combinations
+```
+
+### **🎨 DISPLAY SYNC SYSTEM**:
+
+#### **1. DIALOG DISPLAY**:
+```csharp
+// Format đẹp trong dialog
+private string FormatShortcutDisplay(List<string> keys) {
+    if (keys.Count == 2 && keys[0] == keys[1]) {
+        return $"Double {keys[0]}"; // "Ctrl+Ctrl" → "Double Ctrl"
+    }
+    return string.Join("+", keys); // "Ctrl+A"
+}
+```
+
+#### **2. SAVE/LOAD CONSISTENCY**:
+```csharp
+// Dialog trả về format gốc
+Result = string.Join("+", _orderedKeys); // "Ctrl+Ctrl"
+
+// Main window format lại
+var shortcut = FormatShortcutForDisplay(dialog.Result); // "Double Ctrl"
+
+// Parse ngược khi load
+if (shortcut.StartsWith("Double ")) {
+    var keyName = shortcut.Substring(7);
+    _orderedKeys.Add(keyName);
+    _orderedKeys.Add(keyName); // ["Ctrl", "Ctrl"]
+}
+```
+
+### **🔧 FOCUS MANAGEMENT**:
+
+#### **1. DIALOG FOCUS EVENTS**:
+```csharp
+// Handle focus lost/gained
+Deactivated += (s, e) => StopCapture();
+Activated += (s, e) => StartCapture();
+
+// Auto start hook khi StartCapture
+private void StartCapture() {
+    _isCapturing = true;
+    _keyboardHook.StartHook(); // Không cần TextBox focus
+}
+```
+
+### **📋 VALIDATION RULES**:
+
+#### **1. COMBINATION VALIDATION**:
+```csharp
+private bool IsValidCombination(List<string> keys) {
+    return keys.Count switch {
+        1 => true, // Single key luôn OK
+        2 => keys.Any(IsModifierKeyName), // 2 phím: ít nhất 1 modifier
+        3 => keys.Count(IsModifierKeyName) >= 2, // 3 phím: ít nhất 2 modifier
+        _ => false // 4+ phím: không OK
+    };
+}
+```
+
+### **🎯 TEST CASES TOÀN DIỆN**:
+
+#### **✅ VALID CASES**:
+```
+1. Single Keys:
+   - A → "A"
+   - F1 → "F1"
+   - Space → "Space"
+
+2. Single Modifiers:
+   - Ctrl → "Ctrl"
+   - Shift → "Shift"
+
+3. Sequential Replace:
+   - A → B → "B"
+   - Ctrl → Shift → "Shift"
+   - A → Ctrl → "Ctrl"
+
+4. Double Press:
+   - Ctrl+Ctrl (nhanh) → "Double Ctrl"
+   - Shift+Shift (nhanh) → "Double Shift"
+
+5. True Combinations:
+   - Ctrl+A (giữ cùng lúc) → "Ctrl+A"
+   - Ctrl+Shift (giữ cùng lúc) → "Ctrl+Shift"
+   - Ctrl+Shift+T (giữ cùng lúc) → "Ctrl+Shift+T"
+
+6. Modifier Hold & Replace:
+   - Giữ Ctrl+A, thả A, ấn B → "Ctrl+B"
+   - Giữ Ctrl+A, ấn Shift → "Ctrl+Shift"
+```
+
+#### **❌ INVALID CASES (BỊ REJECT)**:
+```
+1. Sequential Invalid:
+   - A → Ctrl → Vẫn "A" (reject Ctrl)
+   - Z → Shift → Vẫn "Z" (reject Shift)
+
+2. Non-modifier Protection:
+   - Giữ A + ấn Ctrl → Vẫn "A" (reject Ctrl)
+   - Giữ F1 + ấn Shift → Vẫn "F1" (reject Shift)
+
+3. Invalid Combinations:
+   - A+B → Không tạo được
+   - Ctrl+Shift+Alt+T → Quá 3 phím
+```
+
+### **🔄 FOCUS SCENARIOS**:
+```
+1. Mở dialog → Nhập phím → OK ✅
+2. Click ra ngoài → Click lại → Nhập phím → OK ✅
+3. Minimize → Restore → Nhập phím → OK ✅
+```
+
+### **💾 SAVE/LOAD SCENARIOS**:
+```
+1. Tạo "Double Ctrl" → Save → TextBox hiển thị "Double Ctrl" ✅
+2. Restart app → Load → TextBox hiển thị "Double Ctrl" ✅
+3. Mở lại dialog → Hiển thị "Double Ctrl" ✅
+4. Edit trong dialog → Vẫn hoạt động bình thường ✅
+```
+
+### **🎯 BÀI HỌC QUAN TRỌNG**:
+
+1. **Smart Logic**: Phân biệt rõ sequential vs simultaneous press
+2. **Session Tracking**: Dùng `_currentlyPressed` để detect true combination
+3. **Timing Detection**: Double-press cần timing < 500ms
+4. **Protection Logic**: Non-modifier protect khỏi modifier invasion
+5. **Display Consistency**: Format đẹp ở UI, format gốc ở logic
+6. **Focus Management**: Auto restart hook khi dialog được focus
+7. **Universal Replace**: Sequential press luôn thay thế
+8. **Validation Rules**: 1 key OK, 2 key cần 1+ modifier, 3 key cần 2+ modifier
+
+### **🔧 KHI NÀO DÙNG**:
+- Mọi ứng dụng cần nhập phím tắt phức tạp
+- Game settings, IDE shortcuts, productivity tools
+- Cần xử lý double-press và modifier combinations
+- Cần hiển thị nhất quán giữa dialog và main UI
+
+### **⚡ PERFORMANCE**:
+- Low-level hook chỉ active khi dialog mở
+- Smart clear logic tránh memory leak
+- Timing detection với dictionary cache
+- Session reset tự động sau double-press
+
 ## 31/08/2025 - Đồng bộ hóa nhiều hệ thống mapping dữ liệu
 
 **🔍 BẢN CHẤT VẤN ĐỀ**: Nhiều hệ thống xử lý cùng dữ liệu nhưng dùng logic mapping khác nhau, dẫn đến không đồng bộ và logic vô lý.
