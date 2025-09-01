@@ -8,14 +8,15 @@ namespace AutoTrans;
 
 public partial class App : Application
 {
-    private ServiceProvider? _serviceProvider;
+    public ServiceProvider? _serviceProvider;
     
     protected override void OnStartup(StartupEventArgs e)
     {
         try
         {
-            // Cấu hình Serilog như 2old
-            var logsDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "logs");
+            // Cấu hình Serilog - ghi vào logs/ ở root project (cùng chỗ với build.log)
+            var projectRoot = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory)?.Parent?.Parent?.Parent?.FullName;
+            var logsDir = Path.Combine(projectRoot ?? AppDomain.CurrentDomain.BaseDirectory, "logs");
             if (!Directory.Exists(logsDir))
                 Directory.CreateDirectory(logsDir);
 
@@ -24,9 +25,13 @@ public partial class App : Application
                 .WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj}{NewLine}{Exception}")
                 .WriteTo.File(Path.Combine(logsDir, "test.log"),
                     outputTemplate: "[{Timestamp:yyyy-MM-dd HH:mm:ss.fff} {Level:u3}] {Message:lj}{NewLine}{Exception}",
-                    rollingInterval: RollingInterval.Day,
-                    retainedFileCountLimit: 7)
+                    rollingInterval: RollingInterval.Infinite,
+                    retainedFileCountLimit: null,
+                    flushToDiskInterval: TimeSpan.FromSeconds(1))
                 .CreateLogger();
+
+            // Test log ngay lập tức
+            Log.Information("🚀 APP STARTUP: AutoTrans đang khởi động với Serilog logging");
 
             var services = new ServiceCollection();
 

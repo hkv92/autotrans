@@ -1,4 +1,5 @@
 using System.Windows;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace AutoTrans;
@@ -32,15 +33,19 @@ public partial class MainWindow : Window
 
     private void OnTranslationShortcutClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
+        _logger.LogInformation("🔍 MAIN: OnTranslationShortcutClick được gọi");
         e.Handled = true; // Prevent further processing
 
         if (DataContext is MainViewModel vm)
         {
             try
             {
-                var loggerFactory = LoggerFactory.Create(builder =>
-                    builder.AddConsole().SetMinimumLevel(LogLevel.Warning));
-                var dialogLogger = loggerFactory.CreateLogger<ShortcutInputDialog>();
+                // Sử dụng logger từ DI container
+                var serviceProvider = (Application.Current as App)?._serviceProvider;
+                var loggerFactory = serviceProvider?.GetService(typeof(ILoggerFactory)) as ILoggerFactory;
+                var dialogLogger = loggerFactory?.CreateLogger<ShortcutInputDialog>();
+
+                _logger.LogInformation("🔍 MAIN: Mở dialog nhập phím tắt dịch");
 
                 var dialog = new ShortcutInputDialog(vm.TranslateShortcut, dialogLogger)
                 {
@@ -63,15 +68,19 @@ public partial class MainWindow : Window
 
     private void OnReplaceShortcutClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
+        _logger.LogInformation("🔍 MAIN: OnReplaceShortcutClick được gọi");
         e.Handled = true; // Prevent further processing
 
         if (DataContext is MainViewModel vm)
         {
             try
             {
-                var loggerFactory = LoggerFactory.Create(builder =>
-                    builder.AddConsole().SetMinimumLevel(LogLevel.Warning));
-                var dialogLogger = loggerFactory.CreateLogger<ShortcutInputDialog>();
+                // Sử dụng logger từ DI container
+                var serviceProvider = (Application.Current as App)?._serviceProvider;
+                var loggerFactory = serviceProvider?.GetService(typeof(ILoggerFactory)) as ILoggerFactory;
+                var dialogLogger = loggerFactory?.CreateLogger<ShortcutInputDialog>();
+
+                _logger.LogInformation("🔍 MAIN: Mở dialog nhập phím tắt thay thế");
 
                 var dialog = new ShortcutInputDialog(vm.ReplaceShortcut, dialogLogger)
                 {
