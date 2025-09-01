@@ -290,11 +290,21 @@ public partial class ShortcutInputDialog : Window
             }
         }
 
-        // Nếu không có phím nào đang được giữ, đây là phím mới → xóa display cũ
+        // LOGIC MỚI: Chỉ clear khi thực sự cần (không có keys đang ấn VÀ không có modifier trong display)
         if (_currentlyPressed.Count == 0)
         {
-            _logger.LogInformation("🔍 PROCESS: Không có key nào đang ấn, clear display cũ");
-            _orderedKeys.Clear();
+            // Kiểm tra xem có modifier nào trong display không
+            var hasModifierInDisplay = _orderedKeys.Any(k => k is "Ctrl" or "Shift" or "Alt" or "Win");
+
+            if (!hasModifierInDisplay)
+            {
+                _logger.LogInformation("🔍 PROCESS: Không có modifier trong display, clear để bắt đầu mới");
+                _orderedKeys.Clear();
+            }
+            else
+            {
+                _logger.LogInformation("🔍 PROCESS: Có modifier trong display, giữ nguyên để tạo tổ hợp");
+            }
         }
         else
         {
@@ -306,8 +316,19 @@ public partial class ShortcutInputDialog : Window
         _currentlyPressed.Add(key);
         _logger.LogInformation("🔍 PROCESS: Thêm key {Key}, tổng {Count} keys đang ấn", key, _currentlyPressed.Count);
 
-        // Update real-time display dựa trên keys đang được giữ
-        UpdateRealTimeDisplay();
+        // LOGIC MỚI: Cộng dồn phím thay vì chỉ hiển thị keys đang ấn
+        if (!_orderedKeys.Contains(keyName))
+        {
+            _orderedKeys.Add(keyName);
+            _logger.LogInformation("🔍 PROCESS: Thêm '{KeyName}' vào tổ hợp, display: '{Display}'", keyName, string.Join("+", _orderedKeys));
+        }
+        else
+        {
+            _logger.LogInformation("🔍 PROCESS: '{KeyName}' đã có trong tổ hợp, bỏ qua", keyName);
+        }
+
+        // Update display
+        UpdateDisplay();
     }
 
     /// <summary>
