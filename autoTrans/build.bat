@@ -1,23 +1,19 @@
 @echo off
 setlocal enabledelayedexpansion
-title autoTrans Enterprise - Build - Run
-chcp 65001 >nul
 
 echo ===================================================
-echo =         AUTOTRANS ENTERPRISE BUILD            =
+echo =         AUTOTRANS MODERN BUILD SYSTEM         =
 echo ===================================================
 
-:: Tắt các tiến trình nếu đang chạy
-echo [KILL] Dang tat tien trinh neu dang chay...
-taskkill /f /im autoTrans.exe >nul 2>&1
+:: Tắt các tiến trình đang chạy
+echo [TẮT] Đang tắt tiến trình AutoTrans...
+taskkill /f /im AutoTrans.exe >nul 2>&1
 taskkill /f /im dotnet.exe >nul 2>&1
-:: Kill process theo tên window title (backup method)
-taskkill /f /fi "WINDOWTITLE eq autoTrans Enterprise MVVM*" >nul 2>&1
-:: Chờ lâu hơn để đảm bảo ứng dụng đã đóng hoàn toàn
+:: Chờ để đảm bảo ứng dụng đã đóng hoàn toàn
 ping -n 2 127.0.0.1 >nul
 
 :: Xóa log files cũ
-echo [LOG] Xoa log files cu...
+echo [DỌN] Xóa log files cũ...
 if exist "logs\build.log" del "logs\build.log" >nul 2>&1
 if exist "logs\test.log" del "logs\test.log" >nul 2>&1
 
@@ -63,10 +59,10 @@ if not exist "%USERPROFILE%\.nuget\packages\communitytoolkit.mvvm" (
 )
 
 echo.
-echo [BUILD] Dang build autoTrans Enterprise...
-echo [BUILD] Bao gom: Clean Architecture patterns
-echo [BUILD] Bao gom: Dependency Injection container
-echo [BUILD] Bao gom: Structured logging (Serilog)
+echo [BUILD] Đang build AutoTrans Modern...
+echo [BUILD] Mục tiêu: Tối ưu RAM (~20MB)
+echo [BUILD] Kiến trúc: Single Project + MVVM
+echo [BUILD] Framework: .NET 8.0
 echo.
 
 :: Build project và tạo log file

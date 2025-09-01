@@ -27,6 +27,8 @@ public partial class App : Application
             // Services
             services.AddSingleton<TranslationService>();
             services.AddSingleton<SettingsService>();
+            services.AddSingleton<GlobalHotkeyService>();
+            services.AddSingleton<ClipboardService>();
             
             // ViewModels and Views
             services.AddTransient<MainViewModel>();

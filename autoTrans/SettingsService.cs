@@ -4,10 +4,40 @@ using Microsoft.Extensions.Logging;
 
 namespace AutoTrans;
 
+/// <summary>
+/// Model cho language item trong combobox
+/// </summary>
+public class LanguageItem
+{
+    public string Code { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string NativeName { get; set; } = string.Empty;
+    public bool IsSupported { get; set; } = true;
+
+    public override string ToString()
+    {
+        return Name;
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is LanguageItem other && Code == other.Code;
+    }
+
+    public override int GetHashCode()
+    {
+        return Code.GetHashCode();
+    }
+}
+
 public class AppSettings
 {
-    public string SourceLanguage { get; set; } = "auto";
+    public string SourceLanguage { get; set; } = "en";
     public string TargetLanguage { get; set; } = "vi";
+    public string TranslateShortcut { get; set; } = "Ctrl+Shift+T";
+    public string ReplaceShortcut { get; set; } = "Ctrl+Shift+R";
+    public int AutoCloseSeconds { get; set; } = 10;
+    public bool RememberPosition { get; set; } = false;
     public double? WindowLeft { get; set; }
     public double? WindowTop { get; set; }
     public double? WindowWidth { get; set; }
