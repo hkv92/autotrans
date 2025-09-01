@@ -52,9 +52,10 @@ public partial class MainWindow : Window
                     Owner = this
                 };
 
-                if (dialog.ShowDialog() == true && !string.IsNullOrEmpty(dialog.Result))
+                if (dialog.ShowDialog() == true)
                 {
-                    vm.TranslateShortcut = dialog.Result;
+                    // Cho phép empty string để xóa phím tắt
+                    vm.TranslateShortcut = dialog.Result ?? "";
                     vm.UpdateHotkeys();
                 }
             }
@@ -87,9 +88,10 @@ public partial class MainWindow : Window
                     Owner = this
                 };
 
-                if (dialog.ShowDialog() == true && !string.IsNullOrEmpty(dialog.Result))
+                if (dialog.ShowDialog() == true)
                 {
-                    vm.ReplaceShortcut = dialog.Result;
+                    // Cho phép empty string để xóa phím tắt
+                    vm.ReplaceShortcut = dialog.Result ?? "";
                     vm.UpdateHotkeys();
                 }
             }

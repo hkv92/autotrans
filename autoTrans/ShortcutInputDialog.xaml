@@ -53,8 +53,8 @@
                          BorderThickness="0"
                          Background="Transparent"
                          IsReadOnly="True"
-                         Text="Nhấn phím tắt..."
-                         Foreground="#FF6600"
+                         Text=""
+                         Foreground="Black"
                          FontFamily="Segoe UI"/>
             </Border>
 

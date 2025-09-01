@@ -22,6 +22,7 @@ public partial class ShortcutInputDialog : Window
 
     // Double-press timing detection (học từ 2old)
     private readonly Dictionary<Key, DateTime> _lastKeyPressTime = new();
+    private readonly Dictionary<Key, DateTime> _lastKeyReleaseTime = new(); // Track KeyUp
     private readonly TimeSpan _doublePressTimeout = TimeSpan.FromMilliseconds(500);
 
     // Logger để debug - tạo đơn giản
@@ -51,6 +52,11 @@ public partial class ShortcutInputDialog : Window
         {
             CurrentShortcut = currentShortcut;
             ShortcutTextBox.Text = currentShortcut;
+
+            // Parse shortcut hiện tại vào _orderedKeys để có thể edit
+            var keys = currentShortcut.Split('+');
+            _orderedKeys.AddRange(keys);
+            _logger.LogInformation("🎯 SHORTCUT DIALOG: Parse shortcut hiện tại: [{Keys}]", string.Join(", ", keys));
         }
         
         // Start capturing immediately
@@ -59,6 +65,16 @@ public partial class ShortcutInputDialog : Window
             ShortcutTextBox.Focus();
             StartCapture();
             ApplyRoundedCorners();
+
+            // Chỉ update display nếu chưa có shortcut từ constructor
+            if (_orderedKeys.Count == 0)
+            {
+                UpdateDisplay();
+            }
+            else
+            {
+                _logger.LogInformation("🎯 LOADED: Giữ nguyên shortcut từ constructor: '{Shortcut}'", CurrentShortcut);
+            }
         };
 
         // Handle key events
@@ -133,6 +149,13 @@ public partial class ShortcutInputDialog : Window
         _logger.LogInformation("🔍 KEY DOWN: Nhận key {Key} (SystemKey: {SystemKey})", e.Key, e.SystemKey);
 
         // Handle special keys
+        if (e.Key == Key.Enter || e.Key == Key.Return)
+        {
+            _logger.LogInformation("🔍 KEY DOWN: Enter pressed - trigger OK dialog");
+            OkButton_Click(this, new RoutedEventArgs());
+            return;
+        }
+
         if (e.Key == Key.Escape)
         {
             _logger.LogWarning("🔍 KEY DOWN: Escape - đóng dialog");
@@ -174,39 +197,42 @@ public partial class ShortcutInputDialog : Window
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
         _logger.LogInformation("🔍 KEY UP: Thả key {Key}, trước đó có {Count} keys đang ấn", key, _currentlyPressed.Count);
 
+        // Track KeyUp time cho double-press detection
+        if (IsModifierKey(key))
+        {
+            _lastKeyReleaseTime[key] = DateTime.Now;
+            _logger.LogDebug("🔍 KEY UP: Track release time cho modifier {Key}", key);
+        }
+
         _currentlyPressed.Remove(key);
         _logger.LogInformation("🔍 KEY UP: Sau khi remove, còn {Count} keys đang ấn: [{Keys}]",
             _currentlyPressed.Count, string.Join(", ", _currentlyPressed));
 
-        // KHÔNG update display khi thả phím - giữ nguyên hiển thị
-        // Chỉ update khi có combination đang được giữ
+        // LOGIC MỚI: Chỉ update real-time khi chưa có tổ hợp hoàn chỉnh
         if (_currentlyPressed.Count > 0)
         {
-            _logger.LogInformation("🔍 KEY UP: Còn keys đang ấn, update display");
-            UpdateRealTimeDisplay();
+            // Còn keys đang giữ - chỉ update nếu chưa có tổ hợp hoàn chỉnh
+            if (_orderedKeys.Count <= 1)
+            {
+                _logger.LogInformation("🔍 KEY UP: Còn keys đang ấn, chưa có tổ hợp hoàn chỉnh - update display");
+                UpdateRealTimeDisplay();
+            }
+            else
+            {
+                _logger.LogInformation("🔍 KEY UP: Còn keys đang ấn, nhưng đã có tổ hợp hoàn chỉnh '{Display}' - giữ nguyên", CurrentShortcut);
+            }
         }
         else
         {
             _logger.LogInformation("🔍 KEY UP: Không còn keys nào, giữ nguyên display: '{Display}'", CurrentShortcut);
         }
 
-        // Smart completion: CHỈ auto-complete tổ hợp phím (2+ keys), KHÔNG auto-complete single key
+        // BỎ AUTO-COMPLETE: Chỉ user nhấn OK mới lưu phím tắt
         if (_currentlyPressed.Count == 0 && _orderedKeys.Count > 0)
         {
             var shortcutType = GetShortcutType();
-            _logger.LogInformation("🔍 KEY UP: Phát hiện loại shortcut: {Type} với '{Shortcut}'", shortcutType, string.Join("+", _orderedKeys));
-
-            // CHỈ auto-complete khi có tổ hợp phím thực sự (2+ keys) hoặc double-press
-            if (_orderedKeys.Count >= 2 && shortcutType != "Invalid")
-            {
-                _logger.LogInformation("🔍 KEY UP: Auto-complete tổ hợp phím {Type}: '{Shortcut}'", shortcutType, string.Join("+", _orderedKeys));
-                StopCapture();
-            }
-            else
-            {
-                _logger.LogInformation("🔍 KEY UP: Single key '{Shortcut}', KHÔNG auto-complete, tiếp tục capture", string.Join("+", _orderedKeys));
-                // KHÔNG StopCapture() - cho phép nhập phím tiếp theo để tạo tổ hợp
-            }
+            _logger.LogInformation("🔍 KEY UP: Phát hiện loại shortcut: {Type} với '{Shortcut}' - TIẾP TỤC capture", shortcutType, string.Join("+", _orderedKeys));
+            // KHÔNG StopCapture() - luôn tiếp tục capture cho đến khi user nhấn OK
         }
     }
     
@@ -216,6 +242,7 @@ public partial class ShortcutInputDialog : Window
         _orderedKeys.Clear();
         _sessionCount.Clear();
         _lastKeyPressTime.Clear(); // Reset timing
+        _lastKeyReleaseTime.Clear(); // Reset KeyUp timing
         CurrentShortcut = "";
         UpdateDisplay();
     }
@@ -230,7 +257,7 @@ public partial class ShortcutInputDialog : Window
         }
         else
         {
-            CurrentShortcut = _isCapturing ? "Nhấn phím..." : "Nhấn phím tắt...";
+            CurrentShortcut = ""; // Bỏ text "Nhấn phím tắt..." - để trống
         }
 
         ShortcutTextBox.Text = CurrentShortcut;
@@ -239,7 +266,7 @@ public partial class ShortcutInputDialog : Window
     }
 
     /// <summary>
-    /// Core engine: Xử lý key press theo UX của 2old
+    /// Core engine: Xử lý key press với logic single/combination thông minh
     /// </summary>
     private void ProcessKeyPress(Key key)
     {
@@ -253,23 +280,32 @@ public partial class ShortcutInputDialog : Window
         _logger.LogInformation("🔍 PROCESS: Xử lý key {Key} -> '{KeyName}'", key, keyName);
 
         // Double-press timing detection cho modifier keys (học từ 2old)
+        var isDoublePressDetected = false;
         if (IsModifierKey(key))
         {
             var now = DateTime.Now;
-            var isDoublePressDetected = false;
 
-            if (_lastKeyPressTime.TryGetValue(key, out var lastTime))
+            if (_lastKeyPressTime.TryGetValue(key, out var lastPressTime) &&
+                _lastKeyReleaseTime.TryGetValue(key, out var lastReleaseTime))
             {
-                var timeDiff = now - lastTime;
-                if (timeDiff <= _doublePressTimeout)
+                var timeDiff = now - lastPressTime;
+
+                // CHỈ detect double-press khi:
+                // 1. Time diff trong khoảng cho phép
+                // 2. Có KeyUp giữa 2 lần KeyDown (lastReleaseTime > lastPressTime)
+                if (timeDiff <= _doublePressTimeout && lastReleaseTime > lastPressTime)
                 {
-                    // Double-press detected trong thời gian cho phép
+                    // Double-press thật sự detected
                     isDoublePressDetected = true;
-                    _logger.LogInformation("🔍 PROCESS: Double-press detected cho {Key} (time: {TimeDiff}ms)", key, timeDiff.TotalMilliseconds);
+                    _logger.LogInformation("🔍 PROCESS: REAL Double-press detected cho {Key} (time: {TimeDiff}ms, có KeyUp)", key, timeDiff.TotalMilliseconds);
+                }
+                else if (timeDiff <= _doublePressTimeout)
+                {
+                    _logger.LogInformation("🔍 PROCESS: Key repeat bỏ qua cho {Key} (time: {TimeDiff}ms, KHÔNG có KeyUp)", key, timeDiff.TotalMilliseconds);
                 }
                 else
                 {
-                    _logger.LogInformation("🔍 PROCESS: Key {Key} ấn quá chậm (time: {TimeDiff}ms > {Timeout}ms), không phải double-press",
+                    _logger.LogInformation("🔍 PROCESS: Key {Key} ấn quá chậm (time: {TimeDiff}ms > {Timeout}ms)",
                         key, timeDiff.TotalMilliseconds, _doublePressTimeout.TotalMilliseconds);
                 }
             }
@@ -284,47 +320,43 @@ public partial class ShortcutInputDialog : Window
                 _currentlyPressed.Add(key);
                 _orderedKeys.Add(keyName);
                 _orderedKeys.Add(keyName); // Add twice for Ctrl+Ctrl
-                _logger.LogInformation("🔍 PROCESS: Set double-press display: '{Display}'", string.Join("+", _orderedKeys));
+                _logger.LogInformation("🔍 PROCESS: Set double-press display: '{Display}' - TIẾP TỤC capture", string.Join("+", _orderedKeys));
                 UpdateDisplay();
-                return;
+                // BỎ return - tiếp tục capture để có thể nhập phím khác
             }
         }
 
-        // LOGIC MỚI: Chỉ clear khi thực sự cần (không có keys đang ấn VÀ không có modifier trong display)
-        if (_currentlyPressed.Count == 0)
+        // Nếu có double-press, không cần xử lý thêm - đã xong
+        if (isDoublePressDetected)
         {
-            // Kiểm tra xem có modifier nào trong display không
-            var hasModifierInDisplay = _orderedKeys.Any(k => k is "Ctrl" or "Shift" or "Alt" or "Win");
-
-            if (!hasModifierInDisplay)
-            {
-                _logger.LogInformation("🔍 PROCESS: Không có modifier trong display, clear để bắt đầu mới");
-                _orderedKeys.Clear();
-            }
-            else
-            {
-                _logger.LogInformation("🔍 PROCESS: Có modifier trong display, giữ nguyên để tạo tổ hợp");
-            }
-        }
-        else
-        {
-            _logger.LogInformation("🔍 PROCESS: Có {Count} keys đang ấn: [{Keys}]",
-                _currentlyPressed.Count, string.Join(", ", _currentlyPressed));
+            _logger.LogInformation("🔍 PROCESS: Double-press đã xử lý xong, tiếp tục capture cho phím tiếp theo");
+            return; // Thoát để tiếp tục capture
         }
 
         // Track key đang được ấn
         _currentlyPressed.Add(key);
         _logger.LogInformation("🔍 PROCESS: Thêm key {Key}, tổng {Count} keys đang ấn", key, _currentlyPressed.Count);
 
-        // LOGIC MỚI: Cộng dồn phím thay vì chỉ hiển thị keys đang ấn
-        if (!_orderedKeys.Contains(keyName))
+        // NEW LOGIC: Single vs Combination detection
+        if (_currentlyPressed.Count == 1)
         {
+            // SINGLE KEY MODE: Thay thế key cũ, không cộng dồn
+            _orderedKeys.Clear();
             _orderedKeys.Add(keyName);
-            _logger.LogInformation("🔍 PROCESS: Thêm '{KeyName}' vào tổ hợp, display: '{Display}'", keyName, string.Join("+", _orderedKeys));
+            _logger.LogInformation("🔍 PROCESS: SINGLE KEY mode - thay thế bằng '{KeyName}'", keyName);
         }
         else
         {
-            _logger.LogInformation("🔍 PROCESS: '{KeyName}' đã có trong tổ hợp, bỏ qua", keyName);
+            // COMBINATION MODE: Chỉ add nếu chưa có (cộng dồn khi giữ nhiều phím)
+            if (!_orderedKeys.Contains(keyName))
+            {
+                _orderedKeys.Add(keyName);
+                _logger.LogInformation("🔍 PROCESS: COMBINATION mode - thêm '{KeyName}' vào tổ hợp. Total: {Count}", keyName, _orderedKeys.Count);
+            }
+            else
+            {
+                _logger.LogInformation("🔍 PROCESS: '{KeyName}' đã có trong tổ hợp, bỏ qua", keyName);
+            }
         }
 
         // Update display
@@ -541,24 +573,23 @@ public partial class ShortcutInputDialog : Window
     
     private void OkButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_orderedKeys.Count > 0 && ValidateShortcut())
+        if (_orderedKeys.Count == 0)
         {
+            // Không có phím tắt → trả về empty string để xóa phím tắt
+            Result = "";
+            DialogResult = true;
+        }
+        else if (ValidateShortcut())
+        {
+            // Có phím tắt hợp lệ → trả về phím tắt
             Result = string.Join("+", _orderedKeys);
             DialogResult = true;
         }
         else
         {
-            // Show validation message
-            if (_orderedKeys.Count == 0)
-            {
-                MessageBox.Show("Vui lòng nhấn phím tắt!", "Thông báo",
-                    MessageBoxButton.OK, MessageBoxImage.Information);
-            }
-            else if (!ValidateShortcut())
-            {
-                MessageBox.Show("Phím tắt không hợp lệ! Hỗ trợ: Single key (F1, A), Double-press (Ctrl+Ctrl), Combination (Ctrl+A, Ctrl+Shift+T)",
-                    "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
-            }
+            // Phím tắt không hợp lệ → hiển thị lỗi
+            MessageBox.Show("Phím tắt không hợp lệ! Hỗ trợ: Single key (F1, A), Double-press (Ctrl+Ctrl), Combination (Ctrl+A, Ctrl+Shift+T)",
+                "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
             return; // Don't close dialog
         }
         Close();
