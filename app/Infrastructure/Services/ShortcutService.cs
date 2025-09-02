@@ -34,11 +34,11 @@ namespace AutoTrans.Infrastructure.Services
         // Capture session key counter (session-based, no timeout)
         private readonly Dictionary<int, int> _captureSessionKeyCount = new();
 
-        // Double-press detection state (enhanced with 3old logic)
+        // Double-press detection state (enhanced with 1kn.md logic)
         private readonly Dictionary<int, DateTime> _lastKeyPressTime = new();
         private readonly Dictionary<int, DateTime> _lastKeyReleaseTime = new(); // Track KeyUp for proper double-press detection
         private readonly Dictionary<int, int> _keyPressCount = new();
-        private readonly TimeSpan _doublePressTimeout = TimeSpan.FromMilliseconds(400); // Optimized timing
+        private readonly TimeSpan _doublePressTimeout = TimeSpan.FromMilliseconds(500); // Chuẩn 1kn.md timing
         private readonly object _doublePressLock = new();
 
         // Modifier keys that support double-press (legacy support)

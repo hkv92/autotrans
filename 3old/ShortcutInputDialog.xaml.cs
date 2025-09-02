@@ -867,17 +867,16 @@ public partial class ShortcutInputDialog : Window
         // Học từ 2old: Hỗ trợ nhiều loại shortcut
         if (_orderedKeys.Count == 0) return false;
 
-        // 1. Single key - HỖ TRỢ NHIỀU LOẠI (EXCEPT single modifiers)
+        // 1. Single key - HỖ TRỢ NHIỀU LOẠI (INCLUDING single modifiers như autoTrans)
         if (_orderedKeys.Count == 1)
         {
             var key = _orderedKeys[0];
 
-            // REJECT single modifier keys (Windows API không support)
+            // ALLOW single modifier keys (như autoTrans) - User có thể muốn dùng
             if (key is "Ctrl" or "Shift" or "Alt" or "Win")
             {
-                _logger.LogWarning("🚫 SINGLE MODIFIER REJECTED: '{Key}' - Windows API không support single modifiers. " +
-                    "Hãy dùng combination như {Key}+T, {Key}+Space, {Key}+F1", key, key, key, key);
-                return false;
+                _logger.LogInformation("✅ SINGLE MODIFIER ALLOWED: '{Key}' - Cho phép như autoTrans", key);
+                return true;
             }
 
             // Function keys (F1-F12) - OK
