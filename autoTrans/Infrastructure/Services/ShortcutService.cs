@@ -34,8 +34,9 @@ namespace AutoTrans.Infrastructure.Services
         // Capture session key counter (session-based, no timeout)
         private readonly Dictionary<int, int> _captureSessionKeyCount = new();
 
-        // Double-press detection state (for normal mode only, keep timeout)
+        // Double-press detection state (enhanced with 3old logic)
         private readonly Dictionary<int, DateTime> _lastKeyPressTime = new();
+        private readonly Dictionary<int, DateTime> _lastKeyReleaseTime = new(); // Track KeyUp for proper double-press detection
         private readonly Dictionary<int, int> _keyPressCount = new();
         private readonly TimeSpan _doublePressTimeout = TimeSpan.FromMilliseconds(400); // Optimized timing
         private readonly object _doublePressLock = new();
@@ -249,6 +250,13 @@ namespace AutoTrans.Infrastructure.Services
                 }
                 else
                 {
+                    // KeyUp event - track release time for proper double-press detection (3old logic)
+                    lock (_doublePressLock)
+                    {
+                        _lastKeyReleaseTime[keyCode] = DateTime.UtcNow;
+                        _logger.LogDebug("🔍 KEY UP: Track release time for VK_{KeyCode}", keyCode);
+                    }
+
                     // Key released - check if current combination matches any registered shortcut
                     if (_pressedKeys.Count > 0)
                     {
@@ -527,7 +535,10 @@ namespace AutoTrans.Infrastructure.Services
 
 
         /// <summary>
-        /// Universal double-press detection for ALL keys (Timer-based)
+        /// Universal double-press detection for ALL keys (Enhanced with 3old logic)
+        /// CHỈ detect double-press khi:
+        /// 1. Time diff trong khoảng cho phép
+        /// 2. Có KeyUp giữa 2 lần KeyDown (lastReleaseTime > lastPressTime)
         /// </summary>
         private bool CheckUniversalDoublePressInNormalMode(int keyCode)
         {
@@ -535,40 +546,39 @@ namespace AutoTrans.Infrastructure.Services
             {
                 var now = DateTime.UtcNow;
 
-                if (_lastKeyPressTime.TryGetValue(keyCode, out var lastTime))
+                if (_lastKeyPressTime.TryGetValue(keyCode, out var lastPressTime) &&
+                    _lastKeyReleaseTime.TryGetValue(keyCode, out var lastReleaseTime))
                 {
-                    var timeDiff = now - lastTime;
-                    if (timeDiff <= _doublePressTimeout)
+                    var timeDiff = now - lastPressTime;
+
+                    // CHỈ detect double-press khi:
+                    // 1. Time diff trong khoảng cho phép
+                    // 2. Có KeyUp giữa 2 lần KeyDown (lastReleaseTime > lastPressTime)
+                    if (timeDiff <= _doublePressTimeout && lastReleaseTime > lastPressTime)
                     {
-                        // Double-press detected within timeout window
-                        _keyPressCount[keyCode] = _keyPressCount.GetValueOrDefault(keyCode, 0) + 1;
+                        // Double-press thật sự detected
+                        _lastKeyPressTime.Remove(keyCode);
+                        _lastKeyReleaseTime.Remove(keyCode);
+                        _keyPressCount.Remove(keyCode);
 
-                        if (_keyPressCount[keyCode] >= 2)
-                        {
-                            // Reset for next detection
-                            _lastKeyPressTime.Remove(keyCode);
-                            _keyPressCount.Remove(keyCode);
+                        var keyDisplayName = GetKeyDisplayName(keyCode);
+                        _logger.LogInformation("🔄 UNIVERSAL DOUBLE-PRESS: REAL Double{KeyName} detected (VK_{KeyCode}, time: {TimeDiff}ms, có KeyUp)",
+                            keyDisplayName, keyCode, timeDiff.TotalMilliseconds);
 
-                            var keyDisplayName = GetKeyDisplayName(keyCode);
-                            _logger.LogInformation("🔄 UNIVERSAL DOUBLE-PRESS: Double{KeyName} detected (VK_{KeyCode}, time: {TimeDiff}ms)",
-                                keyDisplayName, keyCode, timeDiff.TotalMilliseconds);
-
-                            return true;
-                        }
+                        return true;
+                    }
+                    else if (timeDiff <= _doublePressTimeout)
+                    {
+                        // Key repeat bỏ qua (KHÔNG có KeyUp)
+                        _logger.LogDebug("🔄 KEY REPEAT: VK_{KeyCode} key repeat ignored (time: {TimeDiff}ms, KHÔNG có KeyUp)",
+                            keyCode, timeDiff.TotalMilliseconds);
                     }
                     else
                     {
-                        // Too much time passed, reset counter
-                        _keyPressCount[keyCode] = 1;
+                        // Too much time passed, reset
                         _logger.LogDebug("🔄 TIMEOUT: VK_{KeyCode} timeout ({TimeDiff}ms > {Timeout}ms), reset counter",
                             keyCode, timeDiff.TotalMilliseconds, _doublePressTimeout.TotalMilliseconds);
                     }
-                }
-                else
-                {
-                    // First press - start tracking
-                    _keyPressCount[keyCode] = 1;
-                    _logger.LogDebug("🔄 FIRST PRESS: VK_{KeyCode} first press, starting timer", keyCode);
                 }
 
                 // Update last press time
@@ -578,7 +588,10 @@ namespace AutoTrans.Infrastructure.Services
         }
 
         /// <summary>
-        /// Check for double-press in normal mode (Legacy for modifiers)
+        /// Check for double-press in normal mode (Legacy for modifiers, enhanced with 3old logic)
+        /// CHỈ detect double-press khi:
+        /// 1. Time diff trong khoảng cho phép
+        /// 2. Có KeyUp giữa 2 lần KeyDown (lastReleaseTime > lastPressTime)
         /// </summary>
         private bool CheckDoublePressInNormalMode(int keyCode)
         {
@@ -586,38 +599,41 @@ namespace AutoTrans.Infrastructure.Services
             {
                 var now = DateTime.UtcNow;
 
-                if (_lastKeyPressTime.TryGetValue(keyCode, out var lastTime))
+                if (_lastKeyPressTime.TryGetValue(keyCode, out var lastPressTime) &&
+                    _lastKeyReleaseTime.TryGetValue(keyCode, out var lastReleaseTime))
                 {
-                    var timeDiff = now - lastTime;
-                    if (timeDiff <= _doublePressTimeout)
+                    var timeDiff = now - lastPressTime;
+
+                    // CHỈ detect double-press khi:
+                    // 1. Time diff trong khoảng cho phép
+                    // 2. Có KeyUp giữa 2 lần KeyDown (lastReleaseTime > lastPressTime)
+                    if (timeDiff <= _doublePressTimeout && lastReleaseTime > lastPressTime)
                     {
-                        // Double-press detected
-                        _keyPressCount[keyCode] = _keyPressCount.GetValueOrDefault(keyCode, 0) + 1;
+                        // Double-press thật sự detected
+                        _lastKeyPressTime.Remove(keyCode);
+                        _lastKeyReleaseTime.Remove(keyCode);
+                        _keyPressCount.Remove(keyCode);
 
-                        if (_keyPressCount[keyCode] >= 2)
-                        {
-                            // Reset for next detection
-                            _lastKeyPressTime.Remove(keyCode);
-                            _keyPressCount.Remove(keyCode);
+                        _logger.LogInformation("🔄 DOUBLE-PRESS: REAL {KeyName} double-press detected in normal mode (time: {TimeDiff}ms, có KeyUp)",
+                            GetModifierName(keyCode), timeDiff.TotalMilliseconds);
 
-                            _logger.LogInformation("🔄 DOUBLE-PRESS: {KeyName} double-press detected in normal mode (time: {TimeDiff}ms)",
-                                GetModifierName(keyCode), timeDiff.TotalMilliseconds);
-
-                            return true;
-                        }
+                        return true;
+                    }
+                    else if (timeDiff <= _doublePressTimeout)
+                    {
+                        // Key repeat bỏ qua (KHÔNG có KeyUp)
+                        _logger.LogDebug("🔄 KEY REPEAT: {KeyName} key repeat ignored (time: {TimeDiff}ms, KHÔNG có KeyUp)",
+                            GetModifierName(keyCode), timeDiff.TotalMilliseconds);
                     }
                     else
                     {
                         // Too much time passed, reset
-                        _keyPressCount[keyCode] = 1;
+                        _logger.LogDebug("🔄 TIMEOUT: {KeyName} timeout ({TimeDiff}ms > {Timeout}ms), reset",
+                            GetModifierName(keyCode), timeDiff.TotalMilliseconds, _doublePressTimeout.TotalMilliseconds);
                     }
                 }
-                else
-                {
-                    // First press
-                    _keyPressCount[keyCode] = 1;
-                }
 
+                // Update last press time
                 _lastKeyPressTime[keyCode] = now;
                 return false;
             }

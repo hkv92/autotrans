@@ -27,8 +27,9 @@ namespace AutoTrans.Presentation.Views
         private readonly string _originalShortcut;
         private readonly IShortcutService? _shortcutService;
 
-        // Universal double-press detection for dialog
+        // Universal double-press detection for dialog (enhanced with 3old logic)
         private readonly Dictionary<Key, DateTime> _lastKeyPressTime = new();
+        private readonly Dictionary<Key, DateTime> _lastKeyReleaseTime = new(); // Track KeyUp for proper double-press detection
         private readonly Dictionary<Key, int> _keyPressCount = new();
         private readonly TimeSpan _doublePressTimeout = TimeSpan.FromMilliseconds(400);
         private readonly object _doublePressLock = new();
@@ -109,7 +110,33 @@ namespace AutoTrans.Presentation.Views
                 }
             };
 
+            // Add KeyUp event handler for proper double-press detection (3old logic)
+            this.KeyUp += OnKeyUp;
+            _logger.LogInformation("🎯 DIALOG: KeyUp event handler added for proper double-press detection");
+
             _logger.LogInformation("🎯 DIALOG: Shortcut capture dialog initialized - ready for immediate capture");
+        }
+
+        /// <summary>
+        /// Handle KeyUp events for proper double-press detection (3old logic)
+        /// </summary>
+        private void OnKeyUp(object sender, System.Windows.Input.KeyEventArgs e)
+        {
+            try
+            {
+                var key = e.Key == Key.System ? e.SystemKey : e.Key;
+
+                // Track KeyUp time for double-press detection (3old logic)
+                lock (_doublePressLock)
+                {
+                    _lastKeyReleaseTime[key] = DateTime.UtcNow;
+                    _logger.LogDebug("🔍 DIALOG KEY UP: Track release time for {Key}", key);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "🔍 DIALOG KEY UP: Error handling KeyUp event");
+            }
         }
 
         protected override void OnPreviewKeyDown(System.Windows.Input.KeyEventArgs e)
@@ -516,7 +543,10 @@ namespace AutoTrans.Presentation.Views
         }
 
         /// <summary>
-        /// Universal double-press detection for dialog
+        /// Universal double-press detection for dialog (Enhanced with 3old logic)
+        /// CHỈ detect double-press khi:
+        /// 1. Time diff trong khoảng cho phép
+        /// 2. Có KeyUp giữa 2 lần KeyDown (lastReleaseTime > lastPressTime)
         /// </summary>
         private bool CheckForDoublePress(Key key)
         {
@@ -525,47 +555,54 @@ namespace AutoTrans.Presentation.Views
                 var now = DateTime.UtcNow;
                 var keyCode = (int)key;
 
-                // Get last press time and count
-                var lastPressTime = _lastKeyPressTime.GetValueOrDefault(key, DateTime.MinValue);
-                var currentCount = _keyPressCount.GetValueOrDefault(key, 0);
-
-                // Check if within timeout window
-                if (now - lastPressTime <= _doublePressTimeout)
+                if (_lastKeyPressTime.TryGetValue(key, out var lastPressTime) &&
+                    _lastKeyReleaseTime.TryGetValue(key, out var lastReleaseTime))
                 {
-                    // Increment count
-                    currentCount++;
-                    _keyPressCount[key] = currentCount;
-                    _lastKeyPressTime[key] = now;
+                    var timeDiff = now - lastPressTime;
 
-                    if (currentCount >= 2)
+                    // CHỈ detect double-press khi:
+                    // 1. Time diff trong khoảng cho phép
+                    // 2. Có KeyUp giữa 2 lần KeyDown (lastReleaseTime > lastPressTime)
+                    if (timeDiff <= _doublePressTimeout && lastReleaseTime > lastPressTime)
                     {
-                        // Double-press detected!
+                        // Double-press thật sự detected
                         var keyDisplayName = GetKeyDisplayNameForDoublePress(key);
                         var doublePressResult = $"Double {keyDisplayName}";
 
-                        _logger.LogInformation("🔄 DIALOG DOUBLE-PRESS: {DoublePressResult} detected (VK_{KeyCode}, time: {TimeDiff}ms)",
-                            doublePressResult, keyCode, (now - lastPressTime).TotalMilliseconds);
+                        _logger.LogInformation("🔄 DIALOG DOUBLE-PRESS: REAL {DoublePressResult} detected (VK_{KeyCode}, time: {TimeDiff}ms, có KeyUp)",
+                            doublePressResult, keyCode, timeDiff.TotalMilliseconds);
 
                         // Clear state and return double-press result
                         _keyPressCount.Clear();
                         _lastKeyPressTime.Clear();
+                        _lastKeyReleaseTime.Clear();
 
                         return true;
                     }
-                }
-                else
-                {
-                    // Reset - new timing window
-                    _keyPressCount[key] = 1;
-                    _lastKeyPressTime[key] = now;
+                    else if (timeDiff <= _doublePressTimeout)
+                    {
+                        // Key repeat bỏ qua (KHÔNG có KeyUp)
+                        _logger.LogDebug("🔄 DIALOG KEY REPEAT: {Key} key repeat ignored (time: {TimeDiff}ms, KHÔNG có KeyUp)",
+                            key, timeDiff.TotalMilliseconds);
+                    }
+                    else
+                    {
+                        // Too much time passed, reset
+                        _logger.LogDebug("🔄 DIALOG TIMEOUT: {Key} timeout ({TimeDiff}ms > {Timeout}ms), reset",
+                            key, timeDiff.TotalMilliseconds, _doublePressTimeout.TotalMilliseconds);
+                    }
                 }
 
+                // Update last press time
+                _lastKeyPressTime[key] = now;
                 return false;
             }
         }
 
         /// <summary>
-        /// Check for VK double-press within time window (VK Codes)
+        /// Check for VK double-press within time window (VK Codes, enhanced with 3old logic)
+        /// Note: VK codes từ low-level hook không có KeyUp tracking trực tiếp trong WPF,
+        /// nhưng GlobalKeyboardHook đã track KeyUp events và pass qua ShortcutService
         /// </summary>
         private bool CheckForVKDoublePress(int vkCode)
         {
@@ -579,49 +616,42 @@ namespace AutoTrans.Presentation.Views
                 var vkKey = (Key)(-vkCode); // Negative to avoid conflict with WPF Key enum
                 _logger.LogInformation("🔍 VK DOUBLE-PRESS CHECK: Using tracking key {VkKey} for VK_{VK}", (int)vkKey, vkCode);
 
-                // Get last press time and count
-                var lastPressTime = _lastKeyPressTime.GetValueOrDefault(vkKey, DateTime.MinValue);
-                var currentCount = _keyPressCount.GetValueOrDefault(vkKey, 0);
-
-                _logger.LogInformation("🔍 VK DOUBLE-PRESS CHECK: VK_{VK} - LastPress: {LastPress}, Count: {Count}, Now: {Now}",
-                    vkCode, lastPressTime, currentCount, now);
-
-                // Check if within timeout window
-                var timeDiff = now - lastPressTime;
-                if (timeDiff <= _doublePressTimeout)
+                if (_lastKeyPressTime.TryGetValue(vkKey, out var lastPressTime) &&
+                    _lastKeyReleaseTime.TryGetValue(vkKey, out var lastReleaseTime))
                 {
-                    _logger.LogInformation("🔍 VK DOUBLE-PRESS CHECK: VK_{VK} - Within timeout ({TimeDiff}ms <= {Timeout}ms)",
-                        vkCode, timeDiff.TotalMilliseconds, _doublePressTimeout.TotalMilliseconds);
+                    var timeDiff = now - lastPressTime;
 
-                    // Increment count
-                    currentCount++;
-                    _keyPressCount[vkKey] = currentCount;
-                    _lastKeyPressTime[vkKey] = now;
-
-                    _logger.LogInformation("🔍 VK DOUBLE-PRESS CHECK: VK_{VK} - Updated count to {Count}", vkCode, currentCount);
-
-                    if (currentCount >= 2)
+                    // CHỈ detect double-press khi:
+                    // 1. Time diff trong khoảng cho phép
+                    // 2. Có KeyUp giữa 2 lần KeyDown (lastReleaseTime > lastPressTime)
+                    if (timeDiff <= _doublePressTimeout && lastReleaseTime > lastPressTime)
                     {
-                        // VK Double-press detected!
-                        _logger.LogInformation("🎯 VK DOUBLE-PRESS DETECTED: VK_{VK} detected (time: {TimeDiff}ms, count: {Count})",
-                            vkCode, timeDiff.TotalMilliseconds, currentCount);
+                        // VK Double-press thật sự detected
+                        _logger.LogInformation("🎯 VK DOUBLE-PRESS DETECTED: REAL VK_{VK} detected (time: {TimeDiff}ms, có KeyUp)",
+                            vkCode, timeDiff.TotalMilliseconds);
 
                         // Clear counters to prevent triple-press
                         _keyPressCount.Remove(vkKey);
                         _lastKeyPressTime.Remove(vkKey);
+                        _lastKeyReleaseTime.Remove(vkKey);
                         return true;
                     }
+                    else if (timeDiff <= _doublePressTimeout)
+                    {
+                        // Key repeat bỏ qua (KHÔNG có KeyUp)
+                        _logger.LogDebug("🔄 VK KEY REPEAT: VK_{VK} key repeat ignored (time: {TimeDiff}ms, KHÔNG có KeyUp)",
+                            vkCode, timeDiff.TotalMilliseconds);
+                    }
+                    else
+                    {
+                        // Too much time passed, reset
+                        _logger.LogDebug("🔄 VK TIMEOUT: VK_{VK} timeout ({TimeDiff}ms > {Timeout}ms), reset",
+                            vkCode, timeDiff.TotalMilliseconds, _doublePressTimeout.TotalMilliseconds);
+                    }
                 }
-                else
-                {
-                    _logger.LogInformation("🔍 VK DOUBLE-PRESS CHECK: VK_{VK} - Outside timeout ({TimeDiff}ms > {Timeout}ms) - Reset",
-                        vkCode, timeDiff.TotalMilliseconds, _doublePressTimeout.TotalMilliseconds);
 
-                    // Reset - new timing window
-                    _keyPressCount[vkKey] = 1;
-                    _lastKeyPressTime[vkKey] = now;
-                }
-
+                // Update last press time
+                _lastKeyPressTime[vkKey] = now;
                 _logger.LogInformation("🔍 VK DOUBLE-PRESS CHECK: VK_{VK} - No double-press detected", vkCode);
                 return false;
             }

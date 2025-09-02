@@ -154,6 +154,7 @@ namespace AutoTrans.Infrastructure.Utils
 
         /// <summary>
         /// Low-level keyboard hook callback (migrated from 3old)
+        /// Enhanced with KeyUp/KeyDown tracking for proper double-press detection
         /// </summary>
         private IntPtr HookCallback(int nCode, IntPtr wParam, IntPtr lParam)
         {
@@ -174,15 +175,13 @@ namespace AutoTrans.Infrastructure.Utils
                             vkCode, vkCode, isKeyDown ? "DOWN" : "UP");
                     }
 
-                    // Normal processing
+                    // Enhanced processing - handle both KeyDown and KeyUp
                     if (isKeyDown || isKeyUp)
                     {
                         HandleKeyEvent(vkCode, isKeyDown);
-
-
                     }
 
-                    // Fire event for all VK codes
+                    // Fire event for all VK codes with proper direction
                     KeyEvent?.Invoke(vkCode, isKeyDown);
                 }
             }
