@@ -12,7 +12,7 @@ public class MainViewModel : INotifyPropertyChanged
 {
     private readonly TranslationService _translationService;
     private readonly SettingsService _settingsService;
-    private readonly GlobalHotkeyService _hotkeyService;
+    private readonly HybridHotkeyService _hotkeyService;
     private readonly ClipboardService _clipboardService;
     private readonly TranslationPopupWindow _popupWindow;
     private readonly ILogger<MainViewModel> _logger;
@@ -31,7 +31,7 @@ public class MainViewModel : INotifyPropertyChanged
     public MainViewModel(
         TranslationService translationService,
         SettingsService settingsService,
-        GlobalHotkeyService hotkeyService,
+        HybridHotkeyService hotkeyService,
         ClipboardService clipboardService,
         TranslationPopupWindow popupWindow,
         ILogger<MainViewModel> logger)

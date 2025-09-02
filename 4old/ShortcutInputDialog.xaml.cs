@@ -867,7 +867,7 @@ public partial class ShortcutInputDialog : Window
         // Học từ 2old: Hỗ trợ nhiều loại shortcut
         if (_orderedKeys.Count == 0) return false;
 
-        // 1. Single key - HỖ TRỢ NHIỀU LOẠI (INCLUDING single modifiers như autoTrans)
+        // 1. Single key - HỖ TRỢ TẤT CẢ LOẠI (như app - không giới hạn)
         if (_orderedKeys.Count == 1)
         {
             var key = _orderedKeys[0];
@@ -879,16 +879,38 @@ public partial class ShortcutInputDialog : Window
                 return true;
             }
 
-            // Function keys (F1-F12) - OK
+            // Function keys (F1-F24) - EXPANDED range
             if (key.StartsWith("F") && key.Length <= 3) return true;
 
             // Single letters/numbers (A, 1, etc.) - OK
             if (key.Length == 1) return true;
 
-            // Numpad keys - OK
+            // Numpad keys (Num0-Num9, NumLock, NumAdd, etc.) - EXPANDED
             if (key.StartsWith("Num")) return true;
 
-            return false;
+            // Arrow keys - NEW
+            if (key is "Up" or "Down" or "Left" or "Right") return true;
+
+            // Special keys - NEW (như app)
+            if (key is "Space" or "Tab" or "Enter" or "Escape" or "Backspace" or "Delete") return true;
+
+            // Page navigation - NEW
+            if (key is "Home" or "End" or "PageUp" or "PageDown") return true;
+
+            // Insert/Print keys - NEW
+            if (key is "Insert" or "PrintScreen" or "ScrollLock" or "Pause") return true;
+
+            // Media keys - NEW
+            if (key.StartsWith("Media") || key.StartsWith("Volume")) return true;
+
+            // Browser keys - NEW
+            if (key.StartsWith("Browser")) return true;
+
+            // Application keys - NEW
+            if (key is "Apps" or "Sleep" or "Wake") return true;
+
+            _logger.LogInformation("✅ SINGLE KEY ALLOWED: '{Key}' - Cho phép tất cả như app", key);
+            return true; // ALLOW TẤT CẢ single keys như app
         }
 
         // 2. Double-press (Ctrl+Ctrl, Shift+Shift) - HỖ TRỢ
@@ -957,10 +979,13 @@ public partial class ShortcutInputDialog : Window
             Key.LeftAlt or Key.RightAlt => "Alt",
             Key.LWin or Key.RWin => "Win",
 
-            // Function keys F1-F12
+            // Function keys F1-F24 (EXPANDED như app)
             Key.F1 => "F1", Key.F2 => "F2", Key.F3 => "F3", Key.F4 => "F4",
             Key.F5 => "F5", Key.F6 => "F6", Key.F7 => "F7", Key.F8 => "F8",
             Key.F9 => "F9", Key.F10 => "F10", Key.F11 => "F11", Key.F12 => "F12",
+            Key.F13 => "F13", Key.F14 => "F14", Key.F15 => "F15", Key.F16 => "F16",
+            Key.F17 => "F17", Key.F18 => "F18", Key.F19 => "F19", Key.F20 => "F20",
+            Key.F21 => "F21", Key.F22 => "F22", Key.F23 => "F23", Key.F24 => "F24",
 
             // Special keys
             Key.Space => "Space",
@@ -993,6 +1018,34 @@ public partial class ShortcutInputDialog : Window
             Key.Multiply => "Num*",
             Key.Divide => "Num/",
             Key.Decimal => "Num.",
+
+            // Additional special keys (chỉ dùng keys có sẵn trong WPF)
+            Key.PrintScreen => "PrintScreen",
+            Key.Pause => "Pause",
+            Key.NumLock => "NumLock",
+            Key.CapsLock => "CapsLock",
+
+            // Media keys (có sẵn trong WPF)
+            Key.VolumeUp => "VolumeUp",
+            Key.VolumeDown => "VolumeDown",
+            Key.VolumeMute => "VolumeMute",
+            Key.MediaNextTrack => "MediaNext",
+            Key.MediaPreviousTrack => "MediaPrev",
+            Key.MediaPlayPause => "MediaPlay",
+            Key.MediaStop => "MediaStop",
+
+            // Browser keys (có sẵn trong WPF)
+            Key.BrowserBack => "BrowserBack",
+            Key.BrowserForward => "BrowserForward",
+            Key.BrowserRefresh => "BrowserRefresh",
+            Key.BrowserStop => "BrowserStop",
+            Key.BrowserSearch => "BrowserSearch",
+            Key.BrowserFavorites => "BrowserFavorites",
+            Key.BrowserHome => "BrowserHome",
+
+            // Application keys (có sẵn trong WPF)
+            Key.Apps => "Apps",
+            Key.Sleep => "Sleep",
 
             // Number keys (0-9)
             Key.D0 => "0", Key.D1 => "1", Key.D2 => "2", Key.D3 => "3", Key.D4 => "4",

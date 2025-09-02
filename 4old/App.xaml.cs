@@ -49,6 +49,8 @@ public partial class App : System.Windows.Application
             services.AddSingleton<TranslationService>();
             services.AddSingleton<SettingsService>();
             services.AddSingleton<GlobalHotkeyService>();
+            services.AddSingleton<GlobalKeyboardHook>();  // Test integration
+            services.AddSingleton<HybridHotkeyService>(); // Test hybrid service
             services.AddSingleton<ClipboardService>();
             
             // ViewModels and Views
