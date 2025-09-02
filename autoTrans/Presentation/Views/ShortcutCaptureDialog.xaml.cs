@@ -69,7 +69,7 @@ namespace AutoTrans.Presentation.Views
             }
             else
             {
-                ShortcutDisplayTextBlock.Text = "Nhấn phím tắt...";
+                ShortcutDisplayTextBlock.Text = "";
                 OkButton.IsEnabled = false;
                 _capturedShortcut = string.Empty;
             }
@@ -244,24 +244,7 @@ namespace AutoTrans.Presentation.Views
             }
         }
 
-        private void DeleteButton_Click(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                _logger.LogInformation("🗑️ DIALOG: User clicked Delete - clearing shortcut");
 
-                // Clear the shortcut
-                _capturedShortcut = string.Empty;
-                ShortcutDisplayTextBlock.Text = "Nhấn phím tắt...";
-                OkButton.IsEnabled = true; // Allow saving empty shortcut
-
-                _logger.LogInformation("✅ DIALOG: Shortcut cleared successfully");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error handling Delete button click");
-            }
-        }
 
         private void CancelButton_Click(object sender, RoutedEventArgs e)
         {
@@ -285,7 +268,7 @@ namespace AutoTrans.Presentation.Views
             {
                 _pressedKeys.Clear();
                 _capturedShortcut = string.Empty;
-                ShortcutDisplayTextBlock.Text = "Nhấn phím tắt...";
+                ShortcutDisplayTextBlock.Text = "";
                 OkButton.IsEnabled = false;
 
                 // Clear double-press state
@@ -344,7 +327,7 @@ namespace AutoTrans.Presentation.Views
 
             if (allKeys.Count == 0)
             {
-                ShortcutDisplayTextBlock.Text = "Nhấn phím tắt...";
+                ShortcutDisplayTextBlock.Text = "";
                 OkButton.IsEnabled = false;
                 return;
             }
