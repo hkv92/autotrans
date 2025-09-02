@@ -1,0 +1,181 @@
+using System;
+using System.Threading.Tasks;
+using System.Windows;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace AutoTrans;
+
+public partial class MainWindow : Window
+{
+    private readonly ILogger<MainWindow> _logger;
+
+    public MainWindow(MainViewModel viewModel, ILogger<MainWindow> logger)
+    {
+        _logger = logger;
+        InitializeComponent();
+        DataContext = viewModel;
+
+        // Initialize hotkeys after window is loaded
+        Loaded += (s, e) =>
+        {
+            if (DataContext is MainViewModel vm)
+                vm.InitializeHotkeys(this);
+
+            // PRE-INITIALIZE ShortcutInputDialog để tránh cold start
+            Task.Run(() =>
+            {
+                try
+                {
+                    _logger.LogInformation("🔥 PRE-INIT: Bắt đầu pre-initialize ShortcutInputDialog...");
+
+                    // Tạo dialog trên UI thread
+                    Dispatcher.Invoke(() =>
+                    {
+                        // Tạo logger cho ShortcutInputDialog
+                        var dialogLogger = LoggerFactory.Create(builder =>
+                            builder.AddConsole().SetMinimumLevel(LogLevel.Information))
+                            .CreateLogger<ShortcutInputDialog>();
+                        var preInitDialog = new ShortcutInputDialog("", dialogLogger);
+                        preInitDialog.Opacity = 0; // Invisible
+                        preInitDialog.WindowState = WindowState.Minimized;
+                        preInitDialog.ShowInTaskbar = false;
+                        preInitDialog.Show();
+
+                        // Đóng ngay sau khi initialize xong
+                        Task.Delay(50).ContinueWith(_ =>
+                        {
+                            Dispatcher.Invoke(() => preInitDialog.Close());
+                            _logger.LogInformation("🔥 PRE-INIT: ShortcutInputDialog đã được pre-initialized");
+                        });
+                    });
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "🔥 PRE-INIT: Lỗi khi pre-initialize dialog");
+                }
+            });
+        };
+
+        // Event handlers are now in XAML
+
+        // Save settings on close
+        Closing += (s, e) =>
+        {
+            if (DataContext is MainViewModel vm && vm.SaveSettingsCommand.CanExecute(null))
+                vm.SaveSettingsCommand.Execute(null);
+        };
+    }
+
+    private void OnTranslationShortcutClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        _logger.LogInformation("🔍 MAIN: OnTranslationShortcutClick được gọi");
+        e.Handled = true; // Prevent further processing
+
+        if (DataContext is MainViewModel vm)
+        {
+            try
+            {
+                // Sử dụng logger từ DI container
+                var serviceProvider = (Application.Current as App)?._serviceProvider;
+                var loggerFactory = serviceProvider?.GetService(typeof(ILoggerFactory)) as ILoggerFactory;
+                var dialogLogger = loggerFactory?.CreateLogger<ShortcutInputDialog>();
+
+                _logger.LogInformation("🔍 MAIN: Mở dialog nhập phím tắt dịch");
+
+                var dialog = new ShortcutInputDialog(vm.TranslateShortcut, dialogLogger)
+                {
+                    Owner = this
+                };
+
+                if (dialog.ShowDialog() == true)
+                {
+                    // Format shortcut đẹp trước khi hiển thị
+                    var shortcut = FormatShortcutForDisplay(dialog.Result ?? "");
+                    vm.TranslateShortcut = shortcut;
+                    vm.UpdateHotkeys();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error opening shortcut dialog: {ex.Message}", "Error",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+    }
+
+    private void OnReplaceShortcutClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        _logger.LogInformation("🔍 MAIN: OnReplaceShortcutClick được gọi");
+        e.Handled = true; // Prevent further processing
+
+        if (DataContext is MainViewModel vm)
+        {
+            try
+            {
+                // Sử dụng logger từ DI container
+                var serviceProvider = (Application.Current as App)?._serviceProvider;
+                var loggerFactory = serviceProvider?.GetService(typeof(ILoggerFactory)) as ILoggerFactory;
+                var dialogLogger = loggerFactory?.CreateLogger<ShortcutInputDialog>();
+
+                _logger.LogInformation("🔍 MAIN: Mở dialog nhập phím tắt thay thế");
+
+                var dialog = new ShortcutInputDialog(vm.ReplaceShortcut, dialogLogger)
+                {
+                    Owner = this
+                };
+
+                if (dialog.ShowDialog() == true)
+                {
+                    // Format shortcut đẹp trước khi hiển thị
+                    var shortcut = FormatShortcutForDisplay(dialog.Result ?? "");
+                    vm.ReplaceShortcut = shortcut;
+                    vm.UpdateHotkeys();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error opening shortcut dialog: {ex.Message}", "Error",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Format shortcut đẹp cho hiển thị - chuyển "Ctrl+Ctrl" thành "Double Ctrl"
+    /// </summary>
+    private string FormatShortcutForDisplay(string shortcut)
+    {
+        if (string.IsNullOrEmpty(shortcut))
+            return shortcut;
+
+        var keys = shortcut.Split('+');
+
+        // Double phím: "Ctrl+Ctrl" -> "Double Ctrl"
+        if (keys.Length == 2 && keys[0] == keys[1])
+        {
+            var keyName = keys[0];
+            if (IsModifierKey(keyName))
+            {
+                var formatted = $"Double {keyName}";
+                _logger.LogInformation("🎨 MAIN FORMAT: '{Original}' -> '{Formatted}'", shortcut, formatted);
+                return formatted;
+            }
+        }
+
+        // Trường hợp bình thường: "Ctrl+A", "F1", etc.
+        return shortcut;
+    }
+
+    /// <summary>
+    /// Kiểm tra có phải modifier key không
+    /// </summary>
+    private bool IsModifierKey(string keyName)
+    {
+        return keyName switch
+        {
+            "Ctrl" or "Shift" or "Alt" or "Win" => true,
+            _ => false
+        };
+    }
+}
