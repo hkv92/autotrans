@@ -149,52 +149,52 @@ namespace AutoTrans
             // Comprehensive VK mapping cho tất cả phím đặc biệt
             return vkCode switch
             {
-                // Media Keys - hiển thị VK code
-                0xAD => "VK_173", // VolumeMute
-                0xAE => "VK_174", // VolumeDown
-                0xAF => "VK_175", // VolumeUp
-                0xB0 => "VK_176", // NextTrack
-                0xB1 => "VK_177", // PrevTrack
-                0xB2 => "VK_178", // MediaStop
-                0xB3 => "VK_179", // PlayPause
+                // Media Keys - hiển thị Phím + mã
+                0xAD => "Phím 173", // VolumeMute
+                0xAE => "Phím 174", // VolumeDown
+                0xAF => "Phím 175", // VolumeUp
+                0xB0 => "Phím 176", // NextTrack
+                0xB1 => "Phím 177", // PrevTrack
+                0xB2 => "Phím 178", // MediaStop
+                0xB3 => "Phím 179", // PlayPause
 
-                // Browser Keys - hiển thị VK code
-                0xA6 => "VK_166", // BrowserBack
-                0xA7 => "VK_167", // BrowserForward
-                0xA8 => "VK_168", // BrowserRefresh
-                0xA9 => "VK_169", // BrowserStop
-                0xAA => "VK_170", // BrowserSearch
-                0xAB => "VK_171", // BrowserFavorites
-                0xAC => "VK_172", // BrowserHome
+                // Browser Keys - hiển thị Phím + mã
+                0xA6 => "Phím 166", // BrowserBack
+                0xA7 => "Phím 167", // BrowserForward
+                0xA8 => "Phím 168", // BrowserRefresh
+                0xA9 => "Phím 169", // BrowserStop
+                0xAA => "Phím 170", // BrowserSearch
+                0xAB => "Phím 171", // BrowserFavorites
+                0xAC => "Phím 172", // BrowserHome
 
-                // Application Keys - hiển thị VK code
-                0xB4 => "VK_180", // LaunchMail
-                0xB5 => "VK_181", // LaunchMediaSelect
-                0xB6 => "VK_182", // LaunchApp1
-                0xB7 => "VK_183", // LaunchApp2
+                // Application Keys - hiển thị Phím + mã
+                0xB4 => "Phím 180", // LaunchMail
+                0xB5 => "Phím 181", // LaunchMediaSelect
+                0xB6 => "Phím 182", // LaunchApp1
+                0xB7 => "Phím 183", // LaunchApp2
 
-                // Special Keys - hiển thị VK code thay vì tên
-                0xFF => "VK_255", // Function key (hiển thị mã thay vì "Fn")
-                0x5D => "VK_93", // Context menu key (hiển thị mã thay vì "Apps")
-                0x5F => "VK_95", // Sleep key (hiển thị mã thay vì "Sleep")
+                // Special Keys - hiển thị Phím + mã thay vì tên
+                0xFF => "Phím 255", // Function key (hiển thị mã thay vì "Fn")
+                0x5D => "Phím 93", // Context menu key (hiển thị mã thay vì "Apps")
+                0x5F => "Phím 95", // Sleep key (hiển thị mã thay vì "Sleep")
 
-                // Unknown special keys - hiển thị VK code
-                _ when vkCode >= 0x07 && vkCode <= 0x0F => $"VK_{vkCode:X2}",
-                _ when vkCode >= 0x16 && vkCode <= 0x19 => $"VK_{vkCode:X2}",
-                _ when vkCode >= 0x1A && vkCode <= 0x1F => $"VK_{vkCode:X2}",
-                _ when vkCode >= 0x3A && vkCode <= 0x40 => $"VK_{vkCode:X2}",
-                _ when vkCode >= 0x5E && vkCode <= 0x5F => $"VK_{vkCode:X2}",
-                _ when vkCode >= 0x88 && vkCode <= 0x8F => $"VK_{vkCode:X2}",
-                _ when vkCode >= 0x97 && vkCode <= 0x9F => $"VK_{vkCode:X2}",
-                _ when vkCode >= 0xB8 && vkCode <= 0xB9 => $"VK_{vkCode:X2}",
-                _ when vkCode >= 0xC1 && vkCode <= 0xD7 => $"VK_{vkCode:X2}",
-                _ when vkCode >= 0xD8 && vkCode <= 0xDA => $"VK_{vkCode:X2}",
-                _ when vkCode >= 0xE0 && vkCode <= 0xE2 => $"VK_{vkCode:X2}",
-                _ when vkCode >= 0xE3 && vkCode <= 0xE4 => $"VK_{vkCode:X2}",
-                _ when vkCode >= 0xE6 => $"VK_{vkCode:X2}",
+                // Unknown special keys - hiển thị Phím + mã
+                _ when vkCode >= 0x07 && vkCode <= 0x0F => $"Phím {vkCode}",
+                _ when vkCode >= 0x16 && vkCode <= 0x19 => $"Phím {vkCode}",
+                _ when vkCode >= 0x1A && vkCode <= 0x1F => $"Phím {vkCode}",
+                _ when vkCode >= 0x3A && vkCode <= 0x40 => $"Phím {vkCode}",
+                _ when vkCode >= 0x5E && vkCode <= 0x5F => $"Phím {vkCode}",
+                _ when vkCode >= 0x88 && vkCode <= 0x8F => $"Phím {vkCode}",
+                _ when vkCode >= 0x97 && vkCode <= 0x9F => $"Phím {vkCode}",
+                _ when vkCode >= 0xB8 && vkCode <= 0xB9 => $"Phím {vkCode}",
+                _ when vkCode >= 0xC1 && vkCode <= 0xD7 => $"Phím {vkCode}",
+                _ when vkCode >= 0xD8 && vkCode <= 0xDA => $"Phím {vkCode}",
+                _ when vkCode >= 0xE0 && vkCode <= 0xE2 => $"Phím {vkCode}",
+                _ when vkCode >= 0xE3 && vkCode <= 0xE4 => $"Phím {vkCode}",
+                _ when vkCode >= 0xE6 => $"Phím {vkCode}",
 
-                // Default: return VK code for any unmapped keys
-                _ => $"VK_{vkCode:X2}"
+                // Default: return Phím + mã for any unmapped keys
+                _ => $"Phím {vkCode}"
             };
         }
     }
