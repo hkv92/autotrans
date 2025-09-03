@@ -1,125 +1,82 @@
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Serilog;
-using System;
-using System.Runtime.InteropServices;
+using System.IO;
 using System.Windows;
-using AutoTrans.Infrastructure.DependencyInjection;
-using AutoTrans.Presentation.ViewModels;
-using AutoTrans.Presentation.Views;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Serilog;
 
-namespace AutoTrans
+namespace AutoTrans;
+
+public partial class App : System.Windows.Application
 {
-    /// <summary>
-    /// Enterprise MVVM Application với Dependency Injection và Structured Logging
-    /// </summary>
-    public partial class App : System.Windows.Application
+    public ServiceProvider? _serviceProvider;
+    
+    protected override void OnStartup(StartupEventArgs e)
     {
-        private IHost? _host;
-
-        // Console allocation for debug output (ported from 3old)
-        [DllImport("kernel32.dll", SetLastError = true)]
-        [return: MarshalAs(UnmanagedType.Bool)]
-        private static extern bool AllocConsole();
-
-        [DllImport("kernel32.dll", SetLastError = true)]
-        [return: MarshalAs(UnmanagedType.Bool)]
-        private static extern bool FreeConsole();
-
-        /// <summary>
-        /// Application startup - khởi tạo DI container và services
-        /// </summary>
-        protected override async void OnStartup(StartupEventArgs e)
+        try
         {
-            try
+            // Cấu hình Serilog - ghi vào logs/ ở root project (cùng chỗ với build.log)
+            var projectRoot = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory)?.Parent?.Parent?.Parent?.FullName;
+            var logsDir = Path.Combine(projectRoot ?? AppDomain.CurrentDomain.BaseDirectory, "logs");
+            if (!Directory.Exists(logsDir))
+                Directory.CreateDirectory(logsDir);
+
+            Log.Logger = new LoggerConfiguration()
+                .MinimumLevel.Information()
+                .WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj}{NewLine}{Exception}")
+                .WriteTo.File(Path.Combine(logsDir, "test.log"),
+                    outputTemplate: "[{Timestamp:yyyy-MM-dd HH:mm:ss.fff} {Level:u3}] {Message:lj}{NewLine}{Exception}",
+                    rollingInterval: RollingInterval.Infinite,
+                    retainedFileCountLimit: null,
+                    flushToDiskInterval: TimeSpan.FromSeconds(1))
+                .CreateLogger();
+
+            // Test log ngay lập tức
+            Log.Information("🚀 APP STARTUP: AutoTrans đang khởi động với Serilog logging");
+
+            var services = new ServiceCollection();
+
+            // Serilog logging
+            services.AddLogging(builder =>
             {
-                // Console allocation disabled for UI testing
-                // AllocConsole();
-                // Console.WriteLine("=== autoTrans Enterprise Debug Console ===");
-                // Console.WriteLine($"Started at: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
-                // Console.WriteLine("Translation service debugging enabled");
-                // Console.WriteLine("==========================================");
-
-                // Khởi tạo Serilog từ configuration
-                var configuration = new ConfigurationBuilder()
-                    .SetBasePath(AppDomain.CurrentDomain.BaseDirectory)
-                    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-                    .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") ?? "Production"}.json", optional: true)
-                    .AddEnvironmentVariables()
-                    .Build();
-
-                Log.Logger = new LoggerConfiguration()
-                    .ReadFrom.Configuration(configuration)
-                    .CreateLogger();
-
-                Log.Debug("autoTrans Enterprise MVVM Application starting...");
-
-                // Tạo Host với DI container
-                _host = Host.CreateDefaultBuilder()
-                    .UseSerilog()
-                    .ConfigureServices((context, services) =>
-                    {
-                        // Đăng ký tất cả services
-                        services.AddAutoTransServices();
-                    })
-                    .Build();
-
-                // Khởi động host
-                await _host.StartAsync();
-
-                // Tạo và hiển thị MainWindow với DI
-                var mainWindow = _host.Services.GetRequiredService<MainWindow>();
-                mainWindow.Show();
-
-                base.OnStartup(e);
-            }
-            catch (Exception ex)
-            {
-                Log.Fatal(ex, "❌ Application failed to start");
-                System.Windows.MessageBox.Show($"Ứng dụng không thể khởi động:\n{ex.Message}", "Lỗi khởi động",
-                    MessageBoxButton.OK, MessageBoxImage.Error);
-                Current.Shutdown();
-            }
+                builder.ClearProviders();
+                builder.AddSerilog();
+            });
+            
+            // HTTP Client
+            services.AddHttpClient();
+            
+            // Services
+            services.AddSingleton<TranslationService>();
+            services.AddSingleton<SettingsService>();
+            services.AddSingleton<GlobalHotkeyService>();
+            services.AddSingleton<GlobalKeyboardHook>();  // Test integration
+            services.AddSingleton<SmartPureHotkeyService>(); // Smart Pure Hook Service
+            services.AddSingleton<ClipboardService>();
+            
+            // ViewModels and Views
+            services.AddTransient<MainViewModel>();
+            services.AddTransient<MainWindow>();
+            services.AddTransient<TranslationPopupWindow>();
+            
+            _serviceProvider = services.BuildServiceProvider();
+            
+            var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
+            mainWindow.Show();
+            
+            base.OnStartup(e);
         }
-
-        /// <summary>
-        /// Application shutdown - cleanup resources
-        /// </summary>
-        protected override async void OnExit(ExitEventArgs e)
+        catch (Exception ex)
         {
-            try
-            {
-                Console.WriteLine("==========================================");
-                Console.WriteLine("autoTrans Enterprise shutting down...");
-                Console.WriteLine($"Stopped at: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
-                Console.WriteLine("==========================================");
-
-                Log.Information("🔄 Application shutting down...");
-
-                // Cleanup host
-                if (_host != null)
-                {
-                    await _host.StopAsync();
-                    _host.Dispose();
-                }
-
-                // Cleanup Serilog
-                Log.Information("✅ Application shutdown completed");
-                Log.CloseAndFlush();
-
-                // Free console (ported from 3old)
-                FreeConsole();
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"ERROR during shutdown: {ex.Message}");
-                Log.Fatal(ex, "❌ Error during application shutdown");
-            }
-            finally
-            {
-                base.OnExit(e);
-            }
+            MessageBox.Show($"Startup failed: {ex.Message}", "Error", 
+                MessageBoxButton.OK, MessageBoxImage.Error);
+            Shutdown();
         }
+    }
+    
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _serviceProvider?.Dispose();
+        Log.CloseAndFlush();
+        base.OnExit(e);
     }
 }

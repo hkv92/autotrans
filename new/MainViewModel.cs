@@ -45,8 +45,6 @@ public class MainViewModel : INotifyPropertyChanged
         
         SaveSettingsCommand = new AsyncRelayCommand(SaveSettingsAsync);
         ResetSettingsCommand = new RelayCommand(ResetSettings);
-        TestPopupCommand = new RelayCommand(TestPopup);
-        TestSmartRoutingCommand = new AsyncRelayCommand(TestSmartRoutingAsync);
 
         // Initialize supported languages
         SupportedLanguages = new ObservableCollection<LanguageItem>();
@@ -314,8 +312,6 @@ public class MainViewModel : INotifyPropertyChanged
     
     public ICommand SaveSettingsCommand { get; }
     public ICommand ResetSettingsCommand { get; }
-    public ICommand TestPopupCommand { get; }
-    public ICommand TestSmartRoutingCommand { get; }
     
     private async Task SaveSettingsAsync()
     {
@@ -362,140 +358,7 @@ public class MainViewModel : INotifyPropertyChanged
         _logger.LogInformation("Settings reset to default with updated hotkeys");
     }
 
-    private void TestPopup()
-    {
-        try
-        {
-            _logger.LogInformation("🧪 TEST: Testing popup window");
 
-            // Test with sample translation data
-            _popupWindow.ShowWithTranslation(
-                sourceText: "Hello, this is a test translation!",
-                translatedText: "Xin chào, đây là bản dịch thử nghiệm!",
-                sourceLanguage: "en",
-                targetLanguage: "vi",
-                translationEngine: "Google"
-            );
-
-            _logger.LogInformation("🧪 TEST: Popup shown successfully");
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "🧪 TEST: Failed to show popup");
-        }
-    }
-
-    /// <summary>
-    /// Test smart routing logic: VI→EN, EN→VI, Other→VI
-    /// </summary>
-    private async Task TestSmartRoutingAsync()
-    {
-        try
-        {
-            _logger.LogInformation("🧪 SMART ROUTING TEST: Starting comprehensive routing tests");
-
-            // Test case 1: VI→EN (Tiếng Việt → Tiếng Anh)
-            _logger.LogInformation("🧪 TEST CASE 1: VI→EN");
-            var viToEnResult = await _translationService.TranslateSmartAsync(
-                "Xin chào bạn",
-                PrimaryLanguage,    // vi
-                SecondaryLanguage   // en
-            );
-
-            if (viToEnResult.IsSuccess)
-            {
-                _logger.LogInformation("✅ VI→EN SUCCESS: '{Source}' → '{Target}' | Route: {Route}",
-                    viToEnResult.OriginalText, viToEnResult.TranslatedText, viToEnResult.SmartRouting);
-
-                // Validate routing logic
-                if (viToEnResult.DetectedLanguage == "vi" && viToEnResult.TargetLanguage == "en")
-                {
-                    _logger.LogInformation("✅ VI→EN ROUTING CORRECT: Detected=vi, Target=en");
-                }
-                else
-                {
-                    _logger.LogWarning("⚠️ VI→EN ROUTING ISSUE: Expected vi→en, Got {Detected}→{Target}",
-                        viToEnResult.DetectedLanguage, viToEnResult.TargetLanguage);
-                }
-            }
-            else
-            {
-                _logger.LogError("❌ VI→EN FAILED: {Error}", viToEnResult.ErrorMessage);
-            }
-
-            // Test case 2: EN→VI (Tiếng Anh → Tiếng Việt)
-            _logger.LogInformation("🧪 TEST CASE 2: EN→VI");
-            var enToViResult = await _translationService.TranslateSmartAsync(
-                "Hello friend",
-                PrimaryLanguage,    // vi
-                SecondaryLanguage   // en
-            );
-
-            if (enToViResult.IsSuccess)
-            {
-                _logger.LogInformation("✅ EN→VI SUCCESS: '{Source}' → '{Target}' | Route: {Route}",
-                    enToViResult.OriginalText, enToViResult.TranslatedText, enToViResult.SmartRouting);
-
-                // Validate routing logic
-                if (enToViResult.DetectedLanguage == "en" && enToViResult.TargetLanguage == "vi")
-                {
-                    _logger.LogInformation("✅ EN→VI ROUTING CORRECT: Detected=en, Target=vi");
-                }
-                else
-                {
-                    _logger.LogWarning("⚠️ EN→VI ROUTING ISSUE: Expected en→vi, Got {Detected}→{Target}",
-                        enToViResult.DetectedLanguage, enToViResult.TargetLanguage);
-                }
-            }
-            else
-            {
-                _logger.LogError("❌ EN→VI FAILED: {Error}", enToViResult.ErrorMessage);
-            }
-
-            // Test case 3: Other→VI (Ngôn ngữ khác → Tiếng Việt)
-            _logger.LogInformation("🧪 TEST CASE 3: Other→VI (Japanese)");
-            var otherToViResult = await _translationService.TranslateSmartAsync(
-                "こんにちは",
-                PrimaryLanguage,    // vi
-                SecondaryLanguage   // en
-            );
-
-            if (otherToViResult.IsSuccess)
-            {
-                _logger.LogInformation("✅ OTHER→VI SUCCESS: '{Source}' → '{Target}' | Route: {Route}",
-                    otherToViResult.OriginalText, otherToViResult.TranslatedText, otherToViResult.SmartRouting);
-
-                // Validate routing logic (Other language should route to Primary=vi)
-                if (otherToViResult.TargetLanguage == "vi")
-                {
-                    _logger.LogInformation("✅ OTHER→VI ROUTING CORRECT: Detected={Detected}, Target=vi (Primary)",
-                        otherToViResult.DetectedLanguage);
-                }
-                else
-                {
-                    _logger.LogWarning("⚠️ OTHER→VI ROUTING ISSUE: Expected target=vi, Got target={Target}",
-                        otherToViResult.TargetLanguage);
-                }
-            }
-            else
-            {
-                _logger.LogError("❌ OTHER→VI FAILED: {Error}", otherToViResult.ErrorMessage);
-            }
-
-            // Performance summary
-            var totalDuration = viToEnResult.Duration.TotalMilliseconds +
-                               enToViResult.Duration.TotalMilliseconds +
-                               otherToViResult.Duration.TotalMilliseconds;
-
-            _logger.LogInformation("🧪 SMART ROUTING TEST COMPLETE: TotalDuration={Duration}ms Cases=3 " +
-                                 "VI→EN={Success1} EN→VI={Success2} Other→VI={Success3}",
-                totalDuration, viToEnResult.IsSuccess, enToViResult.IsSuccess, otherToViResult.IsSuccess);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "🧪 SMART ROUTING TEST FAILED: Unexpected error during testing");
-        }
-    }
 
     private void InitializeSupportedLanguages()
     {
