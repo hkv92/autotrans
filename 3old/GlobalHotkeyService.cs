@@ -74,11 +74,17 @@ public class GlobalHotkeyService : IDisposable
                 return false;
             }
 
+            // ALLOW single modifiers (như autoTrans) - Nhưng warn user
             if (key == 0)
             {
-                _logger.LogWarning("🚫 INVALID SHORTCUT: '{Shortcut}' - Single modifiers không được support. " +
-                    "Hãy dùng combination như Ctrl+T, Shift+Space, Alt+F1, v.v.", shortcutText);
-                return false;
+                _logger.LogWarning("⚠️ SINGLE MODIFIER: '{Shortcut}' - Được phép nhập như autoTrans nhưng có thể không hoạt động. " +
+                    "Khuyên dùng combination như {Modifier}+T, {Modifier}+Space để đảm bảo hoạt động",
+                    shortcutText, GetModifierName(modifiers), GetModifierName(modifiers));
+
+                // Lưu thông tin nhưng không register với Windows API
+                _registeredHotkeys[_nextHotkeyId] = new HotkeyInfo(name, shortcutText, modifiers, key);
+                _nextHotkeyId++;
+                return true; // Accept nhưng có warning
             }
 
             var hotkeyId = _nextHotkeyId++;
@@ -225,14 +231,14 @@ public class GlobalHotkeyService : IDisposable
                 }
             }
 
-            // Validation: Single modifier keys không được support bởi Windows API
+            // ALLOW single modifier keys (như autoTrans) - User có thể muốn dùng
             if (modifiers != 0 && key == 0)
             {
                 var modifierName = GetModifierName(modifiers);
-                _logger.LogWarning("🚫 SINGLE MODIFIER REJECTED: '{Shortcut}' - Single modifier '{Modifier}' không được support. " +
-                    "Hãy dùng combination như '{Modifier}+T', '{Modifier}+Space', v.v.",
-                    shortcutText, modifierName, modifierName, modifierName);
-                return (0, 0); // Invalid shortcut
+                _logger.LogInformation("✅ SINGLE MODIFIER ALLOWED: '{Shortcut}' - Single modifier '{Modifier}' được phép như autoTrans",
+                    shortcutText, modifierName);
+                // Return modifier only - Windows sẽ handle việc này
+                return (modifiers, 0);
             }
 
             // Validation: Phải có ít nhất modifier hoặc key

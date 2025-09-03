@@ -27,11 +27,15 @@ namespace AutoTrans.Presentation.Views
         private readonly string _originalShortcut;
         private readonly IShortcutService? _shortcutService;
 
-        // Universal double-press detection for dialog
+        // Universal double-press detection for dialog (enhanced with 1kn.md logic)
         private readonly Dictionary<Key, DateTime> _lastKeyPressTime = new();
+        private readonly Dictionary<Key, DateTime> _lastKeyReleaseTime = new(); // Track KeyUp for proper double-press detection
         private readonly Dictionary<Key, int> _keyPressCount = new();
-        private readonly TimeSpan _doublePressTimeout = TimeSpan.FromMilliseconds(400);
+        private readonly TimeSpan _doublePressTimeout = TimeSpan.FromMilliseconds(500); // Chuẩn 1kn.md timing
         private readonly object _doublePressLock = new();
+
+        // Smart Clear Logic (1kn.md chuẩn)
+        private readonly HashSet<Key> _currentlyPressed = new(); // Session tracking cho true combinations
 
         /// <summary>
         /// The captured shortcut result
@@ -109,7 +113,43 @@ namespace AutoTrans.Presentation.Views
                 }
             };
 
+            // Add KeyUp event handler for proper double-press detection (3old logic)
+            // KeyUp works better for modifier keys than PreviewKeyUp
+            this.KeyUp += OnKeyUp;
+            _logger.LogInformation("🎯 DIALOG: KeyUp event handler added for proper double-press detection");
+
             _logger.LogInformation("🎯 DIALOG: Shortcut capture dialog initialized - ready for immediate capture");
+        }
+
+        /// <summary>
+        /// Handle KeyUp events for proper double-press detection (3old logic)
+        /// KeyUp works better for modifier keys than PreviewKeyUp
+        /// </summary>
+        private void OnKeyUp(object sender, System.Windows.Input.KeyEventArgs e)
+        {
+            try
+            {
+                var key = e.Key == Key.System ? e.SystemKey : e.Key;
+
+                // Session Tracking (3old chuẩn) - Remove key khi nhả
+                _currentlyPressed.Remove(key);
+                _logger.LogDebug("🔍 DIALOG KEY UP: Removed {Key} from currently pressed, remaining: {Count}",
+                    key, _currentlyPressed.Count);
+
+                // Track KeyUp time for double-press detection (3old logic)
+                if (IsModifierKey(key))
+                {
+                    lock (_doublePressLock)
+                    {
+                        _lastKeyReleaseTime[key] = DateTime.UtcNow;
+                        _logger.LogDebug("🔍 DIALOG KEY UP: Track release time for modifier {Key}", key);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "🔍 DIALOG KEY UP: Error handling KeyUp event");
+            }
         }
 
         protected override void OnPreviewKeyDown(System.Windows.Input.KeyEventArgs e)
@@ -173,28 +213,54 @@ namespace AutoTrans.Presentation.Views
 
                 if (CheckForDoublePress(e.Key))
                 {
-                    _logger.LogInformation("🎯 WPF WORKFLOW: Double-press confirmed for Key={Key} - Getting display name", e.Key);
+                    _logger.LogInformation("🎯 WPF WORKFLOW: Double-press confirmed for Key={Key} - Adding 2 keys to list", e.Key);
 
-                    var keyDisplayName = GetKeyDisplayNameForDoublePress(e.Key);
-                    var doublePressResult = $"Double {keyDisplayName}";
+                    // Clear existing keys and add the same key twice (3old logic)
+                    _pressedKeys.Clear();
+                    _currentlyPressed.Clear();
+                    _pressedKeys.Add(e.Key);
+                    _pressedKeys.Add(e.Key); // Add same key twice for double-press
 
-                    _logger.LogInformation("🎯 WPF WORKFLOW: Display name '{DisplayName}' -> Result '{Result}'", keyDisplayName, doublePressResult);
+                    _logger.LogInformation("🎯 WPF DOUBLE-PRESS: Added {Key} twice to pressed keys, total: {Count}", e.Key, _pressedKeys.Count);
 
-                    // Set double-press as captured shortcut
-                    _capturedShortcut = doublePressResult;
-                    ShortcutDisplayTextBlock.Text = doublePressResult;
-                    OkButton.IsEnabled = true;
+                    // Update display using FormatKeysForDisplay which will detect double pattern
+                    UpdateDisplaySimple();
 
-                    _logger.LogInformation("🎯 WPF DOUBLE-PRESS CAPTURED: {DoublePressResult} (Key={Key}) - Dialog updated", doublePressResult, e.Key);
+                    _logger.LogInformation("🎯 WPF DOUBLE-PRESS CAPTURED: Double {Key} - Dialog updated", e.Key);
                     e.Handled = true;
                     return;
                 }
 
                 _logger.LogInformation("🔍 WPF WORKFLOW: No double-press for Key={Key} - Continue to normal processing", e.Key);
 
+                // Protection Logic (1kn.md chuẩn) - Non-modifier protect khỏi modifier invasion
+                if (ShouldProtectFromModifierInvasion(e.Key))
+                {
+                    _logger.LogInformation("🛡️ PROTECTION: Blocked modifier invasion for {Key}", e.Key);
+                    return; // Không thêm key này
+                }
+
+                // Smart Clear Logic (1kn.md chuẩn)
+                if (ShouldClearExistingKeys(e.Key))
+                {
+                    _pressedKeys.Clear();
+                    _currentlyPressed.Clear(); // Clear session tracking cũng
+                    _logger.LogInformation("🧠 SMART CLEAR: Cleared existing keys for {Key}", e.Key);
+                }
+
+                // Session Tracking (1kn.md chuẩn) - Track key đang được giữ
+                _currentlyPressed.Add(e.Key);
+
                 // Add current key (both modifier and non-modifier)
                 _pressedKeys.Add(e.Key);
-                _logger.LogInformation("🔍 WPF ADDED: {Key} (VK={KeyCode}), Source=WPF_PREVIEW", e.Key, (int)e.Key);
+                _logger.LogInformation("🔍 WPF ADDED: {Key} (VK={KeyCode}), Source=WPF_PREVIEW, CurrentlyPressed={Count}",
+                    e.Key, (int)e.Key, _currentlyPressed.Count);
+
+                // Validation Rules (1kn.md chuẩn)
+                if (!IsValidCombination(_pressedKeys.ToList()))
+                {
+                    _logger.LogWarning("⚠️ VALIDATION: Invalid combination detected, but allowing for now");
+                }
 
                 // Update display immediately - ĐƠN GIẢN
                 UpdateDisplaySimple();
@@ -332,8 +398,8 @@ namespace AutoTrans.Presentation.Views
                 return;
             }
 
-            // Display final result
-            var displayText = allKeys.Count == 1 ? allKeys[0] : string.Join("+", allKeys);
+            // Enhanced Display Format (1kn.md chuẩn) - Detect double-press pattern
+            var displayText = FormatKeysForDisplay(_pressedKeys.Where(k => k != Key.None).ToList());
             ShortcutDisplayTextBlock.Text = displayText;
             _logger.LogInformation("🔍 FINAL: '{DisplayText}' from {Count} keys", displayText, allKeys.Count);
 
@@ -516,7 +582,10 @@ namespace AutoTrans.Presentation.Views
         }
 
         /// <summary>
-        /// Universal double-press detection for dialog
+        /// Universal double-press detection for dialog (Enhanced with 3old logic)
+        /// CHỈ detect double-press khi:
+        /// 1. Time diff trong khoảng cho phép
+        /// 2. Có KeyUp giữa 2 lần KeyDown (lastReleaseTime > lastPressTime)
         /// </summary>
         private bool CheckForDoublePress(Key key)
         {
@@ -525,47 +594,51 @@ namespace AutoTrans.Presentation.Views
                 var now = DateTime.UtcNow;
                 var keyCode = (int)key;
 
-                // Get last press time and count
-                var lastPressTime = _lastKeyPressTime.GetValueOrDefault(key, DateTime.MinValue);
-                var currentCount = _keyPressCount.GetValueOrDefault(key, 0);
-
-                // Check if within timeout window
-                if (now - lastPressTime <= _doublePressTimeout)
+                if (_lastKeyPressTime.TryGetValue(key, out var lastPressTime) &&
+                    _lastKeyReleaseTime.TryGetValue(key, out var lastReleaseTime))
                 {
-                    // Increment count
-                    currentCount++;
-                    _keyPressCount[key] = currentCount;
-                    _lastKeyPressTime[key] = now;
+                    var timeDiff = now - lastPressTime;
 
-                    if (currentCount >= 2)
+                    // CHỈ detect double-press khi:
+                    // 1. Time diff trong khoảng cho phép
+                    // 2. Có KeyUp giữa 2 lần KeyDown (lastReleaseTime > lastPressTime)
+                    if (timeDiff <= _doublePressTimeout && lastReleaseTime > lastPressTime)
                     {
-                        // Double-press detected!
-                        var keyDisplayName = GetKeyDisplayNameForDoublePress(key);
-                        var doublePressResult = $"Double {keyDisplayName}";
+                        // Double-press thật sự detected (3old logic)
+                        _logger.LogInformation("🔄 DIALOG DOUBLE-PRESS: REAL Double {Key} detected (time: {TimeDiff}ms, có KeyUp)",
+                            key, timeDiff.TotalMilliseconds);
 
-                        _logger.LogInformation("🔄 DIALOG DOUBLE-PRESS: {DoublePressResult} detected (VK_{KeyCode}, time: {TimeDiff}ms)",
-                            doublePressResult, keyCode, (now - lastPressTime).TotalMilliseconds);
-
-                        // Clear state and return double-press result
+                        // Clear state for next detection
                         _keyPressCount.Clear();
                         _lastKeyPressTime.Clear();
+                        _lastKeyReleaseTime.Clear();
 
                         return true;
                     }
-                }
-                else
-                {
-                    // Reset - new timing window
-                    _keyPressCount[key] = 1;
-                    _lastKeyPressTime[key] = now;
+                    else if (timeDiff <= _doublePressTimeout)
+                    {
+                        // Key repeat bỏ qua (KHÔNG có KeyUp)
+                        _logger.LogDebug("🔄 DIALOG KEY REPEAT: {Key} key repeat ignored (time: {TimeDiff}ms, KHÔNG có KeyUp)",
+                            key, timeDiff.TotalMilliseconds);
+                    }
+                    else
+                    {
+                        // Too much time passed, reset
+                        _logger.LogDebug("🔄 DIALOG TIMEOUT: {Key} timeout ({TimeDiff}ms > {Timeout}ms), reset",
+                            key, timeDiff.TotalMilliseconds, _doublePressTimeout.TotalMilliseconds);
+                    }
                 }
 
+                // Update last press time
+                _lastKeyPressTime[key] = now;
                 return false;
             }
         }
 
         /// <summary>
-        /// Check for VK double-press within time window (VK Codes)
+        /// Check for VK double-press within time window (VK Codes, enhanced with 3old logic)
+        /// Note: VK codes từ low-level hook không có KeyUp tracking trực tiếp trong WPF,
+        /// nhưng GlobalKeyboardHook đã track KeyUp events và pass qua ShortcutService
         /// </summary>
         private bool CheckForVKDoublePress(int vkCode)
         {
@@ -579,49 +652,42 @@ namespace AutoTrans.Presentation.Views
                 var vkKey = (Key)(-vkCode); // Negative to avoid conflict with WPF Key enum
                 _logger.LogInformation("🔍 VK DOUBLE-PRESS CHECK: Using tracking key {VkKey} for VK_{VK}", (int)vkKey, vkCode);
 
-                // Get last press time and count
-                var lastPressTime = _lastKeyPressTime.GetValueOrDefault(vkKey, DateTime.MinValue);
-                var currentCount = _keyPressCount.GetValueOrDefault(vkKey, 0);
-
-                _logger.LogInformation("🔍 VK DOUBLE-PRESS CHECK: VK_{VK} - LastPress: {LastPress}, Count: {Count}, Now: {Now}",
-                    vkCode, lastPressTime, currentCount, now);
-
-                // Check if within timeout window
-                var timeDiff = now - lastPressTime;
-                if (timeDiff <= _doublePressTimeout)
+                if (_lastKeyPressTime.TryGetValue(vkKey, out var lastPressTime) &&
+                    _lastKeyReleaseTime.TryGetValue(vkKey, out var lastReleaseTime))
                 {
-                    _logger.LogInformation("🔍 VK DOUBLE-PRESS CHECK: VK_{VK} - Within timeout ({TimeDiff}ms <= {Timeout}ms)",
-                        vkCode, timeDiff.TotalMilliseconds, _doublePressTimeout.TotalMilliseconds);
+                    var timeDiff = now - lastPressTime;
 
-                    // Increment count
-                    currentCount++;
-                    _keyPressCount[vkKey] = currentCount;
-                    _lastKeyPressTime[vkKey] = now;
-
-                    _logger.LogInformation("🔍 VK DOUBLE-PRESS CHECK: VK_{VK} - Updated count to {Count}", vkCode, currentCount);
-
-                    if (currentCount >= 2)
+                    // CHỈ detect double-press khi:
+                    // 1. Time diff trong khoảng cho phép
+                    // 2. Có KeyUp giữa 2 lần KeyDown (lastReleaseTime > lastPressTime)
+                    if (timeDiff <= _doublePressTimeout && lastReleaseTime > lastPressTime)
                     {
-                        // VK Double-press detected!
-                        _logger.LogInformation("🎯 VK DOUBLE-PRESS DETECTED: VK_{VK} detected (time: {TimeDiff}ms, count: {Count})",
-                            vkCode, timeDiff.TotalMilliseconds, currentCount);
+                        // VK Double-press thật sự detected
+                        _logger.LogInformation("🎯 VK DOUBLE-PRESS DETECTED: REAL VK_{VK} detected (time: {TimeDiff}ms, có KeyUp)",
+                            vkCode, timeDiff.TotalMilliseconds);
 
                         // Clear counters to prevent triple-press
                         _keyPressCount.Remove(vkKey);
                         _lastKeyPressTime.Remove(vkKey);
+                        _lastKeyReleaseTime.Remove(vkKey);
                         return true;
                     }
+                    else if (timeDiff <= _doublePressTimeout)
+                    {
+                        // Key repeat bỏ qua (KHÔNG có KeyUp)
+                        _logger.LogDebug("🔄 VK KEY REPEAT: VK_{VK} key repeat ignored (time: {TimeDiff}ms, KHÔNG có KeyUp)",
+                            vkCode, timeDiff.TotalMilliseconds);
+                    }
+                    else
+                    {
+                        // Too much time passed, reset
+                        _logger.LogDebug("🔄 VK TIMEOUT: VK_{VK} timeout ({TimeDiff}ms > {Timeout}ms), reset",
+                            vkCode, timeDiff.TotalMilliseconds, _doublePressTimeout.TotalMilliseconds);
+                    }
                 }
-                else
-                {
-                    _logger.LogInformation("🔍 VK DOUBLE-PRESS CHECK: VK_{VK} - Outside timeout ({TimeDiff}ms > {Timeout}ms) - Reset",
-                        vkCode, timeDiff.TotalMilliseconds, _doublePressTimeout.TotalMilliseconds);
 
-                    // Reset - new timing window
-                    _keyPressCount[vkKey] = 1;
-                    _lastKeyPressTime[vkKey] = now;
-                }
-
+                // Update last press time
+                _lastKeyPressTime[vkKey] = now;
                 _logger.LogInformation("🔍 VK DOUBLE-PRESS CHECK: VK_{VK} - No double-press detected", vkCode);
                 return false;
             }
@@ -935,5 +1001,127 @@ namespace AutoTrans.Presentation.Views
                 _logger.LogError(ex, "Error in OnEnhancedVKDetected");
             }
         }
+
+        #region Smart Clear Logic (1kn.md chuẩn)
+
+        /// <summary>
+        /// Kiểm tra xem có nên clear keys hiện tại không (Smart Clear Logic từ 1kn.md)
+        /// True single key → Clear và thay thế
+        /// Sequential press luôn thay thế
+        /// </summary>
+        private bool ShouldClearExistingKeys(Key newKey)
+        {
+            // Nếu chưa có key nào → không cần clear
+            if (_pressedKeys.Count == 0)
+                return false;
+
+            // Nếu key mới là modifier → không clear (có thể là combination)
+            if (IsModifierKey(newKey))
+                return false;
+
+            // Nếu đã có non-modifier key → clear và thay thế (True single key logic)
+            if (_pressedKeys.Any(k => !IsModifierKey(k) && k != Key.None))
+            {
+                _logger.LogInformation("🧠 SMART CLEAR: True single key detected - clear and replace");
+                return true;
+            }
+
+            // Sequential press logic: Nếu không có key nào đang được giữ → clear
+            if (_currentlyPressed.Count == 0)
+            {
+                _logger.LogInformation("🧠 SMART CLEAR: Sequential press detected - clear and replace");
+                return true;
+            }
+
+            return false;
+        }
+
+
+
+        /// <summary>
+        /// Protection Logic (1kn.md chuẩn): Non-modifier protect khỏi modifier invasion
+        /// Validation rules cho combinations
+        /// </summary>
+        private bool IsValidCombination(List<Key> keys)
+        {
+            var nonModifiers = keys.Where(k => !IsModifierKey(k) && k != Key.None).ToList();
+            var modifiers = keys.Where(k => IsModifierKey(k)).ToList();
+
+            // 1 key OK (single key hoặc single modifier)
+            if (keys.Count == 1)
+                return true;
+
+            // 2 key cần 1+ modifier (trừ double-press)
+            if (keys.Count == 2)
+            {
+                // Double-press của cùng key → OK
+                if (keys[0] == keys[1])
+                    return true;
+
+                // Combination cần ít nhất 1 modifier
+                return modifiers.Count >= 1;
+            }
+
+            // 3+ key cần 2+ modifier
+            if (keys.Count >= 3)
+            {
+                return modifiers.Count >= 2;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Kiểm tra Non-modifier protection: Nếu đã có non-modifier, không cho modifier xâm nhập
+        /// </summary>
+        private bool ShouldProtectFromModifierInvasion(Key newKey)
+        {
+            // Nếu key mới không phải modifier → không cần protect
+            if (!IsModifierKey(newKey))
+                return false;
+
+            // Nếu đã có non-modifier key → protect (không cho modifier xâm nhập)
+            var hasNonModifier = _pressedKeys.Any(k => !IsModifierKey(k) && k != Key.None);
+            if (hasNonModifier)
+            {
+                _logger.LogInformation("🛡️ PROTECTION: Non-modifier protect - blocking modifier {Key} invasion", newKey);
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Format keys cho display theo chuẩn 1kn.md
+        /// "Double Ctrl" cho UI, ["Ctrl", "Ctrl"] cho logic
+        /// </summary>
+        private string FormatKeysForDisplay(List<Key> keys)
+        {
+            if (keys.Count == 0)
+                return "";
+
+            // Detect double-press pattern (cùng key xuất hiện 2 lần liên tiếp)
+            if (keys.Count == 2 && keys[0] == keys[1])
+            {
+                var keyName = GetKeyDisplayNameSimple(keys[0]);
+                _logger.LogInformation("🎨 DISPLAY FORMAT: Double-press detected - '{KeyName}' → 'Double {KeyName}'", keyName);
+                return $"Double {keyName}";
+            }
+
+            // Normal combination - join với +
+            var allKeys = new List<string>();
+            foreach (var key in keys)
+            {
+                var displayName = GetKeyDisplayNameSimple(key);
+                allKeys.Add(displayName);
+            }
+
+            var result = allKeys.Count == 1 ? allKeys[0] : string.Join("+", allKeys);
+            _logger.LogInformation("🎨 DISPLAY FORMAT: Normal combination - {Count} keys → '{Result}'", keys.Count, result);
+            return result;
+        }
+
+        #endregion
+
     }
 }

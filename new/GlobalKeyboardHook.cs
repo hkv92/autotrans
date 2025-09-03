@@ -3,27 +3,25 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using System.Threading.Tasks;
-using AutoTrans.Core.Models;
 
-namespace AutoTrans.Infrastructure.Utils
+namespace AutoTrans
 {
     /// <summary>
-    /// Global Keyboard Hook (migrated from 3old enterprise implementation)
-    /// Low-level Windows API keyboard hook với cross-laptop compatibility
+    /// Global Keyboard Hook for 4old - Enhanced version
+    /// Low-level Windows API keyboard hook để detect tất cả phím
     /// </summary>
     public class GlobalKeyboardHook : IDisposable
     {
-        private readonly ILogger _logger;
+        private readonly ILogger<GlobalKeyboardHook> _logger;
 
-        // Windows API constants (migrated from 3old)
+        // Windows API constants
         private const int WH_KEYBOARD_LL = 13;
         private const int WM_KEYDOWN = 0x0100;
         private const int WM_KEYUP = 0x0101;
         private const int WM_SYSKEYDOWN = 0x0104;
         private const int WM_SYSKEYUP = 0x0105;
 
-        // Windows API imports (migrated from 3old)
+        // Windows API imports
         [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
         private static extern IntPtr SetWindowsHookEx(int idHook, LowLevelKeyboardProc lpfn, IntPtr hMod, uint dwThreadId);
 
@@ -40,31 +38,29 @@ namespace AutoTrans.Infrastructure.Utils
         // Hook delegate
         private delegate IntPtr LowLevelKeyboardProc(int nCode, IntPtr wParam, IntPtr lParam);
 
-        // Hook state (migrated from 3old)
+        // Hook state
         private LowLevelKeyboardProc? _proc;
         private IntPtr _hookID = IntPtr.Zero;
         private bool _isHookActive = false;
         private bool _isDisposed = false;
 
-        // Key tracking (migrated from 3old)
+        // Key tracking
         private readonly HashSet<int> _pressedKeys = new();
         private readonly Dictionary<int, DateTime> _keyPressTimes = new();
         private int _totalKeyEvents = 0;
 
-
-
-        // Events (migrated from 3old)
+        // Events
         public event Action<int, bool>? KeyEvent;
         public event Action<string>? DebugMessage;
 
-        public GlobalKeyboardHook(ILogger logger)
+        public GlobalKeyboardHook(ILogger<GlobalKeyboardHook> logger)
         {
             _logger = logger;
             _proc = HookCallback;
         }
 
         /// <summary>
-        /// Start global keyboard hook (migrated from 3old)
+        /// Start global keyboard hook
         /// </summary>
         public bool StartHook()
         {
@@ -72,18 +68,18 @@ namespace AutoTrans.Infrastructure.Utils
             {
                 if (_isHookActive || _isDisposed)
                 {
-                    _logger.LogWarning("Hook already active or disposed");
+                    _logger.LogWarning("🔗 HOOK: Hook already active or disposed");
                     return false;
                 }
 
-                _logger.LogInformation("Starting global keyboard hook...");
+                _logger.LogInformation("🔗 HOOK: Starting global keyboard hook...");
 
                 using (var curProcess = Process.GetCurrentProcess())
                 using (var curModule = curProcess.MainModule)
                 {
                     if (curModule?.ModuleName == null)
                     {
-                        _logger.LogError("Cannot get current module name");
+                        _logger.LogError("🔗 HOOK: Cannot get current module name");
                         return false;
                     }
 
@@ -97,63 +93,47 @@ namespace AutoTrans.Infrastructure.Utils
                 if (_hookID == IntPtr.Zero)
                 {
                     var error = Marshal.GetLastWin32Error();
-                    _logger.LogError("Failed to install keyboard hook. Error: {Error}", error);
+                    _logger.LogError("🔗 HOOK: Failed to install keyboard hook. Error: {Error}", error);
                     return false;
                 }
 
                 _isHookActive = true;
-                _logger.LogInformation("✅ Global keyboard hook started successfully");
-                DebugMessage?.Invoke("🚀 Global keyboard hook started");
-
+                _logger.LogInformation("✅ HOOK: Global keyboard hook started successfully");
+                DebugMessage?.Invoke("🔗 GlobalKeyboardHook started");
+                
                 return true;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error starting keyboard hook");
-                DebugMessage?.Invoke($"❌ Error starting keyboard hook: {ex.Message}");
+                _logger.LogError(ex, "🔗 HOOK: Error starting keyboard hook");
                 return false;
             }
         }
 
         /// <summary>
-        /// Stop global keyboard hook (migrated from 3old)
+        /// Stop global keyboard hook
         /// </summary>
         public void StopHook()
         {
             try
             {
-                if (!_isHookActive)
-                {
-                    _logger.LogWarning("Hook not active");
-                    return;
-                }
-
-                _logger.LogInformation("Stopping global keyboard hook...");
-
                 if (_hookID != IntPtr.Zero)
                 {
                     UnhookWindowsHookEx(_hookID);
                     _hookID = IntPtr.Zero;
+                    _isHookActive = false;
+                    _logger.LogInformation("🔗 HOOK: Global keyboard hook stopped");
+                    DebugMessage?.Invoke("🔗 GlobalKeyboardHook stopped");
                 }
-
-                _isHookActive = false;
-                _pressedKeys.Clear();
-                _keyPressTimes.Clear();
-
-                _logger.LogInformation("✅ Global keyboard hook stopped");
-                DebugMessage?.Invoke($"✅ Keyboard hook stopped. Events: {_totalKeyEvents}");
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error stopping keyboard hook");
-                DebugMessage?.Invoke($"❌ Error stopping keyboard hook: {ex.Message}");
+                _logger.LogError(ex, "🔗 HOOK: Error stopping keyboard hook");
             }
         }
 
-
-
         /// <summary>
-        /// Low-level keyboard hook callback (migrated from 3old)
+        /// Hook callback - xử lý tất cả keyboard events
         /// </summary>
         private IntPtr HookCallback(int nCode, IntPtr wParam, IntPtr lParam)
         {
@@ -161,41 +141,38 @@ namespace AutoTrans.Infrastructure.Utils
             {
                 if (nCode >= 0)
                 {
-                    int vkCode = Marshal.ReadInt32(lParam);
                     bool isKeyDown = wParam == (IntPtr)WM_KEYDOWN || wParam == (IntPtr)WM_SYSKEYDOWN;
                     bool isKeyUp = wParam == (IntPtr)WM_KEYUP || wParam == (IntPtr)WM_SYSKEYUP;
 
-                    _totalKeyEvents++;
-
-                    // LOG: Track special VK codes to understand their sources
-                    if (vkCode >= 230 && vkCode <= 255) // Special VK range
-                    {
-                        _logger.LogInformation("🔍 SPECIAL VK: VK={VK} (0x{VK:X2}), Direction={Direction}, Source=LOW_LEVEL_HOOK",
-                            vkCode, vkCode, isKeyDown ? "DOWN" : "UP");
-                    }
-
-                    // Normal processing
                     if (isKeyDown || isKeyUp)
                     {
+                        int vkCode = Marshal.ReadInt32(lParam);
+                        
+                        // Handle key event tracking
                         HandleKeyEvent(vkCode, isKeyDown);
-
-
+                        
+                        // Fire event for subscribers
+                        KeyEvent?.Invoke(vkCode, isKeyDown);
+                        
+                        _totalKeyEvents++;
+                        
+                        if (_totalKeyEvents % 100 == 0)
+                        {
+                            _logger.LogDebug("🔗 HOOK: Processed {TotalEvents} keyboard events", _totalKeyEvents);
+                        }
                     }
-
-                    // Fire event for all VK codes
-                    KeyEvent?.Invoke(vkCode, isKeyDown);
                 }
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error in keyboard hook callback");
+                _logger.LogError(ex, "🔗 HOOK: Error in hook callback");
             }
 
             return CallNextHookEx(_hookID, nCode, wParam, lParam);
         }
 
         /// <summary>
-        /// Handle key event tracking (migrated from 3old)
+        /// Handle key event tracking
         /// </summary>
         private void HandleKeyEvent(int vkCode, bool isKeyDown)
         {
@@ -211,12 +188,26 @@ namespace AutoTrans.Infrastructure.Utils
             }
         }
 
-
-
-
+        /// <summary>
+        /// Get currently pressed keys
+        /// </summary>
+        public HashSet<int> GetPressedKeys()
+        {
+            return new HashSet<int>(_pressedKeys);
+        }
 
         /// <summary>
-        /// Dispose resources (migrated from 3old)
+        /// Check if hook is active
+        /// </summary>
+        public bool IsHookActive => _isHookActive;
+
+        /// <summary>
+        /// Get total events processed
+        /// </summary>
+        public int TotalEventsProcessed => _totalKeyEvents;
+
+        /// <summary>
+        /// Dispose resources
         /// </summary>
         public void Dispose()
         {
@@ -224,7 +215,7 @@ namespace AutoTrans.Infrastructure.Utils
             {
                 StopHook();
                 _isDisposed = true;
-                _logger.LogInformation("GlobalKeyboardHook disposed");
+                _logger.LogInformation("🔗 HOOK: GlobalKeyboardHook disposed");
             }
         }
     }
