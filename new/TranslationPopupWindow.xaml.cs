@@ -14,9 +14,20 @@ namespace AutoTrans
     /// </summary>
     public partial class TranslationPopupWindow : Window
     {
-        // Win32 API for getting cursor position
+        // Simple Win32 API for mouse position with DPI awareness
         [DllImport("user32.dll")]
         private static extern bool GetCursorPos(out POINT lpPoint);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetDC(IntPtr hWnd);
+
+        [DllImport("gdi32.dll")]
+        private static extern int GetDeviceCaps(IntPtr hdc, int nIndex);
+
+        [DllImport("user32.dll")]
+        private static extern int ReleaseDC(IntPtr hWnd, IntPtr hDC);
+
+        private const int LOGPIXELSX = 88;
 
         [StructLayout(LayoutKind.Sequential)]
         private struct POINT
@@ -532,46 +543,24 @@ namespace AutoTrans
         {
             try
             {
-                // Get current mouse position using Win32 API (more reliable)
+                // SIMPLE: Get mouse position with DPI compensation
                 if (GetCursorPos(out POINT cursorPos))
                 {
+                    // Get DPI scale (125% = 1.25)
+                    IntPtr hdc = GetDC(IntPtr.Zero);
+                    int dpiX = GetDeviceCaps(hdc, LOGPIXELSX);
+                    ReleaseDC(IntPtr.Zero, hdc);
+                    double dpiScale = dpiX / 96.0;
 
-                    // Offset popup to avoid covering the cursor (increased for visibility)
-                    var offsetX = 20;
-                    var offsetY = 20;
+                    // Convert to logical coordinates and add offset
+                    Left = (cursorPos.X / dpiScale) + 20;
+                    Top = (cursorPos.Y / dpiScale) + 20;
 
-                    // Set position with offset
-                    Left = cursorPos.X + offsetX;
-                    Top = cursorPos.Y + offsetY;
-
-                    // Ensure popup stays on screen (simple bounds check)
-                    var screenWidth = SystemParameters.PrimaryScreenWidth;
-                    var screenHeight = SystemParameters.PrimaryScreenHeight;
-
-                    if (Left + Width > screenWidth)
-                    {
-                        Left = screenWidth - Width;
-                    }
-                    if (Top + Height > screenHeight)
-                    {
-                        Top = screenHeight - Height;
-                    }
-                    if (Left < 0)
-                    {
-                        Left = 0;
-                    }
-                    if (Top < 0)
-                    {
-                        Top = 0;
-                    }
-
-                    _logger.LogInformation("🔍 MOUSE POSITION: Mouse at ({MouseX}, {MouseY}) → Popup at ({PopupX}, {PopupY})",
-                        cursorPos.X, cursorPos.Y, Left, Top);
+                    _logger.LogInformation("🔍 MOUSE POSITION: DPI={Scale}%, Mouse at ({MouseX}, {MouseY}) → Popup at ({PopupX}, {PopupY})",
+                        (int)(dpiScale * 100), cursorPos.X, cursorPos.Y, Left, Top);
                 }
                 else
                 {
-                    // Fallback to center if Win32 API fails
-                    _logger.LogWarning("Failed to get cursor position via Win32 API, centering popup");
                     CenterOnScreen();
                 }
             }
