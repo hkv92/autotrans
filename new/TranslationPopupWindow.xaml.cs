@@ -133,6 +133,9 @@ namespace AutoTrans
             // Mouse events for dragging
             DragOverlay.MouseLeftButtonDown += OnDragOverlayMouseDown;
 
+            // Forward scroll events từ DragOverlay đến TextBox (fix scroll khi locked)
+            DragOverlay.MouseWheel += OnDragOverlayMouseWheel;
+
             // Mouse events for resizing (đơn giản hóa từ 4old)
             ResizeGrip.MouseLeftButtonDown += OnResizeGripMouseDown;
 
@@ -305,6 +308,25 @@ namespace AutoTrans
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error during drag");
+            }
+        }
+
+        private void OnDragOverlayMouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            try
+            {
+                // Forward scroll events đến TextBox khi locked (fix scroll issue)
+                TranslationTextBox.RaiseEvent(new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta)
+                {
+                    RoutedEvent = UIElement.MouseWheelEvent,
+                    Source = TranslationTextBox
+                });
+
+                _logger.LogDebug("Scroll event forwarded to TextBox (delta: {Delta})", e.Delta);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error forwarding scroll event");
             }
         }
 

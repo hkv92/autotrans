@@ -6,7 +6,7 @@
         Topmost="True" ShowInTaskbar="False"
         SizeToContent="Height" ResizeMode="CanResize"
         MinWidth="100" MaxWidth="1200" Width="{Binding WindowWidth, Mode=TwoWay, FallbackValue=400}"
-        MinHeight="20" MaxHeight="600"
+        MinHeight="20" MaxHeight="800"
         Visibility="Hidden"
         Background="Transparent">
 
@@ -39,6 +39,7 @@
             <Setter Property="Width" Value="18"/>
             <Setter Property="Height" Value="18"/>
             <Setter Property="Margin" Value="2,0,2,1"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -52,7 +53,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ButtonBorder" Property="Background" Value="#e0e0e0"/>
+                                <!-- Bỏ màu nền hover, chỉ giữ animate -->
                                 <Setter Property="Margin" Value="2,-1,2,2"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -68,6 +69,7 @@
             <Setter Property="Margin" Value="2,0,2,1"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -87,7 +89,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ButtonBorder" Property="Background" Value="#e81123"/>
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#FF0000"/>
                                 <Setter TargetName="CloseIcon" Property="Foreground" Value="White"/>
                                 <Setter Property="Margin" Value="2,-1,2,2"/>
                             </Trigger>
@@ -127,7 +129,7 @@
                              Text="Sample translation text here..."
                              Style="{StaticResource ContentTextBoxStyle}"
                              MinHeight="40"
-                             MaxHeight="400"
+                             MaxHeight="700"
                              Padding="10"/>
 
                     <!-- Drag overlay khi locked -->
@@ -158,7 +160,7 @@
                                Text="{Binding LanguageInfo}"
                                VerticalAlignment="Center"
                                Margin="8,0"
-                               FontSize="11"
+                               FontSize="14"
                                Foreground="#666666"/>
 
                     <!-- Emoji Buttons -->
