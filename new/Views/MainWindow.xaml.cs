@@ -154,11 +154,11 @@ public partial class MainWindow : Window
 
         var keys = shortcut.Split('+');
 
-        // Double phím: "Ctrl+Ctrl" -> "Double Ctrl"
+        // Double phím: "Ctrl+Ctrl" -> "Double Ctrl", "Phím 255+Phím 255" -> "Double Phím 255"
         if (keys.Length == 2 && keys[0] == keys[1])
         {
             var keyName = keys[0];
-            if (IsModifierKey(keyName))
+            if (IsModifierKey(keyName) || IsSpecialKeyForDoublePress(keyName))
             {
                 var formatted = $"Double {keyName}";
                 _logger.LogInformation("🎨 MAIN FORMAT: '{Original}' -> '{Formatted}'", shortcut, formatted);
@@ -178,6 +178,44 @@ public partial class MainWindow : Window
         return keyName switch
         {
             "Ctrl" or "Shift" or "Alt" or "Win" => true,
+            _ => false
+        };
+    }
+
+    /// <summary>
+    /// Kiểm tra xem phím có phải là phím đặc biệt được phép double press không
+    /// </summary>
+    private bool IsSpecialKeyForDoublePress(string key)
+    {
+        return key switch
+        {
+            // Phím đặc biệt được phép double press
+            "Phím 255" => true,
+            "Phím 254" => true,
+            "Phím 253" => true,
+            "Phím 252" => true,
+            "Phím 251" => true,
+            "Phím 250" => true,
+            "Phím 249" => true,
+            "Phím 248" => true,
+            "Phím 247" => true,
+            "Phím 246" => true,
+            "Phím 245" => true,
+            "Phím 244" => true,
+            "Phím 243" => true,
+            "Phím 242" => true,
+            "Phím 241" => true,
+            "Phím 240" => true,
+            "Phím 239" => true,
+            "Phím 238" => true,
+            "Phím 237" => true,
+            "Phím 236" => true,
+            "Phím 235" => true,
+            "Phím 234" => true,
+            "Phím 233" => true,
+            "Phím 232" => true,
+            "Phím 231" => true,
+            "Phím 230" => true,
             _ => false
         };
     }
