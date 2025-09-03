@@ -1,0 +1,998 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using AutoTrans.Presentation.ViewModels;
+using AutoTrans.Presentation.Services;
+using autoTrans.Presentation.Services;
+
+using Microsoft.Extensions.Logging;
+
+namespace AutoTrans.Presentation.Views
+{
+    /// <summary>
+    /// MainWindow - cửa sổ chính của ứng dụng AutoTrans
+    /// </summary>
+    public partial class MainWindow : Window
+    {
+        private readonly MainWindowViewModel _viewModel;
+        private readonly ILogger<MainWindow> _logger;
+        private readonly UIServiceIntegrator _uiServiceIntegrator;
+        private readonly ILoggerFactory _loggerFactory;
+
+        // OLD SYSTEM REMOVED - Using new PreviewKeyDown approach
+
+        /// <summary>
+        /// ViewModel property for focus management access
+        /// </summary>
+        public MainWindowViewModel ViewModel => _viewModel;
+
+        public MainWindow(MainWindowViewModel viewModel, ILogger<MainWindow> logger, UIServiceIntegrator uiServiceIntegrator, ILoggerFactory loggerFactory)
+        {
+            _viewModel = viewModel;
+            _logger = logger;
+            _uiServiceIntegrator = uiServiceIntegrator;
+            _loggerFactory = loggerFactory;
+
+            InitializeComponent();
+
+            // Set DataContext để enable data binding
+            DataContext = _viewModel;
+
+
+
+            // Subscribe to PropertyChanged events for real-time shortcut updates
+            _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+
+            // Subscribe to Window events for focus management
+            this.Deactivated += MainWindow_Deactivated;
+            this.Activated += MainWindow_Activated;
+
+            _logger.LogInformation("MainWindow initialized successfully");
+        }
+
+        /// <summary>
+        /// Window loaded event
+        /// </summary>
+        private async void Window_Loaded(object sender, RoutedEventArgs e)
+        {
+            _logger.LogDebug("MainWindow loaded");
+
+            // Update UI with loaded shortcut values
+            UpdateShortcutDisplayFromViewModel();
+
+            // OLD SYSTEM REMOVED - Using PreviewKeyDown approach
+
+            // Initialize UIServiceIntegrator (3old pattern)
+            try
+            {
+                var result = await _uiServiceIntegrator.InitializeAsync(this);
+                if (!result.IsSuccess)
+                {
+                    _logger.LogError("Failed to initialize UI service integrator: {Error}", result.ErrorMessage);
+                }
+                else
+                {
+                    _logger.LogDebug("UI service integrator initialized successfully");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Exception during UI service integrator initialization");
+            }
+        }
+
+        /// <summary>
+        /// Window closing event
+        /// </summary>
+        private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            _logger.LogInformation("MainWindow closing");
+
+            // OLD SHORTCUT CAPTURE SYSTEM REMOVED - No disposal needed
+
+            // Dispose UIServiceIntegrator (3old pattern)
+            try
+            {
+                _uiServiceIntegrator?.Dispose();
+                _logger.LogInformation("✅ UI service integrator disposed successfully");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Exception during UI service integrator disposal");
+            }
+
+            // Shutdown entire application when main window closes
+            try
+            {
+                _logger.LogInformation("🔄 MainWindow closed - shutting down application");
+                System.Windows.Application.Current.Shutdown();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Exception during application shutdown");
+            }
+        }
+
+        #region Event Handlers
+
+
+
+        #endregion
+
+        #region Shortcut Dialog Integration
+
+        #endregion
+
+        #region Real-time Shortcut Updates
+
+        /// <summary>
+        /// Handle ViewModel property changes for real-time shortcut updates
+        /// FIXED: Always update UI when ViewModel changes, including placeholder text
+        /// </summary>
+        private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            try
+            {
+                if (e.PropertyName == nameof(MainWindowViewModel.TranslationShortcut))
+                {
+                    // TRULY FIXED: ALWAYS update UI when ViewModel changes (including placeholder and empty)
+                    var newValue = ViewModel?.TranslationShortcut ?? "";
+                    TranslationShortcutTextBox.Text = newValue;
+                    _logger.LogInformation("🎯 UI UPDATE: Translation shortcut updated to '{NewValue}' (Master-Slave sync - ALWAYS)", newValue);
+                }
+                else if (e.PropertyName == nameof(MainWindowViewModel.ReplaceShortcut))
+                {
+                    // TRULY FIXED: ALWAYS update UI when ViewModel changes (including placeholder and empty)
+                    var newValue = ViewModel?.ReplaceShortcut ?? "";
+                    ReplaceShortcutTextBox.Text = newValue;
+                    _logger.LogInformation("🎯 UI UPDATE: Replace shortcut updated to '{NewValue}' (Master-Slave sync - ALWAYS)", newValue);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error handling ViewModel property changed");
+            }
+        }
+
+        /// <summary>
+        /// Update UI with loaded shortcut values (called after settings load)
+        /// </summary>
+        private void UpdateShortcutDisplayFromViewModel()
+        {
+            try
+            {
+                if (ViewModel != null)
+                {
+                    // Update translation shortcut display
+                    if (!string.IsNullOrEmpty(ViewModel.TranslationShortcut))
+                    {
+                        TranslationShortcutTextBox.Text = ViewModel.TranslationShortcut;
+                        _logger.LogInformation("🎯 INITIAL UI: Translation shortcut set to '{Value}'", ViewModel.TranslationShortcut);
+                    }
+
+                    // Update replace shortcut display
+                    if (!string.IsNullOrEmpty(ViewModel.ReplaceShortcut))
+                    {
+                        ReplaceShortcutTextBox.Text = ViewModel.ReplaceShortcut;
+                        _logger.LogInformation("🎯 INITIAL UI: Replace shortcut set to '{Value}'", ViewModel.ReplaceShortcut);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error updating shortcut display from ViewModel");
+            }
+        }
+
+        // OLD SHORTCUT CAPTURE SYSTEM REMOVED - Using PreviewKeyDown approach
+
+        // OLD EVENT HANDLERS REMOVED - Using new PreviewKeyDown approach
+
+        // OLD FOCUS EVENT HANDLERS REMOVED - Using new PreviewKeyDown approach
+
+        #endregion
+
+
+
+        #region DELETED - Old Shortcut System Removed
+        // Old shortcut capture methods removed - using new ShortcutCaptureManager system
+        #endregion
+
+        #region Window Focus Management
+
+        /// <summary>
+        /// Handle window deactivated - app lost focus with comprehensive focus reset
+        /// </summary>
+        private void MainWindow_Deactivated(object? sender, EventArgs e)
+        {
+            try
+            {
+                _logger.LogDebug("🔍 WINDOW DEACTIVATED: App lost focus - starting comprehensive focus reset");
+
+                // Check and log focus state before reset
+                bool translationFocused = TranslationShortcutTextBox.IsFocused;
+                bool replaceFocused = ReplaceShortcutTextBox.IsFocused;
+                bool anyShortcutFocused = translationFocused || replaceFocused;
+
+                _logger.LogDebug("🔍 FOCUS STATE: Translation={TranslationFocused}, Replace={ReplaceFocused}",
+                    translationFocused, replaceFocused);
+
+                // OLD CAPTURE LOGIC REMOVED - Using new PreviewKeyDown approach
+
+                // OLD CAPTURE LOGIC REMOVED - Using new PreviewKeyDown approach
+
+                if (anyShortcutFocused)
+                {
+                    _logger.LogInformation("🎯 APP DEACTIVATED: Applying comprehensive focus reset");
+
+                    // COMPREHENSIVE FOCUS RESET - Multiple approaches for maximum effectiveness
+                    ComprehensiveFocusReset();
+
+                    // Log focus state after reset
+                    LogFocusStateAfterReset();
+
+                    _logger.LogDebug("🔧 APP DEACTIVATED: Comprehensive focus reset completed");
+                }
+                else
+                {
+                    _logger.LogDebug("🔍 APP DEACTIVATED: No shortcut inputs focused, skipping reset");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error handling window deactivated");
+            }
+        }
+
+        /// <summary>
+        /// Handle window activated - app gained focus
+        /// </summary>
+        private void MainWindow_Activated(object? sender, EventArgs e)
+        {
+            try
+            {
+                _logger.LogDebug("🔍 WINDOW ACTIVATED: App gained focus");
+                // No special handling needed for activation
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error handling window activated");
+            }
+        }
+
+        /// <summary>
+        /// Comprehensive focus reset using multiple WPF focus clearing approaches
+        /// Based on research: WPF has multiple focus layers that need different clearing methods
+        /// </summary>
+        private void ComprehensiveFocusReset()
+        {
+            try
+            {
+                _logger.LogDebug("🔧 COMPREHENSIVE RESET: Starting multi-layer focus reset");
+
+                // APPROACH 1: FocusManager - Clear logical focus in focus scope
+                ClearLogicalFocusInAllScopes();
+
+                // Also clear focus in main window scope specifically
+                var focusedElement = FocusManager.GetFocusedElement(this);
+                if (focusedElement != null)
+                {
+                    _logger.LogDebug("🔧 FOCUS MANAGER: Found focused element: {ElementType}", focusedElement.GetType().Name);
+
+                    // Cast IInputElement to DependencyObject for GetFocusScope
+                    if (focusedElement is DependencyObject dependencyObject)
+                    {
+                        var scope = FocusManager.GetFocusScope(dependencyObject);
+                        FocusManager.SetFocusedElement(scope, null);
+
+                        _logger.LogDebug("🔧 FOCUS MANAGER: Cleared logical focus in main scope");
+                    }
+                    else
+                    {
+                        _logger.LogDebug("🔧 FOCUS MANAGER: Focused element is not DependencyObject, skipping scope clear");
+                    }
+                }
+
+                // APPROACH 2: Keyboard Focus - Clear keyboard focus
+                Keyboard.ClearFocus();
+                _logger.LogDebug("🔧 KEYBOARD: Cleared keyboard focus");
+
+                // APPROACH 3: Simple focus clear for TextBox controls
+                ApplyFocusablePattern(TranslationShortcutTextBox);
+                ApplyFocusablePattern(ReplaceShortcutTextBox);
+
+                // Note: Visual state reset removed - using simple TextBox now
+
+                _logger.LogInformation("🔧 COMPREHENSIVE RESET: All focus clearing approaches applied");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in comprehensive focus reset");
+            }
+        }
+
+        /// <summary>
+        /// Clear logical focus in all relevant focus scopes
+        /// WPF can have multiple focus scopes, need to clear them all
+        /// </summary>
+        private void ClearLogicalFocusInAllScopes()
+        {
+            try
+            {
+                _logger.LogDebug("🔧 SCOPE CLEAR: Clearing logical focus in all scopes");
+
+                // Clear focus in main window scope
+                FocusManager.SetFocusedElement(this, null);
+
+                // Clear focus in any child focus scopes (simple TextBox controls)
+                var shortcutControls = new FrameworkElement[] { TranslationShortcutTextBox, ReplaceShortcutTextBox };
+
+                foreach (var control in shortcutControls)
+                {
+                    if (control != null)
+                    {
+                        var controlScope = FocusManager.GetFocusScope(control);
+                        if (controlScope != null && controlScope != this)
+                        {
+                            FocusManager.SetFocusedElement(controlScope, null);
+                            _logger.LogDebug("🔧 SCOPE CLEAR: Cleared focus in {ControlName} scope",
+                                control.Name ?? control.GetType().Name);
+                        }
+                    }
+                }
+
+                _logger.LogDebug("🔧 SCOPE CLEAR: All scopes processed");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error clearing logical focus in scopes");
+            }
+        }
+
+        /// <summary>
+        /// Apply proven Focusable pattern from Stack Overflow research
+        /// Pattern: Focusable=false → ClearFocus → Focusable=true
+        /// This forces WPF to reset all focus states including visual triggers
+        /// </summary>
+        private void ApplyFocusablePattern(FrameworkElement element)
+        {
+            try
+            {
+                if (element != null && element.IsFocused)
+                {
+                    _logger.LogDebug("🔧 FOCUSABLE PATTERN: Applying to {ElementName}", element.Name ?? element.GetType().Name);
+
+                    // Store original focusable state
+                    var originalFocusable = element.Focusable;
+
+                    // Apply proven pattern: Focusable=false → ClearFocus → Focusable=true
+                    element.Focusable = false;
+                    Keyboard.ClearFocus();
+                    element.Focusable = originalFocusable; // Restore original state
+
+                    _logger.LogDebug("🔧 FOCUSABLE PATTERN: Pattern applied successfully");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error applying focusable pattern to {ElementName}",
+                    element?.Name ?? "unknown element");
+            }
+        }
+
+        /// <summary>
+        /// Log focus state after reset for debugging and verification
+        /// </summary>
+        private void LogFocusStateAfterReset()
+        {
+            try
+            {
+                var translationFocused = TranslationShortcutTextBox.IsFocused;
+                var replaceFocused = ReplaceShortcutTextBox.IsFocused;
+                var keyboardFocused = Keyboard.FocusedElement;
+                var logicalFocused = FocusManager.GetFocusedElement(this);
+
+                _logger.LogInformation("📊 FOCUS STATE AFTER RESET:");
+                _logger.LogInformation("   Translation IsFocused: {TranslationFocused}", translationFocused);
+                _logger.LogInformation("   Replace IsFocused: {ReplaceFocused}", replaceFocused);
+                _logger.LogInformation("   Keyboard Focus: {KeyboardFocus}",
+                    keyboardFocused?.GetType().Name ?? "null");
+                _logger.LogInformation("   Logical Focus: {LogicalFocus}",
+                    logicalFocused?.GetType().Name ?? "null");
+
+                // Verify reset was successful
+                if (!translationFocused && !replaceFocused && keyboardFocused == null)
+                {
+                    _logger.LogInformation("✅ FOCUS RESET: Successfully cleared all focus states");
+                }
+                else
+                {
+                    _logger.LogWarning("⚠️ FOCUS RESET: Some focus states may still be active");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error logging focus state after reset");
+            }
+        }
+
+        /// <summary>
+        /// DELETED - Old visual state reset method removed
+        /// </summary>
+
+        #endregion
+
+        #region Focus Management System (3old pattern)
+
+        /// <summary>
+        /// Override mouse press event để handle click outside focus management (3old pattern)
+        /// </summary>
+        protected override void OnMouseDown(System.Windows.Input.MouseButtonEventArgs e)
+        {
+            try
+            {
+                var clickPosition = e.GetPosition(this);
+                _logger.LogDebug("🖱️ MAIN WINDOW CLICK: Position=({X}, {Y})", clickPosition.X, clickPosition.Y);
+
+                // Check if click is on ShortcutInputBox
+                LogClickTarget(clickPosition);
+
+                // Handle click outside input fields (3old behavior)
+                HandleClickOutsideFocusManagement(clickPosition);
+
+                base.OnMouseDown(e);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error handling mouse down for focus management");
+                base.OnMouseDown(e);
+            }
+        }
+
+        /// <summary>
+        /// Log what was clicked for debugging
+        /// </summary>
+        private void LogClickTarget(System.Windows.Point clickPosition)
+        {
+            try
+            {
+                // Check TranslationShortcutTextBox
+                if (TranslationShortcutTextBox.IsVisible)
+                {
+                    var translationBounds = new Rect(
+                        TranslationShortcutTextBox.TranslatePoint(new System.Windows.Point(0, 0), this),
+                        new System.Windows.Size(TranslationShortcutTextBox.ActualWidth, TranslationShortcutTextBox.ActualHeight));
+
+                    if (translationBounds.Contains(clickPosition))
+                    {
+                        _logger.LogInformation("🎯 CLICK TARGET: TranslationShortcutTextBox clicked");
+                        _logger.LogDebug("🎯 CLICK TARGET: Translation bounds=({X}, {Y}, {Width}, {Height})",
+                            translationBounds.X, translationBounds.Y, translationBounds.Width, translationBounds.Height);
+                        return;
+                    }
+                }
+
+                // Check ReplaceShortcutTextBox
+                if (ReplaceShortcutTextBox.IsVisible)
+                {
+                    var replaceBounds = new Rect(
+                        ReplaceShortcutTextBox.TranslatePoint(new System.Windows.Point(0, 0), this),
+                        new System.Windows.Size(ReplaceShortcutTextBox.ActualWidth, ReplaceShortcutTextBox.ActualHeight));
+
+                    if (replaceBounds.Contains(clickPosition))
+                    {
+                        _logger.LogInformation("🎯 CLICK TARGET: ReplaceShortcutTextBox clicked");
+                        _logger.LogDebug("🎯 CLICK TARGET: Replace bounds=({X}, {Y}, {Width}, {Height})",
+                            replaceBounds.X, replaceBounds.Y, replaceBounds.Width, replaceBounds.Height);
+                        return;
+                    }
+                }
+
+                _logger.LogDebug("🎯 CLICK TARGET: Background or other control clicked");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error logging click target");
+            }
+        }
+
+        /// <summary>
+        /// Handle click outside focus management (3old pattern)
+        /// </summary>
+        private void HandleClickOutsideFocusManagement(System.Windows.Point clickPosition)
+        {
+            try
+            {
+                // Check if click is outside shortcut textboxes
+                HandleShortcutTextBoxFocus(clickPosition);
+
+                // Check if click is outside settings textboxes
+                HandleSettingsTextBoxFocus(clickPosition);
+
+                // Check if click is outside language dropdowns
+                HandleLanguageDropdownFocus(clickPosition);
+
+                // Check if click is outside other input elements
+                HandleOtherInputElementsFocus(clickPosition);
+
+                // FOCUS-BASED: Check if click is on background/empty area
+                HandleBackgroundClickFocus(clickPosition);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error handling click outside focus management");
+            }
+        }
+
+        /// <summary>
+        /// Handle shortcut textbox focus management (3old pattern)
+        /// </summary>
+        private void HandleShortcutTextBoxFocus(System.Windows.Point clickPosition)
+        {
+            try
+            {
+                // Check translation shortcut textbox (FOCUS-BASED approach)
+                if (TranslationShortcutTextBox.IsFocused)
+                {
+                    var textBoxBounds = new Rect(
+                        TranslationShortcutTextBox.TranslatePoint(new System.Windows.Point(0, 0), this),
+                        new System.Windows.Size(TranslationShortcutTextBox.ActualWidth, TranslationShortcutTextBox.ActualHeight));
+
+                    _logger.LogDebug("🎯 TRANSLATION CHECK: Click=({X}, {Y}), Bounds=({BX}, {BY}, {BW}, {BH})",
+                        clickPosition.X, clickPosition.Y, textBoxBounds.X, textBoxBounds.Y, textBoxBounds.Width, textBoxBounds.Height);
+
+                    if (!textBoxBounds.Contains(clickPosition))
+                    {
+                        _logger.LogInformation("🎯 CLICK OUTSIDE: Translation shortcut - forcing immediate restore");
+
+                        // OLD CAPTURE LOGIC REMOVED - Using new PreviewKeyDown approach
+
+                        // EXPLICIT FOCUS STATE RESET - Force clear WPF internal focus state
+                        TranslationShortcutTextBox.Focusable = false;
+                        Keyboard.ClearFocus();
+                        TranslationShortcutTextBox.Focusable = true;
+
+                        _logger.LogDebug("🔧 FOCUS-BASED: Explicit focus state reset completed for translation shortcut");
+
+                        TriggerShortcutAutoSave("Translation");
+                        _logger.LogDebug("🔍 FOCUS-BASED: Translation shortcut lost focus - auto-saved");
+                    }
+                }
+
+                // Check replace shortcut textbox (FOCUS-BASED approach)
+                if (ReplaceShortcutTextBox.IsFocused)
+                {
+                    var textBoxBounds = new Rect(
+                        ReplaceShortcutTextBox.TranslatePoint(new System.Windows.Point(0, 0), this),
+                        new System.Windows.Size(ReplaceShortcutTextBox.ActualWidth, ReplaceShortcutTextBox.ActualHeight));
+
+                    _logger.LogDebug("🎯 REPLACE CHECK: Click=({X}, {Y}), Bounds=({BX}, {BY}, {BW}, {BH})",
+                        clickPosition.X, clickPosition.Y, textBoxBounds.X, textBoxBounds.Y, textBoxBounds.Width, textBoxBounds.Height);
+
+                    if (!textBoxBounds.Contains(clickPosition))
+                    {
+                        _logger.LogInformation("🎯 CLICK OUTSIDE: Replace shortcut - forcing immediate restore");
+
+                        // OLD CAPTURE LOGIC REMOVED - Using new PreviewKeyDown approach
+
+                        // EXPLICIT FOCUS STATE RESET - Force clear WPF internal focus state
+                        ReplaceShortcutTextBox.Focusable = false;
+                        Keyboard.ClearFocus();
+                        ReplaceShortcutTextBox.Focusable = true;
+
+                        _logger.LogDebug("🔧 FOCUS-BASED: Explicit focus state reset completed for replace shortcut");
+
+                        TriggerShortcutAutoSave("Replace");
+                        _logger.LogDebug("🔍 FOCUS-BASED: Replace shortcut lost focus - auto-saved");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error handling shortcut textbox focus");
+            }
+        }
+
+        /// <summary>
+        /// Handle settings textbox focus management (3old pattern)
+        /// </summary>
+        private void HandleSettingsTextBoxFocus(System.Windows.Point clickPosition)
+        {
+            try
+            {
+                // PHASE 2: PopupAutoClose now uses immediate PropertyChanged binding - no need for focus management auto-save
+                if (PopupAutoCloseTextBox.IsFocused)
+                {
+                    var textBoxBounds = new Rect(
+                        PopupAutoCloseTextBox.TranslatePoint(new System.Windows.Point(0, 0), this),
+                        new System.Windows.Size(PopupAutoCloseTextBox.ActualWidth, PopupAutoCloseTextBox.ActualHeight));
+
+                    if (!textBoxBounds.Contains(clickPosition))
+                    {
+                        // Click outside - just lose focus, no manual save needed (immediate binding handles it)
+                        Keyboard.ClearFocus();
+                        _logger.LogDebug("🔍 FOCUS: Popup auto-close setting lost focus - immediate binding already saved");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error handling settings textbox focus");
+            }
+        }
+
+        /// <summary>
+        /// Handle language dropdown focus management (3old pattern)
+        /// </summary>
+        private void HandleLanguageDropdownFocus(System.Windows.Point clickPosition)
+        {
+            try
+            {
+                // Check language 1 combobox
+                if (Language1ComboBox.IsFocused || Language1ComboBox.IsDropDownOpen)
+                {
+                    var comboBoxBounds = new Rect(
+                        Language1ComboBox.TranslatePoint(new System.Windows.Point(0, 0), this),
+                        new System.Windows.Size(Language1ComboBox.ActualWidth, Language1ComboBox.ActualHeight));
+
+                    if (!comboBoxBounds.Contains(clickPosition))
+                    {
+                        // Click outside - close dropdown and save (3old behavior)
+                        Language1ComboBox.IsDropDownOpen = false;
+                        Keyboard.ClearFocus();
+                        TriggerLanguageAutoSave("Language1");
+                        _logger.LogDebug("🔍 FOCUS: Language 1 dropdown lost focus - auto-saved");
+                    }
+                }
+
+                // Check language 2 combobox
+                if (Language2ComboBox.IsFocused || Language2ComboBox.IsDropDownOpen)
+                {
+                    var comboBoxBounds = new Rect(
+                        Language2ComboBox.TranslatePoint(new System.Windows.Point(0, 0), this),
+                        new System.Windows.Size(Language2ComboBox.ActualWidth, Language2ComboBox.ActualHeight));
+
+                    if (!comboBoxBounds.Contains(clickPosition))
+                    {
+                        // Click outside - close dropdown and save (3old behavior)
+                        Language2ComboBox.IsDropDownOpen = false;
+                        Keyboard.ClearFocus();
+                        TriggerLanguageAutoSave("Language2");
+                        _logger.LogDebug("🔍 FOCUS: Language 2 dropdown lost focus - auto-saved");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error handling language dropdown focus");
+            }
+        }
+
+        /// <summary>
+        /// Handle other input elements focus management (3old pattern)
+        /// </summary>
+        private void HandleOtherInputElementsFocus(System.Windows.Point clickPosition)
+        {
+            try
+            {
+                // Debug log textbox removed with tab removal
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error handling other input elements focus");
+            }
+        }
+
+        /// <summary>
+        /// Handle background click focus management - force focus loss on empty area clicks
+        /// </summary>
+        private void HandleBackgroundClickFocus(System.Windows.Point clickPosition)
+        {
+            try
+            {
+                // Check if any ShortcutTextBox is focused
+                bool anyShortcutFocused = TranslationShortcutTextBox.IsFocused || ReplaceShortcutTextBox.IsFocused;
+
+                if (anyShortcutFocused)
+                {
+                    // Get all interactive controls bounds
+                    var allControlBounds = GetAllInteractiveControlBounds();
+
+                    // Check if click is outside all controls (i.e., on background)
+                    bool clickOnBackground = true;
+                    foreach (var bounds in allControlBounds)
+                    {
+                        if (bounds.Contains(clickPosition))
+                        {
+                            clickOnBackground = false;
+                            break;
+                        }
+                    }
+
+                    if (clickOnBackground)
+                    {
+                        _logger.LogInformation("🎯 BACKGROUND CLICK: Click detected on background - forcing immediate restore");
+                        // OLD CAPTURE LOGIC REMOVED - Using new PreviewKeyDown approach
+
+                        // Force clear focus from all shortcut inputs
+                        Keyboard.ClearFocus();
+
+                        _logger.LogDebug("🔧 BACKGROUND CLICK: Focus cleared from all controls");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error handling background click focus");
+            }
+        }
+
+        /// <summary>
+        /// Get bounds of all interactive controls to detect background clicks
+        /// </summary>
+        private List<Rect> GetAllInteractiveControlBounds()
+        {
+            var bounds = new List<Rect>();
+
+            try
+            {
+                // Add shortcut text boxes
+                if (TranslationShortcutTextBox.IsVisible)
+                {
+                    bounds.Add(new Rect(
+                        TranslationShortcutTextBox.TranslatePoint(new System.Windows.Point(0, 0), this),
+                        new System.Windows.Size(TranslationShortcutTextBox.ActualWidth, TranslationShortcutTextBox.ActualHeight)));
+                }
+
+                if (ReplaceShortcutTextBox.IsVisible)
+                {
+                    bounds.Add(new Rect(
+                        ReplaceShortcutTextBox.TranslatePoint(new System.Windows.Point(0, 0), this),
+                        new System.Windows.Size(ReplaceShortcutTextBox.ActualWidth, ReplaceShortcutTextBox.ActualHeight)));
+                }
+
+                // Add other interactive controls
+                if (PopupAutoCloseTextBox.IsVisible)
+                {
+                    bounds.Add(new Rect(
+                        PopupAutoCloseTextBox.TranslatePoint(new System.Windows.Point(0, 0), this),
+                        new System.Windows.Size(PopupAutoCloseTextBox.ActualWidth, PopupAutoCloseTextBox.ActualHeight)));
+                }
+
+                if (Language1ComboBox.IsVisible)
+                {
+                    bounds.Add(new Rect(
+                        Language1ComboBox.TranslatePoint(new System.Windows.Point(0, 0), this),
+                        new System.Windows.Size(Language1ComboBox.ActualWidth, Language1ComboBox.ActualHeight)));
+                }
+
+                if (Language2ComboBox.IsVisible)
+                {
+                    bounds.Add(new Rect(
+                        Language2ComboBox.TranslatePoint(new System.Windows.Point(0, 0), this),
+                        new System.Windows.Size(Language2ComboBox.ActualWidth, Language2ComboBox.ActualHeight)));
+                }
+
+                // Add buttons and other clickable elements
+                // AutoTranslationCheckBox removed
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting interactive control bounds");
+            }
+
+            return bounds;
+        }
+
+        #region Auto-Save Trigger Methods (3old pattern)
+
+        /// <summary>
+        /// Trigger shortcut auto-save (3old pattern)
+        /// </summary>
+        private void TriggerShortcutAutoSave(string shortcutType)
+        {
+            try
+            {
+                // Delegate to ViewModel for actual save logic
+                ViewModel?.TriggerShortcutAutoSave(shortcutType);
+                _logger.LogInformation("🔄 AUTO-SAVE: {ShortcutType} shortcut auto-saved", shortcutType);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error triggering shortcut auto-save for {ShortcutType}", shortcutType);
+            }
+        }
+
+        /// <summary>
+        /// Trigger settings auto-save (3old pattern)
+        /// </summary>
+        private void TriggerSettingsAutoSave(string settingType)
+        {
+            try
+            {
+                // Delegate to ViewModel for actual save logic
+                ViewModel?.TriggerSettingsAutoSave(settingType);
+                _logger.LogInformation("🔄 AUTO-SAVE: {SettingType} setting auto-saved", settingType);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error triggering settings auto-save for {SettingType}", settingType);
+            }
+        }
+
+        /// <summary>
+        /// Trigger language auto-save (3old pattern)
+        /// </summary>
+        private void TriggerLanguageAutoSave(string languageType)
+        {
+            try
+            {
+                // Delegate to ViewModel for actual save logic
+                ViewModel?.TriggerLanguageAutoSave(languageType);
+                _logger.LogInformation("🔄 AUTO-SAVE: {LanguageType} language auto-saved", languageType);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error triggering language auto-save for {LanguageType}", languageType);
+            }
+        }
+
+        #endregion
+
+        #region Shortcut Capture Event Handlers (3old pattern)
+
+        /// <summary>
+        /// Translation shortcut textbox got focus - start capture (3old pattern)
+        /// </summary>
+        /// <summary>
+        /// DELETED - Old mouse down handlers removed
+        /// New system uses ShortcutCaptureManager with automatic focus handling
+        /// </summary>
+
+        /// <summary>
+        /// Replace shortcut textbox lost focus - stop capture (3old pattern)
+        /// NOTE: This method is not used with ShortcutInputBox - kept for reference
+        /// </summary>
+        private void ReplaceShortcutInputBox_LostFocus(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                _logger.LogDebug("🔍 FOCUS: Replace shortcut textbox lost focus");
+
+                // OLD CAPTURE LOGIC REMOVED - Using new PreviewKeyDown approach
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error handling replace shortcut textbox lost focus");
+            }
+        }
+
+        // REMOVED: PopupAutoCloseTextBox_LostFocus - now using immediate PropertyChanged binding
+
+        #endregion
+
+        #region Dialog-based Shortcut Capture - Professional UX Pattern
+
+        /// <summary>
+        /// Open shortcut capture dialog for translation shortcut
+        /// </summary>
+        private async Task OpenTranslationShortcutDialog()
+        {
+            try
+            {
+                _logger.LogInformation("📂 DIALOG: Opening translation shortcut capture dialog");
+
+                var dialog = new ShortcutCaptureDialog(
+                    "Thiết lập phím tắt dịch",
+                    ViewModel?.TranslationShortcut ?? "",
+                    _loggerFactory.CreateLogger<ShortcutCaptureDialog>(),
+                    ViewModel?.ShortcutService)
+                {
+                    Owner = this
+                };
+
+                var result = dialog.ShowDialog();
+
+                if (result == true && dialog.IsConfirmed && ViewModel != null)
+                {
+                    var oldShortcut = ViewModel.TranslationShortcut;
+                    ViewModel.TranslationShortcut = dialog.CapturedShortcut;
+                    await ViewModel.SaveSettingsAsync(); // Auto-save
+
+                    _logger.LogInformation("💾 ACTION: User saved translation shortcut - changed from '{Old}' to '{New}'",
+                        oldShortcut, dialog.CapturedShortcut);
+                }
+                else
+                {
+                    _logger.LogInformation("💾 ACTION: User cancelled translation shortcut capture");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error opening translation shortcut capture dialog");
+            }
+        }
+
+        /// <summary>
+        /// Open shortcut capture dialog for replace shortcut
+        /// </summary>
+        private async Task OpenReplaceShortcutDialog()
+        {
+            try
+            {
+                _logger.LogInformation("📂 DIALOG: Opening replace shortcut capture dialog");
+
+                var dialog = new ShortcutCaptureDialog(
+                    "Thiết lập phím tắt thay thế",
+                    ViewModel?.ReplaceShortcut ?? "",
+                    _loggerFactory.CreateLogger<ShortcutCaptureDialog>(),
+                    ViewModel?.ShortcutService)
+                {
+                    Owner = this
+                };
+
+                var result = dialog.ShowDialog();
+
+                if (result == true && dialog.IsConfirmed && ViewModel != null)
+                {
+                    var oldShortcut = ViewModel.ReplaceShortcut;
+                    ViewModel.ReplaceShortcut = dialog.CapturedShortcut;
+                    await ViewModel.SaveSettingsAsync(); // Auto-save
+
+                    _logger.LogInformation("💾 ACTION: User saved replace shortcut - changed from '{Old}' to '{New}'",
+                        oldShortcut, dialog.CapturedShortcut);
+                }
+                else
+                {
+                    _logger.LogInformation("💾 ACTION: User cancelled replace shortcut capture");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error opening replace shortcut capture dialog");
+            }
+        }
+
+        /// <summary>
+        /// Handle translation shortcut textbox click - open dialog
+        /// </summary>
+        private async void TranslationShortcutTextBox_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            try
+            {
+                _logger.LogInformation("🎯 USER: Clicked translation shortcut textbox - current value: '{Current}'",
+                    ViewModel?.TranslationShortcut ?? "empty");
+                await OpenTranslationShortcutDialog();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error handling translation shortcut click");
+            }
+        }
+
+        /// <summary>
+        /// Handle replace shortcut textbox click - open dialog
+        /// </summary>
+        private async void ReplaceShortcutTextBox_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            try
+            {
+                _logger.LogInformation("🎯 USER: Clicked replace shortcut textbox - current value: '{Current}'",
+                    ViewModel?.ReplaceShortcut ?? "empty");
+                await OpenReplaceShortcutDialog();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error handling replace shortcut click");
+            }
+        }
+
+        #endregion
+
+        #endregion
+    }
+}
