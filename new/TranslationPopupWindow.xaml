@@ -5,7 +5,7 @@
         WindowStyle="None" AllowsTransparency="True"
         Topmost="True" ShowInTaskbar="False"
         SizeToContent="Height" ResizeMode="CanResize"
-        MinWidth="100" MaxWidth="1200" Width="400"
+        MinWidth="100" MaxWidth="1200" Width="{Binding WindowWidth, Mode=TwoWay, FallbackValue=400}"
         MinHeight="20" MaxHeight="600"
         Visibility="Hidden"
         Background="Transparent">
@@ -14,12 +14,13 @@
         <!-- Built-in Converters -->
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
 
-        <!-- Content TextBox Style (2old pattern) -->
+        <!-- Content TextBox Style (giống 4old) -->
         <Style x:Key="ContentTextBoxStyle" TargetType="TextBox">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="14"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="Foreground" Value="#333333"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
             <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
@@ -98,11 +99,11 @@
 
     </Window.Resources>
 
-    <!-- Main Container với drop shadow (2old pattern) -->
-    <Border Background="White"
+    <!-- Main Container với drop shadow (giống 4old) -->
+    <Border Background="#e8e8e8"
             CornerRadius="8"
             BorderThickness="1"
-            BorderBrush="#CCCCCC">
+            BorderBrush="#d0d0d0">
         <Border.Effect>
             <DropShadowEffect Color="Black" Direction="315" ShadowDepth="3" Opacity="0.3" BlurRadius="8"/>
         </Border.Effect>
@@ -154,7 +155,7 @@
                     <!-- Language info -->
                     <TextBlock x:Name="LanguageInfoTextBlock"
                                Grid.Column="0"
-                               Text="EN → VI • Google"
+                               Text="{Binding LanguageInfo}"
                                VerticalAlignment="Center"
                                Margin="8,0"
                                FontSize="11"
@@ -171,7 +172,7 @@
                         <Button x:Name="CopyButton"
                                 Style="{StaticResource EmojiButtonStyle}"
                                 Click="CopyButton_Click"
-                                ToolTip="Copy text to clipboard">
+                                ToolTip="Copy toàn bộ văn bản">
                             <TextBlock Text="📋" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-1,0,0">
                                 <TextBlock.Effect>
                                     <DropShadowEffect Color="Black" Direction="315" ShadowDepth="1" Opacity="0.3" BlurRadius="1"/>
@@ -183,7 +184,7 @@
                         <Button x:Name="LockButton"
                                 Style="{StaticResource EmojiButtonStyle}"
                                 Click="LockButton_Click"
-                                ToolTip="Lock popup (prevent dragging)">
+                                ToolTip="Khóa để tránh chọn nhầm text">
                             <TextBlock x:Name="LockIcon" Text="🔓" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-1,0,0">
                                 <TextBlock.Effect>
                                     <DropShadowEffect Color="Black" Direction="315" ShadowDepth="1" Opacity="0.3" BlurRadius="1"/>
@@ -195,7 +196,7 @@
                         <Button x:Name="PinButton"
                                 Style="{StaticResource EmojiButtonStyle}"
                                 Click="PinButton_Click"
-                                ToolTip="Pin popup (always on top)">
+                                ToolTip="Ghim popup luôn hiển thị trên cùng">
                             <TextBlock x:Name="PinIcon" Text="📍" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-1,0,0">
                                 <TextBlock.Effect>
                                     <DropShadowEffect Color="Black" Direction="315" ShadowDepth="1" Opacity="0.3" BlurRadius="1"/>
@@ -211,6 +212,15 @@
                     </StackPanel>
                 </Grid>
             </Border>
+
+            <!-- Resize Grip ở right edge (học từ 4old, đơn giản hóa) -->
+            <Rectangle x:Name="ResizeGrip"
+                       Grid.Row="0" Grid.RowSpan="2"
+                       Width="4"
+                       HorizontalAlignment="Right"
+                       Fill="Transparent"
+                       Cursor="SizeWE"
+                       MouseLeftButtonDown="OnResizeGripMouseDown"/>
         </Grid>
     </Border>
 </Window>

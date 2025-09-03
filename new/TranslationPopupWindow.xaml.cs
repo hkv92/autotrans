@@ -12,7 +12,7 @@ namespace AutoTrans
     /// <summary>
     /// TranslationPopupWindow - Popup hiển thị kết quả dịch thuật với design từ 2old
     /// </summary>
-    public partial class TranslationPopupWindow : Window
+    public partial class TranslationPopupWindow : Window, INotifyPropertyChanged
     {
         // Simple Win32 API for mouse position with DPI awareness
         [DllImport("user32.dll")]
@@ -43,6 +43,29 @@ namespace AutoTrans
         private bool _isDragging = false;
         private Point _dragStartPoint;
 
+        // Resize state (đơn giản hóa từ 4old)
+        private bool _isResizing = false;
+
+        // WindowWidth property for binding (đơn giản hóa từ 4old)
+        private double _windowWidth = 400;
+        public double WindowWidth
+        {
+            get => _windowWidth;
+            set
+            {
+                if (Math.Abs(_windowWidth - value) > 0.1)
+                {
+                    _windowWidth = value;
+                    OnPropertyChanged();
+                    // Đơn giản: chỉ save khi user thay đổi, không phức tạp như 4old
+                    if (IsLoaded && !_isDragging)
+                    {
+                        StartPositionSaveTimer();
+                    }
+                }
+            }
+        }
+
         // Auto-close timer
         private System.Windows.Threading.DispatcherTimer? _autoCloseTimer;
         private int _autoCloseSeconds = 10;
@@ -60,6 +83,29 @@ namespace AutoTrans
         private string _targetLanguage = "";
         private string _translationEngine = "";
 
+        // Language info display (giống 4old)
+        private string _languageInfo = "";
+        public string LanguageInfo
+        {
+            get => _languageInfo;
+            set
+            {
+                if (_languageInfo != value)
+                {
+                    _languageInfo = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        // INotifyPropertyChanged implementation
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        protected virtual void OnPropertyChanged([System.Runtime.CompilerServices.CallerMemberName] string? propertyName = null)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
         // UI state properties (code-behind pattern)
         private bool _isLocked = true;  // Default LOCKED
         private bool _isPinned = false;
@@ -70,6 +116,9 @@ namespace AutoTrans
             _settingsService = settingsService;
 
             InitializeComponent();
+
+            // Set DataContext để binding hoạt động
+            DataContext = this;
 
             // Setup initial UI state (code-behind pattern)
             UpdateLockUI();
@@ -83,6 +132,9 @@ namespace AutoTrans
 
             // Mouse events for dragging
             DragOverlay.MouseLeftButtonDown += OnDragOverlayMouseDown;
+
+            // Mouse events for resizing (đơn giản hóa từ 4old)
+            ResizeGrip.MouseLeftButtonDown += OnResizeGripMouseDown;
 
             // Mouse events for auto-close timer control
             MouseEnter += (s, e) => PauseAutoCloseTimer();
@@ -164,10 +216,19 @@ namespace AutoTrans
         {
             try
             {
+                // Cleanup resize events nếu đang resize
+                if (_isResizing)
+                {
+                    _isResizing = false;
+                    Mouse.Capture(null);
+                    MouseMove -= OnResizeMouseMove;
+                    MouseLeftButtonUp -= OnResizeMouseUp;
+                }
+
                 // Hide instead of close để có thể reuse
                 e.Cancel = true;
                 HidePopup();
-                
+
                 _logger.LogDebug("TranslationPopupWindow closing cancelled, hidden instead");
             }
             catch (Exception ex)
@@ -206,8 +267,13 @@ namespace AutoTrans
         {
             try
             {
-                if (IsLoaded)
+                if (IsLoaded && !_isResizing) // Không sync khi đang resize
                 {
+                    // Sync WindowWidth với actual Width (đơn giản hóa từ 4old)
+                    if (Math.Abs(WindowWidth - Width) > 0.1)
+                    {
+                        WindowWidth = Width;
+                    }
                     StartPositionSaveTimer();
                 }
             }
@@ -242,6 +308,74 @@ namespace AutoTrans
             }
         }
 
+        #region Resize Logic (đơn giản hóa từ 4old)
+
+        private void OnResizeGripMouseDown(object sender, MouseButtonEventArgs e)
+        {
+            try
+            {
+                if (e.LeftButton == MouseButtonState.Pressed)
+                {
+                    _isResizing = true;
+
+                    Mouse.Capture((UIElement)sender);
+                    MouseMove += OnResizeMouseMove;
+                    MouseLeftButtonUp += OnResizeMouseUp;
+
+                    _logger.LogDebug("Resize started - width: {Width}", Width);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error starting resize");
+            }
+        }
+
+        private void OnResizeMouseMove(object sender, MouseEventArgs e)
+        {
+            try
+            {
+                if (_isResizing && e.LeftButton == MouseButtonState.Pressed)
+                {
+                    var currentPosition = e.GetPosition(this);
+                    var newWidth = Math.Max(MinWidth, Math.Min(MaxWidth, currentPosition.X));
+
+                    Width = newWidth;
+                    WindowWidth = newWidth; // Sync với property
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error during resize");
+            }
+        }
+
+        private void OnResizeMouseUp(object sender, MouseButtonEventArgs e)
+        {
+            try
+            {
+                if (_isResizing)
+                {
+                    _isResizing = false;
+
+                    Mouse.Capture(null);
+                    MouseMove -= OnResizeMouseMove;
+                    MouseLeftButtonUp -= OnResizeMouseUp;
+
+                    // Lưu kích thước mới
+                    StartPositionSaveTimer();
+
+                    _logger.LogDebug("Resize completed - final width: {Width}", Width);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error ending resize");
+            }
+        }
+
+        #endregion
+
         // Event handlers (code-behind pattern)
         private void CopyButton_Click(object sender, RoutedEventArgs e)
         {
@@ -265,6 +399,10 @@ namespace AutoTrans
             {
                 _isLocked = !_isLocked;
                 UpdateLockUI();
+
+                // Lưu lock state vào settings
+                _ = SaveLockStateAsync();
+
                 _logger.LogInformation($"Popup lock state changed: {_isLocked}");
             }
             catch (Exception ex)
@@ -280,6 +418,10 @@ namespace AutoTrans
                 _isPinned = !_isPinned;
                 UpdatePinUI();
                 Topmost = _isPinned;
+
+                // Lưu pin state vào settings
+                _ = SavePinStateAsync();
+
                 _logger.LogInformation($"Popup pin state changed: {_isPinned}");
             }
             catch (Exception ex)
@@ -340,7 +482,7 @@ namespace AutoTrans
         {
             try
             {
-                // Update internal data
+                // Update internal data (sẽ trigger UpdateLanguageInfo() qua property setters)
                 SourceText = sourceText;
                 TranslatedText = translatedText;
                 SourceLanguage = sourceLanguage;
@@ -349,7 +491,7 @@ namespace AutoTrans
 
                 // Update UI directly (code-behind pattern)
                 TranslationTextBox.Text = translatedText;
-                LanguageInfoTextBlock.Text = $"{sourceLanguage.ToUpper()} → {targetLanguage.ToUpper()} • {translationEngine}";
+                // REMOVED: LanguageInfoTextBlock.Text - dùng binding thay thế
 
                 ShowPopup();
 
@@ -412,17 +554,12 @@ namespace AutoTrans
         {
             try
             {
-                // Find language info TextBlock in XAML
-                var languageInfoTextBlock = FindName("LanguageInfoTextBlock") as TextBlock;
-                if (languageInfoTextBlock != null)
-                {
-                    var sourceDisplay = string.IsNullOrEmpty(_sourceLanguage) ? "AUTO" : _sourceLanguage.ToUpper();
-                    var targetDisplay = string.IsNullOrEmpty(_targetLanguage) ? "VI" : _targetLanguage.ToUpper();
-                    var engineDisplay = string.IsNullOrEmpty(_translationEngine) ? "Google" : _translationEngine;
+                // Tạo LanguageInfo string CHÍNH XÁC giống 4old (chỉ source → target)
+                var source = string.IsNullOrEmpty(_sourceLanguage) ? "Auto" : _sourceLanguage;
+                var target = string.IsNullOrEmpty(_targetLanguage) ? "Vietnamese" : _targetLanguage;
 
-                    languageInfoTextBlock.Text = $"{sourceDisplay} → {targetDisplay} • {engineDisplay}";
-                    _logger.LogDebug($"Updated language info: {languageInfoTextBlock.Text}");
-                }
+                LanguageInfo = $"{source} → {target}";
+                _logger.LogDebug($"Updated language info: {LanguageInfo}");
             }
             catch (Exception ex)
             {
@@ -437,6 +574,17 @@ namespace AutoTrans
                 await _settingsService.LoadAsync();
                 var settings = _settingsService.Current;
 
+                // Khôi phục pin/lock state (mặc định pin=true, lock=true)
+                _isPinned = settings.PopupIsPinned;
+                _isLocked = settings.PopupIsLocked;
+
+                // Cập nhật UI và Topmost
+                UpdatePinUI();
+                UpdateLockUI();
+                Topmost = _isPinned;
+
+                _logger.LogInformation("🔍 STATE RESTORE: Pin={Pin}, Lock={Lock}", _isPinned, _isLocked);
+
                 // 1OLD PATTERN: Use PopupLeft/PopupTop only
                 var hasPopupPosition = settings.PopupLeft >= 0 && settings.PopupTop >= 0;
 
@@ -450,6 +598,9 @@ namespace AutoTrans
                     var width = settings.PopupWidth;
 
                     _logger.LogInformation("🔍 POSITION RESTORE: Using PopupLeft/PopupTop ({Left}, {Top})", left, top);
+
+                    // Khôi phục WindowWidth trước (đơn giản hóa từ 4old)
+                    WindowWidth = width;
 
                     // Validate position is on screen
                     if (IsPositionOnScreen(left, top, width, Height))
@@ -527,10 +678,10 @@ namespace AutoTrans
                 {
                     settings.PopupLeft = Left;
                     settings.PopupTop = Top;
-                    settings.PopupWidth = Width;
+                    settings.PopupWidth = WindowWidth; // Lưu từ property thay vì Width
 
                     await _settingsService.SaveAsync();
-                    _logger.LogInformation("🔍 POSITION SAVE: Saved to PopupLeft/PopupTop ({Left}, {Top}) size {Width}x{Height}", Left, Top, Width, Height);
+                    _logger.LogInformation("🔍 POSITION SAVE: Saved to PopupLeft/PopupTop ({Left}, {Top}) size {Width}x{Height}", Left, Top, WindowWidth, Height);
                 }
                 else
                 {
@@ -691,14 +842,14 @@ namespace AutoTrans
         }
 
         /// <summary>
-        /// Update lock button UI state
+        /// Update lock button UI state (giống 4old)
         /// </summary>
         private void UpdateLockUI()
         {
             try
             {
                 LockIcon.Text = _isLocked ? "🔒" : "🔓";
-                LockButton.ToolTip = _isLocked ? "Unlock popup (allow dragging)" : "Lock popup (prevent dragging)";
+                LockButton.ToolTip = _isLocked ? "Mở khóa để chọn text" : "Khóa để tránh chọn nhầm text";
                 DragOverlay.Visibility = _isLocked ? Visibility.Visible : Visibility.Collapsed;
             }
             catch (Exception ex)
@@ -708,18 +859,53 @@ namespace AutoTrans
         }
 
         /// <summary>
-        /// Update pin button UI state
+        /// Update pin button UI state (giống 4old)
         /// </summary>
         private void UpdatePinUI()
         {
             try
             {
-                PinIcon.Text = _isPinned ? "📌" : "📍";
-                PinButton.ToolTip = _isPinned ? "Unpin popup (normal window)" : "Pin popup (always on top)";
+                // Logic giống 4old: Pinned = 📍, Unpinned = 📌
+                PinIcon.Text = _isPinned ? "📍" : "📌";
+                PinButton.ToolTip = _isPinned ? "Bỏ ghim popup" : "Ghim popup luôn hiển thị trên cùng";
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to update pin UI");
+            }
+        }
+
+        private async Task SavePinStateAsync()
+        {
+            try
+            {
+                await _settingsService.LoadAsync();
+                var settings = _settingsService.Current;
+                settings.PopupIsPinned = _isPinned;
+                await _settingsService.SaveAsync();
+
+                _logger.LogDebug($"Pin state saved: {_isPinned}");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to save pin state");
+            }
+        }
+
+        private async Task SaveLockStateAsync()
+        {
+            try
+            {
+                await _settingsService.LoadAsync();
+                var settings = _settingsService.Current;
+                settings.PopupIsLocked = _isLocked;
+                await _settingsService.SaveAsync();
+
+                _logger.LogDebug($"Lock state saved: {_isLocked}");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to save lock state");
             }
         }
 
