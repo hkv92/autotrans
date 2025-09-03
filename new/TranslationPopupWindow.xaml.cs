@@ -600,12 +600,30 @@ namespace AutoTrans
                 var screenWidth = SystemParameters.PrimaryScreenWidth;
                 var screenHeight = SystemParameters.PrimaryScreenHeight;
 
+                // FIX NaN HEIGHT: Use default height if not measured yet
+                if (double.IsNaN(height) || height <= 0)
+                {
+                    height = 100; // Default popup height estimate
+                    _logger.LogInformation("🔍 SCREEN CHECK: Height was NaN, using default {DefaultHeight}", height);
+                }
+
+                // DEEP DEBUG: Log all values for analysis
+                _logger.LogInformation("🔍 SCREEN CHECK: Position=({Left}, {Top}) Size=({Width}x{Height}) Screen=({ScreenW}x{ScreenH})",
+                    left, top, width, height, screenWidth, screenHeight);
+
                 // Check if window is at least partially visible
-                return left + width > 0 && left < screenWidth &&
-                       top + height > 0 && top < screenHeight;
+                var leftOk = left + width > 0 && left < screenWidth;
+                var topOk = top + height > 0 && top < screenHeight;
+                var result = leftOk && topOk;
+
+                _logger.LogInformation("🔍 SCREEN CHECK: LeftOk={LeftOk} TopOk={TopOk} Result={Result}",
+                    leftOk, topOk, result);
+
+                return result;
             }
-            catch
+            catch (Exception ex)
             {
+                _logger.LogError(ex, "🔍 SCREEN CHECK: Exception in IsPositionOnScreen");
                 return false;
             }
         }

@@ -52,7 +52,8 @@ public class MainViewModel : INotifyPropertyChanged
         SupportedLanguages = new ObservableCollection<LanguageItem>();
         InitializeSupportedLanguages();
 
-        LoadSettings();
+        // FAST STARTUP: Load settings synchronously để UI hiển thị ngay
+        LoadSettingsSync();
 
         // Subscribe to hotkey events
         _hotkeyService.HotkeyPressed += OnHotkeyPressed;
@@ -400,6 +401,44 @@ public class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    /// <summary>
+    /// FAST STARTUP: Load settings synchronously để UI hiển thị ngay
+    /// </summary>
+    private void LoadSettingsSync()
+    {
+        try
+        {
+            // Load synchronously để tránh UI delay - sử dụng Task.Run để tránh deadlock
+            Task.Run(async () => await _settingsService.LoadAsync()).GetAwaiter().GetResult();
+
+            // CLEANED UP: Chỉ load settings cần thiết
+            PrimaryLanguage = _settingsService.Current.PrimaryLanguage;
+            SecondaryLanguage = _settingsService.Current.SecondaryLanguage;
+
+            TranslateShortcut = FormatShortcutForDisplay(_settingsService.Current.TranslateShortcut);
+            ReplaceShortcut = FormatShortcutForDisplay(_settingsService.Current.ReplaceShortcut);
+            AutoCloseSeconds = _settingsService.Current.AutoCloseSeconds;
+            RememberPosition = _settingsService.Current.RememberPosition;
+
+            // Set selected languages (sử dụng Primary/Secondary cho UI)
+            SelectedLanguage1 = SupportedLanguages.FirstOrDefault(l => l.Code == PrimaryLanguage);
+            SelectedLanguage2 = SupportedLanguages.FirstOrDefault(l => l.Code == SecondaryLanguage);
+
+            // AUTO-SAVE PATTERN: Bật auto-save sau khi load settings xong
+            _isInitializing = false;
+            _logger.LogInformation("🔄 AUTO-SAVE: Enabled after loading settings");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to load settings");
+            // Vẫn bật auto-save ngay cả khi load thất bại
+            _isInitializing = false;
+        }
+    }
+
+    /// <summary>
+    /// LEGACY: Async version - giữ lại để tương thích
+    /// </summary>
     private async void LoadSettings()
     {
         try
