@@ -29,6 +29,11 @@ namespace AutoTrans.Services.Hotkeys
         private bool _hasStartedNewSession = false;
         private DateTime _sessionStartTime;
 
+        // SMART: Double press detection
+        private readonly Dictionary<int, DateTime> _lastKeyPressTime = new();
+        private readonly Dictionary<int, DateTime> _lastKeyReleaseTime = new();
+        private readonly TimeSpan _doublePressTimeout = TimeSpan.FromMilliseconds(500);
+
         // SMART: Pattern recognition and caching
         private readonly Dictionary<string, SmartHotkeyInfo> _registeredShortcuts = new();
         private readonly LRUCache<string, string> _patternCache = new(100);
@@ -179,6 +184,24 @@ namespace AutoTrans.Services.Hotkeys
         {
             if (isKeyDown)
             {
+                // SMART: Double press detection BEFORE session logic
+                var now = DateTime.UtcNow;
+                var isDoublePress = CheckSmartDoublePress(vkCode, now);
+
+                // SMART: If double press detected, create pattern immediately and fire
+                if (isDoublePress)
+                {
+                    var keyName = GetSmartKeyName(vkCode);
+                    var doublePattern = $"Double {keyName}";
+
+                    _logger.LogInformation("🔥 DOUBLE PRESS PATTERN: Creating pattern '{Pattern}' for VK_{VkCode}",
+                        doublePattern, vkCode);
+
+                    // Fire double press immediately
+                    CheckSmartMatches(doublePattern);
+                    return; // Don't continue with normal session logic
+                }
+
                 // SMART: Session management
                 if (!_hasStartedNewSession)
                 {
@@ -187,11 +210,11 @@ namespace AutoTrans.Services.Hotkeys
 
                 // SMART: Track key press
                 _currentKeys.Add(vkCode);
-                _keyPressTimes[vkCode] = DateTime.UtcNow;
+                _keyPressTimes[vkCode] = now;
                 _keyPressCount[vkCode] = _keyPressCount.GetValueOrDefault(vkCode, 0) + 1;
 
-                _logger.LogDebug("🧠 SMART KEY: VK_{VkCode} pressed, session has {Count} keys", 
-                    vkCode, _currentKeys.Count);
+                _logger.LogDebug("🧠 SMART KEY: VK_{VkCode} pressed, session has {Count} keys, doublePress={DoublePress}",
+                    vkCode, _currentKeys.Count, isDoublePress);
 
                 // SMART: Real-time pattern analysis
                 var currentPattern = AnalyzeCurrentPattern();
@@ -202,11 +225,14 @@ namespace AutoTrans.Services.Hotkeys
             }
             else
             {
+                // SMART: Track key release for double press detection
+                _lastKeyReleaseTime[vkCode] = DateTime.UtcNow;
+
                 // SMART: Key release handling
                 _currentKeys.Remove(vkCode);
                 _keyPressTimes.Remove(vkCode);
 
-                _logger.LogDebug("🧠 SMART KEY: VK_{VkCode} released, session has {Count} keys", 
+                _logger.LogDebug("🧠 SMART KEY: VK_{VkCode} released, session has {Count} keys",
                     vkCode, _currentKeys.Count);
 
                 if (_currentKeys.Count == 0)
@@ -339,7 +365,42 @@ namespace AutoTrans.Services.Hotkeys
         }
 
         /// <summary>
-        /// Smart double-press detection
+        /// Smart double-press detection with proper timing
+        /// </summary>
+        private bool CheckSmartDoublePress(int vkCode, DateTime now)
+        {
+            // Check if we have a previous press time
+            if (_lastKeyPressTime.TryGetValue(vkCode, out var lastPressTime))
+            {
+                var timeDiff = now - lastPressTime;
+
+                // Check if within double press timeout
+                if (timeDiff <= _doublePressTimeout)
+                {
+                    // Check if there was a key release between presses
+                    if (_lastKeyReleaseTime.TryGetValue(vkCode, out var lastReleaseTime) &&
+                        lastReleaseTime > lastPressTime)
+                    {
+                        // Valid double press detected!
+                        _logger.LogInformation("🔥 DOUBLE PRESS: VK_{VkCode} double press detected (time: {TimeDiff}ms)",
+                            vkCode, timeDiff.TotalMilliseconds);
+
+                        // Reset tracking for next double press
+                        _lastKeyPressTime.Remove(vkCode);
+                        _lastKeyReleaseTime.Remove(vkCode);
+
+                        return true;
+                    }
+                }
+            }
+
+            // Update last press time
+            _lastKeyPressTime[vkCode] = now;
+            return false;
+        }
+
+        /// <summary>
+        /// Smart double-press detection for pattern analysis
         /// </summary>
         private bool IsSmartDoublePress(HashSet<int> keys)
         {
@@ -347,8 +408,10 @@ namespace AutoTrans.Services.Hotkeys
 
             var keyCode = keys.First();
 
-            // SMART: Check if this key was pressed multiple times in session
-            return _keyPressCount.GetValueOrDefault(keyCode, 0) >= 2;
+            // Check if this key was recently double pressed
+            // We use a different approach here - check if key was pressed twice in quick succession
+            return _keyPressCount.GetValueOrDefault(keyCode, 0) >= 2 &&
+                   _keyPressTimes.ContainsKey(keyCode);
         }
 
         /// <summary>
