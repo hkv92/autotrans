@@ -228,11 +228,11 @@ namespace AutoTrans
                     DragMove();
                     _isDragging = false;
 
-                    // DEBOUNCED SAVE: Lưu vị trí sau khi nhả chuột 500ms
+                    // IMMEDIATE SAVE: Lưu vị trí ngay lập tức khi nhả chuột
                     if (_rememberPosition)
                     {
-                        _logger.LogInformation("🔍 DRAG END: Starting 500ms timer to save position ({Left}, {Top})", Left, Top);
-                        StartPositionSaveTimer();
+                        _logger.LogInformation("🔍 DRAG END: Saving position immediately ({Left}, {Top})", Left, Top);
+                        _ = SavePositionAsync(); // Save ngay lập tức
                     }
                 }
             }
@@ -574,9 +574,9 @@ namespace AutoTrans
                     ReleaseDC(IntPtr.Zero, hdc);
                     double dpiScale = dpiX / 96.0;
 
-                    // Convert to logical coordinates and add offset
+                    // Convert to logical coordinates and add offset (20px right, 0px down)
                     Left = (cursorPos.X / dpiScale) + 20;
-                    Top = (cursorPos.Y / dpiScale) + 20;
+                    Top = (cursorPos.Y / dpiScale) + 0;
 
                     _logger.LogInformation("🔍 MOUSE POSITION: DPI={Scale}%, Mouse at ({MouseX}, {MouseY}) → Popup at ({PopupX}, {PopupY})",
                         (int)(dpiScale * 100), cursorPos.X, cursorPos.Y, Left, Top);
