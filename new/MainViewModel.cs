@@ -183,6 +183,9 @@ public class MainViewModel : INotifyPropertyChanged
             {
                 _logger.LogInformation("✅ Smart translation success: {Routing}", smartResult.SmartRouting);
 
+                // Set remember position before showing popup
+                _popupWindow.SetRememberPosition(RememberPosition);
+
                 // Show popup với smart translation result
                 _popupWindow.ShowWithTranslation(
                     sourceText: smartResult.OriginalText,

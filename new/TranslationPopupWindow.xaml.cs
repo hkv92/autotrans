@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -13,6 +14,17 @@ namespace AutoTrans
     /// </summary>
     public partial class TranslationPopupWindow : Window
     {
+        // Win32 API for getting cursor position
+        [DllImport("user32.dll")]
+        private static extern bool GetCursorPos(out POINT lpPoint);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct POINT
+        {
+            public int X;
+            public int Y;
+        }
+
         private readonly ILogger<TranslationPopupWindow> _logger;
         private readonly SettingsService _settingsService;
 
@@ -27,6 +39,9 @@ namespace AutoTrans
         // Position save timer (debounced)
         private System.Windows.Threading.DispatcherTimer? _positionSaveTimer;
 
+        // 4OLD PATTERN: Remember position state
+        private bool _rememberPosition = false;
+
         // Translation data
         private string _sourceText = "";
         private string _translatedText = "";
@@ -35,7 +50,7 @@ namespace AutoTrans
         private string _translationEngine = "";
 
         // UI state properties (code-behind pattern)
-        private bool _isLocked = false;
+        private bool _isLocked = true;  // Default LOCKED
         private bool _isPinned = false;
 
         public TranslationPopupWindow(ILogger<TranslationPopupWindow> logger, SettingsService settingsService)
@@ -121,12 +136,11 @@ namespace AutoTrans
 
         #region Event Handlers
 
-        private async void OnWindowLoaded(object sender, RoutedEventArgs e)
+        private void OnWindowLoaded(object sender, RoutedEventArgs e)
         {
             try
             {
-                // Load saved position if available
-                await LoadSavedPositionAsync();
+                // Position is now set in ShowPopup() method
                 _logger.LogInformation("TranslationPopupWindow loaded");
             }
             catch (Exception ex)
@@ -157,7 +171,12 @@ namespace AutoTrans
             {
                 if (!_isDragging && IsLoaded)
                 {
+                    _logger.LogDebug("🔍 POSITION CHANGE: Window moved to ({Left}, {Top}) - starting debounced save", Left, Top);
                     StartPositionSaveTimer();
+                }
+                else if (_isDragging)
+                {
+                    _logger.LogTrace("🔍 POSITION CHANGE: Ignored during drag operation");
                 }
             }
             catch (Exception ex)
@@ -276,7 +295,18 @@ namespace AutoTrans
 
         #endregion
 
+
+
         #region Public Methods
+
+        /// <summary>
+        /// Set remember position (simple method)
+        /// </summary>
+        public void SetRememberPosition(bool rememberPosition)
+        {
+            _rememberPosition = rememberPosition;
+            _logger.LogInformation("🔍 SET REMEMBER: _rememberPosition set to {Remember}", _rememberPosition);
+        }
 
         /// <summary>
         /// Show popup với translation data
@@ -314,6 +344,9 @@ namespace AutoTrans
         {
             try
             {
+                // Set position BEFORE showing (every time)
+                await LoadSavedPositionAsync();
+
                 Visibility = Visibility.Visible;
                 Show();
                 Activate();
@@ -380,7 +413,11 @@ namespace AutoTrans
                 await _settingsService.LoadAsync();
                 var settings = _settingsService.Current;
 
-                if (settings.RememberPosition && settings.WindowLeft.HasValue && settings.WindowTop.HasValue)
+                _logger.LogInformation("🔍 LOAD POSITION: _rememberPosition={Remember}, HasSavedPosition={HasSaved}",
+                    _rememberPosition, settings.WindowLeft.HasValue && settings.WindowTop.HasValue);
+
+                // 4OLD PATTERN: Use _rememberPosition field instead of settings
+                if (_rememberPosition && settings.WindowLeft.HasValue && settings.WindowTop.HasValue)
                 {
                     // Validate position is on screen
                     var left = settings.WindowLeft.Value;
@@ -392,18 +429,29 @@ namespace AutoTrans
                         Left = left;
                         Top = top;
                         Width = width;
-                        _logger.LogInformation($"Loaded saved position: ({left}, {top}) size: {width}x{Height}");
+                        _logger.LogInformation("🔍 POSITION RESTORE: Loaded saved position ({Left}, {Top}) size {Width}x{Height}",
+                            left, top, width, Height);
                     }
                     else
                     {
                         CenterOnScreen();
-                        _logger.LogInformation("Saved position is off-screen, centering instead");
+                        _logger.LogInformation("🔍 POSITION RESTORE: Saved position off-screen, centering instead");
                     }
                 }
                 else
                 {
-                    CenterOnScreen();
-                    _logger.LogInformation("No saved position or remember position disabled, centering");
+                    if (!_rememberPosition)
+                    {
+                        // Show popup at mouse cursor position
+                        SetPositionAtMouseCursor();
+                        _logger.LogInformation("🔍 POSITION RESTORE: Remember position disabled, showing at mouse cursor");
+                    }
+                    else
+                    {
+                        // No saved position, center on screen
+                        CenterOnScreen();
+                        _logger.LogInformation("🔍 POSITION RESTORE: No saved position, centering popup");
+                    }
                 }
             }
             catch (Exception ex)
@@ -420,15 +468,18 @@ namespace AutoTrans
                 // Stop existing timer
                 _positionSaveTimer?.Stop();
 
-                // Start debounced save timer (500ms delay)
+                // 4OLD PATTERN: Debounced save timer (1 second delay)
                 _positionSaveTimer = new System.Windows.Threading.DispatcherTimer();
-                _positionSaveTimer.Interval = TimeSpan.FromMilliseconds(500);
+                _positionSaveTimer.Interval = TimeSpan.FromSeconds(1);
                 _positionSaveTimer.Tick += async (s, e) =>
                 {
                     _positionSaveTimer?.Stop();
+                    _logger.LogInformation("🔍 DEBOUNCED SAVE: Position save triggered after 1s delay");
                     await SavePositionAsync();
                 };
                 _positionSaveTimer.Start();
+
+                _logger.LogDebug("🔍 DEBOUNCED TIMER: Started 1-second position save timer");
             }
             catch (Exception ex)
             {
@@ -474,6 +525,60 @@ namespace AutoTrans
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to center on screen");
+            }
+        }
+
+        private void SetPositionAtMouseCursor()
+        {
+            try
+            {
+                // Get current mouse position using Win32 API (more reliable)
+                if (GetCursorPos(out POINT cursorPos))
+                {
+
+                    // Offset popup to avoid covering the cursor (increased for visibility)
+                    var offsetX = 20;
+                    var offsetY = 20;
+
+                    // Set position with offset
+                    Left = cursorPos.X + offsetX;
+                    Top = cursorPos.Y + offsetY;
+
+                    // Ensure popup stays on screen (simple bounds check)
+                    var screenWidth = SystemParameters.PrimaryScreenWidth;
+                    var screenHeight = SystemParameters.PrimaryScreenHeight;
+
+                    if (Left + Width > screenWidth)
+                    {
+                        Left = screenWidth - Width;
+                    }
+                    if (Top + Height > screenHeight)
+                    {
+                        Top = screenHeight - Height;
+                    }
+                    if (Left < 0)
+                    {
+                        Left = 0;
+                    }
+                    if (Top < 0)
+                    {
+                        Top = 0;
+                    }
+
+                    _logger.LogInformation("🔍 MOUSE POSITION: Mouse at ({MouseX}, {MouseY}) → Popup at ({PopupX}, {PopupY})",
+                        cursorPos.X, cursorPos.Y, Left, Top);
+                }
+                else
+                {
+                    // Fallback to center if Win32 API fails
+                    _logger.LogWarning("Failed to get cursor position via Win32 API, centering popup");
+                    CenterOnScreen();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to set position at mouse cursor, falling back to center");
+                CenterOnScreen();
             }
         }
 
