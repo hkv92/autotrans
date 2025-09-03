@@ -209,8 +209,7 @@
                         <!-- Close Button với enhanced styling -->
                         <Button x:Name="CloseButton"
                                 Style="{StaticResource CloseButtonStyle}"
-                                Click="CloseButton_Click"
-                                ToolTip="Đóng popup"/>
+                                Click="CloseButton_Click"/>
                     </StackPanel>
                 </Grid>
             </Border>
