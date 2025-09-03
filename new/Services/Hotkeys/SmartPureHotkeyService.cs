@@ -29,6 +29,9 @@ namespace AutoTrans.Services.Hotkeys
         private bool _hasStartedNewSession = false;
         private DateTime _sessionStartTime;
 
+        // SMART: Pause/Resume control (4old pattern)
+        private bool _isShortcutMatchingPaused = false;
+
         // SMART: Double press detection
         private readonly Dictionary<int, DateTime> _lastKeyPressTime = new();
         private readonly Dictionary<int, DateTime> _lastKeyReleaseTime = new();
@@ -514,6 +517,13 @@ namespace AutoTrans.Services.Hotkeys
         /// </summary>
         private void CheckSmartMatches(string currentPattern)
         {
+            // SMART: Skip matching if paused (for capture mode)
+            if (_isShortcutMatchingPaused)
+            {
+                _logger.LogDebug("🔒 SMART PURE: Shortcut matching paused, skipping pattern '{Pattern}'", currentPattern);
+                return;
+            }
+
             var matchStartTime = DateTime.UtcNow;
 
             foreach (var registered in _registeredShortcuts.Values)
@@ -633,6 +643,63 @@ namespace AutoTrans.Services.Hotkeys
                 MostUsedShortcut = _usageStats.OrderByDescending(kvp => kvp.Value.UsageCount)
                                              .FirstOrDefault().Key ?? "None"
             };
+        }
+
+        /// <summary>
+        /// Pause shortcut matching for capture mode (4old pattern)
+        /// Keeps key detection active but prevents translation triggers
+        /// </summary>
+        public Task PauseShortcutMatchingAsync(string reason)
+        {
+            try
+            {
+                _logger.LogInformation("🔒 SMART PURE: Pausing shortcut matching: {Reason}", reason);
+
+                _isShortcutMatchingPaused = true;
+
+                // Clear current session to reset state
+                _currentKeys.Clear();
+                _keyPressTimes.Clear();
+                _keyPressCount.Clear();
+                _hasStartedNewSession = false;
+
+                _logger.LogInformation("🔄 SMART PURE: Session reset - shortcut matching paused");
+
+                return Task.CompletedTask;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "🔒 SMART PURE: Error pausing shortcut matching");
+                return Task.CompletedTask;
+            }
+        }
+
+        /// <summary>
+        /// Resume shortcut matching after capture mode (4old pattern)
+        /// </summary>
+        public Task ResumeShortcutMatchingAsync(string reason)
+        {
+            try
+            {
+                _logger.LogInformation("🔓 SMART PURE: Resuming shortcut matching: {Reason}", reason);
+
+                _isShortcutMatchingPaused = false;
+
+                // Reset session for clean start
+                _currentKeys.Clear();
+                _keyPressTimes.Clear();
+                _keyPressCount.Clear();
+                _hasStartedNewSession = false;
+
+                _logger.LogInformation("🔄 SMART PURE: Session reset - shortcut matching resumed");
+
+                return Task.CompletedTask;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "🔓 SMART PURE: Error resuming shortcut matching");
+                return Task.CompletedTask;
+            }
         }
 
         public void Dispose()

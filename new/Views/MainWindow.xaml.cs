@@ -6,16 +6,19 @@ using System.Windows.Input;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using AutoTrans.ViewModels;
+using AutoTrans.Services.Hotkeys;
 
 namespace AutoTrans.Views;
 
 public partial class MainWindow : Window
 {
     private readonly ILogger<MainWindow> _logger;
+    private readonly SmartPureHotkeyService _hotkeyService;
 
-    public MainWindow(MainViewModel viewModel, ILogger<MainWindow> logger)
+    public MainWindow(MainViewModel viewModel, ILogger<MainWindow> logger, SmartPureHotkeyService hotkeyService)
     {
         _logger = logger;
+        _hotkeyService = hotkeyService;
         InitializeComponent();
         DataContext = viewModel;
 
@@ -70,7 +73,7 @@ public partial class MainWindow : Window
         };
     }
 
-    private void OnTranslationShortcutClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    private async void OnTranslationShortcutClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
         _logger.LogInformation("🔍 MAIN: OnTranslationShortcutClick được gọi");
         e.Handled = true; // Prevent further processing
@@ -86,12 +89,29 @@ public partial class MainWindow : Window
 
                 _logger.LogInformation("🔍 MAIN: Mở dialog nhập phím tắt dịch");
 
+                // Pause hotkey matching để tránh trigger translation khi nhập phím tắt
+                await _hotkeyService.PauseShortcutMatchingAsync("Translation shortcut dialog opened");
+
                 var dialog = new ShortcutInputDialog(vm.TranslateShortcut, dialogLogger)
                 {
                     Owner = this
                 };
 
-                if (dialog.ShowDialog() == true)
+                try
+                {
+                    if (dialog.ShowDialog() == true)
+                    {
+                        // Format shortcut đẹp trước khi hiển thị
+                        var shortcut = FormatShortcutForDisplay(dialog.Result ?? "");
+                        vm.TranslateShortcut = shortcut;
+                        vm.UpdateHotkeys();
+                    }
+                }
+                finally
+                {
+                    // Resume hotkey matching khi đóng dialog
+                    await _hotkeyService.ResumeShortcutMatchingAsync("Translation shortcut dialog closed");
+                }
                 {
                     // Format shortcut đẹp trước khi hiển thị
                     var shortcut = FormatShortcutForDisplay(dialog.Result ?? "");
@@ -107,7 +127,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OnReplaceShortcutClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    private async void OnReplaceShortcutClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
         _logger.LogInformation("🔍 MAIN: OnReplaceShortcutClick được gọi");
         e.Handled = true; // Prevent further processing
@@ -123,17 +143,28 @@ public partial class MainWindow : Window
 
                 _logger.LogInformation("🔍 MAIN: Mở dialog nhập phím tắt thay thế");
 
+                // Pause hotkey matching để tránh trigger translation khi nhập phím tắt
+                await _hotkeyService.PauseShortcutMatchingAsync("Replace shortcut dialog opened");
+
                 var dialog = new ShortcutInputDialog(vm.ReplaceShortcut, dialogLogger)
                 {
                     Owner = this
                 };
 
-                if (dialog.ShowDialog() == true)
+                try
                 {
-                    // Format shortcut đẹp trước khi hiển thị
-                    var shortcut = FormatShortcutForDisplay(dialog.Result ?? "");
-                    vm.ReplaceShortcut = shortcut;
-                    vm.UpdateHotkeys();
+                    if (dialog.ShowDialog() == true)
+                    {
+                        // Format shortcut đẹp trước khi hiển thị
+                        var shortcut = FormatShortcutForDisplay(dialog.Result ?? "");
+                        vm.ReplaceShortcut = shortcut;
+                        vm.UpdateHotkeys();
+                    }
+                }
+                finally
+                {
+                    // Resume hotkey matching khi đóng dialog
+                    await _hotkeyService.ResumeShortcutMatchingAsync("Replace shortcut dialog closed");
                 }
             }
             catch (Exception ex)
