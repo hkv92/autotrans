@@ -394,8 +394,8 @@ namespace AutoTrans
                 0x27 => "Right",
                 0x28 => "Down",
 
-                // Fallback
-                _ => $"VK_{vkCode}"
+                // Fallback - use "Phím XXX" format to match LowLevelKeyboardHook
+                _ => $"Phím {vkCode}"
             };
         }
 

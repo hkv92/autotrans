@@ -176,6 +176,25 @@ public class GlobalHotkeyService : IDisposable
                         continue;
                 }
 
+                // Handle "Phím XXX" format (e.g., "Phím 255", "Phím 173")
+                if (normalizedKey.StartsWith("phím "))
+                {
+                    var keyNumberStr = normalizedKey.Substring(5); // Remove "phím "
+                    if (int.TryParse(keyNumberStr, out var keyNumber) && keyNumber >= 0 && keyNumber <= 255)
+                    {
+                        key = (uint)keyNumber;
+                        _logger.LogInformation("✅ PHÍM FORMAT: '{Part}' → VK {KeyNumber} (0x{KeyNumber:X2})",
+                            trimmed, keyNumber, keyNumber);
+                        continue; // Skip to next part
+                    }
+                    else
+                    {
+                        _logger.LogWarning("⚠️ PHÍM FORMAT: Invalid format '{Part}' - number must be 0-255", trimmed);
+                        key = 0;
+                        continue;
+                    }
+                }
+
                 // Parse main key (same logic as 2old)
                 key = normalizedKey switch
                 {
