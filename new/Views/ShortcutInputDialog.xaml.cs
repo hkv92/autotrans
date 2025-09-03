@@ -26,6 +26,9 @@ public partial class ShortcutInputDialog : Window
     // Double-press timing detection (học từ 2old)
     private readonly Dictionary<Key, DateTime> _lastKeyPressTime = new();
     private readonly Dictionary<Key, DateTime> _lastKeyReleaseTime = new(); // Track KeyUp
+    private readonly Dictionary<int, DateTime> _lastSpecialKeyPressTime = new(); // For VK codes
+    private readonly Dictionary<int, DateTime> _lastSpecialKeyReleaseTime = new(); // For VK codes
+    private readonly Dictionary<string, DateTime> _specialKeyPressTimes = new(); // For special key names
     private readonly TimeSpan _doublePressTimeout = TimeSpan.FromMilliseconds(500);
 
     // Logger để debug - tạo đơn giản
@@ -260,17 +263,15 @@ public partial class ShortcutInputDialog : Window
         }
         else
         {
-            // Xử lý như single key mode cho phím đặc biệt
-            _orderedKeys.Clear();
-            _orderedKeys.Add(e.KeyName);
-
+            // Xử lý phím đặc biệt với double press detection
             Dispatcher.Invoke(() =>
             {
-                CurrentShortcut = e.KeyName;
-                UpdateDisplay();
+                ProcessSpecialKeyPress(e.VirtualKeyCode, e.KeyName);
             });
         }
     }
+
+
 
     /// <summary>
     /// Kiểm tra phím có bị Windows intercept không
@@ -473,10 +474,11 @@ public partial class ShortcutInputDialog : Window
         _logger.LogInformation("🔍 KEY UP: Thả key {Key}, trước đó có {Count} keys đang ấn", key, _currentlyPressed.Count);
 
         // Track KeyUp time cho double-press detection
-        if (IsModifierKey(key))
+        var keyName = GetKeyDisplayName(key);
+        if (IsSpecialKeyForDoublePress(keyName))
         {
             _lastKeyReleaseTime[key] = DateTime.Now;
-            _logger.LogDebug("🔍 KEY UP: Track release time cho modifier {Key}", key);
+            _logger.LogDebug("🔍 KEY UP: Track release time cho special key {Key}", key);
         }
 
         _currentlyPressed.Remove(key);
@@ -576,7 +578,9 @@ public partial class ShortcutInputDialog : Window
         {
             // Double phím: "Ctrl+Ctrl" -> "Double Ctrl"
             var keyName = keys[0];
-            if (IsModifierKeyName(keyName))
+
+            // Kiểm tra xem phím có được phép double press không
+            if (IsSpecialKeyForDoublePress(keyName))
             {
                 var formatted = $"Double {keyName}";
                 _logger.LogInformation("🎨 FORMAT: '{Original}' -> '{Formatted}'", string.Join("+", keys), formatted);
@@ -586,6 +590,101 @@ public partial class ShortcutInputDialog : Window
 
         // Trường hợp bình thường: "Ctrl+A", "F1", etc.
         return string.Join("+", keys);
+    }
+
+    /// <summary>
+    /// Xử lý phím đặc biệt với double press detection
+    /// </summary>
+    private void ProcessSpecialKeyPress(int vkCode, string keyName)
+    {
+        // Double-press timing detection cho phím đặc biệt
+        var isDoublePressDetected = false;
+        if (IsSpecialKeyForDoublePress(keyName))
+        {
+            var now = DateTime.Now;
+
+            if (_specialKeyPressTimes.TryGetValue(keyName, out var lastPressTime))
+            {
+                var timeDiff = now - lastPressTime;
+
+                // Detect double-press dựa trên timing
+                if (timeDiff <= _doublePressTimeout)
+                {
+                    // Double-press detected
+                    isDoublePressDetected = true;
+                    _logger.LogInformation("🔍 PROCESS: REAL Double-press detected cho VK_{VkCode} '{KeyName}' (time: {TimeDiff}ms)", vkCode, keyName, timeDiff.TotalMilliseconds);
+                }
+                else
+                {
+                    _logger.LogInformation("🔍 PROCESS: Key VK_{VkCode} '{KeyName}' ấn quá chậm (time: {TimeDiff}ms > {Timeout}ms)",
+                        vkCode, keyName, timeDiff.TotalMilliseconds, _doublePressTimeout.TotalMilliseconds);
+                }
+            }
+
+            _specialKeyPressTimes[keyName] = now;
+
+            if (isDoublePressDetected)
+            {
+                // Double-press detected: Clear và set double-press
+                _orderedKeys.Clear();
+                _orderedKeys.Add(keyName);
+                _orderedKeys.Add(keyName); // Add twice for Double pattern
+                _hasStartedNewInput = false; // RESET session để cho phép nhập phím mới
+                _logger.LogInformation("🔍 PROCESS: Set double-press display: '{Display}' - RESET session", string.Join("+", _orderedKeys));
+                UpdateDisplay();
+                _logger.LogInformation("🔍 PROCESS: Double-press đã xử lý xong - session reset, sẵn sàng nhận phím mới");
+                return; // Thoát - double-press đã hoàn thành, session reset
+            }
+        }
+
+        // Single key mode cho phím đặc biệt
+        _orderedKeys.Clear();
+        _orderedKeys.Add(keyName);
+        CurrentShortcut = keyName;
+        UpdateDisplay();
+    }
+
+    /// <summary>
+    /// Kiểm tra xem phím có phải là phím đặc biệt được phép double press không
+    /// </summary>
+    private bool IsSpecialKeyForDoublePress(string key)
+    {
+        // Modifier keys - ĐƯỢC PHÉP
+        if (key is "Ctrl" or "Shift" or "Alt" or "Win")
+            return true;
+
+        // Function keys F1-F24 - ĐƯỢC PHÉP
+        if (key.StartsWith("F") && key.Length >= 2)
+        {
+            var fNumber = key.Substring(1);
+            if (int.TryParse(fNumber, out var num) && num >= 1 && num <= 24)
+                return true;
+        }
+
+        // Special keys - ĐƯỢC PHÉP
+        if (key is "Space" or "Enter" or "Escape" or "Backspace" or "Delete" or
+                 "Insert" or "Home" or "End" or "PageUp" or "PageDown" or
+                 "Left" or "Up" or "Right" or "Down" or "Tab" or "CapsLock" or
+                 "NumLock" or "ScrollLock" or "PrintScreen" or "Pause")
+            return true;
+
+        // Media/Volume keys - ĐƯỢC PHÉP
+        if (key.StartsWith("Media") || key.StartsWith("Volume"))
+            return true;
+
+        // Browser keys - ĐƯỢC PHÉP
+        if (key.StartsWith("Browser"))
+            return true;
+
+        // Application keys - ĐƯỢC PHÉP
+        if (key is "Apps" or "Sleep" or "Wake")
+            return true;
+
+        // Phím không xác định (Phím XXX) - ĐƯỢC PHÉP (vì có thể là phím đặc biệt)
+        if (key.StartsWith("Phím "))
+            return true;
+
+        return false;
     }
 
 
@@ -604,9 +703,9 @@ public partial class ShortcutInputDialog : Window
 
         _logger.LogInformation("🔍 PROCESS: Xử lý key {Key} -> '{KeyName}'", key, keyName);
 
-        // Double-press timing detection cho modifier keys (học từ 2old)
+        // Double-press timing detection cho tất cả phím đặc biệt
         var isDoublePressDetected = false;
-        if (IsModifierKey(key))
+        if (IsSpecialKeyForDoublePress(keyName))
         {
             var now = DateTime.Now;
 
@@ -914,11 +1013,21 @@ public partial class ShortcutInputDialog : Window
             return true; // ALLOW TẤT CẢ single keys như app
         }
 
-        // 2. Double-press (Ctrl+Ctrl, Shift+Shift) - HỖ TRỢ
+        // 2. Double-press - CHỈ CHO PHÉP PHÍM ĐẶC BIỆT
         if (_orderedKeys.Count == 2 && _orderedKeys[0] == _orderedKeys[1])
         {
             var key = _orderedKeys[0];
-            return key is "Ctrl" or "Shift" or "Alt" or "Win";
+
+            if (IsSpecialKeyForDoublePress(key))
+            {
+                return true;
+            }
+            else
+            {
+                // Phím thường (chữ cái, số) - KHÔNG ĐƯỢC PHÉP double press
+                _logger.LogWarning("❌ DOUBLE PRESS DENIED: '{Key}' - Chỉ phím đặc biệt mới được double press", key);
+                return false;
+            }
         }
 
         // 3. Combination (2+ keys) - HỖ TRỢ TẤT CẢ
