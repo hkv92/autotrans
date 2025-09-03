@@ -227,6 +227,13 @@ namespace AutoTrans
                     _dragStartPoint = e.GetPosition(this);
                     DragMove();
                     _isDragging = false;
+
+                    // DEBOUNCED SAVE: Lưu vị trí sau khi nhả chuột 500ms
+                    if (_rememberPosition)
+                    {
+                        _logger.LogInformation("🔍 DRAG END: Starting 500ms timer to save position ({Left}, {Top})", Left, Top);
+                        StartPositionSaveTimer();
+                    }
                 }
             }
             catch (Exception ex)
@@ -489,13 +496,13 @@ namespace AutoTrans
                 // Stop existing timer
                 _positionSaveTimer?.Stop();
 
-                // 4OLD PATTERN: Debounced save timer (1 second delay)
+                // DEBOUNCED SAVE: 500ms delay như yêu cầu
                 _positionSaveTimer = new System.Windows.Threading.DispatcherTimer();
-                _positionSaveTimer.Interval = TimeSpan.FromSeconds(1);
+                _positionSaveTimer.Interval = TimeSpan.FromMilliseconds(500);
                 _positionSaveTimer.Tick += async (s, e) =>
                 {
                     _positionSaveTimer?.Stop();
-                    _logger.LogInformation("🔍 DEBOUNCED SAVE: Position save triggered after 1s delay");
+                    _logger.LogInformation("🔍 DEBOUNCED SAVE: Position save triggered after 500ms delay");
                     await SavePositionAsync();
                 };
                 _positionSaveTimer.Start();
