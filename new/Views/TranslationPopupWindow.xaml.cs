@@ -6,8 +6,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Microsoft.Extensions.Logging;
+using AutoTrans.Services;
 
-namespace AutoTrans
+namespace AutoTrans.Views
 {
     /// <summary>
     /// TranslationPopupWindow - Popup hiển thị kết quả dịch thuật với design từ 2old

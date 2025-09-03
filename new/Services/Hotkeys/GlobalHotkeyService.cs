@@ -3,7 +3,7 @@ using System.Windows;
 using System.Windows.Interop;
 using Microsoft.Extensions.Logging;
 
-namespace AutoTrans;
+namespace AutoTrans.Services.Hotkeys;
 
 /// <summary>
 /// Lightweight global hotkey service using Win32 RegisterHotKey API

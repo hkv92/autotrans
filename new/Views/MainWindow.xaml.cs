@@ -6,7 +6,7 @@ using System.Windows.Input;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
-namespace AutoTrans;
+namespace AutoTrans.Views;
 
 public partial class MainWindow : Window
 {

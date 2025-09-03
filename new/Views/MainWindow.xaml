@@ -1,4 +1,4 @@
-<Window x:Class="AutoTrans.MainWindow"
+<Window x:Class="AutoTrans.Views.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="autoTrans" Height="265" Width="300"

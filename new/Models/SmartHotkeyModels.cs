@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace AutoTrans
+namespace AutoTrans.Models
 {
     /// <summary>
     /// Smart hotkey information with intelligence

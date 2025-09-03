@@ -6,8 +6,9 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
+using AutoTrans.Models;
 
-namespace AutoTrans
+namespace AutoTrans.Services.Hotkeys
 {
     /// <summary>
     /// Smart Pure Hook Service - Intelligence without Windows API complexity

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
 
-namespace AutoTrans
+namespace AutoTrans.Services.Hotkeys
 {
     /// <summary>
     /// Hybrid Hotkey Service - Kết hợp RegisterHotKey API và GlobalKeyboardHook

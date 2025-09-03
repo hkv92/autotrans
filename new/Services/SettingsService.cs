@@ -2,7 +2,7 @@ using System.IO;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 
-namespace AutoTrans;
+namespace AutoTrans.Services;
 
 /// <summary>
 /// Model cho language item trong combobox
