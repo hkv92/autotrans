@@ -46,6 +46,10 @@ public class AppSettings
     public double PopupLeft { get; set; } = -1; // -1 means center
     public double PopupTop { get; set; } = -1;  // -1 means center
     public double PopupWidth { get; set; } = 400;
+
+    // Popup UI state properties
+    public bool Pinned { get; set; } = true; // Mặc định pin
+    public bool Locked { get; set; } = true; // Mặc định lock
 }
 
 public class SettingsService

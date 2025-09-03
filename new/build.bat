@@ -1,6 +1,6 @@
 @echo off
 setlocal enabledelayedexpansion
-
+chcp 65001 >nul
 echo ===================================================
 echo =         AUTOTRANS MODERN BUILD SYSTEM         =
 echo ===================================================
