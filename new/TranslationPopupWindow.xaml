@@ -29,30 +29,30 @@
             <Setter Property="SelectionBrush" Value="#3399FF"/>
         </Style>
 
-        <!-- Emoji Button Style (2old pattern) -->
+        <!-- Enhanced emoji button style với 2old patterns -->
         <Style x:Key="EmojiButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Width" Value="24"/>
-            <Setter Property="Height" Value="24"/>
-            <Setter Property="Margin" Value="2"/>
             <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Width" Value="18"/>
+            <Setter Property="Height" Value="18"/>
+            <Setter Property="Margin" Value="2,0,2,1"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
-                                CornerRadius="3"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                BorderBrush="{TemplateBinding BorderBrush}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="4"
+                                Padding="0,1,0,0">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            Margin="0,-1,0,0"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#20000000"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter Property="Background" Value="#40000000"/>
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#e0e0e0"/>
+                                <Setter Property="Margin" Value="2,-1,2,2"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -60,35 +60,35 @@
             </Setter>
         </Style>
 
-        <!-- Close Button Style (2old pattern) -->
+        <!-- Enhanced close button style với 2old red hover -->
         <Style x:Key="CloseButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="18"/>
+            <Setter Property="Height" Value="18"/>
+            <Setter Property="Margin" Value="2,0,2,1"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Width" Value="24"/>
-            <Setter Property="Height" Value="24"/>
-            <Setter Property="Margin" Value="2"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Foreground" Value="#666"/>
-            <Setter Property="Content" Value="✕"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
-                                CornerRadius="3"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                BorderBrush="{TemplateBinding BorderBrush}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="4"
+                                Padding="0,1,0,0">
+                            <TextBlock x:Name="CloseIcon"
+                                       Text="✕"
+                                       FontSize="14"
+                                       FontWeight="Bold"
+                                       FontFamily="Segoe UI"
+                                       Foreground="#333333"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Top"
+                                       Margin="0,-1,0,0"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#FFCCCC"/>
-                                <Setter Property="Foreground" Value="#FF0000"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter Property="Background" Value="#FF9999"/>
-                                <Setter Property="Foreground" Value="#CC0000"/>
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#e81123"/>
+                                <Setter TargetName="CloseIcon" Property="Foreground" Value="White"/>
+                                <Setter Property="Margin" Value="2,-1,2,2"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -136,13 +136,14 @@
                 </Grid>
             </Border>
 
-            <!-- Control Bar (bottom) như 2old -->
+            <!-- Custom Title Bar ở bottom (như 2old) -->
             <Border Grid.Row="1"
-                    x:Name="ControlBar"
-                    Background="#e0e0e0"
-                    Margin="5,0,5,5"
+                    Background="#d8d8d8"
+                    BorderBrush="#d0d0d0"
+                    BorderThickness="0,1,0,0"
                     CornerRadius="0,0,8,8"
-                    Height="30">
+                    Height="22"
+                    MouseLeftButtonDown="OnTitleBarMouseDown">
 
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -150,20 +151,21 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- Language Info (left side) -->
+                    <!-- Language info -->
                     <TextBlock x:Name="LanguageInfoTextBlock"
                                Grid.Column="0"
                                Text="EN → VI • Google"
-                               FontSize="10"
-                               Foreground="#666666"
                                VerticalAlignment="Center"
-                               Margin="10,0,0,0"/>
+                               Margin="8,0"
+                               FontSize="11"
+                               Foreground="#666666"/>
 
-                    <!-- Control Buttons (right side) như 2old -->
+                    <!-- Emoji Buttons -->
                     <StackPanel Grid.Column="1"
                                 Orientation="Horizontal"
+                                HorizontalAlignment="Right"
                                 VerticalAlignment="Center"
-                                Margin="0,0,5,0">
+                                Margin="2,1,2,1">
 
                         <!-- Copy Button với Emoji -->
                         <Button x:Name="CopyButton"

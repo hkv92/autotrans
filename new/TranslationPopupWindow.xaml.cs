@@ -258,6 +258,22 @@ namespace AutoTrans
             }
         }
 
+        private void OnTitleBarMouseDown(object sender, MouseButtonEventArgs e)
+        {
+            try
+            {
+                if (e.ChangedButton == MouseButton.Left && !_isLocked)
+                {
+                    DragMove();
+                    _logger.LogDebug("Title bar drag initiated");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error during title bar mouse down");
+            }
+        }
+
         #endregion
 
         #region Public Methods
