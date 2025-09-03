@@ -1,6 +1,8 @@
 using System;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -177,5 +179,41 @@ public partial class MainWindow : Window
             "Ctrl" or "Shift" or "Alt" or "Win" => true,
             _ => false
         };
+    }
+
+    /// <summary>
+    /// 1OLD PATTERN: Đơn giản - chỉ validate range khi gõ, reject ngoài 0-999
+    /// </summary>
+    private void PopupAutoCloseTextBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
+    {
+        if (sender is TextBox textBox)
+        {
+            // Tạo text mới sau khi nhập
+            var newText = textBox.Text.Insert(textBox.SelectionStart, e.Text);
+
+            // Chỉ cho phép số và check range 0-999
+            if (!int.TryParse(newText, out int value) || value < 0 || value > 999)
+            {
+                e.Handled = true; // Block input ngoài range
+            }
+        }
+    }
+
+    /// <summary>
+    /// 1OLD PATTERN: Override mouse down để handle click vào nền → mất focus
+    /// </summary>
+    protected override void OnMouseDown(MouseButtonEventArgs e)
+    {
+        // Click vào nền → clear focus từ TextBox và force update binding
+        if (PopupAutoCloseTextBox.IsFocused)
+        {
+            // Force update binding trước khi clear focus
+            var binding = PopupAutoCloseTextBox.GetBindingExpression(TextBox.TextProperty);
+            binding?.UpdateSource(); // Force trigger binding update → Auto-save
+
+            Keyboard.ClearFocus(); // Clear focus
+        }
+
+        base.OnMouseDown(e);
     }
 }

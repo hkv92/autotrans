@@ -17,8 +17,10 @@ public class MainViewModel : INotifyPropertyChanged
     private readonly TranslationPopupWindow _popupWindow;
     private readonly ILogger<MainViewModel> _logger;
     
-    private string _sourceLanguage = "en";
-    private string _targetLanguage = "vi";
+    // AUTO-SAVE PATTERN: Flag để tránh auto-save khi load settings
+    private bool _isInitializing = true;
+
+    // CLEANED UP: Chỉ giữ Primary/Secondary, xóa Source/Target dư thừa
     private string _primaryLanguage = "vi";    // Ngôn ngữ 1 (mặc định Tiếng Việt)
     private string _secondaryLanguage = "en";  // Ngôn ngữ 2 (mặc định Tiếng Anh)
     private string _translateShortcut = "Ctrl+Shift+T";
@@ -219,8 +221,8 @@ public class MainViewModel : INotifyPropertyChanged
                 return;
             }
 
-            // Translate text
-            var result = await _translationService.TranslateAsync(clipboardText, SourceLanguage, TargetLanguage);
+            // CLEANED UP: Use PrimaryLanguage/SecondaryLanguage instead of Source/Target
+            var result = await _translationService.TranslateAsync(clipboardText, PrimaryLanguage, SecondaryLanguage);
 
             if (!string.IsNullOrEmpty(result))
             {
@@ -235,17 +237,7 @@ public class MainViewModel : INotifyPropertyChanged
         }
     }
     
-    public string SourceLanguage
-    {
-        get => _sourceLanguage;
-        set => SetProperty(ref _sourceLanguage, value);
-    }
-
-    public string TargetLanguage
-    {
-        get => _targetLanguage;
-        set => SetProperty(ref _targetLanguage, value);
-    }
+    // CLEANED UP: Removed SourceLanguage and TargetLanguage (duplicates of Primary/Secondary)
 
     public string PrimaryLanguage
     {
@@ -274,21 +266,21 @@ public class MainViewModel : INotifyPropertyChanged
     public int AutoCloseSeconds
     {
         get => _autoCloseSeconds;
-        set => SetProperty(ref _autoCloseSeconds, value);
+        set
+        {
+            // VALIDATION: Chỉ nhận 0-999, silent reject nếu không hợp lệ
+            if (value >= 0 && value <= 999)
+            {
+                SetProperty(ref _autoCloseSeconds, value);
+            }
+            // Nhập sai → không làm gì, giữ nguyên giá trị cũ
+        }
     }
 
     public bool RememberPosition
     {
         get => _rememberPosition;
-        set
-        {
-            if (SetProperty(ref _rememberPosition, value))
-            {
-                // 1OLD PATTERN: Auto-save ngay khi checkbox thay đổi
-                _ = SaveSettingsAsync();
-                _logger.LogInformation("🔍 REMEMBER POSITION: Changed to {Value}, auto-saving settings", value);
-            }
-        }
+        set => SetProperty(ref _rememberPosition, value); // AUTO-SAVE PATTERN: Tự động save qua override
     }
 
     public ObservableCollection<LanguageItem> SupportedLanguages { get; }
@@ -300,8 +292,7 @@ public class MainViewModel : INotifyPropertyChanged
         {
             if (SetProperty(ref _selectedLanguage1, value))
             {
-                // Sync với cả legacy và new settings
-                SourceLanguage = value?.Code ?? "en";
+                // CLEANED UP: Chỉ sync với PrimaryLanguage
                 PrimaryLanguage = value?.Code ?? "vi";  // Language1 = Primary
             }
         }
@@ -314,8 +305,7 @@ public class MainViewModel : INotifyPropertyChanged
         {
             if (SetProperty(ref _selectedLanguage2, value))
             {
-                // Sync với cả legacy và new settings
-                TargetLanguage = value?.Code ?? "vi";
+                // CLEANED UP: Chỉ sync với SecondaryLanguage
                 SecondaryLanguage = value?.Code ?? "en";  // Language2 = Secondary
             }
         }
@@ -328,11 +318,7 @@ public class MainViewModel : INotifyPropertyChanged
     {
         try
         {
-            // Save legacy settings
-            _settingsService.Current.SourceLanguage = SourceLanguage;
-            _settingsService.Current.TargetLanguage = TargetLanguage;
-
-            // Save new smart translation settings
+            // CLEANED UP: Chỉ save settings cần thiết
             _settingsService.Current.PrimaryLanguage = PrimaryLanguage;
             _settingsService.Current.SecondaryLanguage = SecondaryLanguage;
 
@@ -356,8 +342,9 @@ public class MainViewModel : INotifyPropertyChanged
 
     private void ResetSettings()
     {
-        SourceLanguage = "en";
-        TargetLanguage = "vi";
+        // CLEANED UP: Reset Primary/Secondary instead of Source/Target
+        PrimaryLanguage = "vi";
+        SecondaryLanguage = "en";
         TranslateShortcut = "Ctrl+Shift+T";
         ReplaceShortcut = "Ctrl+Shift+R";
         AutoCloseSeconds = 10;
@@ -419,11 +406,7 @@ public class MainViewModel : INotifyPropertyChanged
         {
             await _settingsService.LoadAsync();
 
-            // Load legacy settings
-            SourceLanguage = _settingsService.Current.SourceLanguage;
-            TargetLanguage = _settingsService.Current.TargetLanguage;
-
-            // Load new smart translation settings
+            // CLEANED UP: Chỉ load settings cần thiết
             PrimaryLanguage = _settingsService.Current.PrimaryLanguage;
             SecondaryLanguage = _settingsService.Current.SecondaryLanguage;
 
@@ -435,10 +418,16 @@ public class MainViewModel : INotifyPropertyChanged
             // Set selected languages (sử dụng Primary/Secondary cho UI)
             SelectedLanguage1 = SupportedLanguages.FirstOrDefault(l => l.Code == PrimaryLanguage);
             SelectedLanguage2 = SupportedLanguages.FirstOrDefault(l => l.Code == SecondaryLanguage);
+
+            // AUTO-SAVE PATTERN: Bật auto-save sau khi load settings xong
+            _isInitializing = false;
+            _logger.LogInformation("🔄 AUTO-SAVE: Enabled after loading settings");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to load settings");
+            // Vẫn bật auto-save ngay cả khi load thất bại
+            _isInitializing = false;
         }
     }
 
@@ -487,6 +476,14 @@ public class MainViewModel : INotifyPropertyChanged
         if (EqualityComparer<T>.Default.Equals(field, value)) return false;
         field = value;
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+
+        // AUTO-SAVE PATTERN: Tự động save settings khi property thay đổi (trừ khi đang initialize)
+        if (!_isInitializing)
+        {
+            _ = SaveSettingsAsync();
+            _logger.LogInformation("🔄 AUTO-SAVE: Property {PropertyName} changed, auto-saving settings", propertyName);
+        }
+
         return true;
     }
 }

@@ -227,6 +227,13 @@ namespace AutoTrans
                     _dragStartPoint = e.GetPosition(this);
                     DragMove();
                     _isDragging = false;
+
+                    // IMMEDIATE SAVE: Lưu vị trí ngay lập tức khi nhả chuột
+                    if (_rememberPosition)
+                    {
+                        _logger.LogInformation("🔍 DRAG END: Saving position immediately ({Left}, {Top})", Left, Top);
+                        _ = SavePositionAsync(); // Save ngay lập tức
+                    }
                 }
             }
             catch (Exception ex)
@@ -430,17 +437,21 @@ namespace AutoTrans
                 await _settingsService.LoadAsync();
                 var settings = _settingsService.Current;
 
-                _logger.LogInformation("🔍 LOAD POSITION: _rememberPosition={Remember}, HasSavedPosition={HasSaved}",
-                    _rememberPosition, settings.WindowLeft.HasValue && settings.WindowTop.HasValue);
+                // 1OLD PATTERN: Use PopupLeft/PopupTop only
+                var hasPopupPosition = settings.PopupLeft >= 0 && settings.PopupTop >= 0;
 
-                // 4OLD PATTERN: Use _rememberPosition field instead of settings
-                if (_rememberPosition && settings.WindowLeft.HasValue && settings.WindowTop.HasValue)
+                _logger.LogInformation("🔍 LOAD POSITION: _rememberPosition={Remember}, HasPopupPosition={HasPopup}",
+                    _rememberPosition, hasPopupPosition);
+
+                if (_rememberPosition && hasPopupPosition)
                 {
-                    // Validate position is on screen
-                    var left = settings.WindowLeft.Value;
-                    var top = settings.WindowTop.Value;
-                    var width = settings.WindowWidth ?? Width;
+                    var left = settings.PopupLeft;
+                    var top = settings.PopupTop;
+                    var width = settings.PopupWidth;
 
+                    _logger.LogInformation("🔍 POSITION RESTORE: Using PopupLeft/PopupTop ({Left}, {Top})", left, top);
+
+                    // Validate position is on screen
                     if (IsPositionOnScreen(left, top, width, Height))
                     {
                         Left = left;
@@ -485,13 +496,13 @@ namespace AutoTrans
                 // Stop existing timer
                 _positionSaveTimer?.Stop();
 
-                // 4OLD PATTERN: Debounced save timer (1 second delay)
+                // DEBOUNCED SAVE: 500ms delay như yêu cầu
                 _positionSaveTimer = new System.Windows.Threading.DispatcherTimer();
-                _positionSaveTimer.Interval = TimeSpan.FromSeconds(1);
+                _positionSaveTimer.Interval = TimeSpan.FromMilliseconds(500);
                 _positionSaveTimer.Tick += async (s, e) =>
                 {
                     _positionSaveTimer?.Stop();
-                    _logger.LogInformation("🔍 DEBOUNCED SAVE: Position save triggered after 1s delay");
+                    _logger.LogInformation("🔍 DEBOUNCED SAVE: Position save triggered after 500ms delay");
                     await SavePositionAsync();
                 };
                 _positionSaveTimer.Start();
@@ -511,15 +522,15 @@ namespace AutoTrans
                 await _settingsService.LoadAsync();
                 var settings = _settingsService.Current;
 
-                // 4OLD PATTERN: Use _rememberPosition field instead of settings.RememberPosition
+                // 1OLD PATTERN: Use _rememberPosition field and save to PopupLeft/PopupTop
                 if (_rememberPosition)
                 {
-                    settings.WindowLeft = Left;
-                    settings.WindowTop = Top;
-                    settings.WindowWidth = Width;
+                    settings.PopupLeft = Left;
+                    settings.PopupTop = Top;
+                    settings.PopupWidth = Width;
 
                     await _settingsService.SaveAsync();
-                    _logger.LogInformation("🔍 POSITION SAVE: Saved position ({Left}, {Top}) size {Width}x{Height}", Left, Top, Width, Height);
+                    _logger.LogInformation("🔍 POSITION SAVE: Saved to PopupLeft/PopupTop ({Left}, {Top}) size {Width}x{Height}", Left, Top, Width, Height);
                 }
                 else
                 {
@@ -563,9 +574,9 @@ namespace AutoTrans
                     ReleaseDC(IntPtr.Zero, hdc);
                     double dpiScale = dpiX / 96.0;
 
-                    // Convert to logical coordinates and add offset
+                    // Convert to logical coordinates and add offset (20px right, 0px down)
                     Left = (cursorPos.X / dpiScale) + 20;
-                    Top = (cursorPos.Y / dpiScale) + 20;
+                    Top = (cursorPos.Y / dpiScale) + 0;
 
                     _logger.LogInformation("🔍 MOUSE POSITION: DPI={Scale}%, Mouse at ({MouseX}, {MouseY}) → Popup at ({PopupX}, {PopupY})",
                         (int)(dpiScale * 100), cursorPos.X, cursorPos.Y, Left, Top);
