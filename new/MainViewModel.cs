@@ -280,7 +280,15 @@ public class MainViewModel : INotifyPropertyChanged
     public bool RememberPosition
     {
         get => _rememberPosition;
-        set => SetProperty(ref _rememberPosition, value);
+        set
+        {
+            if (SetProperty(ref _rememberPosition, value))
+            {
+                // 1OLD PATTERN: Auto-save ngay khi checkbox thay đổi
+                _ = SaveSettingsAsync();
+                _logger.LogInformation("🔍 REMEMBER POSITION: Changed to {Value}, auto-saving settings", value);
+            }
+        }
     }
 
     public ObservableCollection<LanguageItem> SupportedLanguages { get; }

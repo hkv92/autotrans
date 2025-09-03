@@ -180,14 +180,20 @@ namespace AutoTrans
         {
             try
             {
+                _logger.LogInformation("🔍 POSITION CHANGE: Window moved to ({Left}, {Top}) - isDragging={IsDragging} IsLoaded={IsLoaded}", Left, Top, _isDragging, IsLoaded);
+
                 if (!_isDragging && IsLoaded)
                 {
-                    _logger.LogDebug("🔍 POSITION CHANGE: Window moved to ({Left}, {Top}) - starting debounced save", Left, Top);
+                    _logger.LogInformation("🔍 POSITION CHANGE: Starting debounced save for position ({Left}, {Top})", Left, Top);
                     StartPositionSaveTimer();
                 }
                 else if (_isDragging)
                 {
-                    _logger.LogTrace("🔍 POSITION CHANGE: Ignored during drag operation");
+                    _logger.LogInformation("🔍 POSITION CHANGE: Ignored during drag operation");
+                }
+                else if (!IsLoaded)
+                {
+                    _logger.LogInformation("🔍 POSITION CHANGE: Ignored - window not loaded yet");
                 }
             }
             catch (Exception ex)
@@ -505,14 +511,19 @@ namespace AutoTrans
                 await _settingsService.LoadAsync();
                 var settings = _settingsService.Current;
 
-                if (settings.RememberPosition)
+                // 4OLD PATTERN: Use _rememberPosition field instead of settings.RememberPosition
+                if (_rememberPosition)
                 {
                     settings.WindowLeft = Left;
                     settings.WindowTop = Top;
                     settings.WindowWidth = Width;
 
                     await _settingsService.SaveAsync();
-                    _logger.LogDebug($"Saved position: ({Left}, {Top}) size: {Width}x{Height}");
+                    _logger.LogInformation("🔍 POSITION SAVE: Saved position ({Left}, {Top}) size {Width}x{Height}", Left, Top, Width, Height);
+                }
+                else
+                {
+                    _logger.LogDebug("🔍 POSITION SAVE: Remember position disabled, skipping save");
                 }
             }
             catch (Exception ex)
