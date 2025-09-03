@@ -150,9 +150,10 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="Tự động đóng (giây):" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 <TextBox Grid.Column="1" x:Name="PopupAutoCloseTextBox"
-                         Text="{Binding AutoCloseSeconds, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         Text="{Binding AutoCloseSeconds, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                          Height="28" Padding="4,2,4,2" VerticalContentAlignment="Center"
-                         Background="Transparent" BorderBrush="Gray" BorderThickness="1"/>
+                         Background="Transparent" BorderBrush="Gray" BorderThickness="1"
+                         PreviewTextInput="PopupAutoCloseTextBox_PreviewTextInput"/>
             </Grid>
 
 

@@ -430,17 +430,21 @@ namespace AutoTrans
                 await _settingsService.LoadAsync();
                 var settings = _settingsService.Current;
 
-                _logger.LogInformation("🔍 LOAD POSITION: _rememberPosition={Remember}, HasSavedPosition={HasSaved}",
-                    _rememberPosition, settings.WindowLeft.HasValue && settings.WindowTop.HasValue);
+                // 1OLD PATTERN: Use PopupLeft/PopupTop only
+                var hasPopupPosition = settings.PopupLeft >= 0 && settings.PopupTop >= 0;
 
-                // 4OLD PATTERN: Use _rememberPosition field instead of settings
-                if (_rememberPosition && settings.WindowLeft.HasValue && settings.WindowTop.HasValue)
+                _logger.LogInformation("🔍 LOAD POSITION: _rememberPosition={Remember}, HasPopupPosition={HasPopup}",
+                    _rememberPosition, hasPopupPosition);
+
+                if (_rememberPosition && hasPopupPosition)
                 {
-                    // Validate position is on screen
-                    var left = settings.WindowLeft.Value;
-                    var top = settings.WindowTop.Value;
-                    var width = settings.WindowWidth ?? Width;
+                    var left = settings.PopupLeft;
+                    var top = settings.PopupTop;
+                    var width = settings.PopupWidth;
 
+                    _logger.LogInformation("🔍 POSITION RESTORE: Using PopupLeft/PopupTop ({Left}, {Top})", left, top);
+
+                    // Validate position is on screen
                     if (IsPositionOnScreen(left, top, width, Height))
                     {
                         Left = left;
@@ -511,15 +515,15 @@ namespace AutoTrans
                 await _settingsService.LoadAsync();
                 var settings = _settingsService.Current;
 
-                // 4OLD PATTERN: Use _rememberPosition field instead of settings.RememberPosition
+                // 1OLD PATTERN: Use _rememberPosition field and save to PopupLeft/PopupTop
                 if (_rememberPosition)
                 {
-                    settings.WindowLeft = Left;
-                    settings.WindowTop = Top;
-                    settings.WindowWidth = Width;
+                    settings.PopupLeft = Left;
+                    settings.PopupTop = Top;
+                    settings.PopupWidth = Width;
 
                     await _settingsService.SaveAsync();
-                    _logger.LogInformation("🔍 POSITION SAVE: Saved position ({Left}, {Top}) size {Width}x{Height}", Left, Top, Width, Height);
+                    _logger.LogInformation("🔍 POSITION SAVE: Saved to PopupLeft/PopupTop ({Left}, {Top}) size {Width}x{Height}", Left, Top, Width, Height);
                 }
                 else
                 {

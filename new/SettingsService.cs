@@ -32,23 +32,20 @@ public class LanguageItem
 
 public class AppSettings
 {
-    // Legacy properties - giữ để backward compatibility
-    public string SourceLanguage { get; set; } = "en";
-    public string TargetLanguage { get; set; } = "vi";
-
-    // New smart translation properties
+    // Smart translation properties (CLEANED UP - removed duplicates)
     public string PrimaryLanguage { get; set; } = "vi";    // Ngôn ngữ 1 (mặc định Tiếng Việt)
     public string SecondaryLanguage { get; set; } = "en";  // Ngôn ngữ 2 (mặc định Tiếng Anh)
-    public bool AutoDetectEnabled { get; set; } = true;    // Auto detect luôn bật
+    // Note: AutoDetect luôn enabled, không cần setting
 
     public string TranslateShortcut { get; set; } = "Ctrl+Shift+T";
     public string ReplaceShortcut { get; set; } = "Ctrl+Shift+R";
     public int AutoCloseSeconds { get; set; } = 10;
     public bool RememberPosition { get; set; } = false;
-    public double? WindowLeft { get; set; }
-    public double? WindowTop { get; set; }
-    public double? WindowWidth { get; set; }
-    public double? WindowHeight { get; set; }
+
+    // Popup position properties
+    public double PopupLeft { get; set; } = -1; // -1 means center
+    public double PopupTop { get; set; } = -1;  // -1 means center
+    public double PopupWidth { get; set; } = 400;
 }
 
 public class SettingsService
