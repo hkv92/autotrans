@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Microsoft.Extensions.Logging;
 
-namespace AutoTrans
+namespace AutoTrans.Infrastructure
 {
     /// <summary>
     /// Low-Level Keyboard Hook để capture tất cả phím đặc biệt

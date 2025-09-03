@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
 using Microsoft.Extensions.Logging;
+using AutoTrans.Infrastructure;
 
 namespace AutoTrans.Views;
 
