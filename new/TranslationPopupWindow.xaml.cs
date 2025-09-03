@@ -575,8 +575,8 @@ namespace AutoTrans
                 var settings = _settingsService.Current;
 
                 // Khôi phục pin/lock state (mặc định pin=true, lock=true)
-                _isPinned = settings.PopupIsPinned;
-                _isLocked = settings.PopupIsLocked;
+                _isPinned = settings.Pinned;
+                _isLocked = settings.Locked;
 
                 // Cập nhật UI và Topmost
                 UpdatePinUI();
@@ -881,7 +881,7 @@ namespace AutoTrans
             {
                 await _settingsService.LoadAsync();
                 var settings = _settingsService.Current;
-                settings.PopupIsPinned = _isPinned;
+                settings.Pinned = _isPinned;
                 await _settingsService.SaveAsync();
 
                 _logger.LogDebug($"Pin state saved: {_isPinned}");
@@ -898,7 +898,7 @@ namespace AutoTrans
             {
                 await _settingsService.LoadAsync();
                 var settings = _settingsService.Current;
-                settings.PopupIsLocked = _isLocked;
+                settings.Locked = _isLocked;
                 await _settingsService.SaveAsync();
 
                 _logger.LogDebug($"Lock state saved: {_isLocked}");

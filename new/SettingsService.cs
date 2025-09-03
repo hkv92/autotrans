@@ -48,8 +48,8 @@ public class AppSettings
     public double PopupWidth { get; set; } = 400;
 
     // Popup UI state properties
-    public bool PopupIsPinned { get; set; } = true; // Mặc định pin
-    public bool PopupIsLocked { get; set; } = true; // Mặc định lock
+    public bool Pinned { get; set; } = true; // Mặc định pin
+    public bool Locked { get; set; } = true; // Mặc định lock
 }
 
 public class SettingsService
