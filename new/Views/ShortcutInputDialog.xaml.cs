@@ -6,8 +6,9 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
 using Microsoft.Extensions.Logging;
+using AutoTrans.Infrastructure;
 
-namespace AutoTrans;
+namespace AutoTrans.Views;
 
 /// <summary>
 /// Lightweight shortcut input dialog với giao diện giống 100% 2old

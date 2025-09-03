@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 
-namespace AutoTrans
+namespace AutoTrans.Infrastructure
 {
     /// <summary>
     /// Global Keyboard Hook for 4old - Enhanced version

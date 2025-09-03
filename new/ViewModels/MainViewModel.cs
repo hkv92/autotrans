@@ -5,8 +5,12 @@ using System.Threading.Tasks;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
+using AutoTrans.Views;
+using AutoTrans.Services;
+using AutoTrans.Services.Hotkeys;
+using AutoTrans.Models;
 
-namespace AutoTrans;
+namespace AutoTrans.ViewModels;
 
 public class MainViewModel : INotifyPropertyChanged
 {

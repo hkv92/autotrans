@@ -1,7 +1,7 @@
 using System.Windows;
 using Microsoft.Extensions.Logging;
 
-namespace AutoTrans;
+namespace AutoTrans.Services;
 
 /// <summary>
 /// Lightweight clipboard service

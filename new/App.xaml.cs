@@ -2,6 +2,11 @@ using System.IO;
 using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using AutoTrans.Views;
+using AutoTrans.ViewModels;
+using AutoTrans.Services;
+using AutoTrans.Services.Hotkeys;
+using AutoTrans.Infrastructure;
 using Serilog;
 
 namespace AutoTrans;

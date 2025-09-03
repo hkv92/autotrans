@@ -4,7 +4,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 
-namespace AutoTrans;
+namespace AutoTrans.Services;
 
 public class TranslationService
 {
