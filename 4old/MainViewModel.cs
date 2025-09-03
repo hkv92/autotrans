@@ -12,7 +12,7 @@ public class MainViewModel : INotifyPropertyChanged
 {
     private readonly TranslationService _translationService;
     private readonly SettingsService _settingsService;
-    private readonly HybridHotkeyService _hotkeyService;
+    private readonly SmartPureHotkeyService _hotkeyService;
     private readonly ClipboardService _clipboardService;
     private readonly TranslationPopupWindow _popupWindow;
     private readonly ILogger<MainViewModel> _logger;
@@ -31,7 +31,7 @@ public class MainViewModel : INotifyPropertyChanged
     public MainViewModel(
         TranslationService translationService,
         SettingsService settingsService,
-        HybridHotkeyService hotkeyService,
+        SmartPureHotkeyService hotkeyService,
         ClipboardService clipboardService,
         TranslationPopupWindow popupWindow,
         ILogger<MainViewModel> logger)
@@ -58,16 +58,24 @@ public class MainViewModel : INotifyPropertyChanged
         _hotkeyService.HotkeyPressed += OnHotkeyPressed;
     }
 
-    public void InitializeHotkeys(System.Windows.Window window)
+    public async Task InitializeHotkeysAsync()
     {
         try
         {
-            _hotkeyService.Initialize(window);
+            _logger.LogInformation("🧠 SMART PURE: Initializing SmartPureHotkeyService...");
+
+            var initResult = await _hotkeyService.InitializeAsync();
+            if (!initResult)
+            {
+                _logger.LogError("❌ SMART PURE: Failed to initialize SmartPureHotkeyService");
+                return;
+            }
+
             RegisterHotkeys();
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to initialize hotkeys");
+            _logger.LogError(ex, "❌ SMART PURE: Failed to initialize hotkeys");
         }
     }
 

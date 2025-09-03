@@ -17,10 +17,10 @@ public partial class MainWindow : Window
         DataContext = viewModel;
 
         // Initialize hotkeys after window is loaded
-        Loaded += (s, e) =>
+        Loaded += async (s, e) =>
         {
             if (DataContext is MainViewModel vm)
-                vm.InitializeHotkeys(this);
+                await vm.InitializeHotkeysAsync();
 
             // PRE-INITIALIZE ShortcutInputDialog để tránh cold start
             Task.Run(() =>

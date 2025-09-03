@@ -50,7 +50,7 @@ public partial class App : System.Windows.Application
             services.AddSingleton<SettingsService>();
             services.AddSingleton<GlobalHotkeyService>();
             services.AddSingleton<GlobalKeyboardHook>();  // Test integration
-            services.AddSingleton<HybridHotkeyService>(); // Test hybrid service
+            services.AddSingleton<SmartPureHotkeyService>(); // Smart Pure Hook Service
             services.AddSingleton<ClipboardService>();
             
             // ViewModels and Views
