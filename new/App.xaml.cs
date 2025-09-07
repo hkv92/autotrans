@@ -1,4 +1,6 @@
+using System;
 using System.IO;
+using System.Threading;
 using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -14,9 +16,32 @@ namespace AutoTrans;
 public partial class App : System.Windows.Application
 {
     public ServiceProvider? _serviceProvider;
+    private static Mutex? _mutex;
+    private const string MutexName = "AutoTrans_SingleInstance_Mutex";
     
     protected override void OnStartup(StartupEventArgs e)
     {
+        // Single Instance Check
+        _mutex = new Mutex(true, MutexName, out bool createdNew);
+
+        if (!createdNew)
+        {
+            // App đã chạy rồi - gửi signal để hiển thị cửa sổ
+            try
+            {
+                BringExistingInstanceToFront();
+            }
+            catch (Exception ex)
+            {
+                System.Windows.MessageBox.Show($"Cannot communicate with existing instance: {ex.Message}",
+                    "AutoTrans", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+
+            // Thoát instance mới
+            Current.Shutdown();
+            return;
+        }
+
         try
         {
 #if DEBUG_FULL_LOGGING
@@ -95,7 +120,63 @@ public partial class App : System.Windows.Application
     protected override void OnExit(ExitEventArgs e)
     {
         _serviceProvider?.Dispose();
+        _mutex?.ReleaseMutex();
+        _mutex?.Dispose();
         Log.CloseAndFlush();
         base.OnExit(e);
     }
+
+    /// <summary>
+    /// Gửi signal đến instance đang chạy để hiển thị cửa sổ
+    /// </summary>
+    private static void BringExistingInstanceToFront()
+    {
+        try
+        {
+            // Tạo file signal để thông báo cho instance đang chạy
+            var signalFile = Path.Combine(Path.GetTempPath(), "AutoTrans_ShowWindow.signal");
+            File.WriteAllText(signalFile, DateTime.Now.ToString());
+
+            // Đợi một chút để instance đang chạy xử lý signal
+            Thread.Sleep(500);
+
+            // Xóa signal file
+            if (File.Exists(signalFile))
+                File.Delete(signalFile);
+        }
+        catch (Exception ex)
+        {
+            // Fallback: thử tìm process và hiển thị window
+            var processes = System.Diagnostics.Process.GetProcessesByName("autoTrans");
+            foreach (var process in processes)
+            {
+                if (process.Id != Environment.ProcessId)
+                {
+                    try
+                    {
+                        var mainWindowHandle = process.MainWindowHandle;
+                        if (mainWindowHandle != IntPtr.Zero)
+                        {
+                            ShowWindow(mainWindowHandle, SW_RESTORE);
+                            SetForegroundWindow(mainWindowHandle);
+                            break;
+                        }
+                    }
+                    catch
+                    {
+                        // Ignore individual process errors
+                    }
+                }
+            }
+        }
+    }
+
+    // Windows API declarations
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    private const int SW_RESTORE = 9;
 }
