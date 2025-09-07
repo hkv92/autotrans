@@ -102,11 +102,94 @@ public class TranslationService
                     result.Append(item[0].GetString());
             }
 
-            return result.ToString();
+            var translatedText = result.ToString();
+
+            // Post-process to fix subtitle formatting issues
+            return PostProcessSubtitleTranslation(translatedText);
         }
         catch
         {
             return "Failed to parse translation";
+        }
+    }
+
+    /// <summary>
+    /// Post-process translated text to fix subtitle formatting issues
+    /// </summary>
+    private string PostProcessSubtitleTranslation(string translatedText)
+    {
+        if (string.IsNullOrEmpty(translatedText))
+            return translatedText;
+
+        // Fix timestamp formatting with multiple patterns
+        // Pattern 1: "00: 00: 00.000 -> 00: 00: 03.416" (with dots and single arrow)
+        var timestampPattern1 = @"(\d{2}):\s*(\d{2}):\s*(\d{2})[,.](\d{3})\s*->\s*(\d{2}):\s*(\d{2}):\s*(\d{2})[,.](\d{3})";
+        translatedText = Regex.Replace(translatedText, timestampPattern1, "$1:$2:$3,$4 --> $5:$6:$7,$8");
+
+        // Pattern 2: "00: 00: 00,000 --> 00: 00: 03,416" (with spaces and double arrow)
+        var timestampPattern2 = @"(\d{2}):\s*(\d{2}):\s*(\d{2})[,.](\d{3})\s*-->\s*(\d{2}):\s*(\d{2}):\s*(\d{2})[,.](\d{3})";
+        translatedText = Regex.Replace(translatedText, timestampPattern2, "$1:$2:$3,$4 --> $5:$6:$7,$8");
+
+        // Pattern 3: Handle cases where only some parts have spaces
+        var timestampPattern3 = @"(\d{2}:\d{2}:\d{2}[,.]?\d{3})\s*->\s*(\d{2}:\d{2}:\d{2}[,.]?\d{3})";
+        translatedText = Regex.Replace(translatedText, timestampPattern3, "$1 --> $2");
+
+        // Fix dots back to commas in milliseconds
+        var millisecondsPattern = @"(\d{2}:\d{2}:\d{2})\.(\d{3})";
+        translatedText = Regex.Replace(translatedText, millisecondsPattern, "$1,$2");
+
+        // Fix extra spaces around numbers at start of lines (subtitle sequence numbers)
+        translatedText = Regex.Replace(translatedText, @"^\s*(\d+)\s*$", "$1", RegexOptions.Multiline);
+
+        // Fix multiple consecutive empty lines
+        translatedText = Regex.Replace(translatedText, @"\r?\n\s*\r?\n\s*\r?\n+", "\r\n\r\n");
+
+        // Ensure proper line endings for subtitles
+        translatedText = Regex.Replace(translatedText, @"\r?\n", "\r\n");
+
+        return translatedText;
+    }
+
+    /// <summary>
+    /// Join translated chunks with proper formatting
+    /// </summary>
+    private string JoinTranslatedChunks(string[] translatedChunks, string originalText)
+    {
+        if (translatedChunks == null || translatedChunks.Length == 0)
+            return string.Empty;
+
+        if (translatedChunks.Length == 1)
+            return translatedChunks[0];
+
+        // Check if original text is subtitle format
+        if (IsSubtitleFormat(originalText))
+        {
+            // For subtitles, join with double newline separator
+            var result = new StringBuilder();
+            for (int i = 0; i < translatedChunks.Length; i++)
+            {
+                var chunk = translatedChunks[i]?.Trim();
+                if (!string.IsNullOrEmpty(chunk))
+                {
+                    result.Append(chunk);
+
+                    // Add separator between chunks (but not after the last one)
+                    if (i < translatedChunks.Length - 1)
+                    {
+                        // Ensure proper spacing between subtitle entries
+                        if (!chunk.EndsWith("\r\n\r\n") && !chunk.EndsWith("\n\n"))
+                        {
+                            result.Append("\r\n\r\n");
+                        }
+                    }
+                }
+            }
+            return result.ToString();
+        }
+        else
+        {
+            // For regular text, join without separator
+            return string.Join("", translatedChunks);
         }
     }
 
@@ -443,7 +526,8 @@ public class TranslationService
 
             await Task.WhenAll(tasks);
 
-            var result = string.Join("", translatedChunks);
+            // Join chunks with proper separator for subtitles
+            var result = JoinTranslatedChunks(translatedChunks, text);
             _logger.LogInformation("✅ CHUNKING: Completed chunked translation - {InputLength} → {OutputLength} chars",
                 text.Length, result.Length);
 
