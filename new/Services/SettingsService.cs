@@ -39,7 +39,7 @@ public class AppSettings
 
     public string TranslateShortcut { get; set; } = "Ctrl+Shift+T";
     public string ReplaceShortcut { get; set; } = "Ctrl+Shift+R";
-    public int AutoCloseSeconds { get; set; } = 10;
+    public int AutoCloseSeconds { get; set; } = 0; // Mặc định không tự động đóng
     public bool RememberPosition { get; set; } = false;
 
     // Popup position properties
