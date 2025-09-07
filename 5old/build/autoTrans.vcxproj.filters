@@ -1,0 +1,358 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\mocs_compilation_Debug.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\main.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\mainwindow.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\popupwindow.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\learnkeyboarddialog.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\textreplacerinterface.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\globalshortcut.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\thememanager.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\authdialog.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\supabaseclient.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\authenticationservice.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\globalemail.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\smtpclient.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\hardwarefingerprint.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\authmanager.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\devicemanager.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\notificationdialog.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\postauthmanager.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\iconmanager.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\internetchecker.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\qrc_resources.cpp">
+      <Filter>Source Files\Generated</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\mocs_compilation_Release.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\mocs_compilation_MinSizeRel.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\mocs_compilation_RelWithDebInfo.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\mainwindow.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\popupwindow.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\learnkeyboarddialog.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\textreplacerinterface.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\globalshortcut.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\thememanager.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\authdialog.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\supabaseclient.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\authenticationservice.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\globalemail.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\smtpclient.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\userdata.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\hardwarefingerprint.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\authmanager.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\devicemanager.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\notificationdialog.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\postauthmanager.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\iconmanager.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\internetchecker.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Debug\ui\ui_mainwindow.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Debug\ui\ui_popupwindow.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Debug\ui\ui_learnkeyboarddialog.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Debug\ui\ui_auth_container.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Debug\ui\ui_auth_login.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Debug\ui\ui_auth_register.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Debug\ui\ui_auth_forgot.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Debug\ui\ui_auth_verify.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Debug\ui\ui_auth_reset.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Debug\ui\ui_auth_account.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Debug\ui\ui_auth_edit.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Debug\ui\ui_auth_password_confirm.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Debug\ui\ui_auth_google_complete.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Debug\ui\ui_auth_payment.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Debug\ui\ui_auth_about.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Release\ui\ui_mainwindow.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Release\ui\ui_popupwindow.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Release\ui\ui_learnkeyboarddialog.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Release\ui\ui_auth_container.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Release\ui\ui_auth_login.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Release\ui\ui_auth_register.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Release\ui\ui_auth_forgot.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Release\ui\ui_auth_verify.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Release\ui\ui_auth_reset.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Release\ui\ui_auth_account.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Release\ui\ui_auth_edit.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Release\ui\ui_auth_password_confirm.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Release\ui\ui_auth_google_complete.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Release\ui\ui_auth_payment.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_Release\ui\ui_auth_about.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_MinSizeRel\ui\ui_mainwindow.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_MinSizeRel\ui\ui_popupwindow.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_MinSizeRel\ui\ui_learnkeyboarddialog.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_MinSizeRel\ui\ui_auth_container.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_MinSizeRel\ui\ui_auth_login.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_MinSizeRel\ui\ui_auth_register.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_MinSizeRel\ui\ui_auth_forgot.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_MinSizeRel\ui\ui_auth_verify.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_MinSizeRel\ui\ui_auth_reset.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_MinSizeRel\ui\ui_auth_account.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_MinSizeRel\ui\ui_auth_edit.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_MinSizeRel\ui\ui_auth_password_confirm.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_MinSizeRel\ui\ui_auth_google_complete.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_MinSizeRel\ui\ui_auth_payment.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_MinSizeRel\ui\ui_auth_about.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_RelWithDebInfo\ui\ui_mainwindow.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_RelWithDebInfo\ui\ui_popupwindow.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_RelWithDebInfo\ui\ui_learnkeyboarddialog.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_RelWithDebInfo\ui\ui_auth_container.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_RelWithDebInfo\ui\ui_auth_login.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_RelWithDebInfo\ui\ui_auth_register.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_RelWithDebInfo\ui\ui_auth_forgot.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_RelWithDebInfo\ui\ui_auth_verify.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_RelWithDebInfo\ui\ui_auth_reset.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_RelWithDebInfo\ui\ui_auth_account.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_RelWithDebInfo\ui\ui_auth_edit.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_RelWithDebInfo\ui\ui_auth_password_confirm.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_RelWithDebInfo\ui\ui_auth_google_complete.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_RelWithDebInfo\ui\ui_auth_payment.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\include_RelWithDebInfo\ui\ui_auth_about.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\src\resources.qrc" />
+    <CustomBuild Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\CMakeFiles\3b7b71ec861635d30a840f1fa94e3970\autouic_(CONFIG).stamp.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\ui\mainwindow.ui" />
+    <None Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\ui\popupwindow.ui" />
+    <None Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\ui\learnkeyboarddialog.ui" />
+    <None Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\ui\auth_container.ui" />
+    <None Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\ui\auth_login.ui" />
+    <None Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\ui\auth_register.ui" />
+    <None Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\ui\auth_forgot.ui" />
+    <None Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\ui\auth_verify.ui" />
+    <None Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\ui\auth_reset.ui" />
+    <None Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\ui\auth_account.ui" />
+    <None Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\ui\auth_edit.ui" />
+    <None Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\ui\auth_password_confirm.ui" />
+    <None Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\ui\auth_google_complete.ui" />
+    <None Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\ui\auth_payment.ui" />
+    <None Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\ui\auth_about.ui" />
+    <None Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\autouic_Debug.stamp" />
+    <None Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\autouic_Release.stamp" />
+    <None Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\autouic_MinSizeRel.stamp" />
+    <None Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\autoTrans_autogen\autouic_RelWithDebInfo.stamp" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{8BCFB292-7C48-3DAE-985E-139B1E6327AD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{C2029A6C-E524-333A-A184-E8F1F72EB06B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{AFF206AA-66DA-3885-A4C7-C4D115E75EB2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Generated">
+      <UniqueIdentifier>{FF272903-8545-3C11-AC7A-5B52E8DBD0A4}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

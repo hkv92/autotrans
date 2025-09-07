@@ -1,0 +1,6 @@
+set(__QT_DEPLOY_TARGET_TextReplacer_FILE D:/BUIL APP/APP/autoTrans_all/autoTrans/build/bin/Debug/TextReplacer.dll)
+set(__QT_DEPLOY_TARGET_TextReplacer_TYPE SHARED_LIBRARY)
+set(__QT_DEPLOY_TARGET_TextReplacer_RUNTIME_DLLS )
+set(__QT_DEPLOY_TARGET_autoTrans_FILE D:/BUIL APP/APP/autoTrans_all/autoTrans/build/Debug/autoTrans.exe)
+set(__QT_DEPLOY_TARGET_autoTrans_TYPE EXECUTABLE)
+set(__QT_DEPLOY_TARGET_autoTrans_RUNTIME_DLLS C:/Qt/6.9.1/msvc2022_64/bin/Qt6Widgetsd.dll;C:/Qt/6.9.1/msvc2022_64/bin/Qt6NetworkAuthd.dll;C:/Qt/6.9.1/msvc2022_64/bin/Qt6Guid.dll;C:/Qt/6.9.1/msvc2022_64/bin/Qt6Networkd.dll;C:/Qt/6.9.1/msvc2022_64/bin/Qt6Cored.dll)

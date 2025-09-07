@@ -1,0 +1,1 @@
+INSERT INTO "public"."email_server" ("key", "value", "description") VALUES ('smtp_email', 'aiautotool@gmail.com', 'Địa chỉ email Gmail để gửi email OTP'), ('smtp_password', 'xayo tukt uipw vqyc', 'Mật khẩu ứng dụng Gmail để xác thực SMTP'), ('smtp_server', 'smtp.gmail.com:587', 'Máy chủ SMTP và Cổng để gửi email Máy chủ SMTP và Cổng để gửi email');

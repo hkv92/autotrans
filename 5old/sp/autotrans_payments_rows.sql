@@ -1,0 +1,1 @@
+INSERT INTO "public"."autotrans_payments" ("id", "user_id", "amount", "currency", "status", "payment_date", "payment_method", "transaction_content", "transaction_id") VALUES ('1', null, null, null, null, null, null, null, null);

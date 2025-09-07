@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="D:\BUIL APP\APP\autoTrans_all\autoTrans\build\CMakeFiles\1758348ef4245d4cb6b10b05c170583e\generate.stamp.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{8BCFB292-7C48-3DAE-985E-139B1E6327AD}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

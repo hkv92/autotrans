@@ -1,0 +1,1 @@
+INSERT INTO "public"."google_auth" ("id", "key", "value", "description") VALUES ('1', 'client_id', '313646779154-dgv2k0lgcm8492n1b9pu8k0b3bu5j42b.apps.googleusercontent.com', 'Google OAuth Client ID'), ('2', 'client_secret', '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', 'Google OAuth Client Secret');
