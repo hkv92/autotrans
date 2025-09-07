@@ -15,6 +15,7 @@ public class SystemTrayService : IDisposable
     private TaskbarIcon? _taskbarIcon;
     private Window? _mainWindow;
     private System.Windows.Controls.MenuItem? _hotkeyToggleMenuItem;
+    private System.Windows.Controls.MenuItem? _startupToggleMenuItem;
     private bool _disposed = false;
     private static bool _firstTimeNotificationShown = false;
 
@@ -93,6 +94,16 @@ public class SystemTrayService : IDisposable
         };
         _hotkeyToggleMenuItem.Click += OnHotkeyToggleClick;
         contextMenu.Items.Add(_hotkeyToggleMenuItem);
+
+        // Menu item: Khởi động cùng Windows (với checkbox)
+        _startupToggleMenuItem = new System.Windows.Controls.MenuItem
+        {
+            Header = "Khởi động cùng Windows",
+            IsCheckable = true,
+            IsChecked = IsStartupEnabled() // Check trạng thái hiện tại
+        };
+        _startupToggleMenuItem.Click += OnStartupToggleClick;
+        contextMenu.Items.Add(_startupToggleMenuItem);
 
         // Separator
         contextMenu.Items.Add(new System.Windows.Controls.Separator());
@@ -189,6 +200,92 @@ public class SystemTrayService : IDisposable
         catch (Exception ex)
         {
             _logger.LogError(ex, "❌ SYSTEM TRAY: Failed to toggle hotkeys");
+        }
+    }
+
+    /// <summary>
+    /// Handle toggle startup menu click
+    /// </summary>
+    private void OnStartupToggleClick(object sender, System.Windows.RoutedEventArgs e)
+    {
+        if (_startupToggleMenuItem == null) return;
+
+        bool isEnabled = _startupToggleMenuItem.IsChecked;
+
+        try
+        {
+            if (isEnabled)
+            {
+                // Bật khởi động cùng Windows
+                EnableStartup();
+                _logger.LogInformation("✅ SYSTEM TRAY: Startup enabled from tray menu");
+            }
+            else
+            {
+                // Tắt khởi động cùng Windows
+                DisableStartup();
+                _logger.LogInformation("🚫 SYSTEM TRAY: Startup disabled from tray menu");
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ SYSTEM TRAY: Failed to toggle startup");
+            // Revert checkbox nếu có lỗi
+            _startupToggleMenuItem.IsChecked = !isEnabled;
+        }
+    }
+
+    /// <summary>
+    /// Kiểm tra xem startup có được bật không
+    /// </summary>
+    private bool IsStartupEnabled()
+    {
+        try
+        {
+            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", false);
+            return key?.GetValue("autoTrans") != null;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ SYSTEM TRAY: Failed to check startup status");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Bật khởi động cùng Windows
+    /// </summary>
+    private void EnableStartup()
+    {
+        try
+        {
+            var exePath = System.Diagnostics.Process.GetCurrentProcess().MainModule?.FileName;
+            if (string.IsNullOrEmpty(exePath)) return;
+
+            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", true);
+            key?.SetValue("autoTrans", exePath);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ SYSTEM TRAY: Failed to enable startup");
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Tắt khởi động cùng Windows
+    /// </summary>
+    private void DisableStartup()
+    {
+        try
+        {
+            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", true);
+            key?.DeleteValue("autoTrans", false);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ SYSTEM TRAY: Failed to disable startup");
+            throw;
         }
     }
 
