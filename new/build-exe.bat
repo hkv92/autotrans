@@ -6,74 +6,42 @@ echo =         AUTOTRANS MODERN BUILD SYSTEM         =
 echo ===================================================
 
 :: Tắt các tiến trình đang chạy
-echo [TẮT] Đang tắt tiến trình AutoTrans...
+echo 🔄 Đang dọn dẹp và chuẩn bị...
 taskkill /f /im AutoTrans.exe >nul 2>&1
 taskkill /f /im dotnet.exe >nul 2>&1
-:: Chờ để đảm bảo ứng dụng đã đóng hoàn toàn
 ping -n 2 127.0.0.1 >nul
 
-:: Xóa log files cũ
-echo [DỌN] Xóa log files cũ...
+:: Xóa files cũ
 if exist "logs\build.log" del "logs\build.log" >nul 2>&1
 if exist "logs\test.log" del "logs\test.log" >nul 2>&1
-
-:: Xóa các file tạm WPF còn sót lại từ build trước
-echo [CLEAN] Xoa file tam WPF cu...
 for %%f in (autoTrans_*_wpftmp.csproj) do (
-    if exist "%%f" (
-        echo [CLEAN] Xoa file tam: %%f
-        del "%%f" >nul 2>&1
-    )
+    if exist "%%f" del "%%f" >nul 2>&1
 )
 
-:: Clean build cũ
-echo [CLEAN] Xoa build cu...
-dotnet clean --verbosity quiet
-
-:: Clear NuGet cache để tránh lỗi package corruption
-echo [CACHE] Xoa NuGet cache cu...
+:: Clean và restore
+dotnet clean --verbosity quiet >nul 2>&1
 dotnet nuget locals all --clear >nul 2>&1
 
-:: Restore NuGet packages (fix lỗi CommunityToolkit.Mvvm not found)
-echo [RESTORE] Dang restore NuGet packages...
+echo 📦 Đang khôi phục gói...
 dotnet restore --verbosity minimal
 if errorlevel 1 (
-    echo [ERROR] NuGet restore that bai!
-    echo [SUGGEST] Cac giai phap:
-    echo 1. Kiem tra ket noi mang
-    echo 2. Kiem tra NuGet sources: dotnet nuget list source
-    echo 3. Thu lai: dotnet restore --force
+    echo ❌ Restore thất bại!
     exit /b 1
 )
 
-:: Kiểm tra packages quan trọng đã được restore chưa
-echo [VERIFY] Kiem tra packages quan trong...
+:: Kiểm tra packages quan trọng
 if not exist "%USERPROFILE%\.nuget\packages\communitytoolkit.mvvm" (
-    echo [WARNING] CommunityToolkit.Mvvm chua duoc restore!
-    echo [RETRY] Thu restore lai voi --force...
-    dotnet restore --force --verbosity minimal
+    echo 🔄 Retry restore...
+    dotnet restore --force --verbosity minimal >nul 2>&1
     if errorlevel 1 (
-        echo [ERROR] Restore --force that bai!
+        echo ❌ Restore thất bại!
         exit /b 1
     )
 )
 
-:: Kiểm tra packages version
-echo [PACKAGES] Kiem tra package versions...
-echo [INFO] Su dung .NET 8 + Latest available packages:
-echo [INFO] - System.Text.Json 9.0.0 (Latest - backward compatible)
-echo [INFO] - Microsoft.Extensions.* 9.0.0 (Latest - backward compatible)
-echo [INFO] - Serilog 4.1.0 (Latest stable)
-echo [INFO] - CommunityToolkit.Mvvm 8.3.2 (Latest features)
-echo [INFO] - All packages are backward compatible with .NET 8
-
 echo.
-echo ===================================================
-echo =      RELEASE BUILD - PRODUCTION MODE         =
-echo ===================================================
-echo [AUTO] Chạy RELEASE BUILD với single-file EXE + Installer...
-echo [INFO] DEBUG BUILD vẫn có sẵn nếu Release thất bại
-echo.
+echo 🚀 RELEASE BUILD - PRODUCTION MODE
+echo 📦 Tạo single-file EXE + Installer...
 
 :: Chạy thẳng RELEASE BUILD - không cần menu
 goto RELEASE_BUILD
@@ -96,18 +64,11 @@ goto CHECK_BUILD_RESULT
 
 :RELEASE_BUILD
 echo.
-echo [BUILD] RELEASE MODE - Production Single-File EXE
-echo [BUILD] Mục tiêu: 1 file EXE, no logging, tối ưu performance
-echo [BUILD] Kiến trúc: Single-file self-contained
-echo [BUILD] Framework: .NET 8.0 embedded
-echo.
+echo 🔨 Building single-file EXE...
 
-:: Clean previous publish
+:: Clean và publish
 if exist publish rmdir /s /q publish
 if exist logs mkdir logs
-
-:: Publish single-file EXE
-echo [PUBLISH] Đang tạo single-file EXE...
 chcp 1258 >nul
 dotnet publish --configuration Release --output ./publish --self-contained true --verbosity quiet > logs/build.log 2>&1
 chcp 65001 >nul
@@ -193,13 +154,11 @@ echo.
 goto RUN_APP
 
 :SUCCESS_RELEASE
-echo.
-echo ✅ RELEASE BUILD THÀNH CÔNG!
+echo ✅ Build thành công!
 for %%F in ("%EXE_PATH%") do (
     set /a "size_mb=%%~zF/1024/1024"
     echo 📦 App: %%~nxF - !size_mb! MB
 )
-echo.
 
 :: ===== INNO SETUP INSTALLER BUILD =====
 echo 🔨 Đang build installer...đợi chút nhé
