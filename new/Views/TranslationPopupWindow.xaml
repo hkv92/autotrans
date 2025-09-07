@@ -5,9 +5,9 @@
         WindowStyle="None" AllowsTransparency="True"
         Topmost="True" ShowInTaskbar="False"
         SizeToContent="Height" ResizeMode="CanResize"
-        MinWidth="100" MaxWidth="1200" Width="{Binding WindowWidth, Mode=TwoWay, FallbackValue=400}"
-        MinHeight="20" MaxHeight="800"
-        Visibility="Hidden"
+        MinWidth="0" MaxWidth="1200" Width="0"
+        MinHeight="0" MaxHeight="800" Height="0"
+        Visibility="Collapsed" WindowState="Minimized"
         Background="Transparent">
 
     <Window.Resources>

@@ -118,6 +118,11 @@ namespace AutoTrans.Views
 
             InitializeComponent();
 
+            // Đảm bảo window hoàn toàn ẩn ngay từ đầu
+            WindowState = WindowState.Minimized;
+            Visibility = Visibility.Collapsed;
+            ShowInTaskbar = false;
+
             // Set DataContext để binding hoạt động
             DataContext = this;
 
@@ -536,6 +541,12 @@ namespace AutoTrans.Views
                 // Set position BEFORE showing (every time)
                 await LoadSavedPositionAsync();
 
+                // Khôi phục kích thước và hiển thị
+                Width = WindowWidth;
+                Height = double.NaN; // SizeToContent
+                MinWidth = 100;
+                MinHeight = 20;
+                WindowState = WindowState.Normal;
                 Visibility = Visibility.Visible;
                 Show();
                 Activate();
@@ -559,7 +570,14 @@ namespace AutoTrans.Views
             {
                 StopAutoCloseTimer();
                 Hide();
-                Visibility = Visibility.Hidden;
+                Visibility = Visibility.Collapsed;
+                WindowState = WindowState.Minimized;
+
+                // Đặt lại kích thước về 0 để tránh artifacts
+                Width = 0;
+                Height = 0;
+                MinWidth = 0;
+                MinHeight = 0;
                 
                 _logger.LogInformation("Popup hidden");
             }
