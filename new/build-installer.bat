@@ -37,9 +37,9 @@ if %ERRORLEVEL% EQU 0 (
     echo.
     echo ✅ BUILD INSTALLER THÀNH CÔNG!
     echo.
-    echo 📦 File installer: publish\installer\AutoTrans-Setup-v0.1.0.exe
-    echo 📏 Kích thước: 
-    for %%F in ("publish\installer\AutoTrans-Setup-v0.1.0.exe") do echo    %%~zF bytes
+    echo 📦 File installer: publish\installer\autoTrans.exe
+    echo 📏 Kích thước:
+    for %%F in ("publish\installer\autoTrans.exe") do echo    %%~zF bytes
     echo.
     echo 🚀 Bạn có thể test installer ngay bây giờ!
     echo.
@@ -47,7 +47,7 @@ if %ERRORLEVEL% EQU 0 (
     :: Hỏi có muốn chạy installer không
     set /p "run_installer=Bạn có muốn chạy installer để test không? (y/n): "
     if /i "!run_installer!"=="y" (
-        start "" "publish\installer\AutoTrans-Setup-v0.1.0.exe"
+        start "" "publish\installer\autoTrans.exe"
     )
 ) else (
     echo.
