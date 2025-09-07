@@ -865,13 +865,14 @@ namespace AutoTrans.Views
         }
 
         /// <summary>
-        /// Update lock button UI state (giống 4old)
+        /// Update lock button UI state với PNG icons
         /// </summary>
         private void UpdateLockUI()
         {
             try
             {
-                LockIcon.Text = _isLocked ? "🔒" : "🔓";
+                var iconPath = _isLocked ? "pack://application:,,,/icon/lock.png" : "pack://application:,,,/icon/unlock.png";
+                LockIcon.Source = new System.Windows.Media.Imaging.BitmapImage(new Uri(iconPath));
                 LockButton.ToolTip = _isLocked ? "Mở khóa để chọn text" : "Khóa để tránh chọn nhầm text";
                 DragOverlay.Visibility = _isLocked ? Visibility.Visible : Visibility.Collapsed;
             }
@@ -882,14 +883,15 @@ namespace AutoTrans.Views
         }
 
         /// <summary>
-        /// Update pin button UI state (giống 4old)
+        /// Update pin button UI state với PNG icons
         /// </summary>
         private void UpdatePinUI()
         {
             try
             {
-                // Logic giống 4old: Pinned = 📍, Unpinned = 📌
-                PinIcon.Text = _isPinned ? "📍" : "📌";
+                // Logic: Pinned = pin.png, Unpinned = unpin.png
+                var iconPath = _isPinned ? "pack://application:,,,/icon/pin.png" : "pack://application:,,,/icon/unpin.png";
+                PinIcon.Source = new System.Windows.Media.Imaging.BitmapImage(new Uri(iconPath));
                 PinButton.ToolTip = _isPinned ? "Bỏ ghim popup" : "Ghim popup luôn hiển thị trên cùng";
             }
             catch (Exception ex)

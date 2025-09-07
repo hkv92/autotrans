@@ -77,20 +77,19 @@
                                 Background="{TemplateBinding Background}"
                                 CornerRadius="4"
                                 Padding="0,1,0,0">
-                            <TextBlock x:Name="CloseIcon"
-                                       Text="✕"
-                                       FontSize="14"
-                                       FontWeight="Bold"
-                                       FontFamily="Segoe UI"
-                                       Foreground="#333333"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Top"
-                                       Margin="0,-1,0,0"/>
+                            <Image x:Name="CloseIcon"
+                                   Source="pack://application:,,,/icon/close.png"
+                                   Width="12" Height="12"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center">
+                                <Image.Effect>
+                                    <DropShadowEffect Color="Black" Direction="315" ShadowDepth="1" Opacity="0.3" BlurRadius="1"/>
+                                </Image.Effect>
+                            </Image>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <!-- Bỏ nền đỏ, chỉ đổi màu chữ X thành đỏ -->
-                                <Setter TargetName="CloseIcon" Property="Foreground" Value="#C42B1C"/>
+                                <!-- Hover effect cho close button -->
                                 <Setter Property="Margin" Value="2,-1,2,3"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -170,40 +169,51 @@
                                 VerticalAlignment="Center"
                                 Margin="2,1,2,1">
 
-                        <!-- Copy Button với Emoji -->
+                        <!-- Copy Button với PNG Icon -->
                         <Button x:Name="CopyButton"
                                 Style="{StaticResource EmojiButtonStyle}"
                                 Click="CopyButton_Click"
                                 ToolTip="Copy toàn bộ văn bản">
-                            <TextBlock Text="📋" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-1,0,0">
-                                <TextBlock.Effect>
+                            <Image Source="pack://application:,,,/icon/copy.png"
+                                   Width="12" Height="12"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center">
+                                <Image.Effect>
                                     <DropShadowEffect Color="Black" Direction="315" ShadowDepth="1" Opacity="0.3" BlurRadius="1"/>
-                                </TextBlock.Effect>
-                            </TextBlock>
+                                </Image.Effect>
+                            </Image>
                         </Button>
 
-                        <!-- Lock Button với Emoji -->
+                        <!-- Lock Button với PNG Icon -->
                         <Button x:Name="LockButton"
                                 Style="{StaticResource EmojiButtonStyle}"
                                 Click="LockButton_Click"
                                 ToolTip="Khóa để tránh chọn nhầm text">
-                            <TextBlock x:Name="LockIcon" Text="🔓" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-1,0,0">
-                                <TextBlock.Effect>
+                            <Image x:Name="LockIcon"
+                                   Source="pack://application:,,,/icon/unlock.png"
+                                   Width="12" Height="12"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center">
+                                <Image.Effect>
                                     <DropShadowEffect Color="Black" Direction="315" ShadowDepth="1" Opacity="0.3" BlurRadius="1"/>
-                                </TextBlock.Effect>
-                            </TextBlock>
+                                </Image.Effect>
+                            </Image>
                         </Button>
 
-                        <!-- Pin Button với Emoji -->
+                        <!-- Pin Button với PNG Icon -->
                         <Button x:Name="PinButton"
                                 Style="{StaticResource EmojiButtonStyle}"
                                 Click="PinButton_Click"
                                 ToolTip="Ghim popup luôn hiển thị trên cùng">
-                            <TextBlock x:Name="PinIcon" Text="📍" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-1,0,0">
-                                <TextBlock.Effect>
+                            <Image x:Name="PinIcon"
+                                   Source="pack://application:,,,/icon/pin.png"
+                                   Width="12" Height="12"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center">
+                                <Image.Effect>
                                     <DropShadowEffect Color="Black" Direction="315" ShadowDepth="1" Opacity="0.3" BlurRadius="1"/>
-                                </TextBlock.Effect>
-                            </TextBlock>
+                                </Image.Effect>
+                            </Image>
                         </Button>
 
                         <!-- Close Button với enhanced styling -->
