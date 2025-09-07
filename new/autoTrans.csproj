@@ -71,6 +71,7 @@
     <Resource Include="icon\pin.png" />
     <Resource Include="icon\unpin.png" />
     <Resource Include="icon\close.png" />
+    <Resource Include="icon\close-hover.png" />
   </ItemGroup>
 
 </Project>

@@ -91,6 +91,8 @@
                             <Trigger Property="IsMouseOver" Value="True">
                                 <!-- Hover effect cho close button -->
                                 <Setter Property="Margin" Value="2,-1,2,3"/>
+                                <!-- Đổi icon khi hover -->
+                                <Setter TargetName="CloseIcon" Property="Source" Value="pack://application:,,,/icon/close-hover.png"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

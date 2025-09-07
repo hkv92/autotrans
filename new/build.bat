@@ -100,5 +100,5 @@ echo 📝 Debug mode - Xem logs/test.log để biết chi tiết
 :: Chạy app bằng file .exe và tắt console
 start "" "%EXE_PATH%"
 echo ✅ Console đóng. App vẫn chạy nền.
-pause
+exit
 
