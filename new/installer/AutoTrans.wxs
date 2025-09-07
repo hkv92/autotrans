@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  
+  <!-- Product Definition -->
+  <Product Id="*" 
+           Name="AutoTrans" 
+           Language="1033" 
+           Version="0.1.0.0" 
+           Manufacturer="AutoTrans Team" 
+           UpgradeCode="12345678-1234-1234-1234-123456789012">
+    
+    <!-- Package Information -->
+    <Package InstallerVersion="200" 
+             Compressed="yes" 
+             InstallScope="perMachine"
+             Description="AutoTrans - Ứng dụng dịch thuật tự động"
+             Comments="© 2025 AutoTrans Team. All rights reserved."
+             Manufacturer="AutoTrans Team" />
+
+    <!-- Media and Cabinet -->
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- Major Upgrade Logic -->
+    <MajorUpgrade DowngradeErrorMessage="A newer version of AutoTrans is already installed." />
+
+    <!-- Installation Directory Structure -->
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      
+      <!-- Program Files Directory -->
+      <Directory Id="ProgramFilesFolder">
+        <Directory Id="INSTALLFOLDER" Name="AutoTrans">
+          
+          <!-- Main Application Component -->
+          <Component Id="MainApplication" Guid="*">
+            <File Id="AutoTransExe" 
+                  Source="$(var.SourceDir)\autoTrans.exe" 
+                  KeyPath="yes" />
+            
+            <!-- Registry Entry for Add/Remove Programs -->
+            <RegistryValue Root="HKLM" 
+                          Key="Software\AutoTrans" 
+                          Name="InstallPath" 
+                          Type="string" 
+                          Value="[INSTALLFOLDER]" 
+                          KeyPath="no" />
+          </Component>
+          
+        </Directory>
+      </Directory>
+
+      <!-- Start Menu Directory -->
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="ApplicationProgramsFolder" Name="AutoTrans">
+          
+          <!-- Start Menu Shortcut Component -->
+          <Component Id="StartMenuShortcut" Guid="*">
+            <Shortcut Id="ApplicationStartMenuShortcut"
+                     Name="AutoTrans"
+                     Description="AutoTrans - Ứng dụng dịch thuật tự động"
+                     Target="[INSTALLFOLDER]autoTrans.exe"
+                     WorkingDirectory="INSTALLFOLDER"
+                     Icon="AutoTransIcon" />
+            
+            <!-- Uninstall Shortcut -->
+            <Shortcut Id="UninstallShortcut"
+                     Name="Gỡ cài đặt AutoTrans"
+                     Description="Gỡ cài đặt AutoTrans"
+                     Target="[SystemFolder]msiexec.exe"
+                     Arguments="/x [ProductCode]" />
+            
+            <RemoveFolder Id="ApplicationProgramsFolder" On="uninstall" />
+            <RegistryValue Root="HKCU" 
+                          Key="Software\AutoTrans" 
+                          Name="StartMenuShortcut" 
+                          Type="integer" 
+                          Value="1" 
+                          KeyPath="yes" />
+          </Component>
+          
+        </Directory>
+      </Directory>
+
+      <!-- Desktop Directory -->
+      <Directory Id="DesktopFolder">
+        
+        <!-- Desktop Shortcut Component (Optional) -->
+        <Component Id="DesktopShortcut" Guid="*">
+          <Shortcut Id="ApplicationDesktopShortcut"
+                   Name="AutoTrans"
+                   Description="AutoTrans - Ứng dụng dịch thuật tự động"
+                   Target="[INSTALLFOLDER]autoTrans.exe"
+                   WorkingDirectory="INSTALLFOLDER"
+                   Icon="AutoTransIcon" />
+          
+          <RegistryValue Root="HKCU" 
+                        Key="Software\AutoTrans" 
+                        Name="DesktopShortcut" 
+                        Type="integer" 
+                        Value="1" 
+                        KeyPath="yes" />
+        </Component>
+        
+      </Directory>
+
+      <!-- Quick Launch Directory -->
+      <Directory Id="AppDataFolder">
+        <Directory Id="MicrosoftFolder" Name="Microsoft">
+          <Directory Id="InternetExplorerFolder" Name="Internet Explorer">
+            <Directory Id="QuickLaunchFolder" Name="Quick Launch">
+              
+              <!-- Quick Launch Shortcut Component (Optional) -->
+              <Component Id="QuickLaunchShortcut" Guid="*">
+                <Shortcut Id="ApplicationQuickLaunchShortcut"
+                         Name="AutoTrans"
+                         Description="AutoTrans - Ứng dụng dịch thuật tự động"
+                         Target="[INSTALLFOLDER]autoTrans.exe"
+                         WorkingDirectory="INSTALLFOLDER"
+                         Icon="AutoTransIcon" />
+                
+                <RegistryValue Root="HKCU" 
+                              Key="Software\AutoTrans" 
+                              Name="QuickLaunchShortcut" 
+                              Type="integer" 
+                              Value="1" 
+                              KeyPath="yes" />
+              </Component>
+              
+            </Directory>
+          </Directory>
+        </Directory>
+      </Directory>
+
+    </Directory>
+
+    <!-- Auto-start with Windows Component -->
+    <Component Id="AutoStartComponent" Guid="*" Directory="INSTALLFOLDER">
+      <RegistryValue Root="HKCU" 
+                    Key="Software\Microsoft\Windows\CurrentVersion\Run" 
+                    Name="AutoTrans" 
+                    Type="string" 
+                    Value="[INSTALLFOLDER]autoTrans.exe" 
+                    KeyPath="yes" />
+    </Component>
+
+    <!-- Features Definition -->
+    <Feature Id="MainFeature" Title="AutoTrans Application" Level="1">
+      <ComponentRef Id="MainApplication" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+
+    <Feature Id="DesktopShortcutFeature" 
+             Title="Desktop Shortcut" 
+             Description="Tạo shortcut trên Desktop"
+             Level="1000">
+      <ComponentRef Id="DesktopShortcut" />
+    </Feature>
+
+    <Feature Id="QuickLaunchShortcutFeature" 
+             Title="Quick Launch Shortcut" 
+             Description="Tạo shortcut trong Quick Launch"
+             Level="1000">
+      <ComponentRef Id="QuickLaunchShortcut" />
+    </Feature>
+
+    <Feature Id="AutoStartFeature" 
+             Title="Auto-start with Windows" 
+             Description="Tự động chạy khi Windows khởi động"
+             Level="1000">
+      <ComponentRef Id="AutoStartComponent" />
+    </Feature>
+
+    <!-- Icon Definition -->
+    <Icon Id="AutoTransIcon" SourceFile="$(var.SourceDir)\icon\autotrans.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AutoTransIcon" />
+
+    <!-- Add/Remove Programs Properties -->
+    <Property Id="ARPHELPLINK" Value="https://github.com/autotrans/support" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/autotrans" />
+    <Property Id="ARPNOREPAIR" Value="1" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+  </Product>
+</Wix>

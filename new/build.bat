@@ -71,13 +71,14 @@ echo.
 echo ===================================================
 echo =           BUILD MODE SELECTION               =
 echo ===================================================
-echo [1] DEBUG BUILD   - Full logging, development mode
-echo [2] RELEASE BUILD - Single-file EXE, no logging
-echo [3] AUTO BUILD    - Debug for development
+echo [1] DEBUG BUILD     - Development (multi-file + logging)
+echo [2] RELEASE BUILD   - Portable EXE (single-file, no logging)
+echo [3] INSTALLER BUILD - Full MSI installer (professional)
 echo.
 set /p choice="Chon build mode (1/2/3): "
 
 if "%choice%"=="2" goto RELEASE_BUILD
+if "%choice%"=="3" goto INSTALLER_BUILD
 if "%choice%"=="1" goto DEBUG_BUILD
 goto DEBUG_BUILD
 
@@ -115,6 +116,54 @@ chcp 1258 >nul
 powershell "dotnet publish --configuration Release --output ./publish --self-contained true --verbosity minimal 2>&1 | Tee-Object -FilePath logs/build.log"
 chcp 65001 >nul
 goto CHECK_PUBLISH_RESULT
+
+:INSTALLER_BUILD
+echo.
+echo [BUILD] INSTALLER MODE - Professional MSI Package
+echo [BUILD] Mục tiêu: AutoTransSetup.msi với full features
+echo [BUILD] Kiến trúc: WiX Toolset installer
+echo [BUILD] Cài đặt: C:\Program Files\AutoTrans\
+echo.
+
+:: Check if Release EXE already exists
+if not exist "publish\autoTrans.exe" (
+    echo [INFO] Cần Release EXE để tạo installer...
+    echo [AUTO] Tự động build Release EXE...
+
+    if exist publish rmdir /s /q publish
+    if exist logs mkdir logs
+
+    chcp 1258 >nul
+    powershell "dotnet publish --configuration Release --output ./publish --self-contained true --verbosity minimal 2>&1 | Tee-Object -FilePath logs/build.log"
+    chcp 65001 >nul
+
+    if errorlevel 1 (
+        echo [ERROR] Release build failed! Cannot create installer.
+        goto CHECK_BUILD_RESULT
+    )
+
+    if not exist "publish\autoTrans.exe" (
+        echo [ERROR] autoTrans.exe not found! Cannot create installer.
+        goto CHECK_BUILD_RESULT
+    )
+
+    echo [SUCCESS] Release EXE created for installer!
+) else (
+    echo [INFO] Sử dụng Release EXE có sẵn: publish\autoTrans.exe
+)
+
+:: Build MSI Installer directly
+echo [STEP] Build MSI installer với WiX Toolset...
+cd installer
+call build-installer.bat
+cd ..
+
+if exist "installer\output\AutoTransSetup.msi" (
+    goto SUCCESS_INSTALLER
+) else (
+    echo [ERROR] MSI installer creation failed!
+    goto CHECK_BUILD_RESULT
+)
 
 :CHECK_BUILD_RESULT
 if errorlevel 1 (
@@ -216,6 +265,36 @@ echo [SUCCESS] Single-file EXE ready for deployment!
 echo [INFO] No console logging in release mode
 echo.
 goto RUN_APP
+
+:SUCCESS_INSTALLER
+echo.
+echo ===================================================
+echo =     INSTALLER BUILD THÀNH CÔNG!              =
+echo ===================================================
+echo [SUCCESS] MSI installer da duoc tao tai:
+echo [PATH] %CD%\installer\output\AutoTransSetup.msi
+echo [MODE] Professional installer with full features
+echo [SIZE] ~50MB (includes .NET Runtime)
+echo.
+echo [FEATURES] Installer bao gom:
+echo - Cai dat vao: C:\Program Files\AutoTrans\
+echo - Start Menu shortcut: "AutoTrans"
+echo - Desktop shortcut (optional)
+echo - Quick Launch shortcut (optional)
+echo - Auto-start with Windows (optional)
+echo - Add/Remove Programs entry
+echo - Professional uninstall support
+echo.
+echo [DEPLOY] Huong dan deploy:
+echo 1. Copy AutoTransSetup.msi den may khac
+echo 2. Double-click de chay installer wizard
+echo 3. Chon cac optional features
+echo 4. Click Install - app se xuat hien trong Start Menu
+echo.
+echo [SUCCESS] Professional MSI installer ready!
+echo [INFO] No auto-run for installer mode
+echo.
+exit
 
 :RUN_APP
 
