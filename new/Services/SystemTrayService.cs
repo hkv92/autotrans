@@ -1,6 +1,7 @@
 using System.Windows;
 using Microsoft.Extensions.Logging;
 using Hardcodet.Wpf.TaskbarNotification;
+using AutoTrans.Services.Hotkeys;
 
 namespace AutoTrans.Services;
 
@@ -10,14 +11,17 @@ namespace AutoTrans.Services;
 public class SystemTrayService : IDisposable
 {
     private readonly ILogger<SystemTrayService> _logger;
+    private readonly SmartPureHotkeyService _hotkeyService;
     private TaskbarIcon? _taskbarIcon;
     private Window? _mainWindow;
+    private System.Windows.Controls.MenuItem? _hotkeyToggleMenuItem;
     private bool _disposed = false;
     private static bool _firstTimeNotificationShown = false;
 
-    public SystemTrayService(ILogger<SystemTrayService> logger)
+    public SystemTrayService(ILogger<SystemTrayService> logger, SmartPureHotkeyService hotkeyService)
     {
         _logger = logger;
+        _hotkeyService = hotkeyService;
     }
 
     /// <summary>
@@ -80,13 +84,15 @@ public class SystemTrayService : IDisposable
     {
         var contextMenu = new System.Windows.Controls.ContextMenu();
 
-        // Menu item: Hiển thị
-        var showItem = new System.Windows.Controls.MenuItem
+        // Menu item: Kích hoạt phím tắt (với checkbox)
+        _hotkeyToggleMenuItem = new System.Windows.Controls.MenuItem
         {
-            Header = "Hiển thị"
+            Header = "Kích hoạt phím tắt",
+            IsCheckable = true,
+            IsChecked = _hotkeyService.AreHotkeysEnabled // Sync với trạng thái thực tế
         };
-        showItem.Click += (s, e) => ShowMainWindow();
-        contextMenu.Items.Add(showItem);
+        _hotkeyToggleMenuItem.Click += OnHotkeyToggleClick;
+        contextMenu.Items.Add(_hotkeyToggleMenuItem);
 
         // Separator
         contextMenu.Items.Add(new System.Windows.Controls.Separator());
@@ -157,12 +163,42 @@ public class SystemTrayService : IDisposable
     }
 
     /// <summary>
+    /// Handle toggle hotkey menu click
+    /// </summary>
+    private async void OnHotkeyToggleClick(object sender, System.Windows.RoutedEventArgs e)
+    {
+        if (_hotkeyToggleMenuItem == null) return;
+
+        bool isEnabled = _hotkeyToggleMenuItem.IsChecked;
+
+        try
+        {
+            if (isEnabled)
+            {
+                // Bật phím tắt
+                await _hotkeyService.EnableHotkeysAsync();
+                _logger.LogInformation("✅ SYSTEM TRAY: Hotkeys enabled from tray menu");
+            }
+            else
+            {
+                // Tắt phím tắt
+                await _hotkeyService.DisableHotkeysAsync();
+                _logger.LogInformation("🚫 SYSTEM TRAY: Hotkeys disabled from tray menu");
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ SYSTEM TRAY: Failed to toggle hotkeys");
+        }
+    }
+
+    /// <summary>
     /// Exit application hoàn toàn
     /// </summary>
     private void ExitApplication()
     {
         _logger.LogInformation("🚪 SYSTEM TRAY: Exit requested from tray menu");
-        
+
         Application.Current.Dispatcher.Invoke(() =>
         {
             Application.Current.Shutdown();

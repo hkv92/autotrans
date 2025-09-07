@@ -702,6 +702,27 @@ namespace AutoTrans.Services.Hotkeys
             }
         }
 
+        /// <summary>
+        /// Enable all hotkeys (wrapper for ResumeShortcutMatchingAsync)
+        /// </summary>
+        public Task EnableHotkeysAsync()
+        {
+            return ResumeShortcutMatchingAsync("User enabled hotkeys from system tray");
+        }
+
+        /// <summary>
+        /// Disable all hotkeys (wrapper for PauseShortcutMatchingAsync)
+        /// </summary>
+        public Task DisableHotkeysAsync()
+        {
+            return PauseShortcutMatchingAsync("User disabled hotkeys from system tray");
+        }
+
+        /// <summary>
+        /// Check if hotkeys are currently enabled
+        /// </summary>
+        public bool AreHotkeysEnabled => !_isShortcutMatchingPaused;
+
         public void Dispose()
         {
             if (_isDisposed) return;
