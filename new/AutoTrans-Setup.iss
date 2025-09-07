@@ -4,7 +4,7 @@
 
 [Setup]
 ; Thông tin ứng dụng
-AppName=AutoTrans
+AppName=Setup-autoTrans
 AppVersion=0.1.0
 AppVerName=AutoTrans 0.1.0
 AppPublisher=AutoTrans Team
@@ -22,7 +22,7 @@ InfoBeforeFile=
 InfoAfterFile=
 OutputDir=publish\installer
 OutputBaseFilename=autoTrans
-SetupIconFile=icon\autotrans.ico
+; SetupIconFile=icon\autotrans.ico
 Compression=lzma2/ultra64
 SolidCompression=yes
 InternalCompressLevel=ultra64
@@ -91,13 +91,4 @@ Filename: "{app}\autoTrans.exe"; Description: "Launch AutoTrans"; Flags: nowait 
 Type: filesandordirs; Name: "{app}\logs"
 Type: filesandordirs; Name: "{app}\config"
 
-[Code]
-// Installation complete notification
-procedure CurStepChanged(CurStep: TSetupStep);
-begin
-  if CurStep = ssPostInstall then
-  begin
-    MsgBox('AutoTrans has been installed successfully!' + #13#10 +
-           'You can find the application in Start Menu or Desktop.', mbInformation, MB_OK);
-  end;
-end;
+
