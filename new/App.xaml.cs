@@ -105,7 +105,16 @@ public partial class App : System.Windows.Application
             _serviceProvider = services.BuildServiceProvider();
             
             var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
-            mainWindow.Show();
+            var systemTrayService = _serviceProvider.GetRequiredService<SystemTrayService>();
+
+            // ĐƠN GIẢN HÓA: App luôn khởi động trong system tray
+            // Chỉ hiển thị cửa sổ chính khi user click vào system tray icon
+            Log.Information("🔄 APP STARTUP: App khởi động trong system tray - click icon để hiển thị cửa sổ chính");
+
+            // Initialize System Tray ngay khi startup (không cần đợi MainWindow load)
+            systemTrayService.Initialize(mainWindow);
+
+            // KHÔNG GỌI mainWindow.Show() - app chạy ẩn trong system tray
             
             base.OnStartup(e);
         }
