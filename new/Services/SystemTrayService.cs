@@ -17,6 +17,7 @@ public class SystemTrayService : IDisposable
     private System.Windows.Controls.MenuItem? _hotkeyToggleMenuItem;
     private System.Windows.Controls.MenuItem? _startupToggleMenuItem;
     private bool _disposed = false;
+    private bool _initialized = false; // Prevent duplicate initialization
     private static bool _firstTimeNotificationShown = false;
 
     public SystemTrayService(ILogger<SystemTrayService> logger, SmartPureHotkeyService hotkeyService)
@@ -32,6 +33,13 @@ public class SystemTrayService : IDisposable
     {
         try
         {
+            // Prevent duplicate initialization
+            if (_initialized)
+            {
+                _logger.LogWarning("⚠️ SYSTEM TRAY: Already initialized, skipping duplicate initialization");
+                return;
+            }
+
             _mainWindow = mainWindow;
 
             // Tạo TaskbarIcon
@@ -70,6 +78,7 @@ public class SystemTrayService : IDisposable
             _taskbarIcon.TrayLeftMouseUp += (s, e) => ShowMainWindow();
             _taskbarIcon.TrayRightMouseUp += (s, e) => { /* Context menu sẽ tự động hiển thị */ };
 
+            _initialized = true; // Mark as initialized
             _logger.LogInformation("✅ SYSTEM TRAY: Initialized successfully");
         }
         catch (Exception ex)
