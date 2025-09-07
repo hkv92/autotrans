@@ -22,7 +22,7 @@ dotnet clean --verbosity quiet >nul 2>&1
 dotnet nuget locals all --clear >nul 2>&1
 
 echo 📦 Khôi phục gói...
-dotnet restore --verbosity minimal
+dotnet restore --verbosity minimal >nul 2>&1
 if errorlevel 1 (
     echo ❌ Restore thất bại!
     exit /b 1
@@ -38,25 +38,25 @@ if not exist "%USERPROFILE%\.nuget\packages\communitytoolkit.mvvm" (
     )
 )
 
-echo 🚀 RELEASE BUILD - PRODUCTION MODE
+echo 🚀 PHIÊN BẢN CHÍNH THỨC
 
 :: Chạy thẳng RELEASE BUILD - không cần menu
 goto RELEASE_BUILD
 
 :DEBUG_BUILD
 echo 🔧 DEBUG BUILD
-if not exist logs mkdir logs
+if not exist logs mkdir logs >nul 2>&1
 chcp 1258 >nul
 powershell "dotnet build --configuration Debug --verbosity minimal 2>&1 | Tee-Object -FilePath logs/build.log"
 chcp 65001 >nul
 goto CHECK_BUILD_RESULT
 
 :RELEASE_BUILD
-echo 🔨 Building single-file EXE...
+echo 🔨 Đang tạo file EXE...
 
 :: Clean và publish
 if exist publish rmdir /s /q publish
-if exist logs mkdir logs
+if not exist logs mkdir logs >nul 2>&1
 chcp 1258 >nul
 dotnet publish --configuration Release --output ./publish --self-contained true --verbosity quiet > logs/build.log 2>&1
 chcp 65001 >nul
