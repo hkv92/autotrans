@@ -12,6 +12,12 @@ AppPublisherURL=https://github.com/autotrans
 AppSupportURL=https://github.com/autotrans/issues
 AppUpdatesURL=https://github.com/autotrans/releases
 AppCopyright=© 2025 AutoTrans Team. All rights reserved.
+VersionInfoVersion=0.1.0.0
+VersionInfoCompany=AutoTrans Development Team
+VersionInfoDescription=AutoTrans Setup - Translation Tool Installer
+VersionInfoTextVersion=0.1.0
+VersionInfoProductName=AutoTrans
+VersionInfoProductVersion=0.1.0.0
 
 ; Thông tin cài đặt
 DefaultDirName={autopf}\AutoTrans
@@ -29,8 +35,8 @@ InternalCompressLevel=ultra64
 
 ; Yêu cầu hệ thống
 MinVersion=10.0.17763
-ArchitecturesAllowed=x64
-ArchitecturesInstallIn64BitMode=x64
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
 
 ; Giao diện
 WizardStyle=modern
@@ -43,7 +49,7 @@ WizardImageFile=
 WizardSmallImageFile=
 
 ; Quyền và bảo mật
-PrivilegesRequired=admin
+PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 
 ; Gỡ cài đặt
@@ -56,7 +62,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "Create Desktop shortcut"; GroupDescription: "Additional shortcuts:"; Flags: unchecked
-Name: "quicklaunchicon"; Description: "Create Quick Launch shortcut"; GroupDescription: "Additional shortcuts:"; Flags: unchecked; OnlyBelowVersion: 6.1
+Name: "quicklaunchicon"; Description: "Create Quick Launch shortcut"; GroupDescription: "Additional shortcuts:"; Flags: unchecked; OnlyBelowVersion: 0
 Name: "autostart"; Description: "Start with Windows"; GroupDescription: "Startup options:"; Flags: unchecked
 
 [Files]
