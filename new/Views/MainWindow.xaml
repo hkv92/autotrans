@@ -1,7 +1,7 @@
 <Window x:Class="AutoTrans.Views.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="autoTrans" Height="265" Width="320"
+        Title="autoTrans" Height="285" Width="320"
         WindowStartupLocation="CenterScreen" ResizeMode="CanMinimize"
         Icon="pack://application:,,,/icon/autotrans.ico">
 
@@ -74,7 +74,7 @@
                       Content="Nhớ vị trí popup"
                       FontSize="14" FontWeight="SemiBold"
                       HorizontalAlignment="Left" VerticalAlignment="Center"
-                      Margin="0,2,0,4" Padding="0,0,0,0"
+                      Margin="0,2,0,9" Padding="0,0,0,0"
                       ToolTip="Nhớ vị trí popup khi di chuyển, nếu không tích popup sẽ luôn ở giữa màn hình"
                       IsChecked="{Binding RememberPosition}"/>
 
