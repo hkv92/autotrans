@@ -17,14 +17,14 @@ public partial class MainWindow : Window
 {
     private readonly ILogger<MainWindow> _logger;
     private readonly SmartPureHotkeyService _hotkeyService;
-    private readonly SystemTrayService _systemTrayService;
+    private readonly SystemTrayService _systemTrayService; // RE-ENABLED
     private DispatcherTimer? _signalMonitorTimer;
 
     public MainWindow(MainViewModel viewModel, ILogger<MainWindow> logger, SmartPureHotkeyService hotkeyService, SystemTrayService systemTrayService)
     {
         _logger = logger;
         _hotkeyService = hotkeyService;
-        _systemTrayService = systemTrayService;
+        _systemTrayService = systemTrayService; // RE-ENABLED
         InitializeComponent();
         DataContext = viewModel;
 
@@ -36,47 +36,14 @@ public partial class MainWindow : Window
                 if (DataContext is MainViewModel vm)
                     await vm.InitializeHotkeysAsync();
 
-                // Initialize System Tray
+                // Initialize System Tray - RE-ENABLED
                 _systemTrayService.Initialize(this);
 
                 // Start monitoring for show window signals
                 StartSignalMonitoring();
 
-                // PRE-INITIALIZE ShortcutInputDialog để tránh cold start - với proper error handling
-                _ = Task.Run(async () =>
-            {
-                try
-                {
-                    _logger.LogInformation("🔥 PRE-INIT: Bắt đầu pre-initialize ShortcutInputDialog...");
-
-                    // Tạo dialog trên UI thread
-                    await Dispatcher.InvokeAsync(() =>
-                    {
-                        // Tạo logger cho ShortcutInputDialog
-                        var dialogLogger = LoggerFactory.Create(builder =>
-                            builder.AddConsole().SetMinimumLevel(LogLevel.Information))
-                            .CreateLogger<ShortcutInputDialog>();
-                        var preInitDialog = new ShortcutInputDialog("", dialogLogger);
-                        preInitDialog.Opacity = 0; // Invisible
-                        preInitDialog.WindowState = WindowState.Minimized;
-                        preInitDialog.ShowInTaskbar = false;
-                        preInitDialog.Show();
-                        return preInitDialog;
-                    });
-
-                    // Đóng ngay sau khi initialize xong
-                    await Task.Delay(50);
-                    await Dispatcher.InvokeAsync(() =>
-                    {
-                        // Dialog đã được tạo và sẽ được đóng
-                        _logger.LogInformation("🔥 PRE-INIT: ShortcutInputDialog đã được pre-initialized");
-                    });
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex, "🔥 PRE-INIT: Lỗi khi pre-initialize dialog");
-                }
-                });
+                // PRE-INITIALIZATION REMOVED - Loại bỏ hoàn toàn để tránh transparent rectangle artifact
+                // Chấp nhận cold start (~200-300ms lần đầu) để có app sạch sẽ
             }
             catch (Exception ex)
             {
@@ -349,7 +316,7 @@ public partial class MainWindow : Window
                     // Signal detected - show window
                     _logger.LogInformation("🔔 SINGLE INSTANCE: Show window signal received");
 
-                    // Show window from tray
+                    // Show window from tray - RE-ENABLED
                     _systemTrayService.ShowMainWindow();
 
                     // Delete signal file
