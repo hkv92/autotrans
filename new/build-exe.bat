@@ -22,7 +22,7 @@ for %%f in (autoTrans_*_wpftmp.csproj) do (
 dotnet clean --verbosity quiet >nul 2>&1
 dotnet nuget locals all --clear >nul 2>&1
 
-echo 📦 Khôi phục gói...
+echo 📦 Đang khôi phục gói...
 dotnet restore --verbosity minimal >nul 2>&1
 if errorlevel 1 (
     echo ❌ Restore thất bại!
@@ -53,10 +53,17 @@ chcp 65001 >nul
 goto CHECK_BUILD_RESULT
 
 :RELEASE_BUILD
-echo 🔨 Đang tạo file EXE...
+echo 🔄 Đang tạo file EXE...
 
-:: Clean và publish
-if exist publish rmdir /s /q publish
+:: Clean files cũ và chuẩn bị publish
+if not exist "publish" mkdir "publish" >nul 2>&1
+if not exist "publish\installer" mkdir "publish\installer" >nul 2>&1
+:: Xóa files trong publish (giữ lại thư mục installer)
+for %%f in ("publish\*") do (
+    if not "%%~nxf"=="installer" del /q "%%f" >nul 2>&1
+)
+:: Xóa files trong publish\installer
+if exist "publish\installer\*" del /q "publish\installer\*" >nul 2>&1
 if not exist logs mkdir logs >nul 2>&1
 chcp 1258 >nul
 dotnet publish --configuration Release --output ./publish --self-contained true --verbosity quiet > logs/build.log 2>&1
@@ -112,7 +119,8 @@ for %%F in ("%EXE_PATH%") do (
 )
 
 :: ===== INNO SETUP INSTALLER BUILD =====
-echo 🔨 Đang build installer đợi chút nhé...
+echo 🔄 Đang build installer đợi chút nhé...
+echo ........................................
 
 :: Kiểm tra Inno Setup
 set "INNO_PATH="
@@ -127,7 +135,7 @@ if exist "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" (
 
 :: Tạo thư mục output và build installer (ẩn output)
 if not exist "publish\installer" mkdir "publish\installer"
-"!INNO_PATH!" "AutoTrans-Setup.iss" > nul 2>&1
+"!INNO_PATH!" "autoTrans.iss" > nul 2>&1
 
 if !ERRORLEVEL! EQU 0 (
     echo ✅ INSTALLER BUILD THÀNH CÔNG!
