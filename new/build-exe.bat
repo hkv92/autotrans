@@ -107,9 +107,9 @@ if exist publish rmdir /s /q publish
 if exist logs mkdir logs
 
 :: Publish single-file EXE
-echo [PUBLISH] Tạo single-file EXE...
+echo [PUBLISH] Đang tạo single-file EXE...
 chcp 1258 >nul
-powershell "dotnet publish --configuration Release --output ./publish --self-contained true --verbosity minimal 2>&1 | Tee-Object -FilePath logs/build.log"
+dotnet publish --configuration Release --output ./publish --self-contained true --verbosity quiet > logs/build.log 2>&1
 chcp 65001 >nul
 goto CHECK_PUBLISH_RESULT
 
@@ -194,28 +194,12 @@ goto RUN_APP
 
 :SUCCESS_RELEASE
 echo.
-echo ===================================================
-echo =      RELEASE BUILD THÀNH CÔNG!                =
-echo ===================================================
-echo [SUCCESS] Single-file EXE da duoc tao tai:
-echo [PATH] %CD%\%EXE_PATH%
-echo [MODE] Production mode - No logging, optimized
-echo [SIZE] ~45MB (single-file, self-contained)
-echo [FEATURE] Chay moi noi, khong can cai .NET
-echo.
-echo [DEPLOY] Huong dan deploy:
-echo 1. Copy file autoTrans.exe den bat ky dau
-echo 2. Double-click de chay - khong can cai gi them
-echo 3. App se chay nhanh, khong co logging
-echo 4. Toi uu cho end-user
-echo.
-echo [SUCCESS] Single-file EXE ready for deployment!
-echo [INFO] No console logging in release mode
+echo ✅ RELEASE BUILD THÀNH CÔNG!
+for %%F in ("%EXE_PATH%") do echo 📦 App: %%~nxF (%%~zF bytes)
 echo.
 
 :: ===== INNO SETUP INSTALLER BUILD =====
-echo.
-echo 🔨 Đang build Inno Setup installer...
+echo 🔨 Đang build installer...đợi chút nhé!
 
 :: Kiểm tra Inno Setup
 set "INNO_PATH="
@@ -224,46 +208,27 @@ if exist "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" (
 ) else if exist "C:\Program Files\Inno Setup 6\ISCC.exe" (
     set "INNO_PATH=C:\Program Files\Inno Setup 6\ISCC.exe"
 ) else (
-    echo ❌ KHÔNG TÌM THẤY INNO SETUP!
-    echo 📥 Vui lòng tải và cài đặt Inno Setup từ: https://jrsoftware.org/isdl.php
-    echo 💡 Bạn vẫn có thể dùng file autoTrans.exe trực tiếp
+    echo ❌ Inno Setup không tìm thấy - bỏ qua installer
     goto RUN_APP
 )
 
-echo ✅ Tìm thấy Inno Setup: !INNO_PATH!
-
-:: Tạo thư mục output
+:: Tạo thư mục output và build installer (ẩn output)
 if not exist "publish\installer" mkdir "publish\installer"
-
-:: Build installer
-echo 🔨 Đang compile installer...
-"!INNO_PATH!" "AutoTrans-Setup.iss"
+"!INNO_PATH!" "AutoTrans-Setup.iss" > nul 2>&1
 
 if !ERRORLEVEL! EQU 0 (
-    echo ✅ Build installer thành công!
-    echo 📦 File installer: publish\installer\autoTrans.exe
-    for %%F in ("publish\installer\autoTrans.exe") do echo 📏 Kích thước: %%~zF bytes
+    echo ✅ INSTALLER BUILD THÀNH CÔNG!
+    for %%F in ("publish\installer\autoTrans.exe") do echo 📦 Installer: %%~nxF (%%~zF bytes)
 ) else (
-    echo ❌ Build installer thất bại - kiểm tra file AutoTrans-Setup.iss
-    echo 💡 Bạn vẫn có thể dùng file autoTrans.exe trực tiếp
+    echo ❌ Installer build thất bại
 )
 
 goto RUN_APP
 
 :RUN_APP
-
-:: Chạy app và tắt console
-echo [RUN] Starting AutoTrans...
-echo [INFO] App se chay trong background, console se dong tu dong
-if "%choice%"=="2" (
-    echo [INFO] Release mode - No logging, optimized performance
-) else (
-    echo [INFO] Debug mode - Check file logs/test.log for details
-)
 echo.
-
-:: Chạy app bằng file .exe và tắt console
+echo 🚀 Khởi chạy AutoTrans...
 start "" "%EXE_PATH%"
-echo [DONE] Console dong. App van chay trong background.
+echo ✅ Hoàn thành! App đang chạy trong background.
 pause
 
