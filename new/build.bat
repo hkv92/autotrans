@@ -215,6 +215,21 @@ echo.
 echo [SUCCESS] Single-file EXE ready for deployment!
 echo [INFO] No console logging in release mode
 echo.
+
+:: ===== INNO SETUP INSTALLER BUILD =====
+echo.
+echo 🔨 Đang build Inno Setup installer...
+
+:: Gọi script build installer riêng
+call build-installer.bat
+
+if !ERRORLEVEL! EQU 0 (
+    echo ✅ Build installer thành công!
+) else (
+    echo ❌ Build installer thất bại (có thể chưa cài Inno Setup)
+    echo 💡 Bạn vẫn có thể dùng file autoTrans.exe trực tiếp
+)
+
 goto RUN_APP
 
 :RUN_APP
