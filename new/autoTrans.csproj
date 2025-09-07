@@ -8,12 +8,40 @@
 
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyTitle>AutoTrans Modern</AssemblyTitle>
+    <!-- Assembly Information -->
+    <AssemblyTitle>AutoTrans</AssemblyTitle>
+    <AssemblyCompany>AutoTrans Team</AssemblyCompany>
+    <AssemblyDescription>AutoTrans - Ứng dụng dịch thuật tự động</AssemblyDescription>
+    <AssemblyCopyright>© 2025 AutoTrans Team. All rights reserved.</AssemblyCopyright>
+    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <FileVersion>0.1.0.0</FileVersion>
+    <ProductVersion>0.1</ProductVersion>
+    <Product>AutoTrans</Product>
+
+    <!-- Single-File Publishing Configuration -->
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <PublishTrimmed>false</PublishTrimmed>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <!-- WPF không support trimming, nên tắt để tránh lỗi -->
 
     <!-- RAM Optimization -->
     <TieredCompilation>true</TieredCompilation>
     <ServerGarbageCollection>false</ServerGarbageCollection>
     <Optimize>true</Optimize>
+  </PropertyGroup>
+
+  <!-- Release Configuration - Disable Logging -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DefineConstants>$(DefineConstants);RELEASE_NO_LOGGING</DefineConstants>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+
+  <!-- Debug Configuration - Enable Full Logging -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <DefineConstants>$(DefineConstants);DEBUG_FULL_LOGGING</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>

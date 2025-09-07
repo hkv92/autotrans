@@ -68,18 +68,55 @@ echo [INFO] - CommunityToolkit.Mvvm 8.3.2 (Latest features)
 echo [INFO] - All packages are backward compatible with .NET 8
 
 echo.
-echo [BUILD] Đang build AutoTrans Modern...
-echo [BUILD] Mục tiêu: Tối ưu RAM (~20MB)
-echo [BUILD] Kiến trúc: Single Project + MVVM
+echo ===================================================
+echo =           BUILD MODE SELECTION               =
+echo ===================================================
+echo [1] DEBUG BUILD   - Full logging, development mode
+echo [2] RELEASE BUILD - Single-file EXE, no logging
+echo [3] AUTO BUILD    - Debug for development
+echo.
+set /p choice="Chon build mode (1/2/3): "
+
+if "%choice%"=="2" goto RELEASE_BUILD
+if "%choice%"=="1" goto DEBUG_BUILD
+goto DEBUG_BUILD
+
+:DEBUG_BUILD
+echo.
+echo [BUILD] DEBUG MODE - Development Build
+echo [BUILD] Mục tiêu: Full logging + Debug symbols
+echo [BUILD] Kiến trúc: Multi-file + Full logging
 echo [BUILD] Framework: .NET 8.0
 echo.
 
 :: Build project và tạo log file
-echo [BUILD] Bắt đầu build và ghi log vào logs/build.log...
+echo [BUILD] Bắt đầu DEBUG build và ghi log vào logs/build.log...
 if not exist logs mkdir logs
 chcp 1258 >nul
 powershell "dotnet build --configuration Debug --verbosity minimal 2>&1 | Tee-Object -FilePath logs/build.log"
 chcp 65001 >nul
+goto CHECK_BUILD_RESULT
+
+:RELEASE_BUILD
+echo.
+echo [BUILD] RELEASE MODE - Production Single-File EXE
+echo [BUILD] Mục tiêu: 1 file EXE, no logging, tối ưu performance
+echo [BUILD] Kiến trúc: Single-file self-contained
+echo [BUILD] Framework: .NET 8.0 embedded
+echo.
+
+:: Clean previous publish
+if exist publish rmdir /s /q publish
+if exist logs mkdir logs
+
+:: Publish single-file EXE
+echo [PUBLISH] Tạo single-file EXE...
+chcp 1258 >nul
+powershell "dotnet publish --configuration Release --output ./publish --self-contained true --verbosity minimal 2>&1 | Tee-Object -FilePath logs/build.log"
+chcp 65001 >nul
+goto CHECK_PUBLISH_RESULT
+
+:CHECK_BUILD_RESULT
 if errorlevel 1 (
     echo.
     echo ===================================================
@@ -95,7 +132,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-:: Kiểm tra file executable có tồn tại không
+:: Kiểm tra file executable có tồn tại không (DEBUG)
 set "EXE_PATH=bin\Debug\net8.0-windows\autoTrans.exe"
 if not exist "%EXE_PATH%" (
     echo.
@@ -108,34 +145,88 @@ if not exist "%EXE_PATH%" (
     echo.
     exit /b 1
 )
+goto SUCCESS_DEBUG
+
+:CHECK_PUBLISH_RESULT
+if errorlevel 1 (
+    echo.
+    echo ===================================================
+    echo =            PUBLISH THẤT BẠI                   =
+    echo ===================================================
+    echo [LOI] Publish that bai. Kiem tra loi o tren.
+    echo.
+    exit /b 1
+)
+
+:: Kiểm tra single-file EXE có tồn tại không (RELEASE)
+set "EXE_PATH=publish\autoTrans.exe"
+if not exist "%EXE_PATH%" (
+    echo.
+    echo ===================================================
+    echo =         PUBLISH HOÀN TẤT NHƯNG CÓ LỖI         =
+    echo ===================================================
+    echo [ERROR] Khong tim thay single-file autoTrans.exe!
+    echo [CHECK] Duong dan: %CD%\%EXE_PATH%
+    echo [SUGGEST] Publish co the chua hoan tat hoac bi loi
+    echo.
+    exit /b 1
+)
+goto SUCCESS_RELEASE
+
+:SUCCESS_DEBUG
 
 echo.
 echo ===================================================
-echo =       BUILD THÀNH CÔNG!                        =
+echo =       DEBUG BUILD THÀNH CÔNG!                 =
 echo ===================================================
-echo [SUCCESS] Ung dung da duoc build tai:
+echo [SUCCESS] Debug build da duoc tao tai:
 echo [PATH] %CD%\%EXE_PATH%
-
+echo [MODE] Development mode - Full logging enabled
+echo [SIZE] ~25MB (multi-file)
 echo.
-echo ===================================================
-echo =       AUTOTRANS ENTERPRISE READY!             =
-echo ===================================================
+echo [TEST] Huong dan test Debug App:
+echo 1. App se mo voi full logging
+echo 2. Check logs/test.log de xem chi tiet
+echo 3. Test translation features
+echo 4. Debug information available
 echo.
-echo [TEST] Huong dan test Enterprise App:
-echo 1. App se mo voi enterprise UI
-echo 2. Test Translation tab
-echo 3. Test Settings configuration
-echo 4. Check structured logging
-echo 5. Verify dependency injection working
-echo.
-echo [SUCCESS] Dang khoi chay autoTrans Enterprise...
+echo [SUCCESS] Dang khoi chay autoTrans Debug...
 echo [INFO] Console se hien structured logging messages
 echo.
+goto RUN_APP
+
+:SUCCESS_RELEASE
+echo.
+echo ===================================================
+echo =      RELEASE BUILD THÀNH CÔNG!                =
+echo ===================================================
+echo [SUCCESS] Single-file EXE da duoc tao tai:
+echo [PATH] %CD%\%EXE_PATH%
+echo [MODE] Production mode - No logging, optimized
+echo [SIZE] ~45MB (single-file, self-contained)
+echo [FEATURE] Chay moi noi, khong can cai .NET
+echo.
+echo [DEPLOY] Huong dan deploy:
+echo 1. Copy file autoTrans.exe den bat ky dau
+echo 2. Double-click de chay - khong can cai gi them
+echo 3. App se chay nhanh, khong co logging
+echo 4. Toi uu cho end-user
+echo.
+echo [SUCCESS] Single-file EXE ready for deployment!
+echo [INFO] No console logging in release mode
+echo.
+goto RUN_APP
+
+:RUN_APP
 
 :: Chạy app và tắt console
-echo [RUN] Starting autoTrans Enterprise...
+echo [RUN] Starting AutoTrans...
 echo [INFO] App se chay trong background, console se dong tu dong
-echo [INFO] Neu muon xem log, check file logs/test.log
+if "%choice%"=="2" (
+    echo [INFO] Release mode - No logging, optimized performance
+) else (
+    echo [INFO] Debug mode - Check file logs/test.log for details
+)
 echo.
 
 :: Chạy app bằng file .exe và tắt console
