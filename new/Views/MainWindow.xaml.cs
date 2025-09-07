@@ -28,21 +28,23 @@ public partial class MainWindow : Window
         // Initialize hotkeys after window is loaded
         Loaded += async (s, e) =>
         {
-            if (DataContext is MainViewModel vm)
-                await vm.InitializeHotkeysAsync();
+            try
+            {
+                if (DataContext is MainViewModel vm)
+                    await vm.InitializeHotkeysAsync();
 
-            // Initialize System Tray
-            _systemTrayService.Initialize(this);
+                // Initialize System Tray
+                _systemTrayService.Initialize(this);
 
-            // PRE-INITIALIZE ShortcutInputDialog để tránh cold start
-            Task.Run(() =>
+                // PRE-INITIALIZE ShortcutInputDialog để tránh cold start - với proper error handling
+                _ = Task.Run(async () =>
             {
                 try
                 {
                     _logger.LogInformation("🔥 PRE-INIT: Bắt đầu pre-initialize ShortcutInputDialog...");
 
                     // Tạo dialog trên UI thread
-                    Dispatcher.Invoke(() =>
+                    await Dispatcher.InvokeAsync(() =>
                     {
                         // Tạo logger cho ShortcutInputDialog
                         var dialogLogger = LoggerFactory.Create(builder =>
@@ -53,20 +55,27 @@ public partial class MainWindow : Window
                         preInitDialog.WindowState = WindowState.Minimized;
                         preInitDialog.ShowInTaskbar = false;
                         preInitDialog.Show();
+                        return preInitDialog;
+                    });
 
-                        // Đóng ngay sau khi initialize xong
-                        Task.Delay(50).ContinueWith(_ =>
-                        {
-                            Dispatcher.Invoke(() => preInitDialog.Close());
-                            _logger.LogInformation("🔥 PRE-INIT: ShortcutInputDialog đã được pre-initialized");
-                        });
+                    // Đóng ngay sau khi initialize xong
+                    await Task.Delay(50);
+                    await Dispatcher.InvokeAsync(() =>
+                    {
+                        // Dialog đã được tạo và sẽ được đóng
+                        _logger.LogInformation("🔥 PRE-INIT: ShortcutInputDialog đã được pre-initialized");
                     });
                 }
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "🔥 PRE-INIT: Lỗi khi pre-initialize dialog");
                 }
-            });
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "❌ WINDOW LOAD: Error during window initialization");
+            }
         };
 
         // Event handlers are now in XAML
