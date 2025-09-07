@@ -1,12 +1,11 @@
 @echo off
 setlocal enabledelayedexpansion
 chcp 65001 >nul
-echo ===================================================
-echo =         AUTOTRANS MODERN BUILD SYSTEM         =
-echo ===================================================
+echo 🏗️  AUTOTRANS BUILD SYSTEM
+echo.
 
 :: Tắt các tiến trình đang chạy
-echo 🔄 Đang dọn dẹp và chuẩn bị...
+echo 🔄 Dọn dẹp...
 taskkill /f /im AutoTrans.exe >nul 2>&1
 taskkill /f /im dotnet.exe >nul 2>&1
 ping -n 2 127.0.0.1 >nul
@@ -22,7 +21,7 @@ for %%f in (autoTrans_*_wpftmp.csproj) do (
 dotnet clean --verbosity quiet >nul 2>&1
 dotnet nuget locals all --clear >nul 2>&1
 
-echo 📦 Đang khôi phục gói...
+echo 📦 Khôi phục gói...
 dotnet restore --verbosity minimal
 if errorlevel 1 (
     echo ❌ Restore thất bại!
@@ -39,23 +38,13 @@ if not exist "%USERPROFILE%\.nuget\packages\communitytoolkit.mvvm" (
     )
 )
 
-echo.
 echo 🚀 RELEASE BUILD - PRODUCTION MODE
-echo 📦 Tạo single-file EXE + Installer...
 
 :: Chạy thẳng RELEASE BUILD - không cần menu
 goto RELEASE_BUILD
 
 :DEBUG_BUILD
-echo.
-echo [BUILD] DEBUG MODE - Development Build
-echo [BUILD] Mục tiêu: Full logging + Debug symbols
-echo [BUILD] Kiến trúc: Multi-file + Full logging
-echo [BUILD] Framework: .NET 8.0
-echo.
-
-:: Build project và tạo log file
-echo [BUILD] Bắt đầu DEBUG build và ghi log vào logs/build.log...
+echo 🔧 DEBUG BUILD
 if not exist logs mkdir logs
 chcp 1258 >nul
 powershell "dotnet build --configuration Debug --verbosity minimal 2>&1 | Tee-Object -FilePath logs/build.log"
@@ -63,7 +52,6 @@ chcp 65001 >nul
 goto CHECK_BUILD_RESULT
 
 :RELEASE_BUILD
-echo.
 echo 🔨 Building single-file EXE...
 
 :: Clean và publish
@@ -76,81 +64,43 @@ goto CHECK_PUBLISH_RESULT
 
 :CHECK_BUILD_RESULT
 if errorlevel 1 (
-    echo.
-    echo ===================================================
-    echo =              BUILD THẤT BẠI                    =
-    echo ===================================================
-    echo [LOI] Build that bai. Kiem tra loi o tren.
-    echo.
-    echo [SUGGEST] Cac giai phap:
-    echo 1. Kiem tra loi compile o tren
-    echo 2. Kiem tra .NET 8 SDK da cai dung
-    echo 3. Restart Command Prompt va thu lai
-    echo.
+    echo ❌ BUILD THẤT BẠI
+    echo 💡 Kiểm tra lỗi compile ở trên
     exit /b 1
 )
 
 :: Kiểm tra file executable có tồn tại không (DEBUG)
 set "EXE_PATH=bin\Debug\net8.0-windows\autoTrans.exe"
 if not exist "%EXE_PATH%" (
-    echo.
-    echo ===================================================
-    echo =          BUILD HOÀN TẤT NHƯNG CÓ LỖI           =
-    echo ===================================================
-    echo [ERROR] Khong tim thay file autoTrans.exe!
-    echo [CHECK] Duong dan: %CD%\%EXE_PATH%
-    echo [SUGGEST] Build co the chua hoan tat hoac bi loi
-    echo.
+    echo ❌ Không tìm thấy file autoTrans.exe!
+    echo 📁 Đường dẫn: %CD%\%EXE_PATH%
     exit /b 1
 )
 goto SUCCESS_DEBUG
 
 :CHECK_PUBLISH_RESULT
 if errorlevel 1 (
-    echo.
-    echo ===================================================
-    echo =            PUBLISH THẤT BẠI                   =
-    echo ===================================================
-    echo [LOI] Publish that bai. Kiem tra loi o tren.
-    echo.
+    echo ❌ PUBLISH THẤT BẠI
+    echo 💡 Kiểm tra lỗi ở trên
     exit /b 1
 )
 
 :: Kiểm tra single-file EXE có tồn tại không (RELEASE)
 set "EXE_PATH=publish\autoTrans.exe"
 if not exist "%EXE_PATH%" (
-    echo.
-    echo ===================================================
-    echo =         PUBLISH HOÀN TẤT NHƯNG CÓ LỖI         =
-    echo ===================================================
-    echo [ERROR] Khong tim thay single-file autoTrans.exe!
-    echo [CHECK] Duong dan: %CD%\%EXE_PATH%
-    echo [SUGGEST] Publish co the chua hoan tat hoac bi loi
-    echo.
+    echo ❌ Không tìm thấy single-file autoTrans.exe!
+    echo 📁 Đường dẫn: %CD%\%EXE_PATH%
     exit /b 1
 )
 goto SUCCESS_RELEASE
 
 :SUCCESS_DEBUG
-
+echo ✅ DEBUG BUILD THÀNH CÔNG!
+echo 📁 %CD%\%EXE_PATH%
+echo 🔧 Development mode - Full logging
+echo 📊 ~25MB (multi-file)
 echo.
-echo ===================================================
-echo =       DEBUG BUILD THÀNH CÔNG!                 =
-echo ===================================================
-echo [SUCCESS] Debug build da duoc tao tai:
-echo [PATH] %CD%\%EXE_PATH%
-echo [MODE] Development mode - Full logging enabled
-echo [SIZE] ~25MB (multi-file)
-echo.
-echo [TEST] Huong dan test Debug App:
-echo 1. App se mo voi full logging
-echo 2. Check logs/test.log de xem chi tiet
-echo 3. Test translation features
-echo 4. Debug information available
-echo.
-echo [SUCCESS] Dang khoi chay autoTrans Debug...
-echo [INFO] Console se hien structured logging messages
-echo.
+echo 🚀 Khởi chạy autoTrans Debug...
 goto RUN_APP
 
 :SUCCESS_RELEASE
@@ -188,4 +138,3 @@ if !ERRORLEVEL! EQU 0 (
     echo ❌ Installer build thất bại
 )
 pause
-
