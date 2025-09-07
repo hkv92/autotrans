@@ -5,11 +5,12 @@
     <TargetFramework>net8.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
 
+
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyTitle>AutoTrans Modern</AssemblyTitle>
     <AssemblyVersion>2.0.0.0</AssemblyVersion>
-    
+
     <!-- RAM Optimization -->
     <TieredCompilation>true</TieredCompilation>
     <ServerGarbageCollection>false</ServerGarbageCollection>
@@ -19,6 +20,7 @@
   <ItemGroup>
     <!-- Minimal Dependencies -->
     <PackageReference Include="Emoji.Wpf" Version="0.3.4" />
+    <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="2.0.1" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.0" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="8.0.0" />
     <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="8.0.0" />
@@ -31,6 +33,11 @@
     <PackageReference Include="Serilog.Extensions.Logging" Version="8.0.0" />
     <PackageReference Include="Serilog.Sinks.Console" Version="5.0.1" />
     <PackageReference Include="Serilog.Sinks.File" Version="5.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- App Icon -->
+    <Resource Include="icon\autotrans.ico" />
   </ItemGroup>
 
 </Project>

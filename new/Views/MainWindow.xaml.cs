@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using AutoTrans.ViewModels;
 using AutoTrans.Services.Hotkeys;
+using AutoTrans.Services;
 
 namespace AutoTrans.Views;
 
@@ -14,11 +15,13 @@ public partial class MainWindow : Window
 {
     private readonly ILogger<MainWindow> _logger;
     private readonly SmartPureHotkeyService _hotkeyService;
+    private readonly SystemTrayService _systemTrayService;
 
-    public MainWindow(MainViewModel viewModel, ILogger<MainWindow> logger, SmartPureHotkeyService hotkeyService)
+    public MainWindow(MainViewModel viewModel, ILogger<MainWindow> logger, SmartPureHotkeyService hotkeyService, SystemTrayService systemTrayService)
     {
         _logger = logger;
         _hotkeyService = hotkeyService;
+        _systemTrayService = systemTrayService;
         InitializeComponent();
         DataContext = viewModel;
 
@@ -27,6 +30,9 @@ public partial class MainWindow : Window
         {
             if (DataContext is MainViewModel vm)
                 await vm.InitializeHotkeysAsync();
+
+            // Initialize System Tray
+            _systemTrayService.Initialize(this);
 
             // PRE-INITIALIZE ShortcutInputDialog để tránh cold start
             Task.Run(() =>
@@ -285,5 +291,26 @@ public partial class MainWindow : Window
         }
 
         base.OnMouseDown(e);
+    }
+
+    /// <summary>
+    /// Override StateChanged để handle minimize to tray
+    /// </summary>
+    /// <summary>
+    /// Override Closing để handle hide to tray instead of close
+    /// </summary>
+    protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+    {
+        if (_systemTrayService.IsAvailable)
+        {
+            // Cancel close và hide to tray instead
+            e.Cancel = true;
+            _systemTrayService.HideMainWindow();
+        }
+        else
+        {
+            // Không có system tray, close bình thường
+            base.OnClosing(e);
+        }
     }
 }
