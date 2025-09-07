@@ -454,8 +454,18 @@ public class MainViewModel : INotifyPropertyChanged
             // Initialize TranslationService với settings đã load
             _translationService.Initialize();
 
-            // Auto-save để thêm các field mới vào JSON nếu chưa có
-            Task.Run(async () => await _settingsService.SaveAsync());
+            // Auto-save để thêm các field mới vào JSON nếu chưa có - với proper error handling
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await _settingsService.SaveAsync();
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "❌ SETTINGS: Failed to auto-save settings after load");
+                }
+            });
 
             TranslateShortcut = FormatShortcutForDisplay(_settingsService.Current.TranslateShortcut);
             ReplaceShortcut = FormatShortcutForDisplay(_settingsService.Current.ReplaceShortcut);

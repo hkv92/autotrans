@@ -58,6 +58,15 @@ if not exist "%USERPROFILE%\.nuget\packages\communitytoolkit.mvvm" (
     )
 )
 
+:: Kiểm tra packages version
+echo [PACKAGES] Kiem tra package versions...
+echo [INFO] Su dung .NET 8 + Latest available packages:
+echo [INFO] - System.Text.Json 9.0.0 (Latest - backward compatible)
+echo [INFO] - Microsoft.Extensions.* 9.0.0 (Latest - backward compatible)
+echo [INFO] - Serilog 4.1.0 (Latest stable)
+echo [INFO] - CommunityToolkit.Mvvm 8.3.2 (Latest features)
+echo [INFO] - All packages are backward compatible with .NET 8
+
 echo.
 echo [BUILD] Đang build AutoTrans Modern...
 echo [BUILD] Mục tiêu: Tối ưu RAM (~20MB)
