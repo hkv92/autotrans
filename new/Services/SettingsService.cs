@@ -50,6 +50,11 @@ public class AppSettings
     // Popup UI state properties
     public bool Pinned { get; set; } = true; // Mặc định pin
     public bool Locked { get; set; } = true; // Mặc định lock
+
+    // API và App settings
+    public string GoogleTranslateEndpoint { get; set; } = "https://translate.googleapis.com/translate_a/single";
+    public int RequestTimeoutMs { get; set; } = 30000;
+    public string AppVersion { get; set; } = "0.1";
 }
 
 public class SettingsService

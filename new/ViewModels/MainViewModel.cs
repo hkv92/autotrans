@@ -451,6 +451,12 @@ public class MainViewModel : INotifyPropertyChanged
             PrimaryLanguage = _settingsService.Current.PrimaryLanguage;
             SecondaryLanguage = _settingsService.Current.SecondaryLanguage;
 
+            // Initialize TranslationService với settings đã load
+            _translationService.Initialize();
+
+            // Auto-save để thêm các field mới vào JSON nếu chưa có
+            Task.Run(async () => await _settingsService.SaveAsync());
+
             TranslateShortcut = FormatShortcutForDisplay(_settingsService.Current.TranslateShortcut);
             ReplaceShortcut = FormatShortcutForDisplay(_settingsService.Current.ReplaceShortcut);
             AutoCloseSeconds = _settingsService.Current.AutoCloseSeconds;
