@@ -1,16 +1,17 @@
 @echo off
 setlocal enabledelayedexpansion
 chcp 65001 >nul
-echo 🏗️  AUTOTRANS BUILD SYSTEM
+echo 🏗️  AUTOTRANS BUILD EXE
 echo.
 
 :: Tắt các tiến trình đang chạy
-echo 🔄 Dọn dẹp...
+echo 🔄 Tắt tiến trình...
 taskkill /f /im AutoTrans.exe >nul 2>&1
 taskkill /f /im dotnet.exe >nul 2>&1
 ping -n 2 127.0.0.1 >nul
 
 :: Xóa files cũ
+echo 🧹 Dọn dẹp files cũ...
 if exist "logs\build.log" del "logs\build.log" >nul 2>&1
 if exist "logs\test.log" del "logs\test.log" >nul 2>&1
 for %%f in (autoTrans_*_wpftmp.csproj) do (
@@ -111,7 +112,7 @@ for %%F in ("%EXE_PATH%") do (
 )
 
 :: ===== INNO SETUP INSTALLER BUILD =====
-echo 🔨 Đang build installer...đợi chút nhé
+echo 🔨 Đang build installer đợi chút nhé...
 
 :: Kiểm tra Inno Setup
 set "INNO_PATH="
@@ -137,4 +138,4 @@ if !ERRORLEVEL! EQU 0 (
 ) else (
     echo ❌ Installer build thất bại
 )
-pause
+exit
