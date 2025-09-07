@@ -1,22 +1,22 @@
-; AutoTrans Installer Script - Inno Setup
-; Tạo bởi: AutoTrans Team
+; autoTrans Installer Script - Inno Setup
+; Tạo bởi: autoTrans Team
 ; Phiên bản: 0.1.0
 
 [Setup]
 ; Thông tin ứng dụng
-AppName=Setup-autoTrans
-AppVersion=0.1.0
-AppVerName=AutoTrans 0.1.0
-AppPublisher=AutoTrans Team
-AppPublisherURL=https://github.com/autotrans
-AppSupportURL=https://github.com/autotrans/issues
-AppUpdatesURL=https://github.com/autotrans/releases
-AppCopyright=© 2025 AutoTrans Team. All rights reserved.
+AppName=autoTrans-Setup
+AppVersion=0.1
+AppVerName=autoTrans 0.1
+AppPublisher=autoTrans Team
+AppPublisherURL=https://github.com/autoTrans
+AppSupportURL=https://github.com/autoTrans/issues
+AppUpdatesURL=https://github.com/autoTrans/releases
+AppCopyright=© 2025 autoTrans Team. All rights reserved.
 VersionInfoVersion=0.1.0.0
-VersionInfoCompany=AutoTrans Development Team
-VersionInfoDescription=AutoTrans Setup - Translation Tool Installer
+VersionInfoCompany=autoTrans Development Team
+VersionInfoDescription=autoTrans Setup - Translation Tool Installer
 VersionInfoTextVersion=0.1.0
-VersionInfoProductName=AutoTrans
+VersionInfoProductName=autoTrans
 VersionInfoProductVersion=0.1.0.0
 
 ; Thông tin cài đặt
@@ -28,7 +28,7 @@ InfoBeforeFile=
 InfoAfterFile=
 OutputDir=publish\installer
 OutputBaseFilename=autoTrans
-; SetupIconFile=icon\autotrans.ico
+; SetupIconFile=icon\autoTrans.ico
 Compression=lzma2/ultra64
 SolidCompression=yes
 InternalCompressLevel=ultra64
@@ -75,14 +75,14 @@ Source: "appsettings.json"; DestDir: "{app}"; Flags: ignoreversion skipifsourced
 
 [Icons]
 ; Start Menu
-Name: "{group}\autoTrans"; Filename: "{app}\autoTrans.exe"; IconFilename: "{app}\icon\autotrans.ico"
+Name: "{group}\autoTrans"; Filename: "{app}\autoTrans.exe"; IconFilename: "{app}\icon\autoTrans.ico"
 Name: "{group}\Uninstall autoTrans"; Filename: "{uninstallexe}"
 
 ; Desktop (tùy chọn)
-Name: "{autodesktop}\autoTrans"; Filename: "{app}\autoTrans.exe"; IconFilename: "{app}\icon\autotrans.ico"; Tasks: desktopicon
+Name: "{autodesktop}\autoTrans"; Filename: "{app}\autoTrans.exe"; IconFilename: "{app}\icon\autoTrans.ico"; Tasks: desktopicon
 
 ; Quick Launch (tùy chọn)
-Name: "{userappdata}\Microsoft\Internet Explorer\Quick Launch\autoTrans"; Filename: "{app}\autoTrans.exe"; IconFilename: "{app}\icon\autotrans.ico"; Tasks: quicklaunchicon
+Name: "{userappdata}\Microsoft\Internet Explorer\Quick Launch\autoTrans"; Filename: "{app}\autoTrans.exe"; IconFilename: "{app}\icon\autoTrans.ico"; Tasks: quicklaunchicon
 
 [Registry]
 ; Khởi động cùng Windows (tùy chọn)
