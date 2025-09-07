@@ -15,13 +15,13 @@ public partial class MainWindow : Window
 {
     private readonly ILogger<MainWindow> _logger;
     private readonly SmartPureHotkeyService _hotkeyService;
-    // private readonly SystemTrayService _systemTrayService;
+    private readonly SystemTrayService _systemTrayService;
 
-    public MainWindow(MainViewModel viewModel, ILogger<MainWindow> logger, SmartPureHotkeyService hotkeyService/*, SystemTrayService systemTrayService*/)
+    public MainWindow(MainViewModel viewModel, ILogger<MainWindow> logger, SmartPureHotkeyService hotkeyService, SystemTrayService systemTrayService)
     {
         _logger = logger;
         _hotkeyService = hotkeyService;
-        // _systemTrayService = systemTrayService;
+        _systemTrayService = systemTrayService;
         InitializeComponent();
         DataContext = viewModel;
 
@@ -32,7 +32,7 @@ public partial class MainWindow : Window
                 await vm.InitializeHotkeysAsync();
 
             // Initialize System Tray
-            // _systemTrayService.Initialize(this);
+            _systemTrayService.Initialize(this);
 
             // PRE-INITIALIZE ShortcutInputDialog để tránh cold start
             Task.Run(() =>
@@ -296,20 +296,6 @@ public partial class MainWindow : Window
     /// <summary>
     /// Override StateChanged để handle minimize to tray
     /// </summary>
-    /*
-    protected override void OnStateChanged(EventArgs e)
-    {
-        if (WindowState == WindowState.Minimized && _systemTrayService.IsAvailable)
-        {
-            // Hide to system tray instead of minimizing to taskbar
-            _systemTrayService.HideMainWindow();
-        }
-        else
-        {
-            base.OnStateChanged(e);
-        }
-    }
-
     /// <summary>
     /// Override Closing để handle hide to tray instead of close
     /// </summary>
@@ -327,5 +313,4 @@ public partial class MainWindow : Window
             base.OnClosing(e);
         }
     }
-    */
 }

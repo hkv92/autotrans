@@ -57,7 +57,7 @@ public partial class App : System.Windows.Application
             services.AddSingleton<GlobalKeyboardHook>();  // Test integration
             services.AddSingleton<SmartPureHotkeyService>(); // Smart Pure Hook Service
             services.AddSingleton<ClipboardService>();
-            // services.AddSingleton<SystemTrayService>(); // System Tray Service
+            services.AddSingleton<SystemTrayService>(); // System Tray Service
             
             // ViewModels and Views
             services.AddTransient<MainViewModel>();
