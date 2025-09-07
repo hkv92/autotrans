@@ -63,8 +63,15 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- App Icon -->
+    <!-- App Icons and UI Icons -->
     <Resource Include="icon\autotrans.ico" />
+    <Resource Include="icon\copy.png" />
+    <Resource Include="icon\lock.png" />
+    <Resource Include="icon\unlock.png" />
+    <Resource Include="icon\pin.png" />
+    <Resource Include="icon\unpin.png" />
+    <Resource Include="icon\close.png" />
+    <Resource Include="icon\close-hover.png" />
   </ItemGroup>
 
 </Project>

@@ -1,7 +1,7 @@
 <Window x:Class="AutoTrans.Views.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="autoTrans" Height="265" Width="300"
+        Title="autoTrans" Height="285" Width="320"
         WindowStartupLocation="CenterScreen" ResizeMode="CanMinimize"
         Icon="pack://application:,,,/icon/autotrans.ico">
 
@@ -67,20 +67,19 @@
         </Style>
     </Window.Resources>
 
-    <Grid Margin="10">
+    <Grid Margin="15">
         <StackPanel Margin="5,5,5,5">
             <!-- Auto Translation checkbox removed -->
-
             <CheckBox x:Name="RememberPositionCheckBox"
                       Content="Nhớ vị trí popup"
                       FontSize="14" FontWeight="SemiBold"
                       HorizontalAlignment="Left" VerticalAlignment="Center"
-                      Margin="0,2,0,0" Padding="0,0,0,0"
+                      Margin="0,2,0,9" Padding="0,0,0,0"
                       ToolTip="Nhớ vị trí popup khi di chuyển, nếu không tích popup sẽ luôn ở giữa màn hình"
                       IsChecked="{Binding RememberPosition}"/>
 
             <!-- 2. Language 1 Selection -->
-            <Grid Margin="0,0,0,4">
+            <Grid Margin="0,0,0,6">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="120"/>
                     <ColumnDefinition Width="*"/>
@@ -95,7 +94,7 @@
             </Grid>
 
             <!-- 3. Language 2 Selection -->
-            <Grid Margin="0,0,0,4">
+            <Grid Margin="0,0,0,6">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="120"/>
                     <ColumnDefinition Width="*"/>
@@ -110,7 +109,7 @@
             </Grid>
 
             <!-- 4. Translation Shortcut -->
-            <Grid Margin="0,0,0,4">
+            <Grid Margin="0,0,0,6">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="120"/>
                     <ColumnDefinition Width="*"/>
@@ -127,7 +126,7 @@
             </Grid>
 
             <!-- 5. Replace Shortcut -->
-            <Grid Margin="0,0,0,4">
+            <Grid Margin="0,0,0,6">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="120"/>
                     <ColumnDefinition Width="*"/>
@@ -144,7 +143,7 @@
             </Grid>
 
             <!-- 6. Popup Auto-Close -->
-            <Grid Margin="0,0,0,4">
+            <Grid Margin="0,0,0,6">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="120"/>
                     <ColumnDefinition Width="*"/>

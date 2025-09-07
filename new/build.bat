@@ -52,6 +52,8 @@ goto DEBUG_BUILD
 
 :DEBUG_BUILD
 echo 🔧 Đang build DEBUG...
+:: Force clean để tránh cache XAML
+dotnet clean --configuration Debug >nul 2>&1
 if not exist logs mkdir logs >nul 2>&1
 chcp 1258 >nul
 powershell "dotnet build --configuration Debug --verbosity quiet 2>&1 | Tee-Object -FilePath logs/build.log" >nul
@@ -68,7 +70,7 @@ if errorlevel 1 (
 )
 
 :: Kiểm tra file executable có tồn tại không (DEBUG)
-set "EXE_PATH=bin\Debug\net8.0-windows\autoTrans.exe"
+set "EXE_PATH=bin\Debug\net8.0-windows\win-x64\autoTrans.exe"
 if not exist "%EXE_PATH%" (
     echo ❌ Không tìm thấy file autoTrans.exe!
     echo 📁 Đường dẫn: %CD%\%EXE_PATH%
