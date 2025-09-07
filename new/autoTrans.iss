@@ -49,8 +49,7 @@ WizardImageFile=
 WizardSmallImageFile=
 
 ; Quyền và bảo mật
-PrivilegesRequired=lowest
-PrivilegesRequiredOverridesAllowed=dialog
+PrivilegesRequired=admin
 
 ; Gỡ cài đặt
 UninstallDisplayIcon={app}\autoTrans.exe
