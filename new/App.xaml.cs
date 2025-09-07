@@ -57,6 +57,7 @@ public partial class App : System.Windows.Application
             services.AddSingleton<GlobalKeyboardHook>();  // Test integration
             services.AddSingleton<SmartPureHotkeyService>(); // Smart Pure Hook Service
             services.AddSingleton<ClipboardService>();
+            // services.AddSingleton<SystemTrayService>(); // System Tray Service
             
             // ViewModels and Views
             services.AddTransient<MainViewModel>();
@@ -72,7 +73,7 @@ public partial class App : System.Windows.Application
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Startup failed: {ex.Message}", "Error", 
+            System.Windows.MessageBox.Show($"Startup failed: {ex.Message}", "Error",
                 MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown();
         }
