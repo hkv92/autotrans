@@ -1,7 +1,9 @@
 using System.Diagnostics;
+using System.Linq;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 
 namespace AutoTrans.Services;
@@ -10,6 +12,9 @@ public class TranslationService
 {
     private readonly HttpClient _httpClient;
     private readonly ILogger<TranslationService> _logger;
+
+    // Chunking constants (migrated from old versions)
+    private const int MAX_CHUNK_SIZE = 4500; // Safe limit for Google Translate URL
     
     public TranslationService(HttpClient httpClient, ILogger<TranslationService> logger)
     {
@@ -26,6 +31,13 @@ public class TranslationService
         {
             if (string.IsNullOrWhiteSpace(text))
                 return string.Empty;
+
+            // Handle large text with chunking
+            if (text.Length > MAX_CHUNK_SIZE)
+            {
+                _logger.LogInformation("🔄 CHUNKING: Text too long ({Length} chars), using chunked translation", text.Length);
+                return await TranslateChunkedAsync(text, fromLang, toLang);
+            }
 
             var url = $"https://translate.googleapis.com/translate_a/single?client=gtx&sl={fromLang}&tl={toLang}&dt=t&q={Uri.EscapeDataString(text)}";
 
@@ -199,23 +211,8 @@ public class TranslationService
                 };
             }
 
-            // Validate text length (tối ưu performance)
-            if (text.Length > 10000)
-            {
-                _logger.LogWarning("🚫 Smart translation failed: Text too long ({Length} chars)", text.Length);
-                return new SmartTranslationResult
-                {
-                    OriginalText = text,
-                    IsSuccess = false,
-                    ErrorMessage = $"Text too long ({text.Length} characters). Maximum 10,000 characters allowed.",
-                    Duration = DateTime.UtcNow - startTime,
-                    Timestamp = DateTime.UtcNow,
-                    DetectionConfidence = 0.0,
-                    ConfidenceScore = 0.0,
-                    TranslationProvider = "Google Translate",
-                    WasLanguageDetected = false
-                };
-            }
+            // Note: Removed 10,000 character limit to support long text translation
+            _logger.LogInformation("🔄 SMART TRANSLATION: Processing text with {Length} characters", text.Length);
 
             // Memory monitoring (lightweight)
             var initialMemory = GC.GetTotalMemory(false);
@@ -411,6 +408,223 @@ public class TranslationService
             confidence += 0.05;
 
         return Math.Max(0.0, Math.Min(1.0, confidence));
+    }
+
+    /// <summary>
+    /// Handle large text with chunking (migrated from old versions)
+    /// </summary>
+    private async Task<string> TranslateChunkedAsync(string text, string fromLang, string toLang)
+    {
+        try
+        {
+            var chunks = SplitTextIntoChunks(text, MAX_CHUNK_SIZE);
+            _logger.LogInformation("🔄 CHUNKING: Split text into {ChunkCount} chunks", chunks.Count);
+
+            // Translate chunks in parallel with concurrency limit
+            var semaphore = new SemaphoreSlim(3, 3); // Max 3 concurrent translations
+            var translatedChunks = new string[chunks.Count];
+
+            var tasks = chunks.Select(async (chunk, index) =>
+            {
+                await semaphore.WaitAsync();
+                try
+                {
+                    _logger.LogInformation("🔄 CHUNKING: Translating chunk {Index}/{Total} ({Length} chars)",
+                        index + 1, chunks.Count, chunk.Length);
+
+                    var chunkResult = await TranslateSingleAsync(chunk, fromLang, toLang);
+                    translatedChunks[index] = chunkResult;
+                }
+                finally
+                {
+                    semaphore.Release();
+                }
+            });
+
+            await Task.WhenAll(tasks);
+
+            var result = string.Join("", translatedChunks);
+            _logger.LogInformation("✅ CHUNKING: Completed chunked translation - {InputLength} → {OutputLength} chars",
+                text.Length, result.Length);
+
+            return result;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ CHUNKING: Chunked translation failed");
+            return $"Chunked translation failed: {ex.Message}";
+        }
+    }
+
+    /// <summary>
+    /// Translate single chunk without further chunking
+    /// </summary>
+    private async Task<string> TranslateSingleAsync(string text, string fromLang, string toLang)
+    {
+        try
+        {
+            var url = $"https://translate.googleapis.com/translate_a/single?client=gtx&sl={fromLang}&tl={toLang}&dt=t&q={Uri.EscapeDataString(text)}";
+            var response = await _httpClient.GetStringAsync(url);
+            return ParseGoogleResponse(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Single chunk translation failed");
+            return text; // Return original text if translation fails
+        }
+    }
+
+    /// <summary>
+    /// Split text into chunks with subtitle-aware splitting
+    /// </summary>
+    private static List<string> SplitTextIntoChunks(string text, int maxChunkSize)
+    {
+        var chunks = new List<string>();
+
+        if (text.Length <= maxChunkSize)
+        {
+            chunks.Add(text);
+            return chunks;
+        }
+
+        // Check if text looks like subtitle format (SRT/VTT)
+        if (IsSubtitleFormat(text))
+        {
+            return SplitSubtitleIntoChunks(text, maxChunkSize);
+        }
+
+        // Fallback to sentence-based splitting for regular text
+        return SplitRegularTextIntoChunks(text, maxChunkSize);
+    }
+
+    /// <summary>
+    /// Check if text appears to be in subtitle format
+    /// </summary>
+    private static bool IsSubtitleFormat(string text)
+    {
+        // Look for subtitle patterns:
+        // 1. Numeric sequence at start of line
+        // 2. Timestamp format (SRT: 00:00:00,000 --> 00:00:03,416 or VTT: 00:00:00.000 --> 00:00:03.416)
+        var subtitlePattern = @"^\d+\s*\r?\n\d{2}:\d{2}:\d{2}[,.]\d{3}\s*-->\s*\d{2}:\d{2}:\d{2}[,.]\d{3}";
+        return Regex.IsMatch(text, subtitlePattern, RegexOptions.Multiline);
+    }
+
+    /// <summary>
+    /// Split subtitle text into chunks while preserving subtitle entry boundaries
+    /// </summary>
+    private static List<string> SplitSubtitleIntoChunks(string text, int maxChunkSize)
+    {
+        var chunks = new List<string>();
+
+        // Split into subtitle entries (number + timestamp + content + empty line)
+        var subtitlePattern = @"(\d+\s*\r?\n\d{2}:\d{2}:\d{2}[,.]\d{3}\s*-->\s*\d{2}:\d{2}:\d{2}[,.]\d{3}\s*\r?\n(?:(?!\d+\s*\r?\n\d{2}:\d{2}:\d{2}).)*?)(?=\r?\n\r?\n\d+\s*\r?\n|\r?\n*$)";
+        var matches = Regex.Matches(text, subtitlePattern, RegexOptions.Multiline | RegexOptions.Singleline);
+
+        if (matches.Count == 0)
+        {
+            // Fallback if regex doesn't match - split by double newlines
+            var fallbackEntries = text.Split(new[] { "\r\n\r\n", "\n\n" }, StringSplitOptions.RemoveEmptyEntries);
+            return SplitEntriesIntoChunks(fallbackEntries, maxChunkSize);
+        }
+
+        var entries = matches.Cast<Match>().Select(m => m.Value.Trim()).ToArray();
+        return SplitEntriesIntoChunks(entries, maxChunkSize);
+    }
+
+    /// <summary>
+    /// Split subtitle entries into chunks
+    /// </summary>
+    private static List<string> SplitEntriesIntoChunks(string[] entries, int maxChunkSize)
+    {
+        var chunks = new List<string>();
+        var currentChunk = new StringBuilder();
+
+        foreach (var entry in entries)
+        {
+            var entryWithSeparator = entry + "\r\n\r\n";
+
+            // If adding this entry would exceed chunk size and we have content, start new chunk
+            if (currentChunk.Length + entryWithSeparator.Length > maxChunkSize && currentChunk.Length > 0)
+            {
+                chunks.Add(currentChunk.ToString().TrimEnd());
+                currentChunk.Clear();
+            }
+
+            // If single entry is too large, split it by sentences as fallback
+            if (entryWithSeparator.Length > maxChunkSize)
+            {
+                if (currentChunk.Length > 0)
+                {
+                    chunks.Add(currentChunk.ToString().TrimEnd());
+                    currentChunk.Clear();
+                }
+
+                // Split large entry by sentences
+                var largeSentenceChunks = SplitRegularTextIntoChunks(entry, maxChunkSize);
+                chunks.AddRange(largeSentenceChunks);
+            }
+            else
+            {
+                currentChunk.Append(entryWithSeparator);
+            }
+        }
+
+        if (currentChunk.Length > 0)
+        {
+            chunks.Add(currentChunk.ToString().TrimEnd());
+        }
+
+        return chunks;
+    }
+
+    /// <summary>
+    /// Split regular text into chunks using sentence boundaries
+    /// </summary>
+    private static List<string> SplitRegularTextIntoChunks(string text, int maxChunkSize)
+    {
+        var chunks = new List<string>();
+
+        // Try to split on sentence boundaries first
+        var sentences = Regex.Split(text, @"(?<=[.!?])\s+", RegexOptions.Multiline);
+        var currentChunk = new StringBuilder();
+
+        foreach (var sentence in sentences)
+        {
+            if (currentChunk.Length + sentence.Length > maxChunkSize && currentChunk.Length > 0)
+            {
+                chunks.Add(currentChunk.ToString());
+                currentChunk.Clear();
+            }
+
+            if (sentence.Length > maxChunkSize)
+            {
+                // Split long sentence by words
+                var words = sentence.Split(' ');
+                foreach (var word in words)
+                {
+                    if (currentChunk.Length + word.Length + 1 > maxChunkSize && currentChunk.Length > 0)
+                    {
+                        chunks.Add(currentChunk.ToString());
+                        currentChunk.Clear();
+                    }
+
+                    if (currentChunk.Length > 0)
+                        currentChunk.Append(' ');
+                    currentChunk.Append(word);
+                }
+            }
+            else
+            {
+                currentChunk.Append(sentence);
+            }
+        }
+
+        if (currentChunk.Length > 0)
+        {
+            chunks.Add(currentChunk.ToString());
+        }
+
+        return chunks;
     }
 }
 
