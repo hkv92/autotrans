@@ -12,17 +12,29 @@ public class TranslationService
 {
     private readonly HttpClient _httpClient;
     private readonly ILogger<TranslationService> _logger;
+    private readonly SettingsService _settingsService;
 
     // Chunking constants (migrated from old versions)
     private const int MAX_CHUNK_SIZE = 4500; // Safe limit for Google Translate URL
-    
-    public TranslationService(HttpClient httpClient, ILogger<TranslationService> logger)
+
+    public TranslationService(HttpClient httpClient, ILogger<TranslationService> logger, SettingsService settingsService)
     {
         _httpClient = httpClient;
         _logger = logger;
-        _httpClient.Timeout = TimeSpan.FromSeconds(10);
-        _httpClient.DefaultRequestHeaders.Add("User-Agent", 
+        _settingsService = settingsService;
+        _httpClient.DefaultRequestHeaders.Add("User-Agent",
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
+    }
+
+    /// <summary>
+    /// Initialize service với settings (gọi sau khi settings đã load)
+    /// </summary>
+    public void Initialize()
+    {
+        // Set timeout từ settings
+        _httpClient.Timeout = TimeSpan.FromMilliseconds(_settingsService.Current.RequestTimeoutMs);
+        _logger.LogInformation("🔧 TRANSLATION: Initialized with timeout {TimeoutMs}ms, endpoint {Endpoint}",
+            _settingsService.Current.RequestTimeoutMs, _settingsService.Current.GoogleTranslateEndpoint);
     }
     
     public async Task<string> TranslateAsync(string text, string fromLang, string toLang)
@@ -39,7 +51,9 @@ public class TranslationService
                 return await TranslateChunkedAsync(text, fromLang, toLang);
             }
 
-            var url = $"https://translate.googleapis.com/translate_a/single?client=gtx&sl={fromLang}&tl={toLang}&dt=t&q={Uri.EscapeDataString(text)}";
+            // Sử dụng endpoint từ settings
+            var endpoint = _settingsService.Current.GoogleTranslateEndpoint;
+            var url = $"{endpoint}?client=gtx&sl={fromLang}&tl={toLang}&dt=t&q={Uri.EscapeDataString(text)}";
 
             var response = await _httpClient.GetStringAsync(url);
             return ParseGoogleResponse(response);
@@ -70,7 +84,8 @@ public class TranslationService
 
             // Sử dụng Google Translate API để detect language
             // Translate từ 'auto' sang 'en' và extract detected language từ response
-            var url = $"https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q={Uri.EscapeDataString(text)}";
+            var endpoint = _settingsService.Current.GoogleTranslateEndpoint;
+            var url = $"{endpoint}?client=gtx&sl=auto&tl=en&dt=t&q={Uri.EscapeDataString(text)}";
 
             var response = await _httpClient.GetStringAsync(url);
             var detectedLang = ExtractDetectedLanguage(response);
@@ -547,7 +562,8 @@ public class TranslationService
     {
         try
         {
-            var url = $"https://translate.googleapis.com/translate_a/single?client=gtx&sl={fromLang}&tl={toLang}&dt=t&q={Uri.EscapeDataString(text)}";
+            var endpoint = _settingsService.Current.GoogleTranslateEndpoint;
+            var url = $"{endpoint}?client=gtx&sl={fromLang}&tl={toLang}&dt=t&q={Uri.EscapeDataString(text)}";
             var response = await _httpClient.GetStringAsync(url);
             return ParseGoogleResponse(response);
         }

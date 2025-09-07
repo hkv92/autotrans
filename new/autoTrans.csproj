@@ -9,7 +9,6 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyTitle>AutoTrans Modern</AssemblyTitle>
-    <AssemblyVersion>2.0.0.0</AssemblyVersion>
 
     <!-- RAM Optimization -->
     <TieredCompilation>true</TieredCompilation>
