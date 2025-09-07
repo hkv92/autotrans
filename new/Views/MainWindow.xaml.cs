@@ -1,8 +1,10 @@
 using System;
+using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using AutoTrans.ViewModels;
@@ -16,6 +18,7 @@ public partial class MainWindow : Window
     private readonly ILogger<MainWindow> _logger;
     private readonly SmartPureHotkeyService _hotkeyService;
     private readonly SystemTrayService _systemTrayService;
+    private DispatcherTimer? _signalMonitorTimer;
 
     public MainWindow(MainViewModel viewModel, ILogger<MainWindow> logger, SmartPureHotkeyService hotkeyService, SystemTrayService systemTrayService)
     {
@@ -35,6 +38,9 @@ public partial class MainWindow : Window
 
                 // Initialize System Tray
                 _systemTrayService.Initialize(this);
+
+                // Start monitoring for show window signals
+                StartSignalMonitoring();
 
                 // PRE-INITIALIZE ShortcutInputDialog để tránh cold start - với proper error handling
                 _ = Task.Run(async () =>
@@ -321,5 +327,42 @@ public partial class MainWindow : Window
             // Không có system tray, close bình thường
             base.OnClosing(e);
         }
+    }
+
+    /// <summary>
+    /// Start monitoring for show window signals from other instances
+    /// </summary>
+    private void StartSignalMonitoring()
+    {
+        _signalMonitorTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(500) // Check every 500ms
+        };
+
+        _signalMonitorTimer.Tick += (s, e) =>
+        {
+            try
+            {
+                var signalFile = Path.Combine(Path.GetTempPath(), "AutoTrans_ShowWindow.signal");
+                if (File.Exists(signalFile))
+                {
+                    // Signal detected - show window
+                    _logger.LogInformation("🔔 SINGLE INSTANCE: Show window signal received");
+
+                    // Show window from tray
+                    _systemTrayService.ShowMainWindow();
+
+                    // Delete signal file
+                    File.Delete(signalFile);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "⚠️ SINGLE INSTANCE: Error checking signal file");
+            }
+        };
+
+        _signalMonitorTimer.Start();
+        _logger.LogInformation("🔍 SINGLE INSTANCE: Signal monitoring started");
     }
 }

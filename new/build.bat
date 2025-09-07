@@ -69,16 +69,12 @@ echo [INFO] - All packages are backward compatible with .NET 8
 
 echo.
 echo ===================================================
-echo =           BUILD MODE SELECTION               =
+echo =        DEBUG BUILD - DEVELOPMENT MODE        =
 echo ===================================================
-echo [1] DEBUG BUILD   - Full logging, development mode
-echo [2] RELEASE BUILD - Single-file EXE, no logging
-echo [3] AUTO BUILD    - Debug for development
+echo [AUTO] Chạy DEBUG BUILD với full logging...
 echo.
-set /p choice="Chon build mode (1/2/3): "
 
-if "%choice%"=="2" goto RELEASE_BUILD
-if "%choice%"=="1" goto DEBUG_BUILD
+:: Chạy thẳng DEBUG BUILD - không cần menu
 goto DEBUG_BUILD
 
 :DEBUG_BUILD
@@ -97,24 +93,7 @@ powershell "dotnet build --configuration Debug --verbosity minimal 2>&1 | Tee-Ob
 chcp 65001 >nul
 goto CHECK_BUILD_RESULT
 
-:RELEASE_BUILD
-echo.
-echo [BUILD] RELEASE MODE - Production Single-File EXE
-echo [BUILD] Mục tiêu: 1 file EXE, no logging, tối ưu performance
-echo [BUILD] Kiến trúc: Single-file self-contained
-echo [BUILD] Framework: .NET 8.0 embedded
-echo.
 
-:: Clean previous publish
-if exist publish rmdir /s /q publish
-if exist logs mkdir logs
-
-:: Publish single-file EXE
-echo [PUBLISH] Tạo single-file EXE...
-chcp 1258 >nul
-powershell "dotnet publish --configuration Release --output ./publish --self-contained true --verbosity minimal 2>&1 | Tee-Object -FilePath logs/build.log"
-chcp 65001 >nul
-goto CHECK_PUBLISH_RESULT
 
 :CHECK_BUILD_RESULT
 if errorlevel 1 (
@@ -147,31 +126,7 @@ if not exist "%EXE_PATH%" (
 )
 goto SUCCESS_DEBUG
 
-:CHECK_PUBLISH_RESULT
-if errorlevel 1 (
-    echo.
-    echo ===================================================
-    echo =            PUBLISH THẤT BẠI                   =
-    echo ===================================================
-    echo [LOI] Publish that bai. Kiem tra loi o tren.
-    echo.
-    exit /b 1
-)
 
-:: Kiểm tra single-file EXE có tồn tại không (RELEASE)
-set "EXE_PATH=publish\autoTrans.exe"
-if not exist "%EXE_PATH%" (
-    echo.
-    echo ===================================================
-    echo =         PUBLISH HOÀN TẤT NHƯNG CÓ LỖI         =
-    echo ===================================================
-    echo [ERROR] Khong tim thay single-file autoTrans.exe!
-    echo [CHECK] Duong dan: %CD%\%EXE_PATH%
-    echo [SUGGEST] Publish co the chua hoan tat hoac bi loi
-    echo.
-    exit /b 1
-)
-goto SUCCESS_RELEASE
 
 :SUCCESS_DEBUG
 
@@ -195,53 +150,14 @@ echo [INFO] Console se hien structured logging messages
 echo.
 goto RUN_APP
 
-:SUCCESS_RELEASE
-echo.
-echo ===================================================
-echo =      RELEASE BUILD THÀNH CÔNG!                =
-echo ===================================================
-echo [SUCCESS] Single-file EXE da duoc tao tai:
-echo [PATH] %CD%\%EXE_PATH%
-echo [MODE] Production mode - No logging, optimized
-echo [SIZE] ~45MB (single-file, self-contained)
-echo [FEATURE] Chay moi noi, khong can cai .NET
-echo.
-echo [DEPLOY] Huong dan deploy:
-echo 1. Copy file autoTrans.exe den bat ky dau
-echo 2. Double-click de chay - khong can cai gi them
-echo 3. App se chay nhanh, khong co logging
-echo 4. Toi uu cho end-user
-echo.
-echo [SUCCESS] Single-file EXE ready for deployment!
-echo [INFO] No console logging in release mode
-echo.
 
-:: ===== INNO SETUP INSTALLER BUILD =====
-echo.
-echo 🔨 Đang build Inno Setup installer...
-
-:: Gọi script build installer riêng
-call build-installer.bat
-
-if !ERRORLEVEL! EQU 0 (
-    echo ✅ Build installer thành công!
-) else (
-    echo ❌ Build installer thất bại (có thể chưa cài Inno Setup)
-    echo 💡 Bạn vẫn có thể dùng file autoTrans.exe trực tiếp
-)
-
-goto RUN_APP
 
 :RUN_APP
 
 :: Chạy app và tắt console
 echo [RUN] Starting AutoTrans...
 echo [INFO] App se chay trong background, console se dong tu dong
-if "%choice%"=="2" (
-    echo [INFO] Release mode - No logging, optimized performance
-) else (
-    echo [INFO] Debug mode - Check file logs/test.log for details
-)
+echo [INFO] Debug mode - Check file logs/test.log for details
 echo.
 
 :: Chạy app bằng file .exe và tắt console
