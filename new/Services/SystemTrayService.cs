@@ -14,8 +14,8 @@ public class SystemTrayService : IDisposable
     private readonly SmartPureHotkeyService _hotkeyService;
     private TaskbarIcon? _taskbarIcon;
     private Window? _mainWindow;
-    private System.Windows.Controls.MenuItem? _hotkeyToggleMenuItem;
-    private System.Windows.Controls.MenuItem? _startupToggleMenuItem;
+    private System.Windows.Controls.Button? _hotkeyToggleButton;
+    private System.Windows.Controls.Button? _startupToggleButton;
     private bool _disposed = false;
     private static bool _firstTimeNotificationShown = false;
 
@@ -79,44 +79,238 @@ public class SystemTrayService : IDisposable
     }
 
     /// <summary>
-    /// Tạo context menu cho system tray
+    /// Tạo context menu cho system tray - dùng Button thay vì MenuItem để hoàn toàn phẳng
     /// </summary>
     private void CreateContextMenu()
     {
         var contextMenu = new System.Windows.Controls.ContextMenu();
 
-        // Menu item: Kích hoạt phím tắt (với checkbox)
-        _hotkeyToggleMenuItem = new System.Windows.Controls.MenuItem
-        {
-            Header = "Kích hoạt phím tắt",
-            IsCheckable = true,
-            IsChecked = _hotkeyService.AreHotkeysEnabled // Sync với trạng thái thực tế
-        };
-        _hotkeyToggleMenuItem.Click += OnHotkeyToggleClick;
-        contextMenu.Items.Add(_hotkeyToggleMenuItem);
+        // Set style cho ContextMenu để loại bỏ background/border mặc định
+        contextMenu.Background = System.Windows.Media.Brushes.White;
+        contextMenu.BorderBrush = System.Windows.Media.Brushes.Gray;
+        contextMenu.BorderThickness = new System.Windows.Thickness(1);
+        contextMenu.Padding = new System.Windows.Thickness(0);
+        contextMenu.Margin = new System.Windows.Thickness(0);
 
-        // Menu item: Khởi động cùng Windows (với checkbox)
-        _startupToggleMenuItem = new System.Windows.Controls.MenuItem
-        {
-            Header = "Khởi động cùng Windows",
-            IsCheckable = true,
-            IsChecked = IsStartupEnabled() // Check trạng thái hiện tại
-        };
-        _startupToggleMenuItem.Click += OnStartupToggleClick;
-        contextMenu.Items.Add(_startupToggleMenuItem);
+        // Thử set custom template cho ContextMenu
+        contextMenu.Template = CreateFlatContextMenuTemplate();
 
-        // Separator
-        contextMenu.Items.Add(new System.Windows.Controls.Separator());
+        // Tạo Button trực tiếp thay vì MenuItem (hoàn toàn phẳng)
 
-        // Menu item: Thoát
-        var exitItem = new System.Windows.Controls.MenuItem
+        // Button: Kích hoạt phím tắt
+        _hotkeyToggleButton = new System.Windows.Controls.Button
         {
-            Header = "Thoát"
+            Content = _hotkeyService.AreHotkeysEnabled ? "✓ Kích hoạt phím tắt" : "Kích hoạt phím tắt",
+            Style = CreateFlatButtonStyle(),
+            HorizontalAlignment = System.Windows.HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = System.Windows.HorizontalAlignment.Left
         };
-        exitItem.Click += (s, e) => ExitApplication();
-        contextMenu.Items.Add(exitItem);
+        _hotkeyToggleButton.Click += OnHotkeyToggleClick;
+
+        // Button: Khởi động cùng Windows
+        _startupToggleButton = new System.Windows.Controls.Button
+        {
+            Content = IsStartupEnabled() ? "✓ Khởi động cùng Windows" : "Khởi động cùng Windows",
+            Style = CreateFlatButtonStyle(),
+            HorizontalAlignment = System.Windows.HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = System.Windows.HorizontalAlignment.Left
+        };
+        _startupToggleButton.Click += OnStartupToggleClick;
+
+        // Button: Thoát (vẫn dùng button)
+        var exitButton = new System.Windows.Controls.Button
+        {
+            Content = "Thoát",
+            Style = CreateFlatButtonStyle(),
+            HorizontalAlignment = System.Windows.HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = System.Windows.HorizontalAlignment.Left
+        };
+        exitButton.Click += (s, e) => ExitApplication();
+
+        // DEBUG: Thêm debug info để kiểm tra structure
+        _logger.LogInformation($"🔍 DEBUG: ContextMenu Background = {contextMenu.Background}");
+        _logger.LogInformation($"🔍 DEBUG: ContextMenu BorderBrush = {contextMenu.BorderBrush}");
+        _logger.LogInformation($"🔍 DEBUG: ContextMenu Padding = {contextMenu.Padding}");
+
+        // Đặt từng Button trực tiếp vào ContextMenu.Items (bypass MenuItem hoàn toàn)
+        contextMenu.Items.Add(_hotkeyToggleButton);
+        contextMenu.Items.Add(_startupToggleButton);
+        contextMenu.Items.Add(exitButton);
+
+        // DEBUG: Log số lượng items
+        _logger.LogInformation($"🔍 DEBUG: ContextMenu có {contextMenu.Items.Count} items");
 
         _taskbarIcon!.ContextMenu = contextMenu;
+    }
+
+    /// <summary>
+    /// Tạo flat style cho Button - hoàn toàn phẳng không có cột icon
+    /// </summary>
+    private System.Windows.Style CreateFlatButtonStyle()
+    {
+        var style = new System.Windows.Style(typeof(System.Windows.Controls.Button));
+
+        // Thiết lập properties cơ bản
+        style.Setters.Add(new System.Windows.Setter(System.Windows.Controls.Button.BackgroundProperty, System.Windows.Media.Brushes.Transparent));
+        style.Setters.Add(new System.Windows.Setter(System.Windows.Controls.Button.BorderThicknessProperty, new System.Windows.Thickness(0)));
+        style.Setters.Add(new System.Windows.Setter(System.Windows.Controls.Button.PaddingProperty, new System.Windows.Thickness(8, 6, 8, 6)));
+        style.Setters.Add(new System.Windows.Setter(System.Windows.Controls.Button.MarginProperty, new System.Windows.Thickness(0)));
+        style.Setters.Add(new System.Windows.Setter(System.Windows.Controls.Button.MinHeightProperty, 22.0));
+        style.Setters.Add(new System.Windows.Setter(System.Windows.Controls.Button.CursorProperty, System.Windows.Input.Cursors.Hand));
+
+        // Template đơn giản cho Button
+        var template = new System.Windows.Controls.ControlTemplate(typeof(System.Windows.Controls.Button));
+
+        var border = new System.Windows.FrameworkElementFactory(typeof(System.Windows.Controls.Border));
+        border.Name = "border";
+        border.SetValue(System.Windows.Controls.Border.BackgroundProperty,
+            new System.Windows.Data.Binding("Background") { RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.TemplatedParent) });
+        border.SetValue(System.Windows.Controls.Border.BorderBrushProperty,
+            new System.Windows.Data.Binding("BorderBrush") { RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.TemplatedParent) });
+        border.SetValue(System.Windows.Controls.Border.BorderThicknessProperty,
+            new System.Windows.Data.Binding("BorderThickness") { RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.TemplatedParent) });
+        border.SetValue(System.Windows.Controls.Border.PaddingProperty,
+            new System.Windows.Data.Binding("Padding") { RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.TemplatedParent) });
+
+        var contentPresenter = new System.Windows.FrameworkElementFactory(typeof(System.Windows.Controls.ContentPresenter));
+        contentPresenter.SetValue(System.Windows.Controls.ContentPresenter.HorizontalAlignmentProperty, System.Windows.HorizontalAlignment.Left);
+        contentPresenter.SetValue(System.Windows.Controls.ContentPresenter.VerticalAlignmentProperty, System.Windows.VerticalAlignment.Center);
+        contentPresenter.SetValue(System.Windows.Controls.ContentPresenter.ContentProperty,
+            new System.Windows.Data.Binding("Content") { RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.TemplatedParent) });
+
+        border.AppendChild(contentPresenter);
+        template.VisualTree = border;
+
+        // Trigger cho hover effect
+        var mouseOverTrigger = new System.Windows.Trigger();
+        mouseOverTrigger.Property = System.Windows.Controls.Button.IsMouseOverProperty;
+        mouseOverTrigger.Value = true;
+        mouseOverTrigger.Setters.Add(new System.Windows.Setter(System.Windows.Controls.Border.BackgroundProperty,
+            new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(61, 38, 160, 218)), "border"));
+        template.Triggers.Add(mouseOverTrigger);
+
+        // Trigger cho pressed effect
+        var pressedTrigger = new System.Windows.Trigger();
+        pressedTrigger.Property = System.Windows.Controls.Button.IsPressedProperty;
+        pressedTrigger.Value = true;
+        pressedTrigger.Setters.Add(new System.Windows.Setter(System.Windows.Controls.Border.BackgroundProperty,
+            new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(80, 38, 160, 218)), "border"));
+        template.Triggers.Add(pressedTrigger);
+
+        style.Setters.Add(new System.Windows.Setter(System.Windows.Controls.Button.TemplateProperty, template));
+
+        return style;
+    }
+
+    /// <summary>
+    /// Tạo custom template cho ContextMenu để loại bỏ hoàn toàn background mặc định
+    /// </summary>
+    private System.Windows.Controls.ControlTemplate CreateFlatContextMenuTemplate()
+    {
+        var template = new System.Windows.Controls.ControlTemplate(typeof(System.Windows.Controls.ContextMenu));
+
+        // Border đơn giản không có background phức tạp
+        var border = new System.Windows.FrameworkElementFactory(typeof(System.Windows.Controls.Border));
+        border.SetValue(System.Windows.Controls.Border.BackgroundProperty, System.Windows.Media.Brushes.White);
+        border.SetValue(System.Windows.Controls.Border.BorderBrushProperty, System.Windows.Media.Brushes.Gray);
+        border.SetValue(System.Windows.Controls.Border.BorderThicknessProperty, new System.Windows.Thickness(1));
+        border.SetValue(System.Windows.Controls.Border.PaddingProperty, new System.Windows.Thickness(0));
+
+        // ItemsPresenter để hiển thị items
+        var itemsPresenter = new System.Windows.FrameworkElementFactory(typeof(System.Windows.Controls.ItemsPresenter));
+        itemsPresenter.SetValue(System.Windows.Controls.ItemsPresenter.MarginProperty, new System.Windows.Thickness(0));
+
+        border.AppendChild(itemsPresenter);
+        template.VisualTree = border;
+
+        return template;
+    }
+
+    /// <summary>
+    /// Tạo flat style cho CheckBox - checkbox thật với style phẳng
+    /// </summary>
+    private System.Windows.Style CreateFlatCheckBoxStyle()
+    {
+        var style = new System.Windows.Style(typeof(System.Windows.Controls.CheckBox));
+
+        // Thiết lập properties cơ bản
+        style.Setters.Add(new System.Windows.Setter(System.Windows.Controls.CheckBox.BackgroundProperty, System.Windows.Media.Brushes.Transparent));
+        style.Setters.Add(new System.Windows.Setter(System.Windows.Controls.CheckBox.BorderThicknessProperty, new System.Windows.Thickness(0)));
+        style.Setters.Add(new System.Windows.Setter(System.Windows.Controls.CheckBox.PaddingProperty, new System.Windows.Thickness(8, 6, 8, 6)));
+        style.Setters.Add(new System.Windows.Setter(System.Windows.Controls.CheckBox.MarginProperty, new System.Windows.Thickness(0)));
+        style.Setters.Add(new System.Windows.Setter(System.Windows.Controls.CheckBox.MinHeightProperty, 22.0));
+        style.Setters.Add(new System.Windows.Setter(System.Windows.Controls.CheckBox.CursorProperty, System.Windows.Input.Cursors.Hand));
+
+        // Template đơn giản cho CheckBox
+        var template = new System.Windows.Controls.ControlTemplate(typeof(System.Windows.Controls.CheckBox));
+
+        var border = new System.Windows.FrameworkElementFactory(typeof(System.Windows.Controls.Border));
+        border.Name = "border";
+        border.SetValue(System.Windows.Controls.Border.BackgroundProperty,
+            new System.Windows.Data.Binding("Background") { RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.TemplatedParent) });
+        border.SetValue(System.Windows.Controls.Border.BorderBrushProperty,
+            new System.Windows.Data.Binding("BorderBrush") { RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.TemplatedParent) });
+        border.SetValue(System.Windows.Controls.Border.BorderThicknessProperty,
+            new System.Windows.Data.Binding("BorderThickness") { RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.TemplatedParent) });
+        border.SetValue(System.Windows.Controls.Border.PaddingProperty,
+            new System.Windows.Data.Binding("Padding") { RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.TemplatedParent) });
+
+        // StackPanel horizontal để chứa checkbox và text
+        var stackPanel = new System.Windows.FrameworkElementFactory(typeof(System.Windows.Controls.StackPanel));
+        stackPanel.SetValue(System.Windows.Controls.StackPanel.OrientationProperty, System.Windows.Controls.Orientation.Horizontal);
+
+        // CheckBox visual (ô vuông)
+        var checkBoxBorder = new System.Windows.FrameworkElementFactory(typeof(System.Windows.Controls.Border));
+        checkBoxBorder.Name = "checkBoxBorder";
+        checkBoxBorder.SetValue(System.Windows.Controls.Border.WidthProperty, 16.0);
+        checkBoxBorder.SetValue(System.Windows.Controls.Border.HeightProperty, 16.0);
+        checkBoxBorder.SetValue(System.Windows.Controls.Border.BorderBrushProperty, System.Windows.Media.Brushes.Gray);
+        checkBoxBorder.SetValue(System.Windows.Controls.Border.BorderThicknessProperty, new System.Windows.Thickness(1));
+        checkBoxBorder.SetValue(System.Windows.Controls.Border.BackgroundProperty, System.Windows.Media.Brushes.White);
+        checkBoxBorder.SetValue(System.Windows.FrameworkElement.MarginProperty, new System.Windows.Thickness(0, 0, 8, 0));
+        checkBoxBorder.SetValue(System.Windows.FrameworkElement.VerticalAlignmentProperty, System.Windows.VerticalAlignment.Center);
+
+        // Checkmark (✓)
+        var checkMark = new System.Windows.FrameworkElementFactory(typeof(System.Windows.Controls.TextBlock));
+        checkMark.Name = "checkMark";
+        checkMark.SetValue(System.Windows.Controls.TextBlock.TextProperty, "✓");
+        checkMark.SetValue(System.Windows.Controls.TextBlock.HorizontalAlignmentProperty, System.Windows.HorizontalAlignment.Center);
+        checkMark.SetValue(System.Windows.Controls.TextBlock.VerticalAlignmentProperty, System.Windows.VerticalAlignment.Center);
+        checkMark.SetValue(System.Windows.Controls.TextBlock.ForegroundProperty, System.Windows.Media.Brushes.Green);
+        checkMark.SetValue(System.Windows.Controls.TextBlock.FontSizeProperty, 12.0);
+        checkMark.SetValue(System.Windows.UIElement.VisibilityProperty, System.Windows.Visibility.Collapsed);
+        checkBoxBorder.AppendChild(checkMark);
+
+        // Content text
+        var contentPresenter = new System.Windows.FrameworkElementFactory(typeof(System.Windows.Controls.ContentPresenter));
+        contentPresenter.SetValue(System.Windows.Controls.ContentPresenter.VerticalAlignmentProperty, System.Windows.VerticalAlignment.Center);
+        contentPresenter.SetValue(System.Windows.Controls.ContentPresenter.ContentProperty,
+            new System.Windows.Data.Binding("Content") { RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.TemplatedParent) });
+
+        stackPanel.AppendChild(checkBoxBorder);
+        stackPanel.AppendChild(contentPresenter);
+        border.AppendChild(stackPanel);
+        template.VisualTree = border;
+
+        // Trigger cho checked state
+        var checkedTrigger = new System.Windows.Trigger();
+        checkedTrigger.Property = System.Windows.Controls.CheckBox.IsCheckedProperty;
+        checkedTrigger.Value = true;
+        checkedTrigger.Setters.Add(new System.Windows.Setter(System.Windows.UIElement.VisibilityProperty,
+            System.Windows.Visibility.Visible, "checkMark"));
+        template.Triggers.Add(checkedTrigger);
+
+        // Trigger cho hover effect
+        var mouseOverTrigger = new System.Windows.Trigger();
+        mouseOverTrigger.Property = System.Windows.Controls.CheckBox.IsMouseOverProperty;
+        mouseOverTrigger.Value = true;
+        mouseOverTrigger.Setters.Add(new System.Windows.Setter(System.Windows.Controls.Border.BackgroundProperty,
+            new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(61, 38, 160, 218)), "border"));
+        template.Triggers.Add(mouseOverTrigger);
+
+        style.Setters.Add(new System.Windows.Setter(System.Windows.Controls.CheckBox.TemplateProperty, template));
+
+        return style;
     }
 
 
@@ -178,13 +372,14 @@ public class SystemTrayService : IDisposable
     /// </summary>
     private async void OnHotkeyToggleClick(object sender, System.Windows.RoutedEventArgs e)
     {
-        if (_hotkeyToggleMenuItem == null) return;
-
-        bool isEnabled = _hotkeyToggleMenuItem.IsChecked;
+        if (_hotkeyToggleCheckBox == null) return;
 
         try
         {
-            if (isEnabled)
+            // Toggle state dựa trên checkbox state
+            bool isChecked = _hotkeyToggleCheckBox.IsChecked == true;
+
+            if (isChecked)
             {
                 // Bật phím tắt
                 await _hotkeyService.EnableHotkeysAsync();
@@ -200,6 +395,8 @@ public class SystemTrayService : IDisposable
         catch (Exception ex)
         {
             _logger.LogError(ex, "❌ SYSTEM TRAY: Failed to toggle hotkeys");
+            // Revert checkbox nếu có lỗi
+            _hotkeyToggleCheckBox.IsChecked = !_hotkeyToggleCheckBox.IsChecked;
         }
     }
 
@@ -208,13 +405,14 @@ public class SystemTrayService : IDisposable
     /// </summary>
     private void OnStartupToggleClick(object sender, System.Windows.RoutedEventArgs e)
     {
-        if (_startupToggleMenuItem == null) return;
-
-        bool isEnabled = _startupToggleMenuItem.IsChecked;
+        if (_startupToggleCheckBox == null) return;
 
         try
         {
-            if (isEnabled)
+            // Toggle state dựa trên checkbox state
+            bool isChecked = _startupToggleCheckBox.IsChecked == true;
+
+            if (isChecked)
             {
                 // Bật khởi động cùng Windows
                 EnableStartup();
@@ -231,7 +429,7 @@ public class SystemTrayService : IDisposable
         {
             _logger.LogError(ex, "❌ SYSTEM TRAY: Failed to toggle startup");
             // Revert checkbox nếu có lỗi
-            _startupToggleMenuItem.IsChecked = !isEnabled;
+            _startupToggleCheckBox.IsChecked = !_startupToggleCheckBox.IsChecked;
         }
     }
 
