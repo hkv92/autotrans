@@ -20,8 +20,8 @@ VersionInfoProductName=AutoTrans
 VersionInfoProductVersion=0.1.0.0
 
 ; Thông tin cài đặt
-DefaultDirName={autopf}\AutoTrans
-DefaultGroupName=AutoTrans
+DefaultDirName={autopf}\autoTrans
+DefaultGroupName=autoTrans
 AllowNoIcons=yes
 LicenseFile=
 InfoBeforeFile=
@@ -54,7 +54,7 @@ PrivilegesRequiredOverridesAllowed=dialog
 
 ; Gỡ cài đặt
 UninstallDisplayIcon={app}\autoTrans.exe
-UninstallDisplayName=AutoTrans
+UninstallDisplayName=autoTrans
 CreateUninstallRegKey=yes
 
 [Languages]
@@ -75,22 +75,22 @@ Source: "appsettings.json"; DestDir: "{app}"; Flags: ignoreversion skipifsourced
 
 [Icons]
 ; Start Menu
-Name: "{group}\AutoTrans"; Filename: "{app}\autoTrans.exe"; IconFilename: "{app}\icon\autotrans.ico"
-Name: "{group}\Uninstall AutoTrans"; Filename: "{uninstallexe}"
+Name: "{group}\autoTrans"; Filename: "{app}\autoTrans.exe"; IconFilename: "{app}\icon\autotrans.ico"
+Name: "{group}\Uninstall autoTrans"; Filename: "{uninstallexe}"
 
 ; Desktop (tùy chọn)
-Name: "{autodesktop}\AutoTrans"; Filename: "{app}\autoTrans.exe"; IconFilename: "{app}\icon\autotrans.ico"; Tasks: desktopicon
+Name: "{autodesktop}\autoTrans"; Filename: "{app}\autoTrans.exe"; IconFilename: "{app}\icon\autotrans.ico"; Tasks: desktopicon
 
 ; Quick Launch (tùy chọn)
-Name: "{userappdata}\Microsoft\Internet Explorer\Quick Launch\AutoTrans"; Filename: "{app}\autoTrans.exe"; IconFilename: "{app}\icon\autotrans.ico"; Tasks: quicklaunchicon
+Name: "{userappdata}\Microsoft\Internet Explorer\Quick Launch\autoTrans"; Filename: "{app}\autoTrans.exe"; IconFilename: "{app}\icon\autotrans.ico"; Tasks: quicklaunchicon
 
 [Registry]
 ; Khởi động cùng Windows (tùy chọn)
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "AutoTrans"; ValueData: "{app}\autoTrans.exe"; Flags: uninsdeletevalue; Tasks: autostart
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "autoTrans"; ValueData: "{app}\autoTrans.exe"; Flags: uninsdeletevalue; Tasks: autostart
 
 [Run]
 ; Launch application after installation
-Filename: "{app}\autoTrans.exe"; Description: "Launch AutoTrans"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\autoTrans.exe"; Description: "Launch autoTrans"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
 ; Delete log and config files when uninstalling
