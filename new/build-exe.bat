@@ -195,11 +195,14 @@ goto RUN_APP
 :SUCCESS_RELEASE
 echo.
 echo ✅ RELEASE BUILD THÀNH CÔNG!
-for %%F in ("%EXE_PATH%") do echo 📦 App: %%~nxF (%%~zF bytes)
+for %%F in ("%EXE_PATH%") do (
+    set /a "size_mb=%%~zF/1024/1024"
+    echo 📦 App: %%~nxF - !size_mb! MB
+)
 echo.
 
 :: ===== INNO SETUP INSTALLER BUILD =====
-echo 🔨 Đang build installer...đợi chút nhé!
+echo 🔨 Đang build installer...đợi chút nhé
 
 :: Kiểm tra Inno Setup
 set "INNO_PATH="
@@ -218,17 +221,12 @@ if not exist "publish\installer" mkdir "publish\installer"
 
 if !ERRORLEVEL! EQU 0 (
     echo ✅ INSTALLER BUILD THÀNH CÔNG!
-    for %%F in ("publish\installer\autoTrans.exe") do echo 📦 Installer: %%~nxF (%%~zF bytes)
+    for %%F in ("publish\installer\autoTrans.exe") do (
+        set /a "installer_size_mb=%%~zF/1024/1024"
+        echo 📦 Installer: %%~nxF - !installer_size_mb! MB
+    )
 ) else (
     echo ❌ Installer build thất bại
 )
-
-goto RUN_APP
-
-:RUN_APP
-echo.
-echo 🚀 Khởi chạy AutoTrans...
-start "" "%EXE_PATH%"
-echo ✅ Hoàn thành! App đang chạy trong background.
 pause
 
