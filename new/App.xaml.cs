@@ -19,7 +19,8 @@ public partial class App : System.Windows.Application
     {
         try
         {
-            // Cấu hình Serilog - ghi vào logs/ ở root project (cùng chỗ với build.log)
+#if DEBUG_FULL_LOGGING
+            // DEBUG: Cấu hình Serilog - ghi vào logs/ ở root project (cùng chỗ với build.log)
             var projectRoot = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory)?.Parent?.Parent?.Parent?.FullName;
             var logsDir = Path.Combine(projectRoot ?? AppDomain.CurrentDomain.BaseDirectory, "logs");
             if (!Directory.Exists(logsDir))
@@ -37,14 +38,26 @@ public partial class App : System.Windows.Application
 
             // Test log ngay lập tức
             Log.Information("🚀 APP STARTUP: AutoTrans đang khởi động với Serilog logging");
+#else
+            // RELEASE: Tắt hoàn toàn logging để tối ưu performance
+            Log.Logger = new LoggerConfiguration()
+                .MinimumLevel.Fatal() // Chỉ log Fatal errors
+                .CreateLogger();
+#endif
 
             var services = new ServiceCollection();
 
-            // Serilog logging
+            // Conditional logging based on build configuration
             services.AddLogging(builder =>
             {
                 builder.ClearProviders();
+#if DEBUG_FULL_LOGGING
+                builder.AddSerilog(); // Full logging in Debug
+#else
+                // Minimal logging in Release - chỉ Fatal errors
                 builder.AddSerilog();
+                builder.SetMinimumLevel(LogLevel.Critical);
+#endif
             });
             
             // HTTP Client
