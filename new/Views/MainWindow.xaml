@@ -70,12 +70,11 @@
     <Grid Margin="15">
         <StackPanel Margin="5,5,5,5">
             <!-- Auto Translation checkbox removed -->
-
             <CheckBox x:Name="RememberPositionCheckBox"
                       Content="Nhớ vị trí popup"
                       FontSize="14" FontWeight="SemiBold"
                       HorizontalAlignment="Left" VerticalAlignment="Center"
-                      Margin="0,2,0,0" Padding="0,0,0,0"
+                      Margin="0,2,0,4" Padding="0,0,0,0"
                       ToolTip="Nhớ vị trí popup khi di chuyển, nếu không tích popup sẽ luôn ở giữa màn hình"
                       IsChecked="{Binding RememberPosition}"/>
 
