@@ -42,7 +42,7 @@ namespace AutoTrans.Views
 
         // Drag and resize state
         private bool _isDragging = false;
-        private Point _dragStartPoint;
+        private System.Windows.Point _dragStartPoint;
 
         // Resize state (đơn giản hóa từ 4old)
         private bool _isResizing = false;
@@ -354,7 +354,7 @@ namespace AutoTrans.Views
             }
         }
 
-        private void OnResizeMouseMove(object sender, MouseEventArgs e)
+        private void OnResizeMouseMove(object sender, System.Windows.Input.MouseEventArgs e)
         {
             try
             {

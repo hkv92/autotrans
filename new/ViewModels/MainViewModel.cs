@@ -217,28 +217,60 @@ public class MainViewModel : INotifyPropertyChanged
     {
         try
         {
-            // Get text from clipboard
+            _logger.LogInformation("🚀 REPLACE: Starting automatic text replacement workflow");
+
+            // BƯỚC 1: TỰ ĐỘNG COPY SELECTED TEXT
+            _logger.LogDebug("🔄 REPLACE: Step 1 - Auto copy selected text");
+            await _clipboardService.SendCopyCommandAsync();
+
+            // Đợi copy hoàn tất (quan trọng!)
+            await Task.Delay(200);
+
+            // BƯỚC 2: LẤY TEXT VỪA COPY
+            _logger.LogDebug("🔄 REPLACE: Step 2 - Get copied text from clipboard");
             var clipboardText = await _clipboardService.GetTextAsync();
 
             if (string.IsNullOrWhiteSpace(clipboardText))
             {
-                _logger.LogWarning("No text in clipboard");
+                _logger.LogWarning("⚠️ REPLACE: No selected text found to replace (clipboard empty after copy)");
                 return;
             }
 
-            // CLEANED UP: Use PrimaryLanguage/SecondaryLanguage instead of Source/Target
-            var result = await _translationService.TranslateAsync(clipboardText, PrimaryLanguage, SecondaryLanguage);
+            _logger.LogInformation("📝 REPLACE: Got selected text ({Length} chars): '{Preview}'",
+                clipboardText.Length,
+                clipboardText.Length > 50 ? clipboardText.Substring(0, 50) + "..." : clipboardText);
 
-            if (!string.IsNullOrEmpty(result))
+            // BƯỚC 3: SMART TRANSLATION với auto-detection và intelligent routing
+            _logger.LogDebug("🔄 REPLACE: Step 3 - Smart translation with auto-detection");
+            var smartResult = await _translationService.TranslateSmartAsync(
+                clipboardText,
+                PrimaryLanguage,    // Ngôn ngữ 1 (vi)
+                SecondaryLanguage   // Ngôn ngữ 2 (en)
+            );
+
+            if (smartResult.IsSuccess && !string.IsNullOrEmpty(smartResult.TranslatedText))
             {
-                // Replace clipboard with translation
-                await _clipboardService.SetTextAsync(result);
-                _logger.LogInformation("Text replaced in clipboard");
+                _logger.LogInformation("✅ REPLACE: Smart translation successful - {Route}: '{Result}'",
+                    smartResult.SmartRouting,
+                    smartResult.TranslatedText.Length > 50 ? smartResult.TranslatedText.Substring(0, 50) + "..." : smartResult.TranslatedText);
+
+                // BƯỚC 4: TỰ ĐỘNG PASTE KẾT QUẢ
+                _logger.LogDebug("🔄 REPLACE: Step 4 - Auto paste smart translation");
+                await _clipboardService.SetTextAsync(smartResult.TranslatedText);
+                await Task.Delay(100); // Đợi clipboard update
+
+                await _clipboardService.SendPasteCommandAsync();
+
+                _logger.LogInformation("🎉 REPLACE: Smart text replacement completed successfully! Route: {Route}", smartResult.SmartRouting);
+            }
+            else
+            {
+                _logger.LogWarning("❌ REPLACE: Smart translation failed - {Error}", smartResult.ErrorMessage ?? "Unknown error");
             }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Replace failed");
+            _logger.LogError(ex, "💥 REPLACE: Automatic text replacement failed");
         }
     }
     
