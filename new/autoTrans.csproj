@@ -17,7 +17,7 @@
         <Nullable>enable</Nullable>
         <LangVersion>latest</LangVersion>
         <ImplicitUsings>enable</ImplicitUsings>
-        <RootNamespace>autoTrans</RootNamespace>
+        <RootNamespace>AutoTrans</RootNamespace>
 
         <!-- Self-Contained để include Windows App Runtime -->
         <SelfContained>true</SelfContained>
