@@ -1,0 +1,43 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.33103.201
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{F233D623-E4FA-46E3-B8F8-B2D27B362C3D}") = "autoTrans", "autoTrans.csproj", "{F719EA75-004B-4409-9B60-D3F98848E7A8}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|ARM64 = Debug|ARM64
+		Debug|x64 = Debug|x64
+		Debug|x86 = Debug|x86
+		Release|ARM64 = Release|ARM64
+		Release|x64 = Release|x64
+		Release|x86 = Release|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{F719EA75-004B-4409-9B60-D3F98848E7A8}.Debug|ARM64.ActiveCfg = Debug|ARM64
+		{F719EA75-004B-4409-9B60-D3F98848E7A8}.Debug|ARM64.Build.0 = Debug|ARM64
+		{F719EA75-004B-4409-9B60-D3F98848E7A8}.Debug|ARM64.Deploy.0 = Debug|ARM64
+		{F719EA75-004B-4409-9B60-D3F98848E7A8}.Debug|x64.ActiveCfg = Debug|x64
+		{F719EA75-004B-4409-9B60-D3F98848E7A8}.Debug|x64.Build.0 = Debug|x64
+		{F719EA75-004B-4409-9B60-D3F98848E7A8}.Debug|x64.Deploy.0 = Debug|x64
+		{F719EA75-004B-4409-9B60-D3F98848E7A8}.Debug|x86.ActiveCfg = Debug|x86
+		{F719EA75-004B-4409-9B60-D3F98848E7A8}.Debug|x86.Build.0 = Debug|x86
+		{F719EA75-004B-4409-9B60-D3F98848E7A8}.Debug|x86.Deploy.0 = Debug|x86
+		{F719EA75-004B-4409-9B60-D3F98848E7A8}.Release|ARM64.ActiveCfg = Release|ARM64
+		{F719EA75-004B-4409-9B60-D3F98848E7A8}.Release|ARM64.Build.0 = Release|ARM64
+		{F719EA75-004B-4409-9B60-D3F98848E7A8}.Release|ARM64.Deploy.0 = Release|ARM64
+		{F719EA75-004B-4409-9B60-D3F98848E7A8}.Release|x64.ActiveCfg = Release|x64
+		{F719EA75-004B-4409-9B60-D3F98848E7A8}.Release|x64.Build.0 = Release|x64
+		{F719EA75-004B-4409-9B60-D3F98848E7A8}.Release|x64.Deploy.0 = Release|x64
+		{F719EA75-004B-4409-9B60-D3F98848E7A8}.Release|x86.ActiveCfg = Release|x86
+		{F719EA75-004B-4409-9B60-D3F98848E7A8}.Release|x86.Build.0 = Release|x86
+		{F719EA75-004B-4409-9B60-D3F98848E7A8}.Release|x86.Deploy.0 = Release|x86
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {A162882F-1199-4B40-9E63-17C551E563DD}
+	EndGlobalSection
+EndGlobal

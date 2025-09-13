@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "autoTrans (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "autoTrans (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
