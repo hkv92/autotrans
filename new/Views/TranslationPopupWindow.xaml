@@ -5,6 +5,17 @@
     Title="Kết quả dịch">
 
     <Grid Padding="10">
+        <Grid.Resources>
+            <Style x:Key="ToolbarIconButtonStyle" TargetType="Button">
+                <Setter Property="Background" Value="#F2F2F2"/>
+                <Setter Property="BorderBrush" Value="#DDDDDD"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CornerRadius" Value="4"/>
+                <Setter Property="Padding" Value="4"/>
+                <Setter Property="Width" Value="28"/>
+                <Setter Property="Height" Value="24"/>
+            </Style>
+        </Grid.Resources>
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
             <RowDefinition Height="24"/>
@@ -35,17 +46,17 @@
                        Foreground="#666666"/>
 
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
-                <Button x:Name="CopyButton" Click="CopyButton_Click" Background="Transparent" BorderThickness="0" Width="24" Height="22">
-                    <Image Source="ms-appx:///icon/copy.png" Width="14" Height="14"/>
+                <Button x:Name="CopyButton" Click="CopyButton_Click" Style="{StaticResource ToolbarIconButtonStyle}">
+                    <Image Source="icon/copy.png" Width="14" Height="14"/>
                 </Button>
-                <Button x:Name="LockButton" Click="LockButton_Click" Background="Transparent" BorderThickness="0" Width="24" Height="22">
-                    <Image x:Name="LockIcon" Source="ms-appx:///icon/unlock.png" Width="14" Height="14"/>
+                <Button x:Name="LockButton" Click="LockButton_Click" Style="{StaticResource ToolbarIconButtonStyle}">
+                    <Image x:Name="LockIcon" Source="icon/unlock.png" Width="14" Height="14"/>
                 </Button>
-                <Button x:Name="PinButton" Click="PinButton_Click" Background="Transparent" BorderThickness="0" Width="24" Height="22">
-                    <Image x:Name="PinIcon" Source="ms-appx:///icon/pin.png" Width="14" Height="14"/>
+                <Button x:Name="PinButton" Click="PinButton_Click" Style="{StaticResource ToolbarIconButtonStyle}">
+                    <Image x:Name="PinIcon" Source="icon/pin.png" Width="14" Height="14"/>
                 </Button>
-                <Button x:Name="CloseButton" Click="CloseButton_Click" Background="Transparent" BorderThickness="0" Width="24" Height="22">
-                    <Image Source="ms-appx:///icon/close.png" Width="14" Height="14"/>
+                <Button x:Name="CloseButton" Click="CloseButton_Click" Style="{StaticResource ToolbarIconButtonStyle}">
+                    <Image Source="icon/close.png" Width="14" Height="14"/>
                 </Button>
             </StackPanel>
         </Grid>

@@ -78,8 +78,8 @@ namespace AutoTrans.Views
         {
             try
             {
-                LockIcon.Source = new BitmapImage(new Uri(_isLocked ? "ms-appx:///icon/lock.png" : "ms-appx:///icon/unlock.png"));
-                PinIcon.Source = new BitmapImage(new Uri(_isPinned ? "ms-appx:///icon/unpin.png" : "ms-appx:///icon/pin.png"));
+                LockIcon.Source = new BitmapImage(new Uri(_isLocked ? "icon/lock.png" : "icon/unlock.png", UriKind.Relative));
+                PinIcon.Source = new BitmapImage(new Uri(_isPinned ? "icon/unpin.png" : "icon/pin.png", UriKind.Relative));
             }
             catch { }
         }
@@ -113,4 +113,3 @@ namespace AutoTrans.Views
         private void CloseButton_Click(object sender, RoutedEventArgs e) => Close_Click(sender, e);
     }
 }
-
