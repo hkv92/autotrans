@@ -92,6 +92,22 @@ namespace AutoTrans.Views
                 // Hide default title bar and extend content into title bar area
                 ExtendsContentIntoTitleBar = true;
 
+                // Make caption buttons transparent (cannot hide completely in WinUI 3)
+                if (_appWindow?.TitleBar != null)
+                {
+                    var titleBar = _appWindow.TitleBar;
+
+                    // Set all caption button colors to transparent
+                    titleBar.ButtonBackgroundColor = Microsoft.UI.Colors.Transparent;
+                    titleBar.ButtonForegroundColor = Microsoft.UI.Colors.Transparent;
+                    titleBar.ButtonHoverBackgroundColor = Microsoft.UI.Colors.Transparent;
+                    titleBar.ButtonHoverForegroundColor = Microsoft.UI.Colors.Transparent;
+                    titleBar.ButtonPressedBackgroundColor = Microsoft.UI.Colors.Transparent;
+                    titleBar.ButtonPressedForegroundColor = Microsoft.UI.Colors.Transparent;
+                    titleBar.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
+                    titleBar.ButtonInactiveForegroundColor = Microsoft.UI.Colors.Transparent;
+                }
+
                 // Setup event handlers for title bar
                 TitleBarGrid.Loaded += TitleBarGrid_Loaded;
                 TitleBarGrid.SizeChanged += TitleBarGrid_SizeChanged;
@@ -123,7 +139,7 @@ namespace AutoTrans.Views
 
                 double scaleAdjustment = TitleBarGrid.XamlRoot.RasterizationScale;
 
-                // Set padding for caption buttons
+                // Set padding for caption buttons (reserve space even if transparent)
                 RightPaddingColumn.Width = new Microsoft.UI.Xaml.GridLength(_appWindow.TitleBar.RightInset / scaleAdjustment);
                 LeftPaddingColumn.Width = new Microsoft.UI.Xaml.GridLength(_appWindow.TitleBar.LeftInset / scaleAdjustment);
 
