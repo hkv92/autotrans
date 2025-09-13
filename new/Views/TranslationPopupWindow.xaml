@@ -10,22 +10,16 @@
             <RowDefinition Height="24"/>
         </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0" ColumnSpacing="8">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-
-            <StackPanel Grid.Column="0" Spacing="4">
-                <TextBlock Text="Kết quả dịch"/>
-                <TextBox x:Name="TranslatedTextBox"
-                         TextWrapping="Wrap"
-                         AcceptsReturn="True"
-                         IsReadOnly="True"
-                         IsHitTestVisible="True"
-                         BorderThickness="0"
-                         Height="240"/>
-            </StackPanel>
-        </Grid>
+        <StackPanel Grid.Row="0" Spacing="4">
+            <TextBlock Text="Kết quả dịch"/>
+            <TextBox x:Name="TranslatedTextBox"
+                     TextWrapping="Wrap"
+                     AcceptsReturn="True"
+                     IsReadOnly="True"
+                     IsHitTestVisible="True"
+                     BorderThickness="0"
+                     Height="240"/>
+        </StackPanel>
 
         <!-- Thanh công cụ dưới cùng (giống 6old) -->
         <Grid Grid.Row="1">
@@ -51,7 +45,7 @@
                     <Image x:Name="PinIcon" Source="ms-appx:///icon/pin.png" Width="14" Height="14"/>
                 </Button>
                 <Button x:Name="CloseButton" Click="CloseButton_Click" Background="Transparent" BorderThickness="0" Width="24" Height="22">
-                    <Image x:Name="CloseIcon" Source="ms-appx:///icon/close.png" Width="14" Height="14"/>
+                    <Image Source="ms-appx:///icon/close.png" Width="14" Height="14"/>
                 </Button>
             </StackPanel>
         </Grid>

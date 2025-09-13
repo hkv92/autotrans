@@ -84,6 +84,16 @@ namespace AutoTrans.Views
             catch { }
         }
 
+        public void SetTestData(string translatedText, string languageInfo)
+        {
+            try
+            {
+                TranslatedTextBox.Text = translatedText;
+                LanguageInfoTextBlock.Text = languageInfo;
+            }
+            catch { }
+        }
+
         private void CopyButton_Click(object sender, RoutedEventArgs e) => Copy_Click(sender, e);
 
         private void LockButton_Click(object sender, RoutedEventArgs e)

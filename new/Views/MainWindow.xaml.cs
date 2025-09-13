@@ -33,7 +33,7 @@ namespace AutoTrans.Views
             InitializeAsync();
         }
 
-        private async void InitializeAsync()
+        private void InitializeAsync()
         {
             try
             {
@@ -43,7 +43,7 @@ namespace AutoTrans.Views
                 // Set default language selections
                 SetDefaultLanguageSelections();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 // Handle initialization errors silently in compact mode
             }
@@ -74,7 +74,7 @@ namespace AutoTrans.Views
 
                 // Languages loaded successfully
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 // Failed to load languages
             }
@@ -101,7 +101,7 @@ namespace AutoTrans.Views
                     Language2ComboBox.SelectedItem = englishLanguage;
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 // Failed to set default selections
             }
@@ -132,11 +132,19 @@ namespace AutoTrans.Views
             try
             {
                 var popup = new TranslationPopupWindow();
+
+                // Test với dữ liệu mẫu để kiểm tra icon
+                popup.SetTestData(
+                    "Xin chào! Đây là test popup với emoji icon: 📋🔓📌❌",
+                    "en → vi • Google Translate"
+                );
+
                 popup.Activate();
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                // ignore
+                // Log error để debug
+                System.Diagnostics.Debug.WriteLine($"Error opening popup: {ex.Message}");
             }
         }
         #endregion

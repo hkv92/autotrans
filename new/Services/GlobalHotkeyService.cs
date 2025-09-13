@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+#pragma warning disable 67
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using WinRT.Interop;

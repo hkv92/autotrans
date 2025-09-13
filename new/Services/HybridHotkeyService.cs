@@ -39,14 +39,14 @@ public class HybridHotkeyService : IDisposable
     /// <summary>
     /// Initialize hybrid hotkey service
     /// </summary>
-    public async Task<bool> InitializeAsync()
+    public Task<bool> InitializeAsync()
     {
         try
         {
             if (_isInitialized)
             {
                 _logger.LogWarning("HYBRID: Service already initialized");
-                return true;
+                return Task.FromResult(true);
             }
 
             _logger.LogInformation("HYBRID: Initializing Hybrid Hotkey Service...");
@@ -65,12 +65,12 @@ public class HybridHotkeyService : IDisposable
             _isInitialized = true;
             _logger.LogInformation("HYBRID: Hybrid Hotkey Service initialized successfully");
 
-            return true;
+            return Task.FromResult(true);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "HYBRID: Error initializing service");
-            return false;
+            return Task.FromResult(false);
         }
     }
 
@@ -336,4 +336,3 @@ public class HybridHotkeyService : IDisposable
         }
     }
 }
-
