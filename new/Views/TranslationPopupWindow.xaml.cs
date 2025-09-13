@@ -27,7 +27,7 @@ namespace AutoTrans.Views
             _translationService = App.ServiceProvider?.GetService<ITranslationService>();
             _settingsService = App.ServiceProvider?.GetService<SettingsService>();
 
-            // Setup custom title bar
+            // Setup custom title bar (only for popup)
             SetupCustomTitleBar();
 
             LoadSettingsToUi();
@@ -91,13 +91,19 @@ namespace AutoTrans.Views
 
                 // Hide default title bar and extend content into title bar area
                 ExtendsContentIntoTitleBar = true;
+                // Mark drag region
+                this.SetTitleBar(TitleBarGrid);
+                // Mark our custom grid as the draggable title bar region
+                this.SetTitleBar(TitleBarGrid);
 
                 // Make caption buttons transparent (cannot hide completely in WinUI 3)
                 if (_appWindow?.TitleBar != null)
                 {
                     var titleBar = _appWindow.TitleBar;
+                    // Ensure content extends into title bar on AppWindow too
+                    titleBar.ExtendsContentIntoTitleBar = true;
 
-                    // Set all caption button colors to transparent
+                    // Make all system caption buttons visually invisible
                     titleBar.ButtonBackgroundColor = Microsoft.UI.Colors.Transparent;
                     titleBar.ButtonForegroundColor = Microsoft.UI.Colors.Transparent;
                     titleBar.ButtonHoverBackgroundColor = Microsoft.UI.Colors.Transparent;
@@ -139,9 +145,9 @@ namespace AutoTrans.Views
 
                 double scaleAdjustment = TitleBarGrid.XamlRoot.RasterizationScale;
 
-                // Set padding for caption buttons (reserve space even if transparent)
-                RightPaddingColumn.Width = new Microsoft.UI.Xaml.GridLength(_appWindow.TitleBar.RightInset / scaleAdjustment);
-                LeftPaddingColumn.Width = new Microsoft.UI.Xaml.GridLength(_appWindow.TitleBar.LeftInset / scaleAdjustment);
+                // We want to overlay our custom buttons into original area: no extra padding
+                RightPaddingColumn.Width = new Microsoft.UI.Xaml.GridLength(0);
+                LeftPaddingColumn.Width = new Microsoft.UI.Xaml.GridLength(0);
 
                 // Get rectangles for interactive buttons
                 var interactiveRects = new System.Collections.Generic.List<Windows.Graphics.RectInt32>();
@@ -169,6 +175,12 @@ namespace AutoTrans.Views
                 // Set interactive regions
                 var nonClientInputSrc = InputNonClientPointerSource.GetForWindowId(_appWindow.Id);
                 nonClientInputSrc.SetRegionRects(NonClientRegionKind.Passthrough, interactiveRects.ToArray());
+
+                // Define explicit caption (drag) region = DragRegion bounds
+                var dragTransform = DragRegion.TransformToVisual(null);
+                var dragBounds = dragTransform.TransformBounds(new Rect(0, 0, DragRegion.ActualWidth, DragRegion.ActualHeight));
+                var captionRects = new[] { GetRect(dragBounds, scaleAdjustment) };
+                nonClientInputSrc.SetRegionRects(NonClientRegionKind.Caption, captionRects);
             }
             catch { }
         }

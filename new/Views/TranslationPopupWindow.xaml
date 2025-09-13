@@ -73,7 +73,7 @@
                        FontSize="11"/>
 
             <!-- Drag region (khu vực có thể kéo thả) -->
-            <Border Grid.Column="2" Background="Transparent"/>
+            <Border x:Name="DragRegion" Grid.Column="2" Background="Transparent"/>
 
             <!-- Toolbar buttons (giờ là title bar buttons) -->
             <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" Margin="0,0,8,0">
