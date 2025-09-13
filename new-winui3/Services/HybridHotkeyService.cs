@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Logging;
-using autoTrans.Infrastructure;
+using AutoTrans.Infrastructure;
 
 namespace autoTrans.Services;
 

@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Logging;
 using System.Text;
-using autoTrans.Infrastructure;
+using AutoTrans.Infrastructure;
 
-namespace autoTrans.Services;
+namespace AutoTrans.Services;
 
 /// <summary>
 /// Test service for Hotkey Services Migration (Task 12.2.2)

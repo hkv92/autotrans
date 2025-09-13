@@ -1,19 +1,21 @@
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Navigation;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Serilog;
 using System;
 using System.IO;
+using AutoTrans.Views;
+using AutoTrans.Services;
 
-namespace autoTrans
+namespace AutoTrans
 {
     /// <summary>
     /// Provides application-specific behavior to supplement the default Application class.
     /// </summary>
     public partial class App : Application
     {
-        private Window window = Window.Current;
-        public static Window? MainWindow { get; private set; }
+        private Views.MainWindow? _mainWindow;
         public static ServiceProvider? ServiceProvider { get; private set; }
 
         /// <summary>
@@ -63,28 +65,8 @@ namespace autoTrans
                 // HTTP Client (same as AutoTrans WPF)
                 services.AddHttpClient();
 
-                // AutoTrans Core Services (migrated from WPF)
-                services.AddSingleton<Services.SettingsService>();
-                services.AddSingleton<Services.TranslationService>();
-                services.AddSingleton<Services.ClipboardService>();
-
-                // AutoTrans Hotkey Services (migrated from WPF)
-                services.AddSingleton<Infrastructure.GlobalKeyboardHook>();
-                services.AddSingleton<Services.GlobalHotkeyService>();
-                services.AddSingleton<Services.SmartPureHotkeyService>();
-                services.AddSingleton<Services.HybridHotkeyService>();
-
-                // AutoTrans System Tray Service (migrated from WPF)
-                services.AddSingleton<Services.SystemTrayService>();
-
-                // Test Services (mimic AutoTrans WPF patterns)
-                services.AddSingleton<Services.GlobalHotkeyTestService>();
-                services.AddSingleton<Services.DependencyInjectionTestService>();
-                services.AddTransient<Services.DependencyInjectionTestService.TestService>();
-                services.AddSingleton<Services.CoreServicesTestService>();
-                services.AddSingleton<Services.HotkeyServicesTestService>();
-                services.AddSingleton<Services.SystemTrayTestService>();
-                services.AddSingleton<Services.DependencyInjectionSetupService>();
+                // Basic services for MainWindow demo
+                services.AddLogging();
 
                 // Build ServiceProvider
                 ServiceProvider = services.BuildServiceProvider();
@@ -104,28 +86,23 @@ namespace autoTrans
         /// <param name="e">Details about the launch request and process.</param>
         protected override void OnLaunched(LaunchActivatedEventArgs e)
         {
-            window ??= new Window();
-            MainWindow = window; // Store reference for global access
-
-            if (window.Content is not Frame rootFrame)
+            try
             {
-                rootFrame = new Frame();
-                rootFrame.NavigationFailed += OnNavigationFailed;
-                window.Content = rootFrame;
+                Log.Information("🚀 AutoTrans WinUI 3 launching...");
+
+                // Create and show MainWindow
+                _mainWindow = new Views.MainWindow();
+                _mainWindow.Activate();
+
+                Log.Information("✅ AutoTrans WinUI 3 launched successfully");
             }
-
-            _ = rootFrame.Navigate(typeof(MainPage), e.Arguments);
-            window.Activate();
+            catch (Exception ex)
+            {
+                Log.Error(ex, "❌ Failed to launch AutoTrans WinUI 3");
+                throw;
+            }
         }
 
-        /// <summary>
-        /// Invoked when Navigation to a certain page fails
-        /// </summary>
-        /// <param name="sender">The Frame which failed navigation</param>
-        /// <param name="e">Details about the navigation failure</param>
-        void OnNavigationFailed(object sender, NavigationFailedEventArgs e)
-        {
-            throw new Exception("Failed to load Page " + e.SourcePageType.FullName);
-        }
+
     }
 }

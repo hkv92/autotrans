@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Microsoft.Extensions.Logging;
 
-namespace autoTrans.Infrastructure;
+namespace AutoTrans.Infrastructure;
 
 /// <summary>
 /// Global Keyboard Hook - WinUI 3 version migrated from WPF
