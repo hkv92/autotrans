@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
 using AutoTrans.Infrastructure;
 
-namespace autoTrans.Services;
+namespace AutoTrans.Services;
 
 /// <summary>
 /// Smart Pure Hotkey Service - WinUI 3 version migrated from WPF
@@ -263,8 +263,13 @@ public class SmartPureHotkeyService : IDisposable
                     _logger.LogInformation("🎯 SMART MATCH: Pattern '{Pattern}' matched hotkey '{Name}'", 
                         currentPattern, hotkey.Name);
 
-                    // Fire hotkey event
-                    var args = new HotkeyPressedEventArgs(hotkey.Name, hotkey.ShortcutText);
+                    // Fire hotkey event (use Interfaces/IGlobalHotkeyService args)
+                    var args = new HotkeyPressedEventArgs
+                    {
+                        Action = hotkey.Name,
+                        Shortcut = hotkey.ShortcutText,
+                        Timestamp = DateTime.Now
+                    };
                     HotkeyPressed?.Invoke(this, args);
 
                     // Reset session after successful match

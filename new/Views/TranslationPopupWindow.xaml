@@ -1,0 +1,60 @@
+<Window
+    x:Class="AutoTrans.Views.TranslationPopupWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Kết quả dịch">
+
+    <Grid Padding="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="24"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Spacing="4">
+                <TextBlock Text="Kết quả dịch"/>
+                <TextBox x:Name="TranslatedTextBox"
+                         TextWrapping="Wrap"
+                         AcceptsReturn="True"
+                         IsReadOnly="True"
+                         IsHitTestVisible="True"
+                         BorderThickness="0"
+                         Height="240"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Thanh công cụ dưới cùng (giống 6old) -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock x:Name="LanguageInfoTextBlock"
+                       Grid.Column="0"
+                       VerticalAlignment="Center"
+                       Text="vi → en"
+                       Foreground="#666666"/>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+                <Button x:Name="CopyButton" Click="CopyButton_Click" Background="Transparent" BorderThickness="0" Width="24" Height="22">
+                    <Image Source="ms-appx:///icon/copy.png" Width="14" Height="14"/>
+                </Button>
+                <Button x:Name="LockButton" Click="LockButton_Click" Background="Transparent" BorderThickness="0" Width="24" Height="22">
+                    <Image x:Name="LockIcon" Source="ms-appx:///icon/unlock.png" Width="14" Height="14"/>
+                </Button>
+                <Button x:Name="PinButton" Click="PinButton_Click" Background="Transparent" BorderThickness="0" Width="24" Height="22">
+                    <Image x:Name="PinIcon" Source="ms-appx:///icon/pin.png" Width="14" Height="14"/>
+                </Button>
+                <Button x:Name="CloseButton" Click="CloseButton_Click" Background="Transparent" BorderThickness="0" Width="24" Height="22">
+                    <Image x:Name="CloseIcon" Source="ms-appx:///icon/close.png" Width="14" Height="14"/>
+                </Button>
+            </StackPanel>
+        </Grid>
+    </Grid>
+
+</Window>

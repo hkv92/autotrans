@@ -5,6 +5,7 @@ using System.Collections.ObjectModel;
 using Microsoft.UI.Dispatching;
 using System.Linq;
 using AutoTrans.Models;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace AutoTrans.Views
 {
@@ -124,6 +125,19 @@ namespace AutoTrans.Views
         private void Exit_Click(object sender, RoutedEventArgs e)
         {
             Application.Current.Exit();
+        }
+
+        private void OpenTranslatePopup_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var popup = new TranslationPopupWindow();
+                popup.Activate();
+            }
+            catch (Exception)
+            {
+                // ignore
+            }
         }
         #endregion
 

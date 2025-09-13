@@ -4,35 +4,31 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="AutoTrans">
 
-    <StackPanel Margin="15">
+    <StackPanel Margin="15" Spacing="8">
+        <Button Content="Mở popup dịch" HorizontalAlignment="Left" Click="OpenTranslatePopup_Click"/>
 
         <CheckBox x:Name="RememberPositionCheckBox"
-                  Content="Nhớ vị trí popup"
-                  Margin="0,5" />
+                  Content="Nhớ vị trí popup" />
 
-        <TextBlock Text="Ngôn ngữ 1:" Margin="0,5,0,2" />
-        <ComboBox x:Name="Language1ComboBox" Margin="0,0,0,5" />
+        <TextBlock Text="Ngôn ngữ 1:" />
+        <ComboBox x:Name="Language1ComboBox" />
 
-        <TextBlock Text="Ngôn ngữ 2:" Margin="0,5,0,2" />
-        <ComboBox x:Name="Language2ComboBox" Margin="0,0,0,5" />
+        <TextBlock Text="Ngôn ngữ 2:" />
+        <ComboBox x:Name="Language2ComboBox" />
 
-        <TextBlock Text="Phím tắt dịch:" Margin="0,5,0,2" />
+        <TextBlock Text="Phím tắt dịch:" />
         <TextBox x:Name="TranslationShortcutTextBox"
                  Text="Ctrl+Shift+T"
-                 IsReadOnly="True"
-                 Margin="0,0,0,5" />
+                 IsReadOnly="True" />
 
-        <TextBlock Text="Phím tắt thay thế:" Margin="0,5,0,2" />
+        <TextBlock Text="Phím tắt thay thế:" />
         <TextBox x:Name="ReplaceShortcutTextBox"
                  Text="Ctrl+Shift+R"
-                 IsReadOnly="True"
-                 Margin="0,0,0,5" />
+                 IsReadOnly="True" />
 
-        <TextBlock Text="Tự động đóng (giây):" Margin="0,5,0,2" />
+        <TextBlock Text="Tự đóng (giây):" />
         <TextBox x:Name="PopupAutoCloseTextBox"
-                 Text="5"
-                 Margin="0,0,0,5" />
-
+                 Text="5" />
     </StackPanel>
 
 </Window>

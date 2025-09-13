@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using WinRT.Interop;
 
-namespace autoTrans.Services;
+namespace AutoTrans.Services;
 
 /// <summary>
 /// Global Hotkey Service - WinUI 3 version migrated from WPF
@@ -285,18 +285,3 @@ public class GlobalHotkeyService : IDisposable
 /// Hotkey information
 /// </summary>
 public record HotkeyInfo(string Name, string ShortcutText, uint Modifiers, uint Key);
-
-/// <summary>
-/// Hotkey pressed event arguments
-/// </summary>
-public class HotkeyPressedEventArgs : EventArgs
-{
-    public string Name { get; }
-    public string ShortcutText { get; }
-
-    public HotkeyPressedEventArgs(string name, string shortcutText)
-    {
-        Name = name;
-        ShortcutText = shortcutText;
-    }
-}
