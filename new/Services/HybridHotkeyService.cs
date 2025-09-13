@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
 using AutoTrans.Infrastructure;
 
-namespace autoTrans.Services;
+namespace AutoTrans.Services;
 
 /// <summary>
 /// Hybrid Hotkey Service - WinUI 3 version migrated from WPF
@@ -14,11 +14,11 @@ public class HybridHotkeyService : IDisposable
     private readonly ILogger<HybridHotkeyService> _logger;
     private readonly GlobalHotkeyService _registerHotkeyService;
     private readonly GlobalKeyboardHook _keyboardHook;
-    
+
     // Tracking registered shortcuts
     private readonly Dictionary<string, HotkeyInfo> _registeredShortcuts = new();
     private readonly HashSet<string> _singleModifierShortcuts = new();
-    
+
     // State
     private bool _isInitialized = false;
     private bool _isDisposed = false;
@@ -39,17 +39,17 @@ public class HybridHotkeyService : IDisposable
     /// <summary>
     /// Initialize hybrid hotkey service
     /// </summary>
-    public async Task<bool> InitializeAsync()
+    public Task<bool> InitializeAsync()
     {
         try
         {
             if (_isInitialized)
             {
-                _logger.LogWarning("🔧 HYBRID: Service already initialized");
-                return true;
+                _logger.LogWarning("HYBRID: Service already initialized");
+                return Task.FromResult(true);
             }
 
-            _logger.LogInformation("🔧 HYBRID: Initializing Hybrid Hotkey Service...");
+            _logger.LogInformation("HYBRID: Initializing Hybrid Hotkey Service...");
 
             // Subscribe to events from both services
             _registerHotkeyService.HotkeyPressed += OnRegisterHotkeyPressed;
@@ -59,18 +59,18 @@ public class HybridHotkeyService : IDisposable
             var hookStarted = _keyboardHook.StartHook();
             if (!hookStarted)
             {
-                _logger.LogWarning("🔧 HYBRID: Keyboard hook failed to start - single modifiers may not work");
+                _logger.LogWarning("HYBRID: Keyboard hook failed to start - single modifiers may not work");
             }
 
             _isInitialized = true;
-            _logger.LogInformation("✅ HYBRID: Hybrid Hotkey Service initialized successfully");
-            
-            return true;
+            _logger.LogInformation("HYBRID: Hybrid Hotkey Service initialized successfully");
+
+            return Task.FromResult(true);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "🔧 HYBRID: Error initializing service");
-            return false;
+            _logger.LogError(ex, "HYBRID: Error initializing service");
+            return Task.FromResult(false);
         }
     }
 
@@ -83,11 +83,11 @@ public class HybridHotkeyService : IDisposable
         {
             if (!_isInitialized)
             {
-                _logger.LogWarning("🔧 HYBRID: Service not initialized");
+                _logger.LogWarning("HYBRID: Service not initialized");
                 return false;
             }
 
-            _logger.LogInformation("🔧 HYBRID: Registering hotkey '{Name}' = '{Shortcut}'", name, shortcutText);
+            _logger.LogInformation("HYBRID: Registering hotkey '{Name}' = '{Shortcut}'", name, shortcutText);
 
             // Determine registration strategy
             if (IsSingleModifier(shortcutText))
@@ -101,7 +101,7 @@ public class HybridHotkeyService : IDisposable
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "🔧 HYBRID: Error registering hotkey '{Name}'", name);
+            _logger.LogError(ex, "HYBRID: Error registering hotkey '{Name}'", name);
             return false;
         }
     }
@@ -115,23 +115,23 @@ public class HybridHotkeyService : IDisposable
         {
             if (!_registeredShortcuts.ContainsKey(name))
             {
-                _logger.LogWarning("🔧 HYBRID: Hotkey '{Name}' not found", name);
+                _logger.LogWarning("HYBRID: Hotkey '{Name}' not found", name);
                 return false;
             }
 
             var hotkeyInfo = _registeredShortcuts[name];
-            
+
             if (_singleModifierShortcuts.Contains(name))
             {
                 // Single modifier - just remove from tracking
                 _singleModifierShortcuts.Remove(name);
-                _logger.LogInformation("✅ HYBRID: Unregistered single modifier '{Name}'", name);
+                _logger.LogInformation("HYBRID: Unregistered single modifier '{Name}'", name);
             }
             else
             {
                 // Combination - unregister from RegisterHotKey service
                 _registerHotkeyService.UnregisterHotkey(name);
-                _logger.LogInformation("✅ HYBRID: Unregistered combination '{Name}'", name);
+                _logger.LogInformation("HYBRID: Unregistered combination '{Name}'", name);
             }
 
             _registeredShortcuts.Remove(name);
@@ -139,7 +139,7 @@ public class HybridHotkeyService : IDisposable
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "🔧 HYBRID: Error unregistering hotkey '{Name}'", name);
+            _logger.LogError(ex, "HYBRID: Error unregistering hotkey '{Name}'", name);
             return false;
         }
     }
@@ -162,14 +162,14 @@ public class HybridHotkeyService : IDisposable
         {
             _singleModifierShortcuts.Add(name);
             _registeredShortcuts[name] = new HotkeyInfo(name, shortcutText, 0, 0);
-            
-            _logger.LogInformation("✅ HYBRID: Registered single modifier '{Name}' = '{Shortcut}' via KeyboardHook", 
+
+            _logger.LogInformation("HYBRID: Registered single modifier '{Name}' = '{Shortcut}' via KeyboardHook",
                 name, shortcutText);
             return true;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "🔧 HYBRID: Error registering single modifier '{Name}'", name);
+            _logger.LogError(ex, "HYBRID: Error registering single modifier '{Name}'", name);
             return false;
         }
     }
@@ -185,14 +185,14 @@ public class HybridHotkeyService : IDisposable
             if (success)
             {
                 _registeredShortcuts[name] = new HotkeyInfo(name, shortcutText, 0, 0);
-                _logger.LogInformation("✅ HYBRID: Registered combination '{Name}' = '{Shortcut}' via RegisterHotKey", 
+                _logger.LogInformation("HYBRID: Registered combination '{Name}' = '{Shortcut}' via RegisterHotKey",
                     name, shortcutText);
             }
             return success;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "🔧 HYBRID: Error registering combination '{Name}'", name);
+            _logger.LogError(ex, "HYBRID: Error registering combination '{Name}'", name);
             return false;
         }
     }
@@ -202,7 +202,7 @@ public class HybridHotkeyService : IDisposable
     /// </summary>
     private void OnRegisterHotkeyPressed(object? sender, HotkeyPressedEventArgs e)
     {
-        _logger.LogDebug("🔧 HYBRID: RegisterHotKey event - '{Name}' = '{Shortcut}'", e.Name, e.ShortcutText);
+        _logger.LogDebug("HYBRID: RegisterHotKey event - '{Name}' = '{Shortcut}'", e.Action, e.Shortcut);
         HotkeyPressed?.Invoke(this, e);
     }
 
@@ -213,7 +213,7 @@ public class HybridHotkeyService : IDisposable
     {
         if (isKeyDown)
         {
-            _logger.LogDebug("🔧 HYBRID: KeyboardHook event - VK_{VkCode:X2} down", vkCode);
+            _logger.LogDebug("HYBRID: KeyboardHook event - VK_{VkCode:X2} down", vkCode);
 
             // Enhanced single modifier detection
             if (IsSingleModifierVK(vkCode))
@@ -253,7 +253,7 @@ public class HybridHotkeyService : IDisposable
         return vkCode switch
         {
             0x11 => "ctrl",
-            0x10 => "shift", 
+            0x10 => "shift",
             0x12 => "alt",
             0x5B or 0x5C => "win",
             _ => "unknown"
@@ -276,16 +276,21 @@ public class HybridHotkeyService : IDisposable
             foreach (var hotkeyName in matchingHotkeys)
             {
                 var hotkeyInfo = _registeredShortcuts[hotkeyName];
-                _logger.LogInformation("🎯 HYBRID: Single modifier match - '{Name}' = '{Shortcut}'", 
+                _logger.LogInformation("HYBRID: Single modifier match - '{Name}' = '{Shortcut}'",
                     hotkeyName, hotkeyInfo.ShortcutText);
 
-                var args = new HotkeyPressedEventArgs(hotkeyName, hotkeyInfo.ShortcutText);
+                var args = new HotkeyPressedEventArgs
+                {
+                    Action = hotkeyName,
+                    Shortcut = hotkeyInfo.ShortcutText,
+                    Timestamp = DateTime.Now
+                };
                 HotkeyPressed?.Invoke(this, args);
             }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "🔧 HYBRID: Error checking single modifier press");
+            _logger.LogError(ex, "HYBRID: Error checking single modifier press");
         }
     }
 
@@ -305,7 +310,7 @@ public class HybridHotkeyService : IDisposable
         var total = _registeredShortcuts.Count;
         var singleModifiers = _singleModifierShortcuts.Count;
         var combinations = total - singleModifiers;
-        
+
         return (total, combinations, singleModifiers);
     }
 
@@ -327,7 +332,7 @@ public class HybridHotkeyService : IDisposable
             _singleModifierShortcuts.Clear();
 
             _isDisposed = true;
-            _logger.LogInformation("🔧 HYBRID: HybridHotkeyService disposed");
+            _logger.LogInformation("HYBRID: HybridHotkeyService disposed");
         }
     }
 }

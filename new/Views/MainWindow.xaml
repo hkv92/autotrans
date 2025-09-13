@@ -2,14 +2,33 @@
     x:Class="AutoTrans.Views.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="AutoTrans"
-    Width="320"
-    Height="285">
+    Title="AutoTrans">
 
-    <Grid>
-        <TextBlock Text="AutoTrans - Compact UI Test"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center" />
-    </Grid>
+    <StackPanel Margin="15" Spacing="8">
+        <Button Content="Mở popup dịch" HorizontalAlignment="Left" Click="OpenTranslatePopup_Click"/>
+
+        <CheckBox x:Name="RememberPositionCheckBox"
+                  Content="Nhớ vị trí popup" />
+
+        <TextBlock Text="Ngôn ngữ 1:" />
+        <ComboBox x:Name="Language1ComboBox" />
+
+        <TextBlock Text="Ngôn ngữ 2:" />
+        <ComboBox x:Name="Language2ComboBox" />
+
+        <TextBlock Text="Phím tắt dịch:" />
+        <TextBox x:Name="TranslationShortcutTextBox"
+                 Text="Ctrl+Shift+T"
+                 IsReadOnly="True" />
+
+        <TextBlock Text="Phím tắt thay thế:" />
+        <TextBox x:Name="ReplaceShortcutTextBox"
+                 Text="Ctrl+Shift+R"
+                 IsReadOnly="True" />
+
+        <TextBlock Text="Tự đóng (giây):" />
+        <TextBox x:Name="PopupAutoCloseTextBox"
+                 Text="5" />
+    </StackPanel>
 
 </Window>

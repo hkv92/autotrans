@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
 using Windows.ApplicationModel.DataTransfer;
 
-namespace autoTrans.Services;
+namespace AutoTrans.Services;
 
 /// <summary>
 /// WinUI 3 Clipboard service - migrated from WPF

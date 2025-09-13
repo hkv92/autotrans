@@ -3,7 +3,7 @@ using Microsoft.UI.Xaml;
 using H.NotifyIcon;
 using Microsoft.UI.Xaml.Controls;
 
-namespace autoTrans.Services;
+namespace AutoTrans.Services;
 
 /// <summary>
 /// System Tray Service - WinUI 3 version migrated from WPF

@@ -7,6 +7,7 @@ using System;
 using System.IO;
 using AutoTrans.Views;
 using AutoTrans.Services;
+using AutoTrans.Infrastructure;
 
 namespace AutoTrans
 {
@@ -65,8 +66,11 @@ namespace AutoTrans
                 // HTTP Client (same as AutoTrans WPF)
                 services.AddHttpClient();
 
-                // Basic services for MainWindow demo
-                services.AddLogging();
+                // Core services
+                services.AddSingleton<SettingsService>();
+                services.AddSingleton<GlobalKeyboardHook>();
+                services.AddSingleton<SmartPureHotkeyService>();
+                services.AddSingleton<SystemTrayService>();
 
                 // Build ServiceProvider
                 ServiceProvider = services.BuildServiceProvider();
@@ -93,6 +97,14 @@ namespace AutoTrans
                 // Create and show MainWindow
                 _mainWindow = new Views.MainWindow();
                 _mainWindow.Activate();
+
+                // Initialize system tray with DI
+                var tray = ServiceProvider?.GetService<SystemTrayService>();
+                tray?.Initialize(_mainWindow);
+
+                // Start smart hotkey service (fire-and-forget)
+                var smartHotkeys = ServiceProvider?.GetService<SmartPureHotkeyService>();
+                _ = smartHotkeys?.InitializeAsync();
 
                 Log.Information("✅ AutoTrans WinUI 3 launched successfully");
             }

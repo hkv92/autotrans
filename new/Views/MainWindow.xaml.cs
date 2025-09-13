@@ -4,6 +4,8 @@ using System;
 using System.Collections.ObjectModel;
 using Microsoft.UI.Dispatching;
 using System.Linq;
+using AutoTrans.Models;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace AutoTrans.Views
 {
@@ -18,7 +20,7 @@ namespace AutoTrans.Views
         #endregion
 
         #region Properties
-        public ObservableCollection<LanguageModel> AvailableLanguages { get; } = new();
+        public ObservableCollection<Models.LanguageModel> AvailableLanguages { get; } = new();
         #endregion
 
         #region Constructor & Initialization
@@ -31,14 +33,17 @@ namespace AutoTrans.Views
             InitializeAsync();
         }
 
-        private async void InitializeAsync()
+        private void InitializeAsync()
         {
             try
             {
                 // Load available languages
                 LoadAvailableLanguages();
+
+                // Set default language selections
+                SetDefaultLanguageSelections();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 // Handle initialization errors silently in compact mode
             }
@@ -50,31 +55,55 @@ namespace AutoTrans.Views
         {
             try
             {
-                var languages = new List<LanguageModel>
-                {
-                    new() { Code = "vi", Name = "Tiếng Việt", Flag = "🇻🇳" },
-                    new() { Code = "en", Name = "English", Flag = "🇺🇸" },
-                    new() { Code = "ja", Name = "日本語", Flag = "🇯🇵" },
-                    new() { Code = "ko", Name = "한국어", Flag = "🇰🇷" },
-                    new() { Code = "zh", Name = "中文", Flag = "🇨🇳" },
-                    new() { Code = "fr", Name = "Français", Flag = "🇫🇷" },
-                    new() { Code = "de", Name = "Deutsch", Flag = "🇩🇪" },
-                    new() { Code = "es", Name = "Español", Flag = "🇪🇸" },
-                    new() { Code = "it", Name = "Italiano", Flag = "🇮🇹" },
-                    new() { Code = "ru", Name = "Русский", Flag = "🇷🇺" }
-                };
-                
+                // Load all Google Translate supported languages
+                var languages = Models.LanguageModel.GetAllLanguages();
+
                 AvailableLanguages.Clear();
                 foreach (var lang in languages)
                 {
                     AvailableLanguages.Add(lang);
                 }
-                
+
+                // Set ComboBox ItemsSource
+                Language1ComboBox.ItemsSource = AvailableLanguages;
+                Language2ComboBox.ItemsSource = AvailableLanguages;
+
+                // Set display member path
+                Language1ComboBox.DisplayMemberPath = "DisplayName";
+                Language2ComboBox.DisplayMemberPath = "DisplayName";
+
                 // Languages loaded successfully
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 // Failed to load languages
+            }
+        }
+
+        /// <summary>
+        /// Set default language selections
+        /// </summary>
+        private void SetDefaultLanguageSelections()
+        {
+            try
+            {
+                // Set default: Vietnamese (vi) and English (en)
+                var vietnameseLanguage = AvailableLanguages.FirstOrDefault(l => l.Code == "vi");
+                var englishLanguage = AvailableLanguages.FirstOrDefault(l => l.Code == "en");
+
+                if (vietnameseLanguage != null)
+                {
+                    Language1ComboBox.SelectedItem = vietnameseLanguage;
+                }
+
+                if (englishLanguage != null)
+                {
+                    Language2ComboBox.SelectedItem = englishLanguage;
+                }
+            }
+            catch (Exception)
+            {
+                // Failed to set default selections
             }
         }
         #endregion
@@ -96,6 +125,27 @@ namespace AutoTrans.Views
         private void Exit_Click(object sender, RoutedEventArgs e)
         {
             Application.Current.Exit();
+        }
+
+        private void OpenTranslatePopup_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var popup = new TranslationPopupWindow();
+
+                // Test với dữ liệu mẫu để kiểm tra icon
+                popup.SetTestData(
+                    "Xin chào! Đây là test popup với emoji icon: 📋🔓📌❌",
+                    "en → vi • Google Translate"
+                );
+
+                popup.Activate();
+            }
+            catch (Exception ex)
+            {
+                // Log error để debug
+                System.Diagnostics.Debug.WriteLine($"Error opening popup: {ex.Message}");
+            }
         }
         #endregion
 

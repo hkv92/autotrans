@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
 using AutoTrans.Infrastructure;
 
-namespace autoTrans.Services;
+namespace AutoTrans.Services;
 
 /// <summary>
 /// Smart Pure Hotkey Service - WinUI 3 version migrated from WPF
@@ -41,14 +41,14 @@ public class SmartPureHotkeyService : IDisposable
     /// <summary>
     /// Initialize smart pure hotkey service
     /// </summary>
-    public async Task<bool> InitializeAsync()
+    public Task<bool> InitializeAsync()
     {
         try
         {
             if (_isInitialized)
             {
                 _logger.LogWarning("🧠 SMART PURE: Service already initialized");
-                return true;
+                return Task.FromResult(true);
             }
 
             _logger.LogInformation("🧠 SMART PURE: Initializing Smart Pure Hotkey Service...");
@@ -61,18 +61,18 @@ public class SmartPureHotkeyService : IDisposable
             if (!hookStarted)
             {
                 _logger.LogError("🧠 SMART PURE: Failed to start keyboard hook");
-                return false;
+                return Task.FromResult(false);
             }
 
             _isInitialized = true;
             _logger.LogInformation("✅ SMART PURE: Smart Pure Hotkey Service initialized successfully");
             
-            return true;
+            return Task.FromResult(true);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "🧠 SMART PURE: Error initializing service");
-            return false;
+            return Task.FromResult(false);
         }
     }
 
@@ -263,8 +263,13 @@ public class SmartPureHotkeyService : IDisposable
                     _logger.LogInformation("🎯 SMART MATCH: Pattern '{Pattern}' matched hotkey '{Name}'", 
                         currentPattern, hotkey.Name);
 
-                    // Fire hotkey event
-                    var args = new HotkeyPressedEventArgs(hotkey.Name, hotkey.ShortcutText);
+                    // Fire hotkey event (use Interfaces/IGlobalHotkeyService args)
+                    var args = new HotkeyPressedEventArgs
+                    {
+                        Action = hotkey.Name,
+                        Shortcut = hotkey.ShortcutText,
+                        Timestamp = DateTime.Now
+                    };
                     HotkeyPressed?.Invoke(this, args);
 
                     // Reset session after successful match

@@ -1,0 +1,115 @@
+<Window
+    x:Class="AutoTrans.Views.TranslationPopupWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Kết quả dịch">
+
+    <Grid>
+        <Grid.Resources>
+            <Style x:Key="ToolbarIconButtonStyle" TargetType="Button">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderBrush" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Padding" Value="4"/>
+                <Setter Property="Width" Value="28"/>
+                <Setter Property="Height" Value="24"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="RootBorder"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="4">
+                                <ContentPresenter x:Name="ContentPresenter"
+                                                  Content="{TemplateBinding Content}"
+                                                  HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"/>
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal"/>
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Background" Value="#E5E5E5"/>
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Background" Value="#CCCCCC"/>
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Disabled">
+                                            <VisualState.Setters>
+                                                <Setter Target="ContentPresenter.Opacity" Value="0.5"/>
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </Grid.Resources>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="32"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Custom Title Bar (thay thế thanh tiêu đề mặc định) -->
+        <Grid x:Name="TitleBarGrid" Grid.Row="0" Background="#F0F0F0" Height="32">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="LeftPaddingColumn" Width="0"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition x:Name="RightPaddingColumn" Width="0"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="1"
+                       Text="AutoTrans"
+                       VerticalAlignment="Center"
+                       Margin="8,0,8,0"
+                       FontSize="11"/>
+
+            <!-- Drag region (khu vực có thể kéo thả) -->
+            <Border x:Name="DragRegion" Grid.Column="2" Background="Transparent"/>
+
+            <!-- Toolbar buttons (giờ là title bar buttons) -->
+            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" Margin="0,0,8,0">
+                <Button x:Name="CopyButton" Click="CopyButton_Click" Style="{StaticResource ToolbarIconButtonStyle}">
+                    <FontIcon Glyph="&#xE8C8;" FontSize="14"/>
+                </Button>
+                <Button x:Name="LockButton" Click="LockButton_Click" Style="{StaticResource ToolbarIconButtonStyle}">
+                    <FontIcon x:Name="LockIcon" Glyph="&#xE785;" FontSize="14"/>
+                </Button>
+                <Button x:Name="PinButton" Click="PinButton_Click" Style="{StaticResource ToolbarIconButtonStyle}">
+                    <FontIcon x:Name="PinIcon" Glyph="&#xE718;" FontSize="14"/>
+                </Button>
+                <Button x:Name="CloseButton" Click="CloseButton_Click" Style="{StaticResource ToolbarIconButtonStyle}">
+                    <FontIcon Glyph="&#xE8BB;" FontSize="14"/>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Content area -->
+        <Grid Grid.Row="1" Padding="10">
+            <StackPanel Spacing="4">
+                <TextBlock Text="Kết quả dịch"/>
+                <TextBox x:Name="TranslatedTextBox"
+                         TextWrapping="Wrap"
+                         AcceptsReturn="True"
+                         IsReadOnly="True"
+                         IsHitTestVisible="True"
+                         BorderThickness="0"
+                         Height="240"/>
+                <TextBlock x:Name="LanguageInfoTextBlock"
+                           Text="vi → en"
+                           Foreground="#666666"
+                           FontSize="11"
+                           HorizontalAlignment="Right"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+
+</Window>
