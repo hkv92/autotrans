@@ -78,8 +78,9 @@ namespace AutoTrans.Views
         {
             try
             {
-                LockIcon.Source = new BitmapImage(new Uri(_isLocked ? "icon/lock.png" : "icon/unlock.png", UriKind.Relative));
-                PinIcon.Source = new BitmapImage(new Uri(_isPinned ? "icon/unpin.png" : "icon/pin.png", UriKind.Relative));
+                // Sử dụng Segoe Fluent Icons Unicode glyphs
+                LockIcon.Glyph = _isLocked ? "\uE72E" : "\uE785"; // Lock : Unlock
+                PinIcon.Glyph = _isPinned ? "\uE77A" : "\uE718";  // Unpin : Pin
             }
             catch { }
         }

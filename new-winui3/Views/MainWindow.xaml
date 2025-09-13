@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Window
+    x:Class="AutoTrans.Views.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="using:AutoTrans.Views"
+    xmlns:tb="using:H.NotifyIcon"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Title="AutoTrans - Modern Translation Tool">
+
+    <Grid>
+        <!-- System Tray Icon -->
+        <tb:TaskbarIcon
+            x:Name="TrayIcon"
+            ToolTipText="AutoTrans - Modern Translation Tool"
+            IconSource="ms-appx:///Assets/Square44x44Logo.png"
+            MenuActivation="LeftOrRightClick">
+            <tb:TaskbarIcon.ContextFlyout>
+                <MenuFlyout>
+                    <MenuFlyoutItem Text="Show AutoTrans" Click="ShowWindow_Click">
+                        <MenuFlyoutItem.Icon>
+                            <FontIcon Glyph="&#xE8A7;"/>
+                        </MenuFlyoutItem.Icon>
+                    </MenuFlyoutItem>
+                    <MenuFlyoutSeparator/>
+                    <MenuFlyoutItem Text="Auto Translation" Click="ToggleAutoTranslation_Click">
+                        <MenuFlyoutItem.Icon>
+                            <FontIcon Glyph="&#xE8AB;"/>
+                        </MenuFlyoutItem.Icon>
+                    </MenuFlyoutItem>
+                    <MenuFlyoutSeparator/>
+                    <MenuFlyoutItem Text="Exit AutoTrans" Click="Exit_Click">
+                        <MenuFlyoutItem.Icon>
+                            <FontIcon Glyph="&#xE8BB;"/>
+                        </MenuFlyoutItem.Icon>
+                    </MenuFlyoutItem>
+                </MenuFlyout>
+            </tb:TaskbarIcon.ContextFlyout>
+        </tb:TaskbarIcon>
+
+        <!-- Main Navigation View -->
+        <NavigationView x:Name="MainNavigationView"
+                       IsBackButtonVisible="Collapsed"
+                       IsSettingsVisible="True"
+                       PaneDisplayMode="Left"
+                       SelectionChanged="NavigationView_SelectionChanged">
+            
+            <NavigationView.MenuItems>
+                <NavigationViewItem Content="Translation" Tag="translation" IsSelected="True">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE8AB;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                
+                <NavigationViewItem Content="Shortcuts" Tag="shortcuts">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE765;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                
+                <NavigationViewItem Content="Services" Tag="services">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE8F4;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                
+                <NavigationViewItem Content="Debug" Tag="debug">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE8D0;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+
+            <!-- Main Content Frame -->
+            <ScrollViewer x:Name="MainContent" Margin="12,0,12,12">
+                <StackPanel x:Name="ContentPanel" Spacing="16" Margin="0,12,0,0">
+                    
+                    <!-- Header -->
+                    <TextBlock x:Name="PageTitle" 
+                              Text="AutoTrans - Translation Settings" 
+                              Style="{StaticResource TitleTextBlockStyle}"
+                              Margin="0,0,0,8"/>
+                    
+                    <!-- Translation Page Content -->
+                    <StackPanel x:Name="TranslationContent" Spacing="16" Visibility="Visible">
+                        
+                        <!-- Auto Translation Section -->
+                        <Expander Header="Auto Translation" IsExpanded="True">
+                            <StackPanel Spacing="12" Margin="0,8,0,0">
+                                <ToggleSwitch x:Name="AutoTranslationToggle"
+                                             Header="Enable Auto Translation"
+                                             OnContent="On" OffContent="Off"
+                                             Toggled="AutoTranslationToggle_Toggled"/>
+                                
+                                <ToggleSwitch x:Name="RememberPositionToggle"
+                                             Header="Remember Popup Position"
+                                             OnContent="On" OffContent="Off"/>
+                            </StackPanel>
+                        </Expander>
+                        
+                        <!-- Language Settings -->
+                        <Expander Header="Language Settings" IsExpanded="True">
+                            <StackPanel Spacing="12" Margin="0,8,0,0">
+                                <ComboBox x:Name="TargetLanguageCombo"
+                                         Header="Target Language"
+                                         PlaceholderText="Select target language"
+                                         MinWidth="200"/>
+                                
+                                <ComboBox x:Name="SecondLanguageCombo"
+                                         Header="Secondary Language"
+                                         PlaceholderText="Select secondary language"
+                                         MinWidth="200"/>
+                            </StackPanel>
+                        </Expander>
+                        
+                        <!-- Popup Settings -->
+                        <Expander Header="Popup Settings">
+                            <StackPanel Spacing="12" Margin="0,8,0,0">
+                                <NumberBox x:Name="PopupTimeoutNumber"
+                                          Header="Auto Close Timeout (seconds)"
+                                          Value="5"
+                                          Minimum="1"
+                                          Maximum="60"
+                                          SpinButtonPlacementMode="Inline"/>
+                            </StackPanel>
+                        </Expander>
+                        
+                        <!-- Test Functions -->
+                        <Expander Header="Test Functions">
+                            <StackPanel Spacing="8" Margin="0,8,0,0">
+                                <Button Content="Test Translation Popup"
+                                       Click="TestTranslationPopup_Click"
+                                       Style="{StaticResource AccentButtonStyle}"/>
+                                
+                                <Button Content="Test Enterprise Translation"
+                                       Click="TestEnterpriseTranslation_Click"/>
+                            </StackPanel>
+                        </Expander>
+                        
+                    </StackPanel>
+                    
+                    <!-- Shortcuts Page Content -->
+                    <StackPanel x:Name="ShortcutsContent" Spacing="16" Visibility="Collapsed">
+                        
+                        <Expander Header="Translation Shortcuts" IsExpanded="True">
+                            <StackPanel Spacing="12" Margin="0,8,0,0">
+                                <TextBox x:Name="TranslationShortcutText"
+                                        Header="Translation Shortcut"
+                                        PlaceholderText="e.g., Ctrl+Shift+T"
+                                        IsReadOnly="True"/>
+                                
+                                <Button Content="Capture Translation Shortcut"
+                                       Click="CaptureTranslationShortcut_Click"/>
+                                
+                                <TextBox x:Name="ReplaceShortcutText"
+                                        Header="Replace Shortcut"
+                                        PlaceholderText="e.g., Ctrl+Shift+R"
+                                        IsReadOnly="True"/>
+                                
+                                <Button Content="Capture Replace Shortcut"
+                                       Click="CaptureReplaceShortcut_Click"/>
+                            </StackPanel>
+                        </Expander>
+                        
+                    </StackPanel>
+                    
+                    <!-- Services Page Content -->
+                    <StackPanel x:Name="ServicesContent" Spacing="16" Visibility="Collapsed">
+                        
+                        <Expander Header="Service Status" IsExpanded="True">
+                            <StackPanel Spacing="8" Margin="0,8,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition/>
+                                        <RowDefinition/>
+                                        <RowDefinition/>
+                                        <RowDefinition/>
+                                    </Grid.RowDefinitions>
+                                    
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Translation Service"/>
+                                    <FontIcon Grid.Row="0" Grid.Column="1" x:Name="TranslationServiceIcon" Glyph="&#xE73E;" Foreground="Green"/>
+                                    
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Keyboard Service"/>
+                                    <FontIcon Grid.Row="1" Grid.Column="1" x:Name="KeyboardServiceIcon" Glyph="&#xE73E;" Foreground="Green"/>
+                                    
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Clipboard Service"/>
+                                    <FontIcon Grid.Row="2" Grid.Column="1" x:Name="ClipboardServiceIcon" Glyph="&#xE73E;" Foreground="Green"/>
+                                    
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="System Tray Service"/>
+                                    <FontIcon Grid.Row="3" Grid.Column="1" x:Name="SystemTrayServiceIcon" Glyph="&#xE73E;" Foreground="Green"/>
+                                </Grid>
+                            </StackPanel>
+                        </Expander>
+                        
+                        <Expander Header="Service Controls">
+                            <StackPanel Spacing="8" Margin="0,8,0,0" Orientation="Horizontal">
+                                <Button Content="Start All Services" Click="StartServices_Click" Style="{StaticResource AccentButtonStyle}"/>
+                                <Button Content="Stop All Services" Click="StopServices_Click"/>
+                                <Button Content="Restart Services" Click="RestartServices_Click"/>
+                            </StackPanel>
+                        </Expander>
+                        
+                    </StackPanel>
+                    
+                    <!-- Debug Page Content -->
+                    <StackPanel x:Name="DebugContent" Spacing="16" Visibility="Collapsed">
+                        
+                        <Expander Header="Debug Log" IsExpanded="True">
+                            <ScrollViewer Height="300" Margin="0,8,0,0">
+                                <TextBlock x:Name="DebugLogText"
+                                          Text="Debug log will appear here..."
+                                          TextWrapping="Wrap"
+                                          FontFamily="Consolas"
+                                          FontSize="12"/>
+                            </ScrollViewer>
+                        </Expander>
+                        
+                        <Expander Header="Debug Actions">
+                            <StackPanel Spacing="8" Margin="0,8,0,0" Orientation="Horizontal">
+                                <Button Content="Clear Log" Click="ClearDebugLog_Click"/>
+                                <Button Content="Test Double Press" Click="TestDoublePress_Click"/>
+                                <Button Content="Check Shortcuts" Click="CheckShortcuts_Click"/>
+                            </StackPanel>
+                        </Expander>
+                        
+                    </StackPanel>
+                    
+                </StackPanel>
+            </ScrollViewer>
+        </NavigationView>
+    </Grid>
+</Window>

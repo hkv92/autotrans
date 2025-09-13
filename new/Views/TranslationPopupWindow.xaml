@@ -7,13 +7,48 @@
     <Grid Padding="10">
         <Grid.Resources>
             <Style x:Key="ToolbarIconButtonStyle" TargetType="Button">
-                <Setter Property="Background" Value="#F2F2F2"/>
-                <Setter Property="BorderBrush" Value="#DDDDDD"/>
-                <Setter Property="BorderThickness" Value="1"/>
-                <Setter Property="CornerRadius" Value="4"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderBrush" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="0"/>
                 <Setter Property="Padding" Value="4"/>
                 <Setter Property="Width" Value="28"/>
                 <Setter Property="Height" Value="24"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="RootBorder"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="4">
+                                <ContentPresenter x:Name="ContentPresenter"
+                                                  Content="{TemplateBinding Content}"
+                                                  HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"/>
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal"/>
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Background" Value="#E5E5E5"/>
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="RootBorder.Background" Value="#CCCCCC"/>
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Disabled">
+                                            <VisualState.Setters>
+                                                <Setter Target="ContentPresenter.Opacity" Value="0.5"/>
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
             </Style>
         </Grid.Resources>
         <Grid.RowDefinitions>
@@ -47,16 +82,16 @@
 
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
                 <Button x:Name="CopyButton" Click="CopyButton_Click" Style="{StaticResource ToolbarIconButtonStyle}">
-                    <Image Source="icon/copy.png" Width="14" Height="14"/>
+                    <FontIcon Glyph="&#xE8C8;" FontSize="14"/>
                 </Button>
                 <Button x:Name="LockButton" Click="LockButton_Click" Style="{StaticResource ToolbarIconButtonStyle}">
-                    <Image x:Name="LockIcon" Source="icon/unlock.png" Width="14" Height="14"/>
+                    <FontIcon x:Name="LockIcon" Glyph="&#xE785;" FontSize="14"/>
                 </Button>
                 <Button x:Name="PinButton" Click="PinButton_Click" Style="{StaticResource ToolbarIconButtonStyle}">
-                    <Image x:Name="PinIcon" Source="icon/pin.png" Width="14" Height="14"/>
+                    <FontIcon x:Name="PinIcon" Glyph="&#xE718;" FontSize="14"/>
                 </Button>
                 <Button x:Name="CloseButton" Click="CloseButton_Click" Style="{StaticResource ToolbarIconButtonStyle}">
-                    <Image Source="icon/close.png" Width="14" Height="14"/>
+                    <FontIcon Glyph="&#xE8BB;" FontSize="14"/>
                 </Button>
             </StackPanel>
         </Grid>
