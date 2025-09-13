@@ -1,15 +1,17 @@
-using System.Windows;
 using System.Runtime.InteropServices;
 using Microsoft.Extensions.Logging;
+using Microsoft.UI.Dispatching;
+using Windows.ApplicationModel.DataTransfer;
 
-namespace AutoTrans.Services;
+namespace autoTrans.Services;
 
 /// <summary>
-/// Lightweight clipboard service
+/// WinUI 3 Clipboard service - migrated from WPF
 /// </summary>
 public class ClipboardService
 {
     private readonly ILogger<ClipboardService> _logger;
+    private readonly DispatcherQueue _dispatcherQueue;
 
     // Windows API for sending keystrokes
     [DllImport("user32.dll")]
@@ -24,34 +26,60 @@ public class ClipboardService
     public ClipboardService(ILogger<ClipboardService> logger)
     {
         _logger = logger;
+        // Get DispatcherQueue from current thread (UI thread)
+        _dispatcherQueue = DispatcherQueue.GetForCurrentThread();
     }
 
     public async Task<string> GetTextAsync()
     {
         try
         {
-            return await Application.Current.Dispatcher.InvokeAsync(() =>
+            var tcs = new TaskCompletionSource<string>();
+            
+            _dispatcherQueue.TryEnqueue(() =>
             {
                 try
                 {
-                    if (Clipboard.ContainsText())
+                    // WinUI 3 uses Windows.ApplicationModel.DataTransfer.Clipboard
+                    var dataPackageView = Clipboard.GetContent();
+                    
+                    if (dataPackageView.Contains(StandardDataFormats.Text))
                     {
-                        var text = Clipboard.GetText();
-                        _logger.LogDebug("Got clipboard text: {Length} characters", text?.Length ?? 0);
-                        return text ?? string.Empty;
+                        // Get text asynchronously
+                        var textTask = dataPackageView.GetTextAsync().AsTask();
+                        textTask.ContinueWith(task =>
+                        {
+                            if (task.IsCompletedSuccessfully)
+                            {
+                                var text = task.Result ?? string.Empty;
+                                _logger.LogDebug("📋 CLIPBOARD: Got text ({Length} characters)", text.Length);
+                                tcs.SetResult(text);
+                            }
+                            else
+                            {
+                                _logger.LogError("📋 CLIPBOARD: Failed to get text from clipboard");
+                                tcs.SetResult(string.Empty);
+                            }
+                        });
                     }
-                    return string.Empty;
+                    else
+                    {
+                        _logger.LogDebug("📋 CLIPBOARD: No text content available");
+                        tcs.SetResult(string.Empty);
+                    }
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "Error getting clipboard text");
-                    return string.Empty;
+                    _logger.LogError(ex, "📋 CLIPBOARD: Error getting clipboard text");
+                    tcs.SetResult(string.Empty);
                 }
             });
+
+            return await tcs.Task;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error accessing clipboard");
+            _logger.LogError(ex, "📋 CLIPBOARD: Error accessing clipboard");
             return string.Empty;
         }
     }
@@ -60,22 +88,32 @@ public class ClipboardService
     {
         try
         {
-            await Application.Current.Dispatcher.InvokeAsync(() =>
+            var tcs = new TaskCompletionSource<bool>();
+            
+            _dispatcherQueue.TryEnqueue(() =>
             {
                 try
                 {
-                    Clipboard.SetText(text);
-                    _logger.LogDebug("Set clipboard text: {Length} characters", text?.Length ?? 0);
+                    // WinUI 3 clipboard API
+                    var dataPackage = new DataPackage();
+                    dataPackage.SetText(text);
+                    Clipboard.SetContent(dataPackage);
+                    
+                    _logger.LogDebug("📋 CLIPBOARD: Set text ({Length} characters)", text?.Length ?? 0);
+                    tcs.SetResult(true);
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "Error setting clipboard text");
+                    _logger.LogError(ex, "📋 CLIPBOARD: Error setting clipboard text");
+                    tcs.SetResult(false);
                 }
             });
+
+            await tcs.Task;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error accessing clipboard");
+            _logger.LogError(ex, "📋 CLIPBOARD: Error accessing clipboard");
         }
     }
 
@@ -132,6 +170,66 @@ public class ClipboardService
         catch (Exception ex)
         {
             _logger.LogError(ex, "❌ PASTE: Error sending Ctrl+V");
+        }
+    }
+
+    /// <summary>
+    /// Wait for clipboard to contain text (with timeout)
+    /// </summary>
+    public async Task<string> WaitForClipboardTextAsync(int timeoutMs = 1000)
+    {
+        var startTime = DateTime.UtcNow;
+        
+        while ((DateTime.UtcNow - startTime).TotalMilliseconds < timeoutMs)
+        {
+            var text = await GetTextAsync();
+            if (!string.IsNullOrEmpty(text))
+            {
+                _logger.LogDebug("📋 CLIPBOARD: Got text after {Duration}ms wait", 
+                    (DateTime.UtcNow - startTime).TotalMilliseconds);
+                return text;
+            }
+            
+            await Task.Delay(50); // Check every 50ms
+        }
+        
+        _logger.LogWarning("📋 CLIPBOARD: Timeout waiting for clipboard text ({TimeoutMs}ms)", timeoutMs);
+        return string.Empty;
+    }
+
+    /// <summary>
+    /// Copy selected text and return it
+    /// </summary>
+    public async Task<string> CopySelectedTextAsync()
+    {
+        try
+        {
+            _logger.LogDebug("🔄 COPY: Starting copy selected text operation");
+            
+            // Send Ctrl+C to copy selected text
+            await SendCopyCommandAsync();
+            
+            // Wait a bit for clipboard to be populated
+            await Task.Delay(100);
+            
+            // Get the copied text
+            var text = await WaitForClipboardTextAsync(1000);
+            
+            if (!string.IsNullOrEmpty(text))
+            {
+                _logger.LogInformation("✅ COPY: Successfully copied selected text ({Length} characters)", text.Length);
+            }
+            else
+            {
+                _logger.LogWarning("⚠️ COPY: No text was copied (selection might be empty)");
+            }
+            
+            return text;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ COPY: Error copying selected text");
+            return string.Empty;
         }
     }
 }
