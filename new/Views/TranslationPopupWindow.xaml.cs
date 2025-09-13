@@ -1,10 +1,14 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
+using Microsoft.UI.Input;
+using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml.Media;
 using System;
 using AutoTrans.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Windows.ApplicationModel.DataTransfer;
+using Windows.Foundation;
 
 namespace AutoTrans.Views
 {
@@ -14,6 +18,7 @@ namespace AutoTrans.Views
         private readonly SettingsService? _settingsService;
         private bool _isPinned;
         private bool _isLocked;
+        private AppWindow? _appWindow;
 
         public TranslationPopupWindow()
         {
@@ -21,6 +26,9 @@ namespace AutoTrans.Views
 
             _translationService = App.ServiceProvider?.GetService<ITranslationService>();
             _settingsService = App.ServiceProvider?.GetService<SettingsService>();
+
+            // Setup custom title bar
+            SetupCustomTitleBar();
 
             LoadSettingsToUi();
             UpdateIcons();
@@ -72,6 +80,91 @@ namespace AutoTrans.Views
         {
             // Kết quả luôn readonly; lock sẽ tắt tương tác (không chọn/copy trực tiếp)
             TranslatedTextBox.IsHitTestVisible = !locked;
+        }
+
+        private void SetupCustomTitleBar()
+        {
+            try
+            {
+                // Get AppWindow for this Window
+                _appWindow = this.AppWindow;
+
+                // Hide default title bar and extend content into title bar area
+                ExtendsContentIntoTitleBar = true;
+
+                // Setup event handlers for title bar
+                TitleBarGrid.Loaded += TitleBarGrid_Loaded;
+                TitleBarGrid.SizeChanged += TitleBarGrid_SizeChanged;
+            }
+            catch { }
+        }
+
+        private void TitleBarGrid_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (ExtendsContentIntoTitleBar && _appWindow != null)
+            {
+                SetRegionsForCustomTitleBar();
+            }
+        }
+
+        private void TitleBarGrid_SizeChanged(object sender, Microsoft.UI.Xaml.SizeChangedEventArgs e)
+        {
+            if (ExtendsContentIntoTitleBar && _appWindow != null)
+            {
+                SetRegionsForCustomTitleBar();
+            }
+        }
+
+        private void SetRegionsForCustomTitleBar()
+        {
+            try
+            {
+                if (_appWindow?.TitleBar == null || TitleBarGrid == null) return;
+
+                double scaleAdjustment = TitleBarGrid.XamlRoot.RasterizationScale;
+
+                // Set padding for caption buttons
+                RightPaddingColumn.Width = new Microsoft.UI.Xaml.GridLength(_appWindow.TitleBar.RightInset / scaleAdjustment);
+                LeftPaddingColumn.Width = new Microsoft.UI.Xaml.GridLength(_appWindow.TitleBar.LeftInset / scaleAdjustment);
+
+                // Get rectangles for interactive buttons
+                var interactiveRects = new System.Collections.Generic.List<Windows.Graphics.RectInt32>();
+
+                // Copy button
+                var copyTransform = CopyButton.TransformToVisual(null);
+                var copyBounds = copyTransform.TransformBounds(new Rect(0, 0, CopyButton.ActualWidth, CopyButton.ActualHeight));
+                interactiveRects.Add(GetRect(copyBounds, scaleAdjustment));
+
+                // Lock button
+                var lockTransform = LockButton.TransformToVisual(null);
+                var lockBounds = lockTransform.TransformBounds(new Rect(0, 0, LockButton.ActualWidth, LockButton.ActualHeight));
+                interactiveRects.Add(GetRect(lockBounds, scaleAdjustment));
+
+                // Pin button
+                var pinTransform = PinButton.TransformToVisual(null);
+                var pinBounds = pinTransform.TransformBounds(new Rect(0, 0, PinButton.ActualWidth, PinButton.ActualHeight));
+                interactiveRects.Add(GetRect(pinBounds, scaleAdjustment));
+
+                // Close button
+                var closeTransform = CloseButton.TransformToVisual(null);
+                var closeBounds = closeTransform.TransformBounds(new Rect(0, 0, CloseButton.ActualWidth, CloseButton.ActualHeight));
+                interactiveRects.Add(GetRect(closeBounds, scaleAdjustment));
+
+                // Set interactive regions
+                var nonClientInputSrc = InputNonClientPointerSource.GetForWindowId(_appWindow.Id);
+                nonClientInputSrc.SetRegionRects(NonClientRegionKind.Passthrough, interactiveRects.ToArray());
+            }
+            catch { }
+        }
+
+        private Windows.Graphics.RectInt32 GetRect(Rect bounds, double scale)
+        {
+            return new Windows.Graphics.RectInt32(
+                _X: (int)Math.Round(bounds.X * scale),
+                _Y: (int)Math.Round(bounds.Y * scale),
+                _Width: (int)Math.Round(bounds.Width * scale),
+                _Height: (int)Math.Round(bounds.Height * scale)
+            );
         }
 
         private void UpdateIcons()

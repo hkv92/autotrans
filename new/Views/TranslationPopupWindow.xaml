@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="Kết quả dịch">
 
-    <Grid Padding="10">
+    <Grid>
         <Grid.Resources>
             <Style x:Key="ToolbarIconButtonStyle" TargetType="Button">
                 <Setter Property="Background" Value="Transparent"/>
@@ -52,35 +52,31 @@
             </Style>
         </Grid.Resources>
         <Grid.RowDefinitions>
+            <RowDefinition Height="32"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="24"/>
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Spacing="4">
-            <TextBlock Text="Kết quả dịch"/>
-            <TextBox x:Name="TranslatedTextBox"
-                     TextWrapping="Wrap"
-                     AcceptsReturn="True"
-                     IsReadOnly="True"
-                     IsHitTestVisible="True"
-                     BorderThickness="0"
-                     Height="240"/>
-        </StackPanel>
-
-        <!-- Thanh công cụ dưới cùng (giống 6old) -->
-        <Grid Grid.Row="1">
+        <!-- Custom Title Bar (thay thế thanh tiêu đề mặc định) -->
+        <Grid x:Name="TitleBarGrid" Grid.Row="0" Background="#F0F0F0" Height="32">
             <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="LeftPaddingColumn" Width="0"/>
+                <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition x:Name="RightPaddingColumn" Width="0"/>
             </Grid.ColumnDefinitions>
 
-            <TextBlock x:Name="LanguageInfoTextBlock"
-                       Grid.Column="0"
+            <TextBlock Grid.Column="1"
+                       Text="AutoTrans"
                        VerticalAlignment="Center"
-                       Text="vi → en"
-                       Foreground="#666666"/>
+                       Margin="8,0,8,0"
+                       FontSize="11"/>
 
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+            <!-- Drag region (khu vực có thể kéo thả) -->
+            <Border Grid.Column="2" Background="Transparent"/>
+
+            <!-- Toolbar buttons (giờ là title bar buttons) -->
+            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" Margin="0,0,8,0">
                 <Button x:Name="CopyButton" Click="CopyButton_Click" Style="{StaticResource ToolbarIconButtonStyle}">
                     <FontIcon Glyph="&#xE8C8;" FontSize="14"/>
                 </Button>
@@ -93,6 +89,25 @@
                 <Button x:Name="CloseButton" Click="CloseButton_Click" Style="{StaticResource ToolbarIconButtonStyle}">
                     <FontIcon Glyph="&#xE8BB;" FontSize="14"/>
                 </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Content area -->
+        <Grid Grid.Row="1" Padding="10">
+            <StackPanel Spacing="4">
+                <TextBlock Text="Kết quả dịch"/>
+                <TextBox x:Name="TranslatedTextBox"
+                         TextWrapping="Wrap"
+                         AcceptsReturn="True"
+                         IsReadOnly="True"
+                         IsHitTestVisible="True"
+                         BorderThickness="0"
+                         Height="240"/>
+                <TextBlock x:Name="LanguageInfoTextBlock"
+                           Text="vi → en"
+                           Foreground="#666666"
+                           FontSize="11"
+                           HorizontalAlignment="Right"/>
             </StackPanel>
         </Grid>
     </Grid>
