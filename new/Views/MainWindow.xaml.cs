@@ -28,13 +28,17 @@ public partial class MainWindow : Window
         InitializeComponent();
         DataContext = viewModel;
 
-        // Initialize after window is loaded (chỉ start signal monitoring)
-        Loaded += (s, e) =>
+        // Initialize hotkeys after window is loaded - RESTORED FROM 7OLD approach
+        Loaded += async (s, e) =>
         {
             try
             {
-                // REMOVED: Hotkey initialization đã move sang App.OnStartup để hoạt động khi app chạy nền
-                // REMOVED: SystemTray initialization đã move sang App.OnStartup
+                // Initialize hotkeys - cần window loaded để message pump hoạt động
+                if (DataContext is MainViewModel vm)
+                {
+                    await vm.InitializeHotkeysAsync();
+                    _logger.LogInformation("✅ WINDOW LOAD: Hotkeys initialized successfully");
+                }
 
                 // Start monitoring for show window signals
                 StartSignalMonitoring();

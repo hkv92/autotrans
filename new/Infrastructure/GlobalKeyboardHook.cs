@@ -148,9 +148,6 @@ namespace AutoTrans.Infrastructure
                     {
                         int vkCode = Marshal.ReadInt32(lParam);
                         
-                        // DEBUG: Log EVERY key event để debug
-                        _logger.LogInformation("🔗 HOOK CALLBACK: vkCode={VkCode}, isKeyDown={IsKeyDown}", vkCode, isKeyDown);
-                        
                         // Handle key event tracking
                         HandleKeyEvent(vkCode, isKeyDown);
                         
