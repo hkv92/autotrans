@@ -20,30 +20,30 @@ for %%f in (autoTrans_*_wpftmp.csproj) do (
     if exist "%%f" del "%%f" >nul 2>&1
 )
 
-:: Clean build cũ
-dotnet clean --verbosity quiet >nul 2>&1
+:: Clean build cũ - DISABLED để tăng tốc (bỏ comment nếu cần clean hoàn toàn)
+REM dotnet clean --verbosity quiet >nul 2>&1
 
-:: Clear NuGet cache để tránh lỗi package corruption
-dotnet nuget locals all --clear >nul 2>&1
+:: Clear NuGet cache - DISABLED để tăng tốc (chỉ chạy khi có lỗi package)
+REM dotnet nuget locals all --clear >nul 2>&1
 
-:: Restore NuGet packages
-echo 📦 Khôi phục gói...
-dotnet restore --verbosity minimal >nul 2>&1
-if errorlevel 1 (
-    echo ❌ Khôi phục gói thất bại!
-    echo 💡 Kiểm tra kết nối mạng và thử lại
-    exit /b 1
-)
+:: Restore NuGet packages - DISABLED để tăng tốc (packages đã có sẵn)
+REM echo 📦 Khôi phục gói...
+REM dotnet restore --verbosity minimal >nul 2>&1
+REM if errorlevel 1 (
+REM     echo ❌ Khôi phục gói thất bại!
+REM     echo 💡 Kiểm tra kết nối mạng và thử lại
+REM     exit /b 1
+REM )
 
-:: Kiểm tra packages quan trọng đã được restore chưa
-if not exist "%USERPROFILE%\.nuget\packages\communitytoolkit.mvvm" (
-    echo 🔄 Retry khôi phục...
-    dotnet restore --force --verbosity minimal >nul 2>&1
-    if errorlevel 1 (
-        echo ❌ Khôi phục thất bại!
-        exit /b 1
-    )
-)
+:: Kiểm tra packages quan trọng - DISABLED để tăng tốc
+REM if not exist "%USERPROFILE%\.nuget\packages\communitytoolkit.mvvm" (
+REM     echo 🔄 Retry khôi phục...
+REM     dotnet restore --force --verbosity minimal >nul 2>&1
+REM     if errorlevel 1 (
+REM         echo ❌ Khôi phục thất bại!
+REM         exit /b 1
+REM     )
+REM )
 
 echo 🚀 PHIÊN BẢN DEBUG - CHẾ ĐỘ PHÁT TRIỂN
 
@@ -52,8 +52,8 @@ goto DEBUG_BUILD
 
 :DEBUG_BUILD
 echo 🔧 Đang build DEBUG...
-:: Force clean để tránh cache XAML
-dotnet clean --configuration Debug >nul 2>&1
+:: Force clean - DISABLED để tăng tốc (bỏ comment nếu có lỗi cache XAML)
+REM dotnet clean --configuration Debug >nul 2>&1
 if not exist logs mkdir logs >nul 2>&1
 chcp 1258 >nul
 powershell "dotnet build --configuration Debug --verbosity quiet 2>&1 | Tee-Object -FilePath logs/build.log" >nul
