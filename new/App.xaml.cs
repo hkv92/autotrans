@@ -46,21 +46,15 @@ public partial class App : System.Windows.Application
         {
 #if DEBUG_FULL_LOGGING
             // DEBUG: Cấu hình Serilog - ghi vào logs/ ở root project (cùng chỗ với build.log)
-            // Tìm project root bằng cách tìm file .csproj
+            // Leo lên 5 cấp từ win-x64/ -> win-x64 -> net8.0-windows -> Debug -> bin -> new (project root)
+            // BaseDir có trailing slash nên GetParent trả về chính nó, cần 5 lần
             var baseDir = AppDomain.CurrentDomain.BaseDirectory;
-            var projectRoot = baseDir;
-            
-            // Tìm folder chứa file .csproj (project root)
-            var currentDir = new DirectoryInfo(baseDir);
-            while (currentDir != null)
-            {
-                if (currentDir.GetFiles("*.csproj").Length > 0)
-                {
-                    projectRoot = currentDir.FullName;
-                    break;
-                }
-                currentDir = currentDir.Parent;
-            }
+            var parent1 = Directory.GetParent(baseDir);           // win-x64 (do trailing slash)
+            var parent2 = parent1?.Parent;                          // net8.0-windows
+            var parent3 = parent2?.Parent;                          // Debug
+            var parent4 = parent3?.Parent;                          // bin
+            var parent5 = parent4?.Parent;                          // new (PROJECT ROOT)
+            var projectRoot = parent5?.FullName ?? baseDir;
             
             var logsDir = Path.Combine(projectRoot, "logs");
             if (!Directory.Exists(logsDir))
@@ -76,8 +70,11 @@ public partial class App : System.Windows.Application
                     flushToDiskInterval: TimeSpan.FromSeconds(1))
                 .CreateLogger();
 
-            // Test log ngay lập tức
+            // Test log ngay lập tức - with debug info
             Log.Information("🚀 APP STARTUP: AutoTrans đang khởi động với Serilog logging");
+            Log.Information("📁 LOG PATH: BaseDir={BaseDir}", baseDir);
+            Log.Information("📁 LOG PATH: ProjectRoot={ProjectRoot}", projectRoot);
+            Log.Information("📁 LOG PATH: LogsDir={LogsDir}", logsDir);
 #else
             // RELEASE: Tắt hoàn toàn logging để tối ưu performance
             Log.Logger = new LoggerConfiguration()
@@ -113,7 +110,7 @@ public partial class App : System.Windows.Application
             services.AddSingleton<SystemTrayService>(); // System Tray Service - RE-ENABLED
             
             // ViewModels and Views
-            services.AddTransient<MainViewModel>();
+            services.AddSingleton<MainViewModel>(); // Singleton để tránh duplicate event subscription
             services.AddTransient<MainWindow>();
             services.AddTransient<TranslationPopupWindow>();
             
@@ -130,28 +127,17 @@ public partial class App : System.Windows.Application
             // Initialize System Tray ngay khi startup (không cần đợi MainWindow load)
             systemTrayService.Initialize(mainWindow);
 
-            // CRITICAL FIX: Low-level keyboard hook CẦN message pump từ window
-            // Phải show window (có thể ẩn) để message pump hoạt động
-            Log.Information("🔧 APP STARTUP: Creating hidden window for message pump...");
+            // FIXED: Show window để trigger Loaded event (hotkey init), sau đó hide
+            // Giống 7old nhưng thêm auto-hide sau khi init xong
+            Log.Information("🔧 APP STARTUP: Showing window to initialize hotkeys (will auto-hide)...");
             mainWindow.Show();
-            mainWindow.Hide(); // Ẩn ngay để không hiện UI
-            Log.Information("✅ APP STARTUP: Hidden window created for keyboard hook message pump");
-
-            // FIX: Initialize hotkeys NGAY khi startup (không đợi MainWindow.Loaded)
-            // Đây là nguyên nhân hotkey không hoạt động khi app chạy nền
-            Log.Information("🔧 APP STARTUP: Initializing hotkeys for background operation...");
-            Task.Run(async () =>
+            
+            // Auto-hide sau khi Loaded + hotkey init hoàn tất
+            System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(new Action(() =>
             {
-                try
-                {
-                    await mainViewModel.InitializeHotkeysAsync();
-                    Log.Information("✅ APP STARTUP: Hotkeys initialized successfully for background mode");
-                }
-                catch (Exception ex)
-                {
-                    Log.Error(ex, "❌ APP STARTUP: Failed to initialize hotkeys");
-                }
-            });
+                mainWindow.Hide();
+                Log.Information("✅ APP STARTUP: Window auto-hidden, app running in system tray");
+            }), System.Windows.Threading.DispatcherPriority.ApplicationIdle); // Dùng ApplicationIdle để chờ init xong
             
             base.OnStartup(e);
         }
