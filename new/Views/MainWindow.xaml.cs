@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,7 +12,7 @@ using AutoTrans.Services;
 
 namespace AutoTrans.Views;
 
-public partial class MainWindow : Window
+public partial class MainWindow : HandyControl.Controls.Window
 {
     private readonly ILogger<MainWindow> _logger;
     private readonly SmartPureHotkeyService _hotkeyService;
@@ -109,7 +108,7 @@ public partial class MainWindow : Window
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error opening shortcut dialog: {ex.Message}", "Error",
+                System.Windows.MessageBox.Show($"Error opening shortcut dialog: {ex.Message}", "Error",
                     MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
@@ -157,7 +156,7 @@ public partial class MainWindow : Window
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error opening shortcut dialog: {ex.Message}", "Error",
+                System.Windows.MessageBox.Show($"Error opening shortcut dialog: {ex.Message}", "Error",
                     MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
@@ -298,5 +297,35 @@ public partial class MainWindow : Window
 
         _signalMonitorTimer.Start();
         _logger.LogInformation("🔍 SINGLE INSTANCE: Signal monitoring started");
+    }
+
+    /// <summary>
+    /// Handle Info button click - Show About dialog
+    /// </summary>
+    private void InfoButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            _logger.LogInformation("ℹ️ INFO: Opening About dialog");
+
+            // Get logger từ DI container cho AboutDialog
+            var serviceProvider = (Application.Current as App)?._serviceProvider;
+            var loggerFactory = serviceProvider?.GetService(typeof(ILoggerFactory)) as ILoggerFactory;
+            var aboutLogger = loggerFactory?.CreateLogger<AboutDialog>();
+
+            var dialog = aboutLogger != null 
+                ? new AboutDialog(aboutLogger) { Owner = this }
+                : new AboutDialog { Owner = this };
+
+            dialog.ShowDialog();
+
+            _logger.LogInformation("ℹ️ INFO: About dialog closed");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "ℹ️ INFO: Error opening About dialog");
+            System.Windows.MessageBox.Show($"Không thể mở dialog thông tin: {ex.Message}", 
+                "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 }
