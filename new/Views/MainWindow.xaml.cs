@@ -235,41 +235,8 @@ public partial class MainWindow : Window
         };
     }
 
-    /// <summary>
-    /// 1OLD PATTERN: Đơn giản - chỉ validate range khi gõ, reject ngoài 0-999
-    /// </summary>
-    private void PopupAutoCloseTextBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
-    {
-        if (sender is TextBox textBox)
-        {
-            // Tạo text mới sau khi nhập
-            var newText = textBox.Text.Insert(textBox.SelectionStart, e.Text);
-
-            // Chỉ cho phép số và check range 0-999
-            if (!int.TryParse(newText, out int value) || value < 0 || value > 999)
-            {
-                e.Handled = true; // Block input ngoài range
-            }
-        }
-    }
-
-    /// <summary>
-    /// 1OLD PATTERN: Override mouse down để handle click vào nền → mất focus
-    /// </summary>
-    protected override void OnMouseDown(MouseButtonEventArgs e)
-    {
-        // Click vào nền → clear focus từ TextBox và force update binding
-        if (PopupAutoCloseTextBox.IsFocused)
-        {
-            // Force update binding trước khi clear focus
-            var binding = PopupAutoCloseTextBox.GetBindingExpression(TextBox.TextProperty);
-            binding?.UpdateSource(); // Force trigger binding update → Auto-save
-
-            Keyboard.ClearFocus(); // Clear focus
-        }
-
-        base.OnMouseDown(e);
-    }
+    // REMOVED: PopupAutoCloseTextBox_PreviewTextInput - không cần với HandyControl NumericUpDown
+    // REMOVED: OnMouseDown override - không cần với HandyControl NumericUpDown
 
     /// <summary>
     /// Override StateChanged để handle minimize to tray

@@ -46,8 +46,23 @@ public partial class App : System.Windows.Application
         {
 #if DEBUG_FULL_LOGGING
             // DEBUG: Cấu hình Serilog - ghi vào logs/ ở root project (cùng chỗ với build.log)
-            var projectRoot = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory)?.Parent?.Parent?.Parent?.FullName;
-            var logsDir = Path.Combine(projectRoot ?? AppDomain.CurrentDomain.BaseDirectory, "logs");
+            // Tìm project root bằng cách tìm file .csproj
+            var baseDir = AppDomain.CurrentDomain.BaseDirectory;
+            var projectRoot = baseDir;
+            
+            // Tìm folder chứa file .csproj (project root)
+            var currentDir = new DirectoryInfo(baseDir);
+            while (currentDir != null)
+            {
+                if (currentDir.GetFiles("*.csproj").Length > 0)
+                {
+                    projectRoot = currentDir.FullName;
+                    break;
+                }
+                currentDir = currentDir.Parent;
+            }
+            
+            var logsDir = Path.Combine(projectRoot, "logs");
             if (!Directory.Exists(logsDir))
                 Directory.CreateDirectory(logsDir);
 
@@ -115,6 +130,13 @@ public partial class App : System.Windows.Application
             // Initialize System Tray ngay khi startup (không cần đợi MainWindow load)
             systemTrayService.Initialize(mainWindow);
 
+            // CRITICAL FIX: Low-level keyboard hook CẦN message pump từ window
+            // Phải show window (có thể ẩn) để message pump hoạt động
+            Log.Information("🔧 APP STARTUP: Creating hidden window for message pump...");
+            mainWindow.Show();
+            mainWindow.Hide(); // Ẩn ngay để không hiện UI
+            Log.Information("✅ APP STARTUP: Hidden window created for keyboard hook message pump");
+
             // FIX: Initialize hotkeys NGAY khi startup (không đợi MainWindow.Loaded)
             // Đây là nguyên nhân hotkey không hoạt động khi app chạy nền
             Log.Information("🔧 APP STARTUP: Initializing hotkeys for background operation...");
@@ -130,8 +152,6 @@ public partial class App : System.Windows.Application
                     Log.Error(ex, "❌ APP STARTUP: Failed to initialize hotkeys");
                 }
             });
-
-            // KHÔNG GỌI mainWindow.Show() - app chạy ẩn trong system tray
             
             base.OnStartup(e);
         }

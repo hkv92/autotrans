@@ -539,7 +539,7 @@ public partial class ShortcutInputDialog : Window
             CurrentShortcut = ""; // Bỏ text "Nhấn phím tắt..." - để trống
         }
 
-        ShortcutLabel.Content = CurrentShortcut;
+        ShortcutLabel.Text = CurrentShortcut;
 
         _logger.LogInformation("🔍 UPDATE DISPLAY: '{OldDisplay}' -> '{NewDisplay}'", oldDisplay, CurrentShortcut);
     }

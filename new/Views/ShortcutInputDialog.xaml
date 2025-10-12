@@ -94,15 +94,14 @@
                     Height="32"
                     Margin="0,0,0,10"
                     CornerRadius="3">
-                <Label x:Name="ShortcutLabel"
-                       FontSize="14"
-                       FontWeight="Bold"
-                       HorizontalAlignment="Center"
-                       VerticalAlignment="Center"
-                       Background="Transparent"
-                       Content=""
-                       Foreground="Black"
-                       FontFamily="Segoe UI"/>
+                <TextBlock x:Name="ShortcutLabel"
+                           FontSize="14"
+                           FontWeight="Bold"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Foreground="Black"
+                           FontFamily="Segoe UI"
+                           Text=""/>
             </Border>
 
             <!-- Buttons compact -->
