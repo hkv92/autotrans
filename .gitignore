@@ -15,12 +15,6 @@ logs/
 .vs/
 autoTrans_*.csproj
 
-# Thư mục backup cũ (không commit vào git)
-7old/
-9old/
-cutV/
-*old/
-
 # Generated build scripts
 *.vbs
 # Các file được tạo sau khi build

@@ -1,0 +1,113 @@
+<UserControl x:Class="cutV.Views.NamingTabView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:local="clr-namespace:cutV"
+             xmlns:converters="clr-namespace:cutV.Converters"
+             mc:Ignorable="d"
+             d:DesignHeight="450" d:DesignWidth="800">
+
+    <UserControl.Resources>
+        <!-- Import converters -->
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+        <converters:FilterEmptyStringsConverter x:Key="FilterEmptyStringsConverter"/>
+
+        <!-- Converter cho connection status -->
+        <Style x:Key="ConnectionStatusStyle" TargetType="Ellipse">
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="Height" Value="8"/>
+            <Setter Property="Fill" Value="Gray"/> <!-- Default: Gray cho Unknown state -->
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding AiConfig.ConnectionStatus}" Value="Unknown">
+                    <Setter Property="Fill" Value="Gray"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding AiConfig.ConnectionStatus}" Value="Online">
+                    <Setter Property="Fill" Value="Green"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding AiConfig.ConnectionStatus}" Value="Offline">
+                    <Setter Property="Fill" Value="Red"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding AiConfig.ConnectionStatus}" Value="Connecting">
+                    <Setter Property="Fill" Value="Orange"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding AiConfig.ConnectionStatus}" Value="Error">
+                    <Setter Property="Fill" Value="Red"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- File Selection - Restructured -->
+        <GroupBox Grid.Row="0" Header="File" Margin="0,0,0,10" Style="{StaticResource OverlayGroupBoxStyle}">
+            <Grid Margin="10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="120"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- SRT File -->
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="File SRT:" VerticalAlignment="Center" Margin="0,0,5,5"/>
+                <hc:TextBox Grid.Row="0" Grid.Column="1"
+                            Text="{Binding AiConfig.TestSrtPath}"
+                            Height="28"
+                            Padding="10,0,10,0"
+                            Margin="0,0,10,5"
+                            VerticalAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            GotFocus="SrtTextBox_GotFocus"
+                            MouseDoubleClick="SrtTextBox_MouseDoubleClick"
+                            AllowDrop="True"
+                            Drop="OnSrtFileDrop"
+                            DragOver="OnSrtFileDragOver"
+                            Focusable="False" IsTabStop="False"/>
+                <Button Grid.Row="0" Grid.Column="2"
+                        Content="Chọn"
+                        Command="{Binding SelectSrtCommand}"
+                        Height="28" Margin="0,0,0,5"/>
+
+                <!-- Output Directory -->
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Output:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                <hc:TextBox Grid.Row="1" Grid.Column="1"
+                            Text="{Binding OutputDirectory}"
+                            Height="28"
+                            Padding="10,0,10,0"
+                            Margin="0,0,10,0"
+                            VerticalAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            GotFocus="OutputTextBox_GotFocus"
+                            MouseDoubleClick="OutputTextBox_MouseDoubleClick"/>
+                <Button Grid.Row="1" Grid.Column="2"
+                        Content="Chọn"
+                        Command="{Binding SelectOutputDirectoryCommand}"
+                        Height="28"/>
+            </Grid>
+        </GroupBox>
+
+
+        <!-- Control Buttons - Fixed at bottom -->
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    Margin="0,10,0,0">
+            <Button Content="📝 Tạo tên"
+                    Command="{Binding GenerateNamingCommand}"
+                    IsEnabled="{Binding CanGenerateNaming}"
+                    Width="150" Height="35"
+                    Style="{StaticResource ButtonSuccess}"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

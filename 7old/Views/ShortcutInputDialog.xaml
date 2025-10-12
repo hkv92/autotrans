@@ -1,0 +1,125 @@
+<Window x:Class="AutoTrans.Views.ShortcutInputDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Thiết lập phím tắt" Height="135" Width="260"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent">
+
+    <Window.Resources>
+        <!-- Rounded Button Style -->
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#F0F0F0"/>
+            <Setter Property="BorderBrush" Value="#CCCCCC"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                SnapsToDevicePixels="true">
+                            <ContentPresenter x:Name="contentPresenter"
+                                            Focusable="False"
+                                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                            Margin="{TemplateBinding Padding}"
+                                            RecognizesAccessKey="True"
+                                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsDefaulted" Value="true">
+                                <Setter Property="BorderBrush" TargetName="border" Value="#4CAF50"/>
+                                <Setter Property="Background" TargetName="border" Value="#E8F5E8"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="true">
+                                <Setter Property="Background" TargetName="border" Value="#E0E0E0"/>
+                                <Setter Property="BorderBrush" TargetName="border" Value="#999999"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="true">
+                                <Setter Property="Background" TargetName="border" Value="#D0D0D0"/>
+                                <Setter Property="BorderBrush" TargetName="border" Value="#666666"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="false">
+                                <Setter Property="Background" TargetName="border" Value="#F5F5F5"/>
+                                <Setter Property="Foreground" Value="#999999"/>
+                                <Setter Property="BorderBrush" TargetName="border" Value="#E0E0E0"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- Main container with rounded corners -->
+    <Border Background="White"
+            BorderBrush="#CCCCCC"
+            BorderThickness="1"
+            CornerRadius="8">
+        <Border.Effect>
+            <DropShadowEffect Color="Black"
+                              Direction="315"
+                              ShadowDepth="3"
+                              Opacity="0.3"
+                              BlurRadius="8"/>
+        </Border.Effect>
+
+        <Grid Margin="15">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Title đồng bộ với main window -->
+            <TextBlock Grid.Row="0" Text="Nhấn phím tắt:"
+                       FontSize="14" FontWeight="Normal"
+                       HorizontalAlignment="Center"
+                       Foreground="#333333"
+                       Margin="0,0,0,8"/>
+
+            <!-- Shortcut display compact -->
+            <Border Grid.Row="1"
+                    BorderBrush="#DDDDDD"
+                    BorderThickness="1"
+                    Background="#F8F8F8"
+                    Height="32"
+                    Margin="0,0,0,10"
+                    CornerRadius="3">
+                <Label x:Name="ShortcutLabel"
+                       FontSize="14"
+                       FontWeight="Bold"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Background="Transparent"
+                       Content=""
+                       Foreground="Black"
+                       FontFamily="Segoe UI"/>
+            </Border>
+
+            <!-- Buttons compact -->
+            <StackPanel Grid.Row="2"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Center">
+                <Button Content="Hủy"
+                        Width="60"
+                        Height="26"
+                        Margin="0,0,6,0"
+                        IsCancel="True"
+                        Click="CancelButton_Click"/>
+                <Button Content="OK"
+                        Width="60"
+                        Height="26"
+                        Click="OkButton_Click"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

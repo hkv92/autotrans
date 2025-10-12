@@ -1,0 +1,350 @@
+<UserControl x:Class="cutV.Views.McpSettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:local="clr-namespace:cutV"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="800">
+
+    <UserControl.Resources>
+        <local:InverseBooleanConverter x:Key="InverseBooleanConverter"/>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+
+        <!-- Connection Status Style - Copied from NamingTabView -->
+        <Style x:Key="ConnectionStatusStyle" TargetType="Ellipse">
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="Height" Value="8"/>
+            <Setter Property="Fill" Value="#dc3545"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding DataContext.NamingTabViewModel.AiConfig.ConnectionStatus, RelativeSource={RelativeSource AncestorType=Window}}" Value="Online">
+                    <Setter Property="Fill" Value="#28a745"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding DataContext.NamingTabViewModel.AiConfig.ConnectionStatus, RelativeSource={RelativeSource AncestorType=Window}}" Value="Connecting">
+                    <Setter Property="Fill" Value="Orange"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel Margin="10">
+        <!-- Cấu hình AI - Di chuyển từ NamingTabView -->
+        <GroupBox Header="Cấu hình AI" Style="{StaticResource OverlayGroupBoxStyle}" Margin="0,0,0,10">
+            <Grid Margin="10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="100"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Model Selection -->
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Model:" VerticalAlignment="Center" Margin="0,0,10,5"/>
+                <ComboBox Grid.Row="0" Grid.Column="1" x:Name="ModelSelectionComboBox"
+                          ItemsSource="{Binding DataContext.NamingTabViewModel.AiConfig.AvailableModels, RelativeSource={RelativeSource AncestorType=Window}}"
+                          SelectedItem="{Binding DataContext.NamingTabViewModel.AiConfig.SelectedModel, RelativeSource={RelativeSource AncestorType=Window}}"
+                          Margin="0,0,10,5"
+                          ToolTip="Chọn AI model"/>
+                <StackPanel Grid.Row="0" Grid.Column="2" Orientation="Horizontal" Margin="0,0,0,5">
+                    <Ellipse Style="{StaticResource ConnectionStatusStyle}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <Button Content="⟲"
+                            Command="{Binding DataContext.NamingTabViewModel.RefreshModelsCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                            ToolTip="Làm mới danh sách models"
+                            Width="30" Height="30"
+                            FontSize="16"
+                            FontWeight="Normal"
+                            VerticalAlignment="Center"
+                            Padding="0"
+                            Margin="0,0,5,0"/>
+                    <Button Content="⚙️"
+                            Command="{Binding DataContext.NamingTabViewModel.OpenRouterSettingsCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                            ToolTip="Cài đặt OpenRouter API"
+                            Width="30" Height="30"
+                            FontSize="14"
+                            FontWeight="Normal"
+                            VerticalAlignment="Center"
+                            Padding="0"/>
+                </StackPanel>
+
+                <!-- Temperature -->
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Temperature:" VerticalAlignment="Center" Margin="0,0,10,5"/>
+                <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,0,0,5">
+                    <Slider Value="{Binding DataContext.NamingTabViewModel.AiConfig.Temperature, RelativeSource={RelativeSource AncestorType=Window}}"
+                            Minimum="0.0" Maximum="2.0"
+                            Width="200"
+                            TickFrequency="0.1"
+                            IsSnapToTickEnabled="True"
+                            VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding DataContext.NamingTabViewModel.AiConfig.Temperature, StringFormat=F1, RelativeSource={RelativeSource AncestorType=Window}}"
+                               VerticalAlignment="Center"
+                               Margin="10,0,10,0"
+                               MinWidth="30"/>
+                    <Button Content="↻"
+                            Command="{Binding DataContext.NamingTabViewModel.ResetTemperatureCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                            ToolTip="Reset về giá trị khuyến nghị của nhà cung cấp"
+                            Width="25" Height="25"
+                            FontSize="12"
+                            FontWeight="Normal"
+                            VerticalAlignment="Center"
+                            Padding="0"
+                            Margin="5,0,10,0"/>
+                    <TextBlock Text="(Sáng tạo ↔ Nhất quán)"
+                               VerticalAlignment="Center"
+                               Foreground="Gray"
+                               FontSize="11"/>
+                </StackPanel>
+
+                <!-- System Prompt File -->
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="System Prompt:" VerticalAlignment="Center" Margin="0,5,10,0"/>
+                <hc:TextBox Grid.Row="2" Grid.Column="1"
+                            Text="{Binding DataContext.NamingTabViewModel.AiConfig.SystemPromptFilePath, RelativeSource={RelativeSource AncestorType=Window}}"
+                            Height="28"
+                            Padding="10,0,10,0"
+                            Margin="0,5,10,0"
+                            VerticalAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            Focusable="False" IsTabStop="False"
+                            ToolTip="Chọn file .md chứa system prompt để định hướng AI behavior"/>
+                <Button Grid.Row="2" Grid.Column="2"
+                        Content="Chọn"
+                        Command="{Binding DataContext.NamingTabViewModel.SelectSystemPromptFileCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                        Height="28" Margin="0,5,0,0"/>
+            </Grid>
+        </GroupBox>
+
+        <!-- Cấu hình MCP -->
+        <GroupBox Header="Cấu hình MCP" Style="{StaticResource OverlayGroupBoxStyle}" VerticalAlignment="Top">
+        <Grid Margin="10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="120"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Checkbox Sử dụng MCP -->
+            <CheckBox Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="5"
+                      Content="Sử dụng MCP"
+                      IsChecked="{Binding IsMcpEnabled}"
+                      Margin="0,0,0,10"/>
+
+            <!-- Drives -->
+            <TextBlock Grid.Row="1" Grid.Column="0"
+                       Text="Drives:"
+                       VerticalAlignment="Center"
+                       Margin="0,0,10,5"/>
+
+            <TextBlock Grid.Row="1" Grid.Column="1"
+                       Text="{Binding DrivesDisplayText}"
+                       VerticalAlignment="Center"
+                       Margin="0,0,10,5"
+                       FontSize="11"
+                       Foreground="#666666"
+                       ToolTip="Các ổ cứng có sẵn cho MCP"/>
+
+            <!-- Chấm trạng thái -->
+            <Ellipse Grid.Row="1" Grid.Column="2"
+                     Width="8"
+                     Height="8"
+                     VerticalAlignment="Center"
+                     Margin="0,0,10,5">
+                <Ellipse.Style>
+                    <Style TargetType="Ellipse">
+                        <Setter Property="Fill" Value="#dc3545"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ConnectionStatus}" Value="Connected">
+                                <Setter Property="Fill" Value="#28a745"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding ConnectionStatus}" Value="Connecting">
+                                <Setter Property="Fill" Value="Orange"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Ellipse.Style>
+            </Ellipse>
+
+            <!-- Nút làm mới -->
+            <Button Grid.Row="1" Grid.Column="3" Grid.ColumnSpan="2"
+                    Content="⟲"
+                    Command="{Binding RefreshDrivesCommand}"
+                    ToolTip="Làm mới danh sách ổ cứng và tools"
+                    Width="30" Height="28"
+                    FontSize="14"
+                    Padding="0"
+                    Margin="0,0,0,5"
+                    IsEnabled="{Binding IsMcpEnabled}"/>
+
+            <!-- Tools MCP -->
+            <TextBlock Grid.Row="2" Grid.Column="0"
+                       Text="Tools:"
+                       VerticalAlignment="Top"
+                       Margin="0,5,10,0"/>
+
+            <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="4"
+                       Margin="0,5,0,0"
+                       FontSize="11"
+                       Foreground="#666666"
+                       TextWrapping="Wrap">
+                <TextBlock.Text>
+                    <MultiBinding StringFormat="{}{0}">
+                        <Binding Path="AvailableToolsText"/>
+                    </MultiBinding>
+                </TextBlock.Text>
+            </TextBlock>
+        </Grid>
+    </GroupBox>
+
+        <!-- Khác -->
+        <GroupBox Header="Khác" Style="{StaticResource OverlayGroupBoxStyle}" Margin="0,10,0,0">
+            <Grid Margin="10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="120"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Web Auto Settings - Ở TRÊN CÙNG -->
+                <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal" Margin="0,0,0,10">
+                    <CheckBox Content="Hiển thị browser"
+                              IsChecked="{Binding DataContext.SrtTabViewModel.ShowBrowser, RelativeSource={RelativeSource AncestorType=Window}}"
+                              Margin="0,0,20,0"
+                              ToolTip="Hiển thị cửa sổ browser khi tự động hóa"/>
+                    <CheckBox Content="Đóng browser sau khi xong"
+                              IsChecked="{Binding DataContext.SrtTabViewModel.CloseBrowserAfter, RelativeSource={RelativeSource AncestorType=Window}}"
+                              Margin="0,0,20,0"
+                              ToolTip="Tự động đóng browser sau khi hoàn thành"/>
+                </StackPanel>
+
+                <!-- File Prompt (MCP) -->
+                <TextBlock Grid.Row="1" Grid.Column="0"
+                           Text="File Prompt:"
+                           VerticalAlignment="Center"
+                           Margin="0,0,10,5"
+                           FontWeight="SemiBold"/>
+                <TextBox Grid.Row="1" Grid.Column="1"
+                         Text="{Binding McpPromptFilePath, UpdateSourceTrigger=PropertyChanged}"
+                         Height="28"
+                         Margin="0,0,10,5"
+                         VerticalContentAlignment="Center"
+                         IsReadOnly="True"
+                         ToolTip="Đường dẫn file prompt cho MCP (txt, md)"/>
+                <Button Grid.Row="1" Grid.Column="2"
+                        Content="Chọn file..."
+                        Command="{Binding BrowsePromptFileCommand}"
+                        Height="28"
+                        MinWidth="80"
+                        Padding="5"
+                        Margin="10,0,0,5"
+                        FontWeight="SemiBold"
+                        ToolTip="Chọn file prompt (txt, md)"/>
+
+                <!-- JSON File -->
+                <TextBlock Grid.Row="2" Grid.Column="0"
+                           Text="JSON File:"
+                           VerticalAlignment="Center"
+                           Margin="0,0,10,5"
+                           FontWeight="SemiBold"/>
+                <TextBox Grid.Row="2" Grid.Column="1"
+                         Text="{Binding DataContext.SrtTabViewModel.JsonFilePath, RelativeSource={RelativeSource AncestorType=Window}, UpdateSourceTrigger=PropertyChanged}"
+                         Height="28"
+                         Margin="0,0,10,5"
+                         VerticalContentAlignment="Center"/>
+                <Button Grid.Row="2" Grid.Column="2"
+                        Content="Browse"
+                        Command="{Binding DataContext.SrtTabViewModel.BrowseJsonFileCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                        Height="28"
+                        MinWidth="80"
+                        Padding="5"
+                        Margin="10,0,0,5"
+                        FontWeight="SemiBold"/>
+
+                <!-- Tải về -->
+                <TextBlock Grid.Row="3" Grid.Column="0"
+                           Text="Tải về:"
+                           VerticalAlignment="Center"
+                           Margin="0,0,10,5"
+                           FontWeight="SemiBold"/>
+                <TextBox Grid.Row="3" Grid.Column="1"
+                         Text="{Binding DataContext.SrtTabViewModel.DownloadDirectory, RelativeSource={RelativeSource AncestorType=Window}, UpdateSourceTrigger=PropertyChanged}"
+                         Height="28"
+                         Margin="0,0,10,5"
+                         VerticalContentAlignment="Center"/>
+                <Button Grid.Row="3" Grid.Column="2"
+                        Content="Chọn"
+                        Command="{Binding DataContext.SrtTabViewModel.BrowseDownloadDirectoryCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                        Height="28"
+                        MinWidth="80"
+                        Padding="5"
+                        Margin="10,0,0,5"
+                        FontWeight="SemiBold"/>
+
+                <!-- Thư mục SRT -->
+                <TextBlock Grid.Row="4" Grid.Column="0"
+                           Text="Thư mục SRT:"
+                           VerticalAlignment="Center"
+                           Margin="0,0,10,5"
+                           FontWeight="SemiBold"/>
+                <TextBox Grid.Row="4" Grid.Column="1"
+                         Text="{Binding DataContext.SrtTabViewModel.SrtDirectory, RelativeSource={RelativeSource AncestorType=Window}, UpdateSourceTrigger=PropertyChanged}"
+                         Height="28"
+                         Margin="0,0,10,5"
+                         VerticalContentAlignment="Center"
+                         ToolTip="Thư mục làm việc chứa file SRT (MCP có quyền truy cập toàn bộ ổ cứng)"/>
+                <Button Grid.Row="4" Grid.Column="2"
+                        Content="Chọn"
+                        Command="{Binding DataContext.SrtTabViewModel.BrowseSrtDirectoryCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                        Height="28"
+                        MinWidth="80"
+                        Padding="5"
+                        Margin="10,0,0,5"
+                        FontWeight="SemiBold"/>
+
+                <!-- Sheet URL -->
+                <TextBlock Grid.Row="5" Grid.Column="0"
+                           Text="Sheet URL:"
+                           VerticalAlignment="Center"
+                           Margin="0,0,10,5"
+                           FontWeight="SemiBold"/>
+                <TextBox Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2"
+                         Text="{Binding DataContext.SrtTabViewModel.SheetUrl, RelativeSource={RelativeSource AncestorType=Window}, UpdateSourceTrigger=PropertyChanged}"
+                         Height="28"
+                         Margin="0,0,0,5"
+                         VerticalContentAlignment="Center"/>
+
+                <!-- Trang web -->
+                <TextBlock Grid.Row="6" Grid.Column="0"
+                           Text="Trang web:"
+                           VerticalAlignment="Center"
+                           Margin="0,0,10,0"
+                           FontWeight="SemiBold"/>
+                <ComboBox Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="2"
+                          ItemsSource="{Binding DataContext.SrtTabViewModel.AvailableWebsites, RelativeSource={RelativeSource AncestorType=Window}}"
+                          SelectedItem="{Binding DataContext.SrtTabViewModel.SelectedWebsite, RelativeSource={RelativeSource AncestorType=Window}}"
+                          DisplayMemberPath="Name"
+                          Height="28"
+                          Margin="0,0,0,0"
+                          VerticalContentAlignment="Center"/>
+            </Grid>
+        </GroupBox>
+    </StackPanel>
+</UserControl>

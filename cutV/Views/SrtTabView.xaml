@@ -1,0 +1,214 @@
+<UserControl x:Class="cutV.Views.SrtTabView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:local="clr-namespace:cutV"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="800">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+    </UserControl.Resources>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Điều khiển -->
+        <GroupBox Grid.Row="0" Style="{StaticResource OverlayGroupBoxStyle}" Margin="0,0,0,10">
+            <GroupBox.Header>
+                <TextBlock Text="Điều khiển" FontWeight="Bold"/>
+            </GroupBox.Header>
+            <Grid Margin="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Auto Button -->
+                <Button Grid.Column="0"
+                        Content="{Binding AutoButtonText}"
+                        Command="{Binding AutoCommand}"
+                        Height="28"
+                        Width="100"
+                        Padding="5"
+                        Margin="0,0,10,0"
+                        FontWeight="SemiBold">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource ButtonSuccess}">
+                            <Setter Property="Background" Value="#9b59b6"/>
+                            <Setter Property="BorderBrush" Value="Orange"/>
+                            <Setter Property="BorderThickness" Value="2"/>
+                            <Setter Property="Foreground" Value="#fff"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsAutoRunning}" Value="True">
+                                    <Setter Property="Background" Value="#dc3545"/>
+                                    <Setter Property="BorderBrush" Value="Orange"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+
+                <!-- Button Đang Dựng/Chờ Đăng -->
+                <Button Grid.Column="1"
+                        Content="{Binding SheetToggleButtonText}"
+                        Command="{Binding SheetToggleCommand}"
+                        Height="28"
+                        Width="100"
+                        Padding="5"
+                        Margin="0,0,10,0"
+                        FontWeight="SemiBold">
+                    <Button.IsEnabled>
+                        <Binding Path="IsAutoRunning">
+                            <Binding.Converter>
+                                <hc:Boolean2BooleanReConverter/>
+                            </Binding.Converter>
+                        </Binding>
+                    </Button.IsEnabled>
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource ButtonSuccess}">
+                            <Style.Triggers>
+                                <!-- Khi đang xử lý → màu vàng -->
+                                <DataTrigger Binding="{Binding IsSheetProcessing}" Value="True">
+                                    <Setter Property="Background" Value="#ffc107"/>
+                                    <Setter Property="BorderBrush" Value="#ffc107"/>
+                                    <Setter Property="Foreground" Value="#000"/>
+                                </DataTrigger>
+                                <!-- Khi nút hiển thị "Chờ Đăng" → màu cam -->
+                                <DataTrigger Binding="{Binding SheetToggleButtonText}" Value="Chờ Đăng">
+                                    <Setter Property="Background" Value="Orange"/>
+                                    <Setter Property="BorderBrush" Value="Orange"/>
+                                    <Setter Property="Foreground" Value="#fff"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+
+                <!-- Button Tạo SRT -->
+                <Button Grid.Column="2"
+                        Content="{Binding CreateSrtButtonText}"
+                        Command="{Binding CreateSrtCommand}"
+                        Height="28"
+                        Width="100"
+                        Padding="5"
+                        Margin="0,0,10,0"
+                        FontWeight="SemiBold">
+                    <Button.IsEnabled>
+                        <Binding Path="IsAutoRunning">
+                            <Binding.Converter>
+                                <hc:Boolean2BooleanReConverter/>
+                            </Binding.Converter>
+                        </Binding>
+                    </Button.IsEnabled>
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource ButtonSuccess}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsCreatingSrt}" Value="True">
+                                    <Setter Property="Background" Value="#dc3545"/>
+                                    <Setter Property="BorderBrush" Value="#dc3545"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+
+                <!-- Button CapCut -->
+                <Button Grid.Column="3"
+                        Content="CapCut"
+                        Command="{Binding CreateCapCutProjectCommand}"
+                        Height="28"
+                        Width="100"
+                        Padding="5"
+                        Margin="0,0,10,0"
+                        FontWeight="SemiBold"
+                        Style="{StaticResource ButtonSuccess}">
+                    <Button.IsEnabled>
+                        <Binding Path="IsAutoRunning">
+                            <Binding.Converter>
+                                <hc:Boolean2BooleanReConverter/>
+                            </Binding.Converter>
+                        </Binding>
+                    </Button.IsEnabled>
+                </Button>
+
+                <!-- Button Refresh -->
+                <Button Grid.Column="4"
+                        Content="⟲"
+                        Command="{Binding RefreshCommand}"
+                        Width="30"
+                        Height="28"
+                        FontSize="14"
+                        Padding="0"
+                        Margin="0,0,10,0"
+                        FontWeight="SemiBold">
+                    <Button.IsEnabled>
+                        <Binding Path="IsAutoRunning">
+                            <Binding.Converter>
+                                <hc:Boolean2BooleanReConverter/>
+                            </Binding.Converter>
+                        </Binding>
+                    </Button.IsEnabled>
+                </Button>
+
+                <!-- Spacer -->
+                <Border Grid.Column="5"/>
+
+            </Grid>
+        </GroupBox>
+
+        <!-- Log -->
+        <GroupBox Grid.Row="1" Style="{StaticResource OverlayGroupBoxStyle}" Margin="0,0,0,10">
+            <GroupBox.Header>
+                <TextBlock Text="Log" FontWeight="Bold"/>
+            </GroupBox.Header>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- TextBox Log -->
+                <hc:TextBox x:Name="LogTextBox"
+                            Grid.Row="0"
+                            Text="{Binding ResultText, Mode=OneWay}"
+                            IsReadOnly="True"
+                            AcceptsReturn="True"
+                            TextWrapping="Wrap"
+                            VerticalScrollBarVisibility="Auto"
+                            VerticalContentAlignment="Top"
+                            BorderThickness="0"
+                            Background="Transparent"
+                            FontFamily="Consolas"
+                            FontSize="11"
+                            Padding="4"
+                            Margin="4,4,4,0"
+                            TextChanged="LogTextBox_TextChanged"
+                            hc:InfoElement.Placeholder="Log quá trình xử lý sẽ hiển thị ở đây..."/>
+
+                <!-- Nút Xóa -->
+                <Button Grid.Row="1"
+                        Content="Xóa"
+                        Command="{Binding ClearLogCommand}"
+                        Width="60"
+                        Height="24"
+                        Margin="0,4,4,4"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        FontSize="12"
+                        Padding="5,0"/>
+            </Grid>
+        </GroupBox>
+    </Grid>
+</UserControl>
+
