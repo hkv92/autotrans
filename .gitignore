@@ -13,7 +13,7 @@ test-google/
 test-FastText/
 logs/
 .vs/
-
+autoTrans_*.csproj
 # Các file được tạo sau khi build
 bin/
 obj/

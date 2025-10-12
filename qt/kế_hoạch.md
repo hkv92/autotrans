@@ -72,7 +72,7 @@
 
 ## 🎯 CHUYỂN GIAO CHO QUY TRÌNH TIẾP THEO
 
-**Điều kiện để chuyển sang task.md**:
+**Điều kiện để chuyển sang cập_nhật_tiến_độ.md**:
 - ✅ **Danh sách tác vụ hoàn chỉnh**: Tất cả tác vụ đã được xác định
 - ✅ **Tiêu chí thành công rõ ràng**: Biết khi nào coi là hoàn thành
 - ✅ **Thứ tự ưu tiên**: Biết tác vụ nào làm trước, làm sau
@@ -83,7 +83,7 @@
 - ✅ **Tất cả tác vụ được xác định**: Danh sách đầy đủ và chi tiết
 - ✅ **Phụ thuộc được lập bản đồ**: Biết thứ tự thực hiện
 - ✅ **Rủi ro được đánh giá**: Có kế hoạch ứng phó
-- ✅ **Sẵn sàng cho task.md**: Có thể tạo 1t.md ngay
+- ✅ **Sẵn sàng cho cập_nhật_tiến_độ.md**: Có thể tạo 1t.md ngay
 
 ## 🚨 QUY TẮC QUAN TRỌNG
 
@@ -97,6 +97,6 @@
 - **Lập kế hoạch dự án** và phân chia tác vụ
 - **Sắp xếp thứ tự** và ưu tiên
 - **Đánh giá rủi ro** và lập kế hoạch ứng phó
-- **Chuẩn bị cho task.md** tạo 1t.md
+- **Chuẩn bị cho cập_nhật_tiến_độ.md** tạo 1t.md
 
 **🎯 Nhiệm vụ duy nhất: Biến dự án phức tạp thành danh sách tác vụ có thể quản lý!**

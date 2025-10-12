@@ -23,6 +23,9 @@ public class MainViewModel : INotifyPropertyChanged
     
     // AUTO-SAVE PATTERN: Flag để tránh auto-save khi load settings
     private bool _isInitializing = true;
+    
+    // HOTKEY INITIALIZATION: Flag để tránh duplicate initialization
+    private bool _hotkeysInitialized = false;
 
     // CLEANED UP: Chỉ giữ Primary/Secondary, xóa Source/Target dư thừa
     private string _primaryLanguage = "vi";    // Ngôn ngữ 1 (mặc định Tiếng Việt)
@@ -67,6 +70,13 @@ public class MainViewModel : INotifyPropertyChanged
     {
         try
         {
+            // Prevent duplicate initialization
+            if (_hotkeysInitialized)
+            {
+                _logger.LogInformation("⚠️ HOTKEY INIT: Already initialized, skipping duplicate initialization");
+                return;
+            }
+
             _logger.LogInformation("🧠 SMART PURE: Initializing SmartPureHotkeyService...");
 
             var initResult = await _hotkeyService.InitializeAsync();
@@ -77,6 +87,9 @@ public class MainViewModel : INotifyPropertyChanged
             }
 
             RegisterHotkeys();
+            
+            _hotkeysInitialized = true;
+            _logger.LogInformation("✅ HOTKEY INIT: Hotkeys initialized successfully");
         }
         catch (Exception ex)
         {

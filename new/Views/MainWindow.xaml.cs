@@ -28,22 +28,18 @@ public partial class MainWindow : Window
         InitializeComponent();
         DataContext = viewModel;
 
-        // Initialize hotkeys after window is loaded
-        Loaded += async (s, e) =>
+        // Initialize after window is loaded (chỉ start signal monitoring)
+        Loaded += (s, e) =>
         {
             try
             {
-                if (DataContext is MainViewModel vm)
-                    await vm.InitializeHotkeysAsync();
-
-                // Initialize System Tray - RE-ENABLED
-                _systemTrayService.Initialize(this);
+                // REMOVED: Hotkey initialization đã move sang App.OnStartup để hoạt động khi app chạy nền
+                // REMOVED: SystemTray initialization đã move sang App.OnStartup
 
                 // Start monitoring for show window signals
                 StartSignalMonitoring();
 
-                // PRE-INITIALIZATION REMOVED - Loại bỏ hoàn toàn để tránh transparent rectangle artifact
-                // Chấp nhận cold start (~200-300ms lần đầu) để có app sạch sẽ
+                _logger.LogInformation("✅ WINDOW LOAD: MainWindow loaded, signal monitoring started");
             }
             catch (Exception ex)
             {

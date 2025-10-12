@@ -1,0 +1,67 @@
+﻿<Application x:Class="cutV.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:cutV"
+             xmlns:converters="clr-namespace:cutV.Converters"
+             xmlns:hc="https://handyorg.github.io/handycontrol"
+             Startup="Application_Startup">
+    <Application.Resources>
+        <ResourceDictionary>
+            <!-- HandyControl Theme -->
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/SkinDefault.xaml"/>
+                <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/Theme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+        <!-- Custom GroupBox Style với tiêu đề đè lên viền -->
+        <Style x:Key="OverlayGroupBoxStyle" TargetType="GroupBox">
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="GroupBox">
+                        <Grid>
+                            <!-- Viền GroupBox -->
+                            <Border BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="4"
+                                    Margin="0,8,0,0">
+                                <!-- Nội dung bên trong -->
+                                <ContentPresenter Margin="{TemplateBinding Padding}"/>
+                            </Border>
+
+                            <!-- Tiêu đề đè lên viền -->
+                            <Border Background="{DynamicResource RegionBrush}"
+                                    Padding="6,2"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Top"
+                                    Margin="15,-2,0,0">
+                                <ContentPresenter ContentSource="Header"
+                                                  TextElement.Foreground="{DynamicResource PrimaryTextBrush}"
+                                                  TextElement.FontWeight="SemiBold"/>
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+            <!-- Converters -->
+            <converters:CountToVisibilityConverter x:Key="CountToVisibilityConverter"/>
+            <local:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter"/>
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+
+            <!-- Custom ProgressBar Style - NO ANIMATION -->
+            <Style x:Key="CompletionProgressBarStyle" TargetType="ProgressBar">
+                <Setter Property="Height" Value="20"/>
+                <Setter Property="Background" Value="{DynamicResource SecondaryRegionBrush}"/>
+                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="IsIndeterminate" Value="False"/>
+            </Style>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

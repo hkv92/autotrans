@@ -1,3 +1,7 @@
+thay giao diện app
+app không dùng cần phải click vào app sau đó phím tắt mới hoạt động trở lại
+lỗi dịch nagst dòng không trả vè đúng ngắt dòng, đặc biệt khi dịch sub srt
+
 Bạn nói đúng! 81MB RAM cho một app dịch thuật đơn giản là khá cao. Tôi sẽ phân tích nguyên nhân và đưa ra giải pháp tối ưu.
 
 Augment Context Engine

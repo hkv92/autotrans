@@ -106,6 +106,7 @@ public partial class App : System.Windows.Application
             
             var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
             var systemTrayService = _serviceProvider.GetRequiredService<SystemTrayService>();
+            var mainViewModel = _serviceProvider.GetRequiredService<MainViewModel>();
 
             // ĐƠN GIẢN HÓA: App luôn khởi động trong system tray
             // Chỉ hiển thị cửa sổ chính khi user click vào system tray icon
@@ -113,6 +114,22 @@ public partial class App : System.Windows.Application
 
             // Initialize System Tray ngay khi startup (không cần đợi MainWindow load)
             systemTrayService.Initialize(mainWindow);
+
+            // FIX: Initialize hotkeys NGAY khi startup (không đợi MainWindow.Loaded)
+            // Đây là nguyên nhân hotkey không hoạt động khi app chạy nền
+            Log.Information("🔧 APP STARTUP: Initializing hotkeys for background operation...");
+            Task.Run(async () =>
+            {
+                try
+                {
+                    await mainViewModel.InitializeHotkeysAsync();
+                    Log.Information("✅ APP STARTUP: Hotkeys initialized successfully for background mode");
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "❌ APP STARTUP: Failed to initialize hotkeys");
+                }
+            });
 
             // KHÔNG GỌI mainWindow.Show() - app chạy ẩn trong system tray
             

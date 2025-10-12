@@ -23,7 +23,7 @@
 
 **Phải có sẵn**:
 - ✅ **Kế hoạch rõ ràng**: Từ kế_hoạch.md hoặc tái_cấu_trúc.md
-- ✅ **Danh sách tác vụ**: Đã có trong 1t.md từ task.md
+- ✅ **Danh sách tác vụ**: Đã có trong 1t.md từ cập_nhật_tiến_độ.md
 
 ## 📋 GIAI ĐOẠN 1: CHUẨN BỊ MÃ NGUỒN
 
