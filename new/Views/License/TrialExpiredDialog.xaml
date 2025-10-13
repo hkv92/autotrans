@@ -6,6 +6,7 @@
         WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize"
         ShowInTaskbar="True"
+        Topmost="True"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"

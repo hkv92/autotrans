@@ -20,10 +20,10 @@ namespace AutoTrans.Views;
 /// 
 /// SECURITY ARCHITECTURE:
 /// ┌─────────────────────────────────────────────────────────────┐
-/// │ LAYER 1: Initial Check (MainWindow.Loaded)                  │
-/// │ → Check trial expired immediately on load                   │
-/// │ → Show TrialExpiredDialog for smooth UX                     │
-/// │ → Disable UI if user declines activation                    │
+/// │ LAYER 1: Blocking Gate (App.xaml.cs OnStartup)             │
+/// │ → Trial expired check BEFORE MainWindow created            │
+/// │ → User MUST activate or exit (no bypass possible)          │
+/// │ → Highest security: No window until licensed               │
 /// ├─────────────────────────────────────────────────────────────┤
 /// │ LAYER 2: UI State Sync (UpdateUIBasedOnLicense)            │
 /// │ → Ensure UI enabled/disabled matches license state         │
@@ -42,9 +42,10 @@ namespace AutoTrans.Views;
 /// │ → Detect and fix manual UI enable attempts (tampering)     │
 /// └─────────────────────────────────────────────────────────────┘
 /// 
-/// TRADE-OFF:
-/// - UX: User sees app UI before license check (smooth, professional)
-/// - Security: 5 layers prevent bypass even without initial gate
+/// APPROACH:
+/// - Security: Blocking gate approach (trial expired = no window)
+/// - UX: All dialogs use same 550x480 size for smooth transitions
+/// - Defense: 5 layers ensure no bypass even during runtime
 /// </summary>
 
 public partial class MainWindow : HandyControl.Controls.Window
@@ -76,9 +77,9 @@ public partial class MainWindow : HandyControl.Controls.Window
         {
             try
             {
-                // [SECURITY LAYER 1] Check license status IMMEDIATELY on load
-                await HandleInitialLicenseCheckAsync();
-
+                // NOTE: Trial expired check now handled in App.xaml.cs (blocking gate)
+                // This ensures user must activate before seeing MainWindow
+                
                 // Initialize hotkeys - cần window loaded để message pump hoạt động
                 if (DataContext is MainViewModel vm)
                 {
@@ -356,76 +357,6 @@ public partial class MainWindow : HandyControl.Controls.Window
 
         _signalMonitorTimer.Start();
         _logger.LogInformation("🔍 SINGLE INSTANCE: Signal monitoring started");
-    }
-
-    /// <summary>
-    /// [SECURITY LAYER 1] Handle initial license check on MainWindow load
-    /// Shows TrialExpiredDialog if trial expired, allows smooth UX
-    /// </summary>
-    private async Task HandleInitialLicenseCheckAsync()
-    {
-        try
-        {
-            // Check if already activated
-            if (_licenseService.IsActivated())
-            {
-                _logger.LogInformation("✅ INITIAL CHECK: PRO license active");
-                return;
-            }
-
-            // Check if trial is active
-            if (_trialManager.IsTrialActive())
-            {
-                var remaining = _trialManager.GetRemainingTime();
-                _logger.LogInformation("⏰ INITIAL CHECK: Trial active - Remaining: {Hours}h {Minutes}m", 
-                    (int)remaining.TotalHours, remaining.Minutes);
-                return;
-            }
-
-            // Trial expired - Show dialog AFTER MainWindow is visible for smooth UX
-            if (_trialManager.IsTrialExpired())
-            {
-                _logger.LogWarning("❌ INITIAL CHECK: Trial expired - Showing TrialExpiredDialog");
-
-                // Small delay để user thấy app UI trước
-                await Task.Delay(300);
-
-                var serviceProvider = (Application.Current as App)?._serviceProvider;
-                var loggerFactory = serviceProvider?.GetService(typeof(ILoggerFactory)) as ILoggerFactory;
-                var expiredLogger = loggerFactory?.CreateLogger<TrialExpiredDialog>();
-                var googleSheetsService = serviceProvider?.GetRequiredService<GoogleSheetsService>();
-
-                var expiredDialog = new TrialExpiredDialog(
-                    expiredLogger!,
-                    _hardwareIdService,
-                    _licenseService,
-                    googleSheetsService!,
-                    _trialManager)
-                {
-                    Owner = this
-                };
-
-                var result = expiredDialog.ShowDialog();
-                
-                if (result == true && expiredDialog.ActivatedSuccessfully)
-                {
-                    // User activated successfully
-                    _logger.LogInformation("✅ INITIAL CHECK: User activated successfully");
-                    UpdateStatusButton();
-                    UpdateUIBasedOnLicense();
-                }
-                else
-                {
-                    // User declined - Disable UI but keep window visible
-                    _logger.LogWarning("⚠️ INITIAL CHECK: User declined activation - Disabling UI");
-                    DisableUI();
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "❌ INITIAL CHECK: Error during initial license check");
-        }
     }
 
     /// <summary>
