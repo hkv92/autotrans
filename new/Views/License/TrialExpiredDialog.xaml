@@ -104,7 +104,8 @@
                          VerticalContentAlignment="Center"
                          BorderBrush="#CCCCCC"
                          BorderThickness="1"
-                         Margin="0,0,0,15">
+                         Margin="0,0,0,15"
+                         TextChanged="EmailTextBox_TextChanged">
                     <TextBox.Style>
                         <Style TargetType="TextBox">
                             <Setter Property="Template">
@@ -185,6 +186,7 @@
                             Height="38"
                             FontSize="14"
                             FontWeight="SemiBold"
+                            IsEnabled="False"
                             Click="RegisterProButton_Click"
                             Cursor="Hand">
                         <Button.Style>

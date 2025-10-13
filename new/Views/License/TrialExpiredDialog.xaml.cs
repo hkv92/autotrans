@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
 using Microsoft.Extensions.Logging;
 using AutoTrans.Services.License;
 
@@ -44,27 +45,37 @@ public partial class TrialExpiredDialog : Window
         Close();
     }
 
+    private void EmailTextBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        // Enable/disable RegisterProButton based on email validity
+        var email = EmailTextBox.Text.Trim();
+        
+        if (string.IsNullOrEmpty(email))
+        {
+            RegisterProButton.IsEnabled = false;
+            EmailTextBox.Foreground = System.Windows.Media.Brushes.Gray;
+            return;
+        }
+        
+        EmailTextBox.Foreground = System.Windows.Media.Brushes.Black;
+        
+        // Check email format
+        if (IsValidEmailFormat(email))
+        {
+            RegisterProButton.IsEnabled = true;
+        }
+        else
+        {
+            RegisterProButton.IsEnabled = false;
+        }
+    }
+
     private void RegisterProButton_Click(object sender, RoutedEventArgs e)
     {
         try
         {
-            // Validate email
+            // Get email (already validated by EmailTextBox_TextChanged)
             var email = EmailTextBox.Text.Trim();
-            if (string.IsNullOrEmpty(email))
-            {
-                MessageBox.Show("Vui lòng nhập email của bạn", "Thông báo",
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
-                EmailTextBox.Focus();
-                return;
-            }
-
-            if (!IsValidEmail(email))
-            {
-                MessageBox.Show("Email không hợp lệ. Vui lòng kiểm tra lại.", "Thông báo",
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
-                EmailTextBox.Focus();
-                return;
-            }
 
             _logger.LogInformation("📞 TRIAL EXPIRED: User clicked Register PRO - Email: {Email}", email);
 
@@ -112,8 +123,18 @@ public partial class TrialExpiredDialog : Window
         }
     }
 
-    private bool IsValidEmail(string email)
+    private bool IsValidEmailFormat(string email)
     {
+        if (string.IsNullOrEmpty(email))
+            return false;
+            
+        // Chỉ chấp nhận @gmail.com hoặc @hotmail.com
+        email = email.ToLower();
+        
+        if (!email.EndsWith("@gmail.com") && !email.EndsWith("@hotmail.com"))
+            return false;
+        
+        // Kiểm tra format hợp lệ
         try
         {
             var addr = new System.Net.Mail.MailAddress(email);

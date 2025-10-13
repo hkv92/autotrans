@@ -83,7 +83,7 @@
                                        Foreground="#555555"
                                        TextWrapping="Wrap"
                                        LineHeight="20">
-                                <Run Text="• License sẽ bị xóa khỏi máy này"/>
+                                <Run Text="• Tài khoản này sẽ bị hủy kích hoạt PRO"/>
                                 <LineBreak/>
                                 <Run Text="• Bạn sẽ có 1 ngày trial mới"/>
                                 <LineBreak/>

@@ -146,23 +146,8 @@ public partial class TrialStatusDialog : Window
             // Disable nút để tránh double click
             RegisterProButton.IsEnabled = false;
             
-            // Validate email
+            // Get email (already validated by EmailTextBox_TextChanged)
             var email = EmailTextBox.Text.Trim().ToLower();
-            
-            if (!IsValidEmailFormat(email))
-            {
-                MessageBox.Show(
-                    "Email không hợp lệ!\n\n" +
-                    "Chỉ chấp nhận:\n" +
-                    "• Gmail: xxxx@gmail.com\n" +
-                    "• Hotmail: xxxx@hotmail.com",
-                    "Email không hợp lệ",
-                    MessageBoxButton.OK, 
-                    MessageBoxImage.Warning);
-                EmailTextBox.Focus();
-                RegisterProButton.IsEnabled = true;
-                return;
-            }
 
             _logger.LogInformation("📞 DIALOG: Checking if email already registered: {Email}", email);
             
