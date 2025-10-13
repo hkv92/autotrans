@@ -54,7 +54,7 @@
 
             <!-- Content -->
             <Border Grid.Row="1" Padding="15,20">
-                <StackPanel VerticalAlignment="Center">
+                <StackPanel VerticalAlignment="Top">
                 
                 <!-- Status -->
                 <Grid Margin="0,0,0,15">

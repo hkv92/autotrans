@@ -473,10 +473,16 @@ public partial class MainWindow : HandyControl.Controls.Window
 
                     if (activationDialog.ShowDialog() == true)
                     {
-                        // Activated successfully - Update badge + UI
+                        // Activated successfully - Update badge + UI + Show MainWindow
                         _logger.LogInformation("✅ LICENSE: Activation successful, updating badge + UI");
                         UpdateStatusButton();
                         UpdateUIBasedOnLicense(); // Re-enable UI if was disabled
+                        
+                        // Hiện MainWindow sau khi activate thành công
+                        this.Show();
+                        this.WindowState = WindowState.Normal;
+                        this.Activate();
+                        _logger.LogInformation("📺 LICENSE: MainWindow shown after activation");
                     }
                 }
             }
