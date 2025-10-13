@@ -38,6 +38,7 @@ public partial class TrialStatusDialog : Window
         _timer.Start();
 
         Loaded += OnLoaded;
+        Closing += OnClosing;
         
         // Disable nút đăng ký ban đầu
         RegisterProButton.IsEnabled = false;
@@ -45,9 +46,20 @@ public partial class TrialStatusDialog : Window
         // Lắng nghe sự kiện thay đổi email
         EmailTextBox.TextChanged += EmailTextBox_TextChanged;
     }
+    
+    private void OnClosing(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        // Clear activation in progress flag khi dialog đóng
+        MainWindow.IsActivationInProgress = false;
+        _logger.LogInformation("🔓 TRIAL STATUS: Dialog closing - Cleared IsActivationInProgress flag");
+    }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
+        // Set flag để prevent MainWindow shutdown trong lúc registration
+        MainWindow.IsActivationInProgress = true;
+        _logger.LogInformation("🔒 TRIAL STATUS: Dialog loaded - Set IsActivationInProgress flag");
+        
         UpdateRemainingTime();
         _logger.LogInformation("📋 DIALOG: Trial Status dialog opened");
         
@@ -173,17 +185,7 @@ public partial class TrialStatusDialog : Window
                     _logger.LogInformation("✅ DIALOG: Email+Hardware MATCH - Email: {Email}, Status: {Status}", 
                         email, status);
                     
-                    MessageBox.Show(
-                        $"Email {email} đã được đăng ký trên máy này!\n\n" +
-                        "Bạn có thể đã:\n" +
-                        "• Xóa app và cài lại\n" +
-                        "• Format Windows\n\n" +
-                        "Tiếp theo:\n" +
-                        "→ Nhập key cũ để kích hoạt lại PRO\n" +
-                        "→ Nếu quên key, liên hệ: 0376838024",
-                        "Kích hoạt lại PRO",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Information);
+                    // Không show MessageBox - mở ActivationDialog trực tiếp
                     
                     // Mở ActivationDialog ở chế độ REACTIVATION
                     UserEmail = email;
