@@ -153,77 +153,53 @@ Read tool: C:\Users\hokha\Máy tính\cutV\new\logs\test.log
 - Kiểm tra: `Build succeeded` = OK, có `error CS...` = SỬA LỖI
 - Nếu build thành công → Chạy app: `cd "C:\Users\hokha\Máy tính\cutV\new"; Start-Process ".\build.lnk"`
 
-#### **BƯỚC 5: ĐỢI USER TEST** 🧪 (BẮT BUỘC)
-- ✅ **Báo cáo**: "Build thành công! App đã chạy. Bạn test tính năng và báo kết quả."
-- 🛑 **DỪNG LẠI**: Đợi user test và báo kết quả
-- 📢 **Chờ phản hồi**: "test ok" / "test xong" / "có lỗi" / "không có lỗi"
+#### **BƯỚC 5: COMMIT NGAY SAU KHI BUILD THÀNH CÔNG** 💾 (BẮT BUỘC)
 
-**⚠️ QUAN TRỌNG:**
-- **KHÔNG tự động commit** ngay sau build
-- **PHẢI ĐỢI** user test xong
-- **KHÔNG làm gì thêm** cho đến khi user báo kết quả
+**🚨 QUY TẮC MỚI: LUÔN COMMIT NGAY SAU BUILD THÀNH CÔNG!**
 
-**🔑 QUY TẮC COMMIT NGẦM ĐỊNH (CRITICAL):**
+**Khi build thành công → COMMIT NGAY với trạng thái:**
 
-Nếu ở **CHAT TIẾP THEO** user:
-- ❌ **KHÔNG đề cập** đến kết quả test
-- ❌ **KHÔNG nói** "có lỗi" / "không chạy" / "bị lỗi"
-- ✅ **Hỏi về tính năng mới** hoặc yêu cầu task khác
+1. **Nếu CHƯA TEST (user chưa test):**
+   ```bash
+   git commit -m "type: Tóm tắt thay đổi
+   
+   - Chi tiết thay đổi 1
+   - Chi tiết thay đổi 2
+   
+   Testing: Chưa test - đang chờ user test
+   
+   Co-authored-by: factory-droid[bot] <138933559+factory-droid[bot]@users.noreply.github.com>"
+   ```
 
-**→ TỰ ĐỘNG HIỂU LÀ: TEST THÀNH CÔNG ✅**
+2. **Báo user:**
+   - "✅ Đã commit code (chưa test). Bạn test tính năng và báo kết quả."
+   - "Nếu có lỗi, tôi sẽ sửa và commit fix. Nếu OK, tôi sẽ amend commit để cập nhật trạng thái test."
 
-**→ PHẢI COMMIT NGAY TRƯỚC KHI LÀM TASK MỚI!**
-
-**Ví dụ thực tế:**
-
-```
-CHAT 1:
-User: "Hãy xóa file thừa và tăng delay lên 5-7s"
-AI:   - Xóa files
-      - Tăng delay
-      - Build thành công
-      - "Bạn test và báo kết quả"
-      - DỪNG ở đây ✅
-
-CHAT 2:
-User: "Cập nhật RULES.md toàn diện"
-      ← KHÔNG NÓI GÌ VỀ TEST = TEST THÀNH CÔNG!
-      
-AI:   🚨 PHẢI COMMIT CHAT 1 TRƯỚC!
-      - git add -A
-      - git commit -m "..."
-      - Báo: "Đã commit thay đổi chat trước"
-      - Sau đó mới làm task mới (cập nhật RULES.md)
-```
-
-**Logic:**
-- User chỉ báo lỗi khi **THỰC SỰ CÓ LỖI**
-- User im lặng = **Không có vấn đề gì**
-- User hỏi task mới = **Task cũ đã xong**
+3. **Đợi user test:**
+   - 🛑 **DỪNG LẠI**: Đợi user báo kết quả
+   - 📢 **Chờ phản hồi**: "test ok" / "test xong" / "có lỗi"
 
 #### **BƯỚC 6: XỬ LÝ KẾT QUẢ TEST**
 
 ##### **✅ Nếu user báo "test ok" / "test xong" / "không có lỗi":**
 
-**→ COMMIT NGAY LẬP TỨC** 💾
+**→ AMEND COMMIT ĐÃ TẠO** 💾
 
-1. **Stage changes:**
+1. **Amend commit để cập nhật trạng thái test:**
    ```bash
-   git add -A
-   ```
-
-2. **Commit với message HOÀN TOÀN BẰNG TIẾNG VIỆT CÓ DẤU ĐẦY ĐỦ:**
-   ```bash
-   git commit -m "type: Tóm tắt thay đổi
+   git commit --amend -m "type: Tóm tắt thay đổi
    
    - Chi tiết 1
    - Chi tiết 2
    - Chi tiết 3
    
-   Testing: User đã test, không có lỗi
+   Testing: User đã test, không có lỗi ✅
    
    Co-authored-by: factory-droid[bot] <138933559+factory-droid[bot]@users.noreply.github.com>"
    ```
+
+2. **Báo user:**
+   - "✅ Đã cập nhật commit với trạng thái: Test thành công!"
 
 3. **Commit message format:**
    - **Title (dòng 1):** `type: Tóm tắt ngắn gọn BẰNG TIẾNG VIỆT CÓ DẤU` (< 72 ký tự)
@@ -317,7 +293,7 @@ AI:   🚨 PHẢI COMMIT CHAT 1 TRƯỚC!
 
 ##### **❌ Nếu user báo "có lỗi" / "lỗi X" / "không chạy":**
 
-**→ ĐỌC LOG VÀ DEBUG** 🔍
+**→ ĐỌC LOG VÀ DEBUG → COMMIT FIX** 🔍
 
 1. **Đọc test.log:**
    ```
@@ -334,131 +310,25 @@ AI:   🚨 PHẢI COMMIT CHAT 1 TRƯỚC!
 3. **Sửa lỗi:**
    - Fix code dựa trên log
    - Build lại (quay lại BƯỚC 4)
+   - **COMMIT FIX NGAY** với message:
+     ```bash
+     git commit -m "fix: Sửa lỗi [tên lỗi]
+     
+     - Mô tả lỗi
+     - Cách sửa
+     
+     Testing: Chưa test - đang chờ user test lại
+     
+     Co-authored-by: factory-droid[bot] <138933559+factory-droid[bot]@users.noreply.github.com>"
+     ```
    - Đợi user test lại (BƯỚC 5)
 
 4. **Lặp lại** cho đến khi "test ok"
-
-5. **KHÔNG COMMIT** khi còn lỗi!
 
 #### **BƯỚC 7: Hoàn thành** ✅
 
 - Báo cáo: "✅ Hoàn thành! Đã commit thay đổi. Bạn có thể tiếp tục công việc khác."
 - Nếu có nhiều tasks: "Sang task tiếp theo?"
-
----
-
-## 🔄 QUY TRÌNH COMMIT GIỮA CÁC CHAT (CRITICAL)
-
-### **⚠️ VẤN ĐỀ THƯỜNG GẶP:**
-
-```
-CHAT 1:
-AI: Build xong → "Bạn test và báo kết quả" → DỪNG
-    (CHƯA COMMIT vì đang đợi test)
-
-CHAT 2:
-User: "Cập nhật RULES.md toàn diện"
-      ← User KHÔNG đề cập test result!
-      
-AI: ❌ SAI: Làm ngay task mới (cập nhật RULES.md)
-    ✅ ĐÚNG: Commit chat 1 trước, sau đó mới làm task mới
-```
-
-### **✅ QUY TRÌNH ĐÚNG:**
-
-#### **Khi bắt đầu CHAT MỚI, LUÔN CHECK:**
-
-1. **Có code thay đổi từ chat trước chưa commit không?**
-   - Chạy `git status` để check
-   - Nếu có: staged files hoặc modified files
-
-2. **User có đề cập test result không?**
-   - ✅ Nói "test ok" / "test xong" / "không lỗi"
-   - ❌ Im lặng hoặc hỏi task mới
-
-3. **Nếu CÓ code chưa commit + User KHÔNG báo lỗi:**
-   - **→ COMMIT NGAY TRƯỚC KHI LÀM TASK MỚI!**
-
-#### **Ví dụ thực tế:**
-
-**CHAT 1:**
-```
-User: "Xóa file thừa"
-AI:   - Xóa 5 files
-      - Build OK
-      - "Bạn test và báo kết quả"
-      - DỪNG (chưa commit) ✅
-```
-
-**CHAT 2 - Scenario A (User báo kết quả):**
-```
-User: "Test ok, giờ tăng delay lên 5s"
-AI:   - Commit ngay: "chore: Xóa file thừa"
-      - Báo: "✅ Đã commit chat 1"
-      - Tăng delay
-      - Build
-      - "Bạn test và báo kết quả"
-```
-
-**CHAT 2 - Scenario B (User im lặng):**
-```
-User: "Cập nhật RULES.md"
-      ← KHÔNG đề cập test = TEST OK ngầm định!
-      
-AI:   - Chạy git status → Thấy 5 files deleted
-      - NHẬN RA: Chat trước chưa commit!
-      - Commit ngay: "chore: Xóa file thừa"
-      - Báo: "✅ Đã commit thay đổi chat trước (test OK ngầm định)"
-      - Sau đó mới cập nhật RULES.md
-```
-
-**CHAT 2 - Scenario C (User báo lỗi):**
-```
-User: "Bị lỗi khi mở web"
-AI:   - KHÔNG commit!
-      - Đọc log: test.log
-      - Fix bug
-      - Build lại
-      - "Đã sửa lỗi, bạn test lại"
-```
-
-### **🎯 CHECKLIST TRƯỚC KHI LÀM TASK MỚI:**
-
-- [ ] 1. Chạy `git status` kiểm tra changes
-- [ ] 2. Có changes chưa commit?
-  - Không → Làm task mới ngay
-  - Có → Tiếp bước 3
-- [ ] 3. User có báo lỗi test không?
-  - Có → Fix bug, KHÔNG commit
-  - Không → Commit ngay (test OK ngầm định)
-- [ ] 4. Sau khi commit → Làm task mới
-
-### **📝 COMMIT MESSAGE KHI COMMIT NGẦM ĐỊNH:**
-
-```bash
-git commit -m "type: Tóm tắt thay đổi
-
-- Chi tiết thay đổi
-- ...
-
-Testing: User test OK (ngầm định - không báo lỗi ở chat tiếp theo)
-
-Co-authored-by: factory-droid[bot] <138933559+factory-droid[bot]@users.noreply.github.com>"
-```
-
-### **🚨 LƯU Ý QUAN TRỌNG:**
-
-1. **User chỉ báo lỗi khi CÓ LỖI**
-   - Im lặng = Không có vấn đề
-   - Hỏi task mới = Task cũ đã xong
-
-2. **LUÔN commit trước khi làm task mới**
-   - Tránh mix 2 tasks trong 1 commit
-   - Dễ rollback nếu cần
-
-3. **Báo cáo rõ ràng:**
-   - "✅ Đã commit thay đổi chat trước (test OK ngầm định)"
-   - "Giờ làm task mới: Cập nhật RULES.md"
 
 ---
 
