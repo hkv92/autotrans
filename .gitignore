@@ -17,6 +17,7 @@ autoTrans_*.csproj
 
 # Generated build scripts
 *.vbs
+run_build_utf8.bat
 # Các file được tạo sau khi build
 bin/
 obj/
