@@ -113,7 +113,11 @@ public partial class TrialExpiredDialog : Window
                 }
             });
 
-            // Tạo ActivationDialog làm child của TrialExpiredDialog
+            // ✅ ẨN TrialExpiredDialog trước khi mở ActivationDialog
+            _logger.LogInformation("🔄 TRIAL EXPIRED: Hiding TrialExpiredDialog temporarily");
+            this.Hide();
+            
+            // Tạo ActivationDialog KHÔNG CÓ OWNER (independent window)
             var loggerFactory = Microsoft.Extensions.Logging.LoggerFactory.Create(builder =>
             {
                 builder.AddConsole();
@@ -129,8 +133,7 @@ public partial class TrialExpiredDialog : Window
                 _sheetsService,
                 _trialManager)
             {
-                Owner = this, // ActivationDialog is child of TrialExpiredDialog
-                WindowStartupLocation = WindowStartupLocation.CenterOwner
+                WindowStartupLocation = WindowStartupLocation.CenterScreen // Center độc lập
             };
 
             var activationResult = activationDialog.ShowDialog();
@@ -142,15 +145,15 @@ public partial class TrialExpiredDialog : Window
                 _logger.LogInformation("✅ TRIAL EXPIRED: User activated successfully");
                 ActivatedSuccessfully = true;
                 
-                // Set DialogResult trực tiếp (dialog vẫn đang modal nên có thể set)
-                DialogResult = true;
-                _logger.LogInformation("✅ TRIAL EXPIRED: DialogResult set to true, closing...");
+                // Close TrialExpiredDialog (không set DialogResult vì dialog đã Hidden)
+                _logger.LogInformation("✅ TRIAL EXPIRED: Closing TrialExpiredDialog (ActivatedSuccessfully=true)");
+                Close();
             }
             else
             {
-                // User closed activation dialog without activating
-                _logger.LogWarning("⚠️ TRIAL EXPIRED: User closed activation dialog without activating");
-                // Không cần làm gì, dialog vẫn hiển thị để user có thể retry
+                // User closed activation dialog without activating - Show lại TrialExpiredDialog
+                _logger.LogWarning("⚠️ TRIAL EXPIRED: User closed activation dialog without activating - Showing TrialExpiredDialog again");
+                this.Show();
             }
         }
         catch (Exception ex)

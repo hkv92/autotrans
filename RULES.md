@@ -325,6 +325,47 @@ Read tool: C:\Users\hokha\Máy tính\cutV\new\logs\test.log
 
 4. **Lặp lại** cho đến khi "test ok"
 
+##### **🔄 XỬ LÝ NHIỀU LẦN FIX CÙNG VẤN ĐỀ:**
+
+**Nếu sau nhiều lần fix (2+ commits) cho cùng 1 vấn đề:**
+
+**Scenario:**
+```
+Commit 1: "fix: Sửa dialog flow" → User test → Còn lỗi A
+Commit 2: "fix: Sửa lỗi A" → User test → Còn lỗi B  
+Commit 3: "fix: Sửa lỗi B" → User test → Còn lỗi C
+Commit 4: "fix: Sửa lỗi C" → User test → OK ✅
+```
+
+**→ SQUASH COMMITS LIÊN QUAN** (Optional nhưng recommended):
+
+1. **Sau khi user báo "test ok" cho commit cuối:**
+   ```bash
+   # Squash 4 commits thành 1
+   git reset --soft HEAD~4
+   
+   # Commit lại với message tổng hợp
+   git commit -m "fix: Sửa dialog flow hoàn chỉnh
+   
+   - Sửa dialog ẩn khi mở ActivationDialog
+   - Fix lỗi DialogResult sau khi Hide
+   - Fix app tự thoát sau activation
+   - Set ShutdownMode=OnExplicitShutdown
+   
+   Testing: User đã test, hoạt động tốt ✅
+   
+   Co-authored-by: factory-droid[bot] <138933559+factory-droid[bot]@users.noreply.github.com>"
+   ```
+
+2. **Khi nào nên squash:**
+   - ✅ Nhiều commits fix cùng 1 vấn đề (2+ commits)
+   - ✅ Các commit trước đó có lỗi, chỉ commit cuối OK
+   - ✅ Muốn git history sạch, dễ đọc
+   - ❌ Không squash nếu mỗi commit là tính năng độc lập
+
+3. **Báo user:**
+   - "✅ Đã squash 4 commits thành 1 commit tổng hợp. Git history sạch hơn!"
+
 #### **BƯỚC 7: Hoàn thành** ✅
 
 - Báo cáo: "✅ Hoàn thành! Đã commit thay đổi. Bạn có thể tiếp tục công việc khác."

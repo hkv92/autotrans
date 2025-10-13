@@ -172,7 +172,8 @@ public partial class App : System.Windows.Application
                 Log.Information("🔍 LICENSE: TrialExpiredDialog closed - DialogResult={DialogResult}, ActivatedSuccessfully={Activated}", 
                     dialogResult, expiredDialog.ActivatedSuccessfully);
                 
-                if (dialogResult != true || !expiredDialog.ActivatedSuccessfully)
+                // Chỉ check ActivatedSuccessfully, không check DialogResult (vì dialog đã Hidden nên DialogResult = null)
+                if (!expiredDialog.ActivatedSuccessfully)
                 {
                     // User không activate → Thoát app
                     Log.Information("❌ LICENSE: User declined activation - Exiting");
@@ -253,6 +254,10 @@ public partial class App : System.Windows.Application
             Log.Information("🚀 APP STARTUP: Creating MainWindow...");
             var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
             Log.Information("✅ APP STARTUP: MainWindow created");
+            
+            // Set MainWindow để app không tự thoát khi dialogs đóng
+            Application.Current.MainWindow = mainWindow;
+            Log.Information("✅ APP STARTUP: Set Application.MainWindow");
             
             var systemTrayService = _serviceProvider.GetRequiredService<SystemTrayService>();
             var mainViewModel = _serviceProvider.GetRequiredService<MainViewModel>();

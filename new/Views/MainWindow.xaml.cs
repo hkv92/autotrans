@@ -687,9 +687,10 @@ public partial class MainWindow : HandyControl.Controls.Window
                     Owner = this
                 };
                 
-                var result = expiredDialog.ShowDialog();
+                expiredDialog.ShowDialog();
                 
-                if (result == true && expiredDialog.ActivatedSuccessfully)
+                // Chỉ check ActivatedSuccessfully, không check DialogResult (vì dialog đã Hidden nên DialogResult = null)
+                if (expiredDialog.ActivatedSuccessfully)
                 {
                     // User activated → Re-enable UI
                     _logger?.LogInformation("✅ UI: User activated successfully - Re-enabling UI");
