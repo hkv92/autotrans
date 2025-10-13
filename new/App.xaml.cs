@@ -120,6 +120,7 @@ public partial class App : System.Windows.Application
             services.AddSingleton<MainViewModel>(); // Singleton để tránh duplicate event subscription
             services.AddTransient<MainWindow>();
             services.AddTransient<TranslationPopupWindow>();
+            services.AddTransient<AutoTrans.Views.License.TrialExpiredWindow>();
             
             _serviceProvider = services.BuildServiceProvider();
             

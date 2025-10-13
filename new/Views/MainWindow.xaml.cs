@@ -525,7 +525,7 @@ public partial class MainWindow : HandyControl.Controls.Window
         try
         {
             MainContent.IsEnabled = true;
-            TrialExpiredOverlay.Visibility = Visibility.Collapsed;
+            // TrialExpiredOverlay removed - now using separate window
         }
         catch (Exception ex)
         {
@@ -534,21 +534,18 @@ public partial class MainWindow : HandyControl.Controls.Window
     }
 
     /// <summary>
-    /// Disable toàn bộ UI controls và hiện overlay
+    /// Disable toàn bộ UI controls và hiện expired window
     /// </summary>
     private void DisableUI()
     {
         try
         {
             MainContent.IsEnabled = false; // Disable tất cả controls trong MainContent
-            
-            // Populate Hardware ID
-            var hardwareId = _hardwareIdService?.GetHardwareId() ?? "N/A";
-            HardwareIdTextBlock.Text = hardwareId;
-            
-            TrialExpiredOverlay.Visibility = Visibility.Visible;
 
-            _logger?.LogWarning("🔒 UI: Disabled due to expired trial - Hardware ID: {HardwareId}", hardwareId);
+            _logger?.LogWarning("🔒 UI: Disabled due to expired trial");
+            
+            // Show trial expired window
+            ShowTrialExpiredWindow();
         }
         catch (Exception ex)
         {
@@ -557,91 +554,30 @@ public partial class MainWindow : HandyControl.Controls.Window
     }
 
     /// <summary>
-    /// User click "Kích hoạt PRO ngay" từ overlay
+    /// Hiện trial expired window (độc lập với MainWindow)
     /// </summary>
-    private void ActivateProButton_Click(object sender, RoutedEventArgs e)
+    private void ShowTrialExpiredWindow()
     {
         try
         {
-            _logger?.LogInformation("📞 USER: Clicked Activate PRO from overlay");
-
-            // Reuse StatusButton_Click logic
-            StatusButton_Click(sender, e);
-        }
-        catch (Exception ex)
-        {
-            _logger?.LogError(ex, "❌ Failed to open activation dialog from overlay");
-        }
-    }
-
-    /// <summary>
-    /// User click "Thoát ứng dụng" từ overlay
-    /// </summary>
-    private void ExitAppButton_Click(object sender, RoutedEventArgs e)
-    {
-        _logger?.LogInformation("❌ USER: Exiting app from overlay");
-        Application.Current.Shutdown();
-    }
-
-    /// <summary>
-    /// User click Phone Number để copy
-    /// </summary>
-    private void PhoneNumber_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
-    {
-        try
-        {
-            Clipboard.SetText("0376838024");
-            _logger?.LogInformation("📋 USER: Copied phone number from overlay");
-            
-            // Show tooltip feedback
-            var originalText = PhoneNumberTextBlock.Text;
-            PhoneNumberTextBlock.Text = "0376838024 ✅ Đã copy!";
-            
-            // Reset sau 2 giây
-            var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
-            timer.Tick += (s, args) =>
+            var app = (App)Application.Current;
+            var expiredWindow = app._serviceProvider?.GetService(typeof(TrialExpiredWindow)) as TrialExpiredWindow;
+            if (expiredWindow != null)
             {
-                PhoneNumberTextBlock.Text = originalText;
-                timer.Stop();
-            };
-            timer.Start();
-        }
-        catch (Exception ex)
-        {
-            _logger?.LogError(ex, "❌ Failed to copy phone number");
-        }
-    }
-
-    /// <summary>
-    /// User click Hardware ID để copy
-    /// </summary>
-    private void HardwareId_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
-    {
-        try
-        {
-            var hardwareId = HardwareIdTextBlock.Text;
-            if (!string.IsNullOrEmpty(hardwareId) && hardwareId != "N/A")
-            {
-                Clipboard.SetText(hardwareId);
-                _logger?.LogInformation("📋 USER: Copied Hardware ID from overlay: {HardwareId}", hardwareId);
+                expiredWindow.Owner = this;
+                var result = expiredWindow.ShowDialog();
                 
-                // Show feedback
-                var originalText = HardwareIdTextBlock.Text;
-                HardwareIdTextBlock.Text = "✅ Đã copy mã máy!";
-                
-                // Reset sau 2 giây
-                var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
-                timer.Tick += (s, args) =>
+                if (result == true)
                 {
-                    HardwareIdTextBlock.Text = originalText;
-                    timer.Stop();
-                };
-                timer.Start();
+                    // User clicked activate, open activation dialog
+                    StatusButton_Click(null!, null!);
+                }
             }
         }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "❌ Failed to copy hardware ID");
+            _logger?.LogError(ex, "❌ Failed to show trial expired window");
         }
     }
+
 }

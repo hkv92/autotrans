@@ -1,0 +1,256 @@
+<Window x:Class="AutoTrans.Views.License.TrialExpiredWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Thời gian dùng thử đã hết hạn"
+        Width="560"
+        Height="720"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        Topmost="True"
+        ShowInTaskbar="False">
+    
+    <Grid Background="#DD000000">
+        <Border Background="White"
+                CornerRadius="12"
+                Padding="30,25"
+                MaxWidth="520"
+                MaxHeight="680"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Center">
+            <Border.Effect>
+                <DropShadowEffect Color="Black" 
+                                  ShadowDepth="5" 
+                                  Opacity="0.4"
+                                  BlurRadius="15"/>
+            </Border.Effect>
+            
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <!-- Icon -->
+                    <TextBlock Text="🔒" 
+                               FontSize="48"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,10"/>
+                    
+                    <!-- Title -->
+                    <TextBlock Text="Thời gian dùng thử đã hết hạn"
+                               FontSize="17"
+                               FontWeight="Bold"
+                               Foreground="#E53935"
+                               HorizontalAlignment="Center"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,8"/>
+                    
+                    <!-- Price Info -->
+                    <StackPanel Orientation="Horizontal" 
+                                HorizontalAlignment="Center"
+                                Margin="0,0,0,15">
+                        <TextBlock Text="💎 " FontSize="16"/>
+                        <TextBlock Text="Giá: " FontSize="14" Foreground="#555555" VerticalAlignment="Center"/>
+                        <TextBlock Text="30,000đ" FontSize="16" FontWeight="Bold" Foreground="#4CAF50" VerticalAlignment="Center"/>
+                        <TextBlock Text=" - VĨNH VIỄN" FontSize="14" FontWeight="Bold" Foreground="#4CAF50" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Contact Info Box -->
+                    <Border Background="#E3F2FD"
+                            BorderBrush="#2196F3"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12"
+                            Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="📞 Liên hệ thanh toán:"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       Foreground="#1976D2"
+                                       Margin="0,0,0,8"/>
+                            <Border Background="White"
+                                    BorderBrush="#2196F3"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="10"
+                                    Cursor="Hand"
+                                    MouseLeftButtonDown="PhoneNumber_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="SĐT/Zalo: "
+                                               FontSize="13"
+                                               Foreground="#555555"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="PhoneNumberTextBlock"
+                                               Text="0376838024"
+                                               FontSize="15"
+                                               FontWeight="Bold"
+                                               Foreground="#1976D2"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock Text=" 📋"
+                                               FontSize="14"
+                                               Foreground="#1976D2"
+                                               VerticalAlignment="Center"
+                                               ToolTip="Click để copy"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Hardware ID Box -->
+                    <Border Background="#FFF3E0"
+                            BorderBrush="#FF9800"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12"
+                            Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="🖥️ Mã máy tính của bạn:"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       Foreground="#F57C00"
+                                       Margin="0,0,0,8"/>
+                            <Border Background="White"
+                                    BorderBrush="#FF9800"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="10"
+                                    Cursor="Hand"
+                                    MouseLeftButtonDown="HardwareId_Click">
+                                <StackPanel>
+                                    <TextBlock x:Name="HardwareIdTextBlock"
+                                               Text="Loading..."
+                                               FontSize="13"
+                                               FontFamily="Consolas"
+                                               FontWeight="Bold"
+                                               Foreground="#F57C00"
+                                               TextAlignment="Center"
+                                               TextWrapping="Wrap"/>
+                                    <TextBlock Text="(Click để copy)"
+                                               FontSize="11"
+                                               Foreground="#999999"
+                                               TextAlignment="Center"
+                                               Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="💡 Gửi mã này khi liên hệ để kích hoạt nhanh hơn"
+                                       FontSize="11"
+                                       Foreground="#666666"
+                                       FontStyle="Italic"
+                                       TextWrapping="Wrap"
+                                       Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Instructions -->
+                    <Border Background="#F5F5F5"
+                            BorderBrush="#E0E0E0"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12"
+                            Margin="0,0,0,15">
+                        <StackPanel>
+                            <TextBlock Text="📋 Hướng dẫn kích hoạt:"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       Foreground="#333333"
+                                       Margin="0,0,0,10"/>
+                            
+                            <TextBlock FontSize="12" Foreground="#555555" TextWrapping="Wrap" Margin="0,0,0,6">
+                                <Run Text="1️⃣ Chuyển khoản " FontWeight="SemiBold"/>
+                                <Run Text="30,000đ" Foreground="#4CAF50" FontWeight="Bold"/>
+                                <Run Text=" (ghi chú: email của bạn)"/>
+                            </TextBlock>
+                            
+                            <TextBlock FontSize="12" Foreground="#555555" TextWrapping="Wrap" Margin="0,0,0,6">
+                                <Run Text="2️⃣ Nhắn Zalo: " FontWeight="SemiBold"/>
+                                <Run Text="0376838024" Foreground="#1976D2" FontWeight="Bold"/>
+                                <LineBreak/>
+                                <Run Text="   Gửi kèm mã máy tính ở trên" FontSize="11" Foreground="#999999"/>
+                            </TextBlock>
+                            
+                            <TextBlock FontSize="12" Foreground="#555555" TextWrapping="Wrap" Margin="0,0,0,6">
+                                <Run Text="3️⃣ Nhận key kích hoạt " FontWeight="SemiBold"/>
+                                <Run Text="qua Zalo" Foreground="#1976D2"/>
+                            </TextBlock>
+                            
+                            <TextBlock FontSize="12" Foreground="#555555" TextWrapping="Wrap">
+                                <Run Text="4️⃣ Nhập key vào app " FontWeight="SemiBold"/>
+                                <Run Text="→ Sử dụng vĩnh viễn 🎉" Foreground="#4CAF50" FontWeight="Bold"/>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Buttons -->
+                    <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch">
+                        <Button x:Name="ActivateProButton"
+                                Content="✅ Kích hoạt PRO ngay"
+                                Height="40"
+                                FontSize="14"
+                                FontWeight="Bold"
+                                Margin="0,0,0,8"
+                                Click="ActivateProButton_Click"
+                                Cursor="Hand">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Background" Value="#4CAF50"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}"
+                                                        CornerRadius="6"
+                                                        Padding="10">
+                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#45A049"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        
+                        <Button x:Name="ExitAppButton"
+                                Content="Thoát ứng dụng"
+                                Height="34"
+                                FontSize="12"
+                                Click="ExitAppButton_Click"
+                                Cursor="Hand">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Background" Value="#F5F5F5"/>
+                                    <Setter Property="Foreground" Value="#666666"/>
+                                    <Setter Property="BorderThickness" Value="1"/>
+                                    <Setter Property="BorderBrush" Value="#E0E0E0"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}"
+                                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                                        CornerRadius="6"
+                                                        Padding="10">
+                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#EEEEEE"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</Window>
