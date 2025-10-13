@@ -48,8 +48,8 @@
             </Border>
 
             <!-- Content -->
-            <Border Grid.Row="1" Padding="30,25">
-                <StackPanel VerticalAlignment="Center">
+            <Border Grid.Row="1" Padding="20,25">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Stretch">
                 
                 <!-- Message -->
                 <TextBlock Text="Thời gian dùng thử đã kết thúc."
