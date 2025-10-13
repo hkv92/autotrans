@@ -335,4 +335,69 @@ public class GoogleSheetsService
         }
     }
 
+    /// <summary>
+    /// Kiểm tra Email + Hardware ID có match trong Google Sheets không
+    /// Return: (emailExists, hardwareMatch, existingKey, status)
+    /// </summary>
+    public async Task<(bool emailExists, bool hardwareMatch, string? existingKey, string? status)> 
+        CheckEmailAndHardwareAsync(string email, string hardwareId)
+    {
+        try
+        {
+            if (!await InitializeAsync())
+                return (false, false, null, null);
+
+            _logger.LogInformation("🔍 SHEETS: Checking Email+Hardware - Email: {Email}, HW: {HardwareId}", 
+                email, hardwareId);
+
+            // Đọc tất cả data trong sheet (columns A-I)
+            var range = $"{SHEET_NAME}!A:I";
+            var request = _sheetsService!.Spreadsheets.Values.Get(SPREADSHEET_ID, range);
+            var response = await request.ExecuteAsync();
+
+            if (response.Values == null || response.Values.Count == 0)
+            {
+                _logger.LogInformation("✅ SHEETS: No data found, email+hardware are new");
+                return (false, false, null, null);
+            }
+
+            // Tìm email trong danh sách (bỏ qua header row)
+            email = email.ToLower().Trim();
+            
+            for (int i = 1; i < response.Values.Count; i++) // Skip header row
+            {
+                var row = response.Values[i];
+                
+                // Column indices: A=0(Timestamp), B=1(Email), C=2(Hardware_ID), 
+                //                 D=3(Key), E=4(Expiry), F=5(Status), G=6(Activated_Time)
+                if (row.Count < 6) continue; // Cần ít nhất đến column F (Status)
+                
+                var existingEmail = row[1]?.ToString()?.ToLower().Trim();
+                
+                if (existingEmail == email)
+                {
+                    // Email match! Check hardware ID
+                    var existingHardwareId = row.Count > 2 ? row[2]?.ToString()?.Trim() : null;
+                    var existingKey = row.Count > 3 ? row[3]?.ToString()?.Trim() : null;
+                    var status = row.Count > 5 ? row[5]?.ToString()?.Trim() : null;
+                    
+                    var hardwareMatch = existingHardwareId == hardwareId;
+                    
+                    _logger.LogInformation("🔍 SHEETS: Found email at row {Row} - HardwareMatch: {Match}, Status: {Status}", 
+                        i + 1, hardwareMatch, status);
+                    
+                    return (true, hardwareMatch, existingKey, status);
+                }
+            }
+
+            _logger.LogInformation("✅ SHEETS: Email not found, it's new");
+            return (false, false, null, null);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ SHEETS: Failed to check email+hardware");
+            return (false, false, null, null);
+        }
+    }
+
 }

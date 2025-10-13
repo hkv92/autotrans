@@ -70,6 +70,7 @@ public partial class TrialExpiredDialog : Window
 
             var activationDialog = new ActivationDialog(
                 email,
+                false, // TrialExpiredDialog always opens in new activation mode
                 activationLogger,
                 _hardwareIdService,
                 _licenseService,

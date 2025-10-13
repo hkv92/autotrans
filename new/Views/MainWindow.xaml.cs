@@ -401,13 +401,15 @@ public partial class MainWindow : HandyControl.Controls.Window
                 if (trialDialog.ShowDialog() == true && trialDialog.ShouldOpenActivationDialog)
                 {
                     // User clicked "Register PRO" - Open activation dialog
-                    _logger.LogInformation("📞 LICENSE: Opening Activation dialog");
+                    _logger.LogInformation("📞 LICENSE: Opening Activation dialog (Mode: {Mode})", 
+                        trialDialog.IsReactivation ? "Reactivation" : "New");
 
                     var hardwareService = serviceProvider?.GetRequiredService<HardwareIdService>();
                     var activationLogger = loggerFactory?.CreateLogger<ActivationDialog>();
 
                     var activationDialog = new ActivationDialog(
                         trialDialog.UserEmail,
+                        trialDialog.IsReactivation, // Pass reactivation flag
                         activationLogger!,
                         hardwareService!,
                         _licenseService,

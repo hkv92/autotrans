@@ -11,19 +11,23 @@ public partial class TrialStatusDialog : Window
     private readonly ILogger<TrialStatusDialog> _logger;
     private readonly TrialManager _trialManager;
     private readonly GoogleSheetsService _sheetsService;
+    private readonly HardwareIdService _hardwareIdService;
     private readonly DispatcherTimer _timer;
     public string UserEmail { get; private set; } = string.Empty;
     public bool ShouldOpenActivationDialog { get; private set; }
+    public bool IsReactivation { get; private set; } // Flag để phân biệt new activation vs reactivation
 
     public TrialStatusDialog(
         ILogger<TrialStatusDialog> logger,
         TrialManager trialManager,
-        GoogleSheetsService sheetsService)
+        GoogleSheetsService sheetsService,
+        HardwareIdService hardwareIdService)
     {
         InitializeComponent();
         _logger = logger;
         _trialManager = trialManager;
         _sheetsService = sheetsService;
+        _hardwareIdService = hardwareIdService;
 
         // Timer để update thời gian còn lại
         _timer = new DispatcherTimer
@@ -162,44 +166,76 @@ public partial class TrialStatusDialog : Window
 
             _logger.LogInformation("📞 DIALOG: Checking if email already registered: {Email}", email);
             
-            // Kiểm tra email đã đăng ký chưa
-            var isRegistered = await _sheetsService.CheckEmailExistsAsync(email);
+            // Kiểm tra email + hardware ID
+            var hardwareId = _hardwareIdService.GetHardwareId();
+            var (emailExists, hardwareMatch, existingKey, status) = 
+                await _sheetsService.CheckEmailAndHardwareAsync(email, hardwareId);
             
-            if (isRegistered)
+            if (emailExists)
             {
-                _logger.LogWarning("⚠️ DIALOG: Email already registered: {Email}", email);
-                
-                var result = MessageBox.Show(
-                    $"Email {email} đã được đăng ký trước đó!\n\n" +
-                    "Bạn có thể đã:\n" +
-                    "• Mất key kích hoạt\n" +
-                    "• Cài lại Windows/máy mới\n" +
-                    "• Cần lấy lại key\n\n" +
-                    "Liên hệ nhà cung cấp để lấy lại key:\n" +
-                    "📞 SĐT/Zalo: 0376838024\n\n" +
-                    "Bạn có muốn copy số điện thoại không?",
-                    "Email đã đăng ký",
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Information);
-                
-                if (result == MessageBoxResult.Yes)
+                if (hardwareMatch)
                 {
-                    Clipboard.SetText("0376838024");
+                    // ✅ TRƯỜNG HỢP 1: Email + Hardware ID MATCH (Reinstall cùng máy)
+                    _logger.LogInformation("✅ DIALOG: Email+Hardware MATCH - Email: {Email}, Status: {Status}", 
+                        email, status);
+                    
                     MessageBox.Show(
-                        "✅ Đã copy số điện thoại!\n\n0376838024",
-                        "Thành công",
+                        $"Email {email} đã được đăng ký trên máy này!\n\n" +
+                        "Bạn có thể đã:\n" +
+                        "• Xóa app và cài lại\n" +
+                        "• Format Windows\n\n" +
+                        "Tiếp theo:\n" +
+                        "→ Nhập key cũ để kích hoạt lại PRO\n" +
+                        "→ Nếu quên key, liên hệ: 0376838024",
+                        "Kích hoạt lại PRO",
                         MessageBoxButton.OK,
                         MessageBoxImage.Information);
+                    
+                    // Mở ActivationDialog ở chế độ REACTIVATION
+                    UserEmail = email;
+                    ShouldOpenActivationDialog = true;
+                    IsReactivation = true; // Flag reactivation mode
+                    DialogResult = true;
+                    Close();
+                    return;
                 }
-                
-                RegisterProButton.IsEnabled = true;
-                return;
+                else
+                {
+                    // ❌ TRƯỜNG HỢP 2: Email MATCH nhưng Hardware ID KHÁC (Máy mới)
+                    _logger.LogWarning("⚠️ DIALOG: Email EXISTS but Hardware MISMATCH - Email: {Email}", email);
+                    
+                    var result = MessageBox.Show(
+                        $"Email {email} đang được kích hoạt trên máy khác!\n\n" +
+                        "Hệ thống chỉ cho phép 1 email kích hoạt trên 1 máy.\n\n" +
+                        "Nếu bạn đã thay máy tính, liên hệ nhà cung cấp:\n" +
+                        "📞 SĐT/Zalo: 0376838024\n\n" +
+                        "Admin sẽ hỗ trợ chuyển license sang máy mới.\n\n" +
+                        "Bạn có muốn copy số điện thoại không?",
+                        "Email đã đăng ký trên máy khác",
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Warning);
+                    
+                    if (result == MessageBoxResult.Yes)
+                    {
+                        Clipboard.SetText("0376838024");
+                        MessageBox.Show(
+                            "✅ Đã copy số điện thoại!\n\n0376838024",
+                            "Thành công",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Information);
+                    }
+                    
+                    RegisterProButton.IsEnabled = true;
+                    return;
+                }
             }
 
-            _logger.LogInformation("📞 DIALOG: User clicked Register PRO - Email: {Email}", email);
+            // ✅ TRƯỜNG HỢP 3: Email mới (chưa đăng ký)
+            _logger.LogInformation("📞 DIALOG: New email - Opening ActivationDialog: {Email}", email);
 
             UserEmail = email;
             ShouldOpenActivationDialog = true;
+            IsReactivation = false; // New activation mode
             DialogResult = true;
             Close();
         }

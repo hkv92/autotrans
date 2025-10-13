@@ -18,9 +18,11 @@ public partial class ActivationDialog : Window
     private string _generatedKey = string.Empty;
     private DateTime _keyCreatedTime;
     private readonly TimeSpan _keyValidDuration = TimeSpan.FromMinutes(10);
+    private readonly bool _isReactivation; // Flag để phân biệt new activation vs reactivation
 
     public ActivationDialog(
         string userEmail,
+        bool isReactivation,
         ILogger<ActivationDialog> logger,
         HardwareIdService hardwareIdService,
         LicenseService licenseService,
@@ -34,11 +36,12 @@ public partial class ActivationDialog : Window
         _licenseService = licenseService;
         _sheetsService = sheetsService;
         _trialManager = trialManager;
+        _isReactivation = isReactivation;
 
         // Set email từ dialog trước
         EmailTextBox.Text = userEmail;
 
-        // Timer để check expiry time
+        // Timer để check expiry time (chỉ dùng cho new activation)
         _expiryTimer = new DispatcherTimer
         {
             Interval = TimeSpan.FromSeconds(30)
@@ -52,38 +55,50 @@ public partial class ActivationDialog : Window
     {
         try
         {
-            _logger.LogInformation("📋 ACTIVATION DIALOG: Dialog opened for email: {Email}", EmailTextBox.Text);
-
-            // Generate key ngay khi mở dialog
             var email = EmailTextBox.Text.Trim();
             var hardwareId = _hardwareIdService.GetHardwareId();
 
-            _logger.LogInformation("🔑 ACTIVATION: Generating key - Email: {Email}, HW: {HardwareId}", 
-                email, hardwareId);
-
-            _generatedKey = _licenseService.GenerateKey(email, hardwareId);
-            _keyCreatedTime = DateTime.UtcNow;
-
-            _logger.LogInformation("✅ ACTIVATION: Key generated: {Key}", _generatedKey);
-
-            // Gửi key về Google Sheets
-            var expiryTime = _keyCreatedTime.Add(_keyValidDuration);
-            var sheetsSuccess = await _sheetsService.WriteActivationRequestAsync(
-                email, hardwareId, _generatedKey, expiryTime);
-
-            if (sheetsSuccess)
+            if (_isReactivation)
             {
-                _logger.LogInformation("✅ ACTIVATION: Key sent to Google Sheets");
+                // REACTIVATION MODE: Không generate key mới, user nhập key cũ
+                _logger.LogInformation("🔄 REACTIVATION: Dialog opened for email: {Email} (reactivation mode)", email);
+                _logger.LogInformation("💡 REACTIVATION: User will enter existing key to reactivate");
+                
+                // Không start expiry timer vì không có key mới
+                // User sẽ nhập key cũ (không giới hạn thời gian)
             }
             else
             {
-                _logger.LogWarning("⚠️ ACTIVATION: Failed to send key to Google Sheets (continuing anyway)");
+                // NEW ACTIVATION MODE: Generate key mới
+                _logger.LogInformation("📋 NEW ACTIVATION: Dialog opened for email: {Email} (new activation mode)", email);
+
+                _logger.LogInformation("🔑 ACTIVATION: Generating key - Email: {Email}, HW: {HardwareId}", 
+                    email, hardwareId);
+
+                _generatedKey = _licenseService.GenerateKey(email, hardwareId);
+                _keyCreatedTime = DateTime.UtcNow;
+
+                _logger.LogInformation("✅ ACTIVATION: Key generated: {Key}", _generatedKey);
+
+                // Gửi key về Google Sheets
+                var expiryTime = _keyCreatedTime.Add(_keyValidDuration);
+                var sheetsSuccess = await _sheetsService.WriteActivationRequestAsync(
+                    email, hardwareId, _generatedKey, expiryTime);
+
+                if (sheetsSuccess)
+                {
+                    _logger.LogInformation("✅ ACTIVATION: Key sent to Google Sheets");
+                }
+                else
+                {
+                    _logger.LogWarning("⚠️ ACTIVATION: Failed to send key to Google Sheets (continuing anyway)");
+                }
+
+                // Start expiry timer
+                _expiryTimer.Start();
+
+                _logger.LogInformation("⏰ ACTIVATION: Key valid until {ExpiryTime} (10 minutes)", expiryTime);
             }
-
-            // Start expiry timer
-            _expiryTimer.Start();
-
-            _logger.LogInformation("⏰ ACTIVATION: Key valid until {ExpiryTime} (10 minutes)", expiryTime);
         }
         catch (Exception ex)
         {
@@ -155,43 +170,93 @@ public partial class ActivationDialog : Window
                 return;
             }
 
-            _logger.LogInformation("🔐 ACTIVATION: Validating key: {Key}", inputKey);
+            _logger.LogInformation("🔐 ACTIVATION: Validating key: {Key} (Mode: {Mode})", 
+                inputKey, _isReactivation ? "Reactivation" : "New");
 
-            // Check expiry time
-            var elapsed = DateTime.UtcNow - _keyCreatedTime;
-            if (elapsed >= _keyValidDuration)
-            {
-                _logger.LogWarning("⚠️ ACTIVATION: Key expired - Elapsed: {Elapsed}", elapsed);
-                MessageBox.Show(
-                    "Key đã hết hạn (quá 10 phút).\nVui lòng đóng dialog và mở lại để nhận key mới.",
-                    "Key hết hạn",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-                ActivateButton.IsEnabled = true;
-                return;
-            }
-
-            // Verify key
             var hardwareId = _hardwareIdService.GetHardwareId();
-            var createdTimestamp = new DateTimeOffset(_keyCreatedTime).ToUnixTimeSeconds();
-            
-            var isValid = _licenseService.VerifyKey(email, inputKey, hardwareId, createdTimestamp);
+            bool isValid;
 
-            if (!isValid)
+            if (_isReactivation)
             {
-                _logger.LogWarning("⚠️ ACTIVATION: Key verification failed");
-                MessageBox.Show(
-                    "Key không hợp lệ hoặc không khớp với email/máy này.\nVui lòng kiểm tra lại.",
-                    "Key không hợp lệ",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-                ActivateButton.IsEnabled = true;
-                KeyTextBox.SelectAll();
-                KeyTextBox.Focus();
-                return;
+                // REACTIVATION MODE: Verify với key cũ từ Sheets (không check expiry)
+                _logger.LogInformation("🔄 REACTIVATION: Checking key against Google Sheets");
+                
+                var (emailExists, hardwareMatch, existingKey, status) = 
+                    await _sheetsService.CheckEmailAndHardwareAsync(email, hardwareId);
+                
+                if (!emailExists || !hardwareMatch)
+                {
+                    _logger.LogWarning("⚠️ REACTIVATION: Email+Hardware not found in Sheets");
+                    MessageBox.Show(
+                        "Không tìm thấy license cho email và máy này trong hệ thống.\n" +
+                        "Vui lòng liên hệ nhà cung cấp: 0376838024",
+                        "Không tìm thấy license",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                    ActivateButton.IsEnabled = true;
+                    return;
+                }
+                
+                // Check key match với key trong Sheets
+                isValid = !string.IsNullOrEmpty(existingKey) && 
+                          existingKey.Equals(inputKey, StringComparison.OrdinalIgnoreCase);
+                
+                if (!isValid)
+                {
+                    _logger.LogWarning("⚠️ REACTIVATION: Input key does not match key in Sheets");
+                    MessageBox.Show(
+                        "Key không khớp với key đã đăng ký.\n\n" +
+                        "Nếu bạn quên key, liên hệ: 0376838024",
+                        "Key không đúng",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
+                    ActivateButton.IsEnabled = true;
+                    KeyTextBox.SelectAll();
+                    KeyTextBox.Focus();
+                    return;
+                }
+                
+                _logger.LogInformation("✅ REACTIVATION: Key matched with Sheets - Status: {Status}", status);
             }
+            else
+            {
+                // NEW ACTIVATION MODE: Verify với key vừa generate (check expiry)
+                _logger.LogInformation("📋 NEW ACTIVATION: Checking key expiry and validity");
+                
+                // Check expiry time
+                var elapsed = DateTime.UtcNow - _keyCreatedTime;
+                if (elapsed >= _keyValidDuration)
+                {
+                    _logger.LogWarning("⚠️ ACTIVATION: Key expired - Elapsed: {Elapsed}", elapsed);
+                    MessageBox.Show(
+                        "Key đã hết hạn (quá 10 phút).\nVui lòng đóng dialog và mở lại để nhận key mới.",
+                        "Key hết hạn",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                    ActivateButton.IsEnabled = true;
+                    return;
+                }
 
-            _logger.LogInformation("✅ ACTIVATION: Key verified successfully");
+                // Verify key
+                var createdTimestamp = new DateTimeOffset(_keyCreatedTime).ToUnixTimeSeconds();
+                isValid = _licenseService.VerifyKey(email, inputKey, hardwareId, createdTimestamp);
+
+                if (!isValid)
+                {
+                    _logger.LogWarning("⚠️ ACTIVATION: Key verification failed");
+                    MessageBox.Show(
+                        "Key không hợp lệ hoặc không khớp với email/máy này.\nVui lòng kiểm tra lại.",
+                        "Key không hợp lệ",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
+                    ActivateButton.IsEnabled = true;
+                    KeyTextBox.SelectAll();
+                    KeyTextBox.Focus();
+                    return;
+                }
+
+                _logger.LogInformation("✅ NEW ACTIVATION: Key verified successfully");
+            }
 
             // Save license
             _licenseService.SaveLicense(email, inputKey, hardwareId);
