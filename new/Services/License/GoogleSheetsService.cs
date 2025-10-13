@@ -18,8 +18,7 @@ public class GoogleSheetsService
     private readonly ILogger<GoogleSheetsService> _logger;
     private SheetsService? _sheetsService;
     
-    // TODO: Load từ config
-    private const string SPREADSHEET_ID = "YOUR_SPREADSHEET_ID"; // Thay bằng ID thật
+    private const string SPREADSHEET_ID = "16q3Fj9uB51YLzMuomQxLbC28oVwp7iDjaDIEOsXvn-c";
     private const string SHEET_NAME = "AutoTrans_Licenses";
     private readonly string _credentialsPath;
 
@@ -124,7 +123,7 @@ public class GoogleSheetsService
             var request = _sheetsService!.Spreadsheets.Values.Append(
                 values,
                 SPREADSHEET_ID,
-                $"{SHEET_NAME}!A:I");
+                $"{SHEET_NAME}!A:N");
             request.ValueInputOption = SpreadsheetsResource.ValuesResource.AppendRequest.ValueInputOptionEnum.USERENTERED;
 
             var response = await request.ExecuteAsync();
@@ -174,7 +173,7 @@ public class GoogleSheetsService
             var request = _sheetsService!.Spreadsheets.Values.Append(
                 values,
                 SPREADSHEET_ID,
-                $"{SHEET_NAME}!A:I");
+                $"{SHEET_NAME}!A:N");
             request.ValueInputOption = SpreadsheetsResource.ValuesResource.AppendRequest.ValueInputOptionEnum.USERENTERED;
 
             var response = await request.ExecuteAsync();
@@ -202,7 +201,7 @@ public class GoogleSheetsService
             _logger.LogInformation("📝 SHEETS: Updating activation status - Email: {Email}", email);
 
             // Tìm row của email + hardwareId
-            var range = $"{SHEET_NAME}!A:I";
+            var range = $"{SHEET_NAME}!A:N";
             var request = _sheetsService!.Spreadsheets.Values.Get(SPREADSHEET_ID, range);
             var response = await request.ExecuteAsync();
 
@@ -285,4 +284,55 @@ public class GoogleSheetsService
             return "N/A";
         }
     }
+
+    /// <summary>
+    /// Kiểm tra email đã tồn tại trong Google Sheets chưa
+    /// </summary>
+    public async Task<bool> CheckEmailExistsAsync(string email)
+    {
+        try
+        {
+            if (!await InitializeAsync())
+                return false;
+
+            _logger.LogInformation("🔍 SHEETS: Checking if email exists: {Email}", email);
+
+            // Đọc tất cả data trong sheet
+            var range = $"{SHEET_NAME}!B:B"; // Column B chứa email
+            var request = _sheetsService!.Spreadsheets.Values.Get(SPREADSHEET_ID, range);
+            var response = await request.ExecuteAsync();
+
+            if (response.Values == null || response.Values.Count == 0)
+            {
+                _logger.LogInformation("✅ SHEETS: No data found, email is new");
+                return false;
+            }
+
+            // Tìm email trong danh sách (bỏ qua header row)
+            email = email.ToLower().Trim();
+            for (int i = 1; i < response.Values.Count; i++) // Skip header row
+            {
+                var row = response.Values[i];
+                if (row.Count > 0)
+                {
+                    var existingEmail = row[0]?.ToString()?.ToLower().Trim();
+                    if (existingEmail == email)
+                    {
+                        _logger.LogWarning("⚠️ SHEETS: Email already exists: {Email} at row {Row}", email, i + 1);
+                        return true;
+                    }
+                }
+            }
+
+            _logger.LogInformation("✅ SHEETS: Email not found, it's new");
+            return false;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ SHEETS: Failed to check email existence");
+            // Return false để cho phép tiếp tục nếu Google Sheets lỗi
+            return false;
+        }
+    }
+
 }

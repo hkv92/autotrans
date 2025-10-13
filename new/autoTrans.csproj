@@ -69,6 +69,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- WinForms for Application.Restart() -->
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- App Icons and UI Icons -->
     <Resource Include="icon\autotrans.ico" />
     <Resource Include="icon\copy.png" />

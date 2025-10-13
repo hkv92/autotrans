@@ -13,7 +13,7 @@ public class TrialManager
 {
     private readonly ILogger<TrialManager> _logger;
     private readonly string _trialFilePath;
-    private const int TRIAL_DAYS = 1;
+    private const int TRIAL_MINUTES = 1; // Giảm xuống 1 phút
 
     public TrialManager(ILogger<TrialManager> logger)
     {
@@ -47,7 +47,7 @@ public class TrialManager
             var trialData = new TrialData
             {
                 StartDate = DateTime.UtcNow,
-                EndDate = DateTime.UtcNow.AddDays(TRIAL_DAYS),
+                EndDate = DateTime.UtcNow.AddMinutes(TRIAL_MINUTES),
                 IsActive = true,
                 CreatedMachineId = Environment.MachineName
             };

@@ -370,11 +370,21 @@ public partial class MainWindow : HandyControl.Controls.Window
                 _logger.LogInformation("ℹ️ LICENSE: Opening PRO Info dialog");
 
                 var proLogger = loggerFactory?.CreateLogger<ProInfoDialog>();
-                var proDialog = new ProInfoDialog(proLogger!, _licenseService)
+                var proDialog = new ProInfoDialog(proLogger!, _licenseService, _trialManager)
                 {
                     Owner = this
                 };
-                proDialog.ShowDialog();
+                
+                if (proDialog.ShowDialog() == true && proDialog.ShouldResetToTrial)
+                {
+                    // User đã hủy PRO → Reset badge và restart app
+                    _logger.LogInformation("🔄 LICENSE: User reset to trial - Restarting app");
+                    UpdateStatusButton();
+                    
+                    // Restart app
+                    System.Windows.Forms.Application.Restart();
+                    System.Windows.Application.Current.Shutdown();
+                }
             }
             else
             {
@@ -382,7 +392,8 @@ public partial class MainWindow : HandyControl.Controls.Window
                 _logger.LogInformation("⏰ LICENSE: Opening Trial Status dialog");
 
                 var trialLogger = loggerFactory?.CreateLogger<TrialStatusDialog>();
-                var trialDialog = new TrialStatusDialog(trialLogger!, _trialManager)
+                var googleSheetsService = serviceProvider?.GetRequiredService<GoogleSheetsService>();
+                var trialDialog = new TrialStatusDialog(trialLogger!, _trialManager, googleSheetsService!)
                 {
                     Owner = this
                 };
@@ -393,7 +404,6 @@ public partial class MainWindow : HandyControl.Controls.Window
                     _logger.LogInformation("📞 LICENSE: Opening Activation dialog");
 
                     var hardwareService = serviceProvider?.GetRequiredService<HardwareIdService>();
-                    var sheetsService = serviceProvider?.GetRequiredService<GoogleSheetsService>();
                     var activationLogger = loggerFactory?.CreateLogger<ActivationDialog>();
 
                     var activationDialog = new ActivationDialog(
@@ -401,7 +411,7 @@ public partial class MainWindow : HandyControl.Controls.Window
                         activationLogger!,
                         hardwareService!,
                         _licenseService,
-                        sheetsService!,
+                        googleSheetsService!,
                         _trialManager)
                     {
                         Owner = this

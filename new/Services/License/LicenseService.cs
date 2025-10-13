@@ -147,6 +147,12 @@ public class LicenseService
                 WriteIndented = true 
             });
             
+            // Remove read-only/hidden attributes if exists
+            if (File.Exists(_licenseFilePath))
+            {
+                File.SetAttributes(_licenseFilePath, FileAttributes.Normal);
+            }
+            
             // TODO: Encrypt với AES-256 (Phase 6)
             File.WriteAllText(_licenseFilePath, json);
             

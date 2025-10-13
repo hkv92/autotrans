@@ -141,7 +141,7 @@
                 </StackPanel>
             </Border>
 
-            <!-- Footer with button -->
+            <!-- Footer with buttons -->
             <Border Grid.Row="2"
                     BorderBrush="#E0E0E0"
                     BorderThickness="0,1,0,0"
@@ -149,8 +149,53 @@
                     Background="#F8F8F8"
                     CornerRadius="0,0,10,10">
                 
-                <!-- Close Button -->
-                <Button Content="Đóng"
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Deactivate Button -->
+                    <Button Grid.Column="0"
+                            Content="🔓 Hủy PRO"
+                            Height="40"
+                            Background="#FF6F00"
+                            Foreground="White"
+                            BorderThickness="0"
+                            FontSize="14"
+                            FontWeight="SemiBold"
+                            Click="DeactivateButton_Click"
+                            Cursor="Hand">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="border"
+                                                    Background="{TemplateBinding Background}"
+                                                    CornerRadius="6">
+                                                <ContentPresenter HorizontalAlignment="Center"
+                                                                VerticalAlignment="Center"/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="true">
+                                                    <Setter TargetName="border" Property="Background" Value="#F57C00"/>
+                                                </Trigger>
+                                                <Trigger Property="IsPressed" Value="true">
+                                                    <Setter TargetName="border" Property="Background" Value="#E65100"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+
+                    <!-- Close Button -->
+                    <Button Grid.Column="2"
+                            Content="Đóng"
                         Height="40"
                         Background="#4CAF50"
                         Foreground="White"
@@ -183,7 +228,8 @@
                             </Setter>
                         </Style>
                     </Button.Style>
-                </Button>
+                    </Button>
+                </Grid>
             </Border>
         </Grid>
     </Border>
