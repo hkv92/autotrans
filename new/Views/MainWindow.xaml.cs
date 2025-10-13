@@ -3,12 +3,15 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using AutoTrans.ViewModels;
 using AutoTrans.Services.Hotkeys;
 using AutoTrans.Services;
+using AutoTrans.Services.License;
+using AutoTrans.Views.License;
 
 namespace AutoTrans.Views;
 
@@ -17,13 +20,17 @@ public partial class MainWindow : HandyControl.Controls.Window
     private readonly ILogger<MainWindow> _logger;
     private readonly SmartPureHotkeyService _hotkeyService;
     private readonly SystemTrayService _systemTrayService; // RE-ENABLED
+    private readonly LicenseService _licenseService;
+    private readonly TrialManager _trialManager;
     private DispatcherTimer? _signalMonitorTimer;
 
-    public MainWindow(MainViewModel viewModel, ILogger<MainWindow> logger, SmartPureHotkeyService hotkeyService, SystemTrayService systemTrayService)
+    public MainWindow(MainViewModel viewModel, ILogger<MainWindow> logger, SmartPureHotkeyService hotkeyService, SystemTrayService systemTrayService, LicenseService licenseService, TrialManager trialManager)
     {
         _logger = logger;
         _hotkeyService = hotkeyService;
         _systemTrayService = systemTrayService; // RE-ENABLED
+        _licenseService = licenseService;
+        _trialManager = trialManager;
         InitializeComponent();
         DataContext = viewModel;
 
@@ -41,6 +48,9 @@ public partial class MainWindow : HandyControl.Controls.Window
 
                 // Start monitoring for show window signals
                 StartSignalMonitoring();
+
+                // Update license status badge
+                UpdateStatusButton();
 
                 _logger.LogInformation("✅ WINDOW LOAD: MainWindow loaded, signal monitoring started");
             }
@@ -300,31 +310,116 @@ public partial class MainWindow : HandyControl.Controls.Window
     }
 
     /// <summary>
-    /// Handle Info button click - Show About dialog
+    /// Update license status button (Trial/PRO badge)
     /// </summary>
-    private void InfoButton_Click(object sender, RoutedEventArgs e)
+    private void UpdateStatusButton()
     {
         try
         {
-            _logger.LogInformation("ℹ️ INFO: Opening About dialog");
+            if (_licenseService.IsActivated())
+            {
+                // PRO mode
+                StatusText.Text = "PRO";
+                StatusBadge.Background = new SolidColorBrush(Color.FromRgb(76, 175, 80)); // #4CAF50
 
-            // Get logger từ DI container cho AboutDialog
-            var serviceProvider = (Application.Current as App)?._serviceProvider;
-            var loggerFactory = serviceProvider?.GetService(typeof(ILoggerFactory)) as ILoggerFactory;
-            var aboutLogger = loggerFactory?.CreateLogger<AboutDialog>();
+                var license = _licenseService.GetLicenseInfo();
+                if (license != null)
+                {
+                    StatusButton.ToolTip = $"PRO - {license.Email}";
+                }
+                else
+                {
+                    StatusButton.ToolTip = "PRO";
+                }
 
-            var dialog = aboutLogger != null 
-                ? new AboutDialog(aboutLogger) { Owner = this }
-                : new AboutDialog { Owner = this };
+                _logger.LogInformation("✅ LICENSE: Badge updated to PRO");
+            }
+            else
+            {
+                // Trial mode
+                StatusText.Text = "TRIAL";
+                StatusBadge.Background = new SolidColorBrush(Color.FromRgb(255, 152, 0)); // #FF9800
 
-            dialog.ShowDialog();
+                var remaining = _trialManager.GetRemainingTime();
+                var hours = (int)remaining.TotalHours;
+                var minutes = remaining.Minutes;
+                StatusButton.ToolTip = $"Trial - Còn {hours}h {minutes}m";
 
-            _logger.LogInformation("ℹ️ INFO: About dialog closed");
+                _logger.LogInformation("⏰ LICENSE: Badge updated to TRIAL - Remaining: {Hours}h {Minutes}m", hours, minutes);
+            }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "ℹ️ INFO: Error opening About dialog");
-            System.Windows.MessageBox.Show($"Không thể mở dialog thông tin: {ex.Message}", 
+            _logger.LogError(ex, "❌ LICENSE: Error updating status button");
+        }
+    }
+
+    /// <summary>
+    /// Handle Status button click - Show Trial Status or PRO Info dialog
+    /// </summary>
+    private void StatusButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var serviceProvider = (Application.Current as App)?._serviceProvider;
+            var loggerFactory = serviceProvider?.GetService(typeof(ILoggerFactory)) as ILoggerFactory;
+
+            if (_licenseService.IsActivated())
+            {
+                // Show PRO info dialog
+                _logger.LogInformation("ℹ️ LICENSE: Opening PRO Info dialog");
+
+                var proLogger = loggerFactory?.CreateLogger<ProInfoDialog>();
+                var proDialog = new ProInfoDialog(proLogger!, _licenseService)
+                {
+                    Owner = this
+                };
+                proDialog.ShowDialog();
+            }
+            else
+            {
+                // Show Trial status dialog
+                _logger.LogInformation("⏰ LICENSE: Opening Trial Status dialog");
+
+                var trialLogger = loggerFactory?.CreateLogger<TrialStatusDialog>();
+                var trialDialog = new TrialStatusDialog(trialLogger!, _trialManager)
+                {
+                    Owner = this
+                };
+
+                if (trialDialog.ShowDialog() == true && trialDialog.ShouldOpenActivationDialog)
+                {
+                    // User clicked "Register PRO" - Open activation dialog
+                    _logger.LogInformation("📞 LICENSE: Opening Activation dialog");
+
+                    var hardwareService = serviceProvider?.GetRequiredService<HardwareIdService>();
+                    var sheetsService = serviceProvider?.GetRequiredService<GoogleSheetsService>();
+                    var activationLogger = loggerFactory?.CreateLogger<ActivationDialog>();
+
+                    var activationDialog = new ActivationDialog(
+                        trialDialog.UserEmail,
+                        activationLogger!,
+                        hardwareService!,
+                        _licenseService,
+                        sheetsService!,
+                        _trialManager)
+                    {
+                        Owner = this
+                    };
+
+                    if (activationDialog.ShowDialog() == true)
+                    {
+                        // Activated successfully - Update badge
+                        _logger.LogInformation("✅ LICENSE: Activation successful, updating badge");
+                        UpdateStatusButton();
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ LICENSE: Error in StatusButton_Click");
+            System.Windows.MessageBox.Show($"Có lỗi xảy ra: {ex.Message}",
                 "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }

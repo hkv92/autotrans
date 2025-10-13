@@ -123,6 +123,109 @@ public partial class App : System.Windows.Application
             
             _serviceProvider = services.BuildServiceProvider();
             
+            // === LICENSE CHECK - START ===
+            var licenseService = _serviceProvider.GetRequiredService<AutoTrans.Services.License.LicenseService>();
+            var trialManager = _serviceProvider.GetRequiredService<AutoTrans.Services.License.TrialManager>();
+            var registryService = _serviceProvider.GetRequiredService<AutoTrans.Services.License.RegistryService>();
+            var hardwareService = _serviceProvider.GetRequiredService<AutoTrans.Services.License.HardwareIdService>();
+            var sheetsService = _serviceProvider.GetRequiredService<AutoTrans.Services.License.GoogleSheetsService>();
+            
+            Log.Information("🔐 LICENSE: Checking license status...");
+            
+            // 1. Check đã activate chưa
+            if (licenseService.IsActivated())
+            {
+                Log.Information("✅ LICENSE: App is activated (PRO)");
+                // Continue normal startup
+            }
+            // 2. Check trial
+            else if (trialManager.IsTrialActive())
+            {
+                var remaining = trialManager.GetRemainingTime();
+                Log.Information("⏰ LICENSE: Trial active - Remaining: {Hours}h {Minutes}m", 
+                    (int)remaining.TotalHours, remaining.Minutes);
+                // Continue normal startup với Trial badge
+            }
+            // 3. Trial expired
+            else if (trialManager.IsTrialExpired())
+            {
+                Log.Warning("❌ LICENSE: Trial expired - Showing activation dialog");
+                
+                // Show TrialExpiredDialog (blocking)
+                var loggerFactory = _serviceProvider.GetRequiredService<ILoggerFactory>();
+                var expiredLogger = loggerFactory.CreateLogger<AutoTrans.Views.License.TrialExpiredDialog>();
+                
+                var expiredDialog = new AutoTrans.Views.License.TrialExpiredDialog(
+                    expiredLogger,
+                    hardwareService,
+                    licenseService,
+                    sheetsService,
+                    trialManager);
+                
+                if (expiredDialog.ShowDialog() != true || !expiredDialog.ActivatedSuccessfully)
+                {
+                    // User không activate → Thoát app
+                    Log.Information("❌ LICENSE: User declined activation - Exiting");
+                    Shutdown();
+                    return;
+                }
+                
+                // User activated → Continue
+                Log.Information("✅ LICENSE: User activated successfully");
+            }
+            // 4. First install
+            else if (!trialManager.HasTrialFile())
+            {
+                Log.Information("🎉 LICENSE: First install - Starting trial");
+                
+                // Start trial
+                trialManager.StartTrial();
+                
+                // Save to Registry
+                var hwId = hardwareService.GetHardwareId();
+                registryService.SaveInstallDate(DateTime.UtcNow, hwId);
+                
+                // Ghi trial vào Sheets (async, không cần đợi)
+                _ = sheetsService.WriteTrialDataAsync("trial@autotrans", hwId);
+                
+                Log.Information("✅ LICENSE: Trial started successfully");
+            }
+            else
+            {
+                // Edge case: Có trial file nhưng không active/expired - có thể là anti-piracy
+                Log.Warning("⚠️ LICENSE: Trial file exists but not active - Checking reinstall...");
+                
+                var trialData = trialManager.GetTrialInfo();
+                if (trialData != null)
+                {
+                    var isReinstall = registryService.DetectReinstall(trialData.StartDate);
+                    if (isReinstall)
+                    {
+                        Log.Warning("⚠️ ANTI-PIRACY: Reinstall detected - Blocking trial");
+                        
+                        // Show TrialExpiredDialog
+                        var loggerFactory = _serviceProvider.GetRequiredService<ILoggerFactory>();
+                        var expiredLogger = loggerFactory.CreateLogger<AutoTrans.Views.License.TrialExpiredDialog>();
+                        
+                        var expiredDialog = new AutoTrans.Views.License.TrialExpiredDialog(
+                            expiredLogger,
+                            hardwareService,
+                            licenseService,
+                            sheetsService,
+                            trialManager);
+                        
+                        if (expiredDialog.ShowDialog() != true || !expiredDialog.ActivatedSuccessfully)
+                        {
+                            Log.Information("❌ LICENSE: User declined activation after reinstall - Exiting");
+                            Shutdown();
+                            return;
+                        }
+                    }
+                }
+            }
+            
+            // === LICENSE CHECK - END ===
+            
             var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
             var systemTrayService = _serviceProvider.GetRequiredService<SystemTrayService>();
             var mainViewModel = _serviceProvider.GetRequiredService<MainViewModel>();
