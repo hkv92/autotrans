@@ -47,7 +47,7 @@
                                Foreground="White"
                                HorizontalAlignment="Center"/>
                     <TextBlock Text="Thao tác này không thể hoàn tác"
-                               FontSize="12"
+                               FontSize="14"
                                Foreground="#FFE0B2"
                                HorizontalAlignment="Center"
                                Margin="0,2,0,0"/>

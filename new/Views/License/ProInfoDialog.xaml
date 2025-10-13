@@ -47,7 +47,7 @@
                                Foreground="White"
                                HorizontalAlignment="Center"/>
                     <TextBlock Text="Bản quyền vĩnh viễn"
-                               FontSize="12"
+                               FontSize="14"
                                Foreground="#E8F5E9"
                                HorizontalAlignment="Center"
                                Margin="0,2,0,0"/>
