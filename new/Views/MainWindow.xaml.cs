@@ -393,7 +393,8 @@ public partial class MainWindow : HandyControl.Controls.Window
 
                 var trialLogger = loggerFactory?.CreateLogger<TrialStatusDialog>();
                 var googleSheetsService = serviceProvider?.GetRequiredService<GoogleSheetsService>();
-                var trialDialog = new TrialStatusDialog(trialLogger!, _trialManager, googleSheetsService!)
+                var hardwareService = serviceProvider?.GetRequiredService<HardwareIdService>();
+                var trialDialog = new TrialStatusDialog(trialLogger!, _trialManager, googleSheetsService!, hardwareService!)
                 {
                     Owner = this
                 };
@@ -404,7 +405,7 @@ public partial class MainWindow : HandyControl.Controls.Window
                     _logger.LogInformation("📞 LICENSE: Opening Activation dialog (Mode: {Mode})", 
                         trialDialog.IsReactivation ? "Reactivation" : "New");
 
-                    var hardwareService = serviceProvider?.GetRequiredService<HardwareIdService>();
+                    // Reuse hardwareService from above
                     var activationLogger = loggerFactory?.CreateLogger<ActivationDialog>();
 
                     var activationDialog = new ActivationDialog(
