@@ -166,8 +166,44 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- Activate Button -->
+                    <!-- Close Button -->
                     <Button Grid.Column="0"
+                            Content="Đóng"
+                            Height="38"
+                            Background="Transparent"
+                            Foreground="#666666"
+                            BorderBrush="#CCCCCC"
+                            BorderThickness="1"
+                            FontSize="14"
+                            Click="CloseButton_Click"
+                            Cursor="Hand">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="border"
+                                                    Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    CornerRadius="6">
+                                                <ContentPresenter HorizontalAlignment="Center"
+                                                                VerticalAlignment="Center"/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="true">
+                                                    <Setter TargetName="border" Property="Background" Value="#F5F5F5"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+
+                    <!-- Activate Button -->
+                    <Button Grid.Column="2"
                             x:Name="ActivateButton"
                             Content="✅ Kích hoạt"
                             Height="38"
@@ -195,42 +231,6 @@
                                                 </Trigger>
                                                 <Trigger Property="IsPressed" Value="true">
                                                     <Setter TargetName="border" Property="Background" Value="#2E7D32"/>
-                                                </Trigger>
-                                            </ControlTemplate.Triggers>
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
-                        </Button.Style>
-                    </Button>
-
-                    <!-- Close Button -->
-                    <Button Grid.Column="2"
-                            Content="Đóng"
-                            Height="38"
-                            Background="Transparent"
-                            Foreground="#666666"
-                            BorderBrush="#CCCCCC"
-                            BorderThickness="1"
-                            FontSize="14"
-                            Click="CloseButton_Click"
-                            Cursor="Hand">
-                        <Button.Style>
-                            <Style TargetType="Button">
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="Button">
-                                            <Border x:Name="border"
-                                                    Background="{TemplateBinding Background}"
-                                                    BorderBrush="{TemplateBinding BorderBrush}"
-                                                    BorderThickness="{TemplateBinding BorderThickness}"
-                                                    CornerRadius="6">
-                                                <ContentPresenter HorizontalAlignment="Center"
-                                                                VerticalAlignment="Center"/>
-                                            </Border>
-                                            <ControlTemplate.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="true">
-                                                    <Setter TargetName="border" Property="Background" Value="#F5F5F5"/>
                                                 </Trigger>
                                             </ControlTemplate.Triggers>
                                         </ControlTemplate>
