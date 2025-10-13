@@ -120,29 +120,6 @@
                                VerticalAlignment="Center"/>
                 </Grid>
 
-                <!-- Hardware ID -->
-                <Grid Margin="0,0,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    
-                    <TextBlock Grid.Column="0"
-                               Text="🖥️ Hardware ID:"
-                               FontSize="14"
-                               Foreground="#666666"
-                               Width="120"
-                               VerticalAlignment="Top"
-                               Margin="0,2,0,0"/>
-                    <TextBlock Grid.Column="1"
-                               x:Name="HardwareIdText"
-                               Text="HW-ABC123..."
-                               FontSize="12"
-                               Foreground="#999999"
-                               TextWrapping="Wrap"
-                               VerticalAlignment="Center"/>
-                </Grid>
-
                 </StackPanel>
             </Border>
 

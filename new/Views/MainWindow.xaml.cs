@@ -427,13 +427,14 @@ public partial class MainWindow : HandyControl.Controls.Window
                 
                 if (proDialog.ShowDialog() == true && proDialog.ShouldResetToTrial)
                 {
-                    // User đã hủy PRO → Reset badge và restart app
-                    _logger.LogInformation("🔄 LICENSE: User reset to trial - Restarting app");
+                    // User đã hủy PRO → Reset badge và hiện MainWindow
+                    _logger.LogInformation("🔄 LICENSE: User reset to trial - Showing MainWindow");
                     UpdateStatusButton();
                     
-                    // Restart app
-                    System.Windows.Forms.Application.Restart();
-                    System.Windows.Application.Current.Shutdown();
+                    // Hiện MainWindow (không restart để tránh bị hide vào tray)
+                    this.Show();
+                    this.WindowState = WindowState.Normal;
+                    this.Activate();
                 }
             }
             else

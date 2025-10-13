@@ -48,7 +48,6 @@ public partial class ProInfoDialog : Window
             // Display info
             EmailText.Text = license.Email;
             ActivatedDateText.Text = license.ActivatedDate.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
-            HardwareIdText.Text = license.HardwareId;
 
             _logger.LogInformation("✅ PRO INFO: Displaying license for {Email}", license.Email);
         }
