@@ -15,12 +15,12 @@
                     Cursor="Hand"
                     Click="StatusButton_Click">
                 <Border x:Name="StatusBadge" 
-                        Background="#FF9800" 
+                        Background="Transparent" 
                         CornerRadius="3" 
                         Padding="8,3">
                     <TextBlock x:Name="StatusText" 
                                Text="TRIAL" 
-                               Foreground="White" 
+                               Foreground="#FF6F00" 
                                FontSize="10" 
                                FontWeight="Bold"/>
                 </Border>

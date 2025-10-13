@@ -373,7 +373,8 @@ public partial class MainWindow : HandyControl.Controls.Window
             {
                 // PRO mode
                 StatusText.Text = "PRO";
-                StatusBadge.Background = new SolidColorBrush(Color.FromRgb(76, 175, 80)); // #4CAF50
+                StatusText.Foreground = new SolidColorBrush(Color.FromRgb(76, 175, 80)); // #4CAF50 - Xanh lá
+                StatusBadge.Background = System.Windows.Media.Brushes.Transparent; // Bỏ màu nền
 
                 var license = _licenseService.GetLicenseInfo();
                 if (license != null)
@@ -391,7 +392,8 @@ public partial class MainWindow : HandyControl.Controls.Window
             {
                 // Trial mode
                 StatusText.Text = "TRIAL";
-                StatusBadge.Background = new SolidColorBrush(Color.FromRgb(255, 152, 0)); // #FF9800
+                StatusText.Foreground = new SolidColorBrush(Color.FromRgb(255, 111, 0)); // #FF6F00 - Cam đậm
+                StatusBadge.Background = System.Windows.Media.Brushes.Transparent; // Bỏ màu nền
 
                 var remaining = _trialManager.GetRemainingTime();
                 var hours = (int)remaining.TotalHours;
