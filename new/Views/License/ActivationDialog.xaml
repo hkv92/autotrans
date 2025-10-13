@@ -64,7 +64,7 @@
                     <TextBlock Text="📞 Liên hệ thanh toán:"
                                FontSize="14"
                                FontWeight="SemiBold"
-                               Foreground="#555555"
+                               Foreground="#333333"
                                Margin="0,0,0,8"/>
                     <Border Background="#E3F2FD"
                             BorderBrush="#2196F3"
@@ -86,7 +86,7 @@
                     <!-- Email -->
                     <TextBlock Text="📧 Email đăng ký:"
                                FontSize="14"
-                               Foreground="#555555"
+                               Foreground="#333333"
                                Margin="0,0,0,5"/>
                     <TextBox x:Name="EmailTextBox"
                              Height="35"
@@ -121,7 +121,7 @@
                     <!-- Key Input -->
                     <TextBlock Text="🔑 Nhập Key kích hoạt:"
                                FontSize="14"
-                               Foreground="#555555"
+                               Foreground="#333333"
                                Margin="0,0,0,5"/>
                     <TextBox x:Name="KeyTextBox"
                              Height="35"
@@ -158,7 +158,6 @@
                                Text="Key không hợp lệ"
                                FontSize="14"
                                Foreground="#F44336"
-                               FontStyle="Italic"
                                HorizontalAlignment="Left"
                                Margin="0,0,0,20"
                                Visibility="Collapsed"/>

@@ -127,15 +127,14 @@
                                                TextWrapping="Wrap"/>
                                     <TextBlock Text="(Click để copy)"
                                                FontSize="11"
-                                               Foreground="#999999"
+                                               Foreground="#000000"
                                                TextAlignment="Center"
                                                Margin="0,4,0,0"/>
                                 </StackPanel>
                             </Border>
                             <TextBlock Text="💡 Gửi mã này khi liên hệ để kích hoạt nhanh hơn"
                                        FontSize="11"
-                                       Foreground="#666666"
-                                       FontStyle="Italic"
+                                       Foreground="#000000"
                                        TextWrapping="Wrap"
                                        Margin="0,8,0,0"/>
                         </StackPanel>
@@ -165,7 +164,7 @@
                                 <Run Text="2️⃣ Nhắn Zalo: " FontWeight="SemiBold"/>
                                 <Run Text="0376838024" Foreground="#1976D2" FontWeight="Bold"/>
                                 <LineBreak/>
-                                <Run Text="   Gửi kèm mã máy tính ở trên" FontSize="11" Foreground="#999999"/>
+                                <Run Text="   Gửi kèm mã máy tính ở trên" FontSize="11" Foreground="#000000"/>
                             </TextBlock>
                             
                             <TextBlock FontSize="12" Foreground="#555555" TextWrapping="Wrap" Margin="0,0,0,6">

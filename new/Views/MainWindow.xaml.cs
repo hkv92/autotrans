@@ -450,7 +450,7 @@ public partial class MainWindow : HandyControl.Controls.Window
                 var trialLogger = loggerFactory?.CreateLogger<TrialStatusDialog>();
                 var googleSheetsService = serviceProvider?.GetRequiredService<GoogleSheetsService>();
                 var hardwareService = serviceProvider?.GetRequiredService<HardwareIdService>();
-                var trialDialog = new TrialStatusDialog(trialLogger!, _trialManager, googleSheetsService!, hardwareService!)
+                var trialDialog = new TrialStatusDialog(trialLogger!, _trialManager, googleSheetsService!, hardwareService!, _licenseService)
                 {
                     Owner = this
                 };
@@ -668,11 +668,47 @@ public partial class MainWindow : HandyControl.Controls.Window
                 return;
             }
 
-            _logger?.LogWarning("🔒 UI: Trial expired - App will exit");
+            _logger?.LogWarning("🔒 UI: Trial expired - Showing TrialExpiredDialog");
             
-            // Thoát app trực tiếp - Khi user mở lại sẽ thấy TrialExpiredDialog
-            _logger?.LogInformation("📤 EXIT: Closing app due to expired trial");
-            Application.Current.Shutdown();
+            // Hiện TrialExpiredDialog thay vì thoát app
+            var serviceProvider = (Application.Current as App)?._serviceProvider;
+            if (serviceProvider != null)
+            {
+                var loggerFactory = serviceProvider.GetService(typeof(ILoggerFactory)) as ILoggerFactory;
+                var expiredLogger = loggerFactory?.CreateLogger<AutoTrans.Views.License.TrialExpiredDialog>();
+                
+                var expiredDialog = new AutoTrans.Views.License.TrialExpiredDialog(
+                    expiredLogger!,
+                    _hardwareIdService,
+                    _licenseService,
+                    serviceProvider.GetRequiredService<AutoTrans.Services.License.GoogleSheetsService>(),
+                    _trialManager)
+                {
+                    Owner = this
+                };
+                
+                var result = expiredDialog.ShowDialog();
+                
+                if (result == true && expiredDialog.ActivatedSuccessfully)
+                {
+                    // User activated → Re-enable UI
+                    _logger?.LogInformation("✅ UI: User activated successfully - Re-enabling UI");
+                    UpdateUIBasedOnLicense();
+                    UpdateStatusButton();
+                }
+                else
+                {
+                    // User declined → Exit app
+                    _logger?.LogInformation("❌ UI: User declined activation - Exiting app");
+                    Application.Current.Shutdown();
+                }
+            }
+            else
+            {
+                // Fallback: Exit app
+                _logger?.LogError("❌ UI: ServiceProvider not available - Exiting app");
+                Application.Current.Shutdown();
+            }
         }
         catch (Exception ex)
         {

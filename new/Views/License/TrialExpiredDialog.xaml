@@ -96,7 +96,7 @@
                 <!-- Email Input -->
                 <TextBlock Text="📧 Nhập email của bạn:"
                            FontSize="14"
-                           Foreground="#555555"
+                           Foreground="#333333"
                            TextWrapping="Wrap"
                            Margin="0,0,0,5"/>
                 <TextBox x:Name="EmailTextBox"
@@ -132,8 +132,7 @@
                 <TextBlock Text="Chỉ nhận Gmail và Hotmail"
                            FontSize="14"
                            Foreground="#999999"
-                           FontStyle="Italic"
-                           HorizontalAlignment="Left"
+                           HorizontalAlignment="Right"
                            Margin="0,0,0,15"/>
 
                 </StackPanel>

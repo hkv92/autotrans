@@ -12,6 +12,7 @@ public partial class TrialStatusDialog : Window
     private readonly TrialManager _trialManager;
     private readonly GoogleSheetsService _sheetsService;
     private readonly HardwareIdService _hardwareIdService;
+    private readonly LicenseService _licenseService;
     private readonly DispatcherTimer _timer;
     public string UserEmail { get; private set; } = string.Empty;
     public bool ShouldOpenActivationDialog { get; private set; }
@@ -21,13 +22,15 @@ public partial class TrialStatusDialog : Window
         ILogger<TrialStatusDialog> logger,
         TrialManager trialManager,
         GoogleSheetsService sheetsService,
-        HardwareIdService hardwareIdService)
+        HardwareIdService hardwareIdService,
+        LicenseService licenseService)
     {
         InitializeComponent();
         _logger = logger;
         _trialManager = trialManager;
         _sheetsService = sheetsService;
         _hardwareIdService = hardwareIdService;
+        _licenseService = licenseService;
 
         // Timer để update thời gian còn lại
         _timer = new DispatcherTimer
@@ -63,11 +66,7 @@ public partial class TrialStatusDialog : Window
         UpdateRemainingTime();
         _logger.LogInformation("📋 DIALOG: Trial Status dialog opened");
         
-        // Set placeholder cho email
-        if (string.IsNullOrEmpty(EmailTextBox.Text))
-        {
-            EmailTextBox.Foreground = System.Windows.Media.Brushes.Gray;
-        }
+        // Email textbox ready
     }
     
     private void EmailTextBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
@@ -91,11 +90,8 @@ public partial class TrialStatusDialog : Window
         if (string.IsNullOrEmpty(email))
         {
             RegisterProButton.IsEnabled = false;
-            EmailTextBox.Foreground = System.Windows.Media.Brushes.Gray;
             return;
         }
-        
-        EmailTextBox.Foreground = System.Windows.Media.Brushes.Black;
         
         // Kiểm tra định dạng email hợp lệ
         if (IsValidEmailFormat(email))
@@ -224,6 +220,31 @@ public partial class TrialStatusDialog : Window
 
             // ✅ TRƯỜNG HỢP 3: Email mới (chưa đăng ký)
             _logger.LogInformation("📞 DIALOG: New email - Opening ActivationDialog: {Email}", email);
+            
+            // ✅ TẠO KEY VÀ GHI VÀO GOOGLE SHEETS
+            _logger.LogInformation("🔑 HARDWARE ID: {HardwareId}", hardwareId);
+            
+            // Tạo key
+            var generatedKey = _licenseService.GenerateKey(email, hardwareId);
+            var keyCreatedTime = DateTime.UtcNow;
+            var keyValidDuration = TimeSpan.FromMinutes(10);
+            var expiryTime = keyCreatedTime.Add(keyValidDuration);
+            
+            _logger.LogInformation("🔑 KEY GENERATED: {Key}, Expiry: {ExpiryTime}", generatedKey, expiryTime);
+            
+            // Ghi key + thông tin vào Sheets (async, không cần đợi)
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await _sheetsService.WriteActivationRequestAsync(email, hardwareId, generatedKey, expiryTime);
+                    _logger.LogInformation("✅ DIALOG: Key + Email + Hardware ID written to Sheets");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "❌ DIALOG: Failed to write to Sheets");
+                }
+            });
 
             UserEmail = email;
             ShouldOpenActivationDialog = true;

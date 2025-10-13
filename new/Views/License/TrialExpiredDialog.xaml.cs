@@ -62,11 +62,8 @@ public partial class TrialExpiredDialog : Window
         if (string.IsNullOrEmpty(email))
         {
             RegisterProButton.IsEnabled = false;
-            EmailTextBox.Foreground = System.Windows.Media.Brushes.Gray;
             return;
         }
-        
-        EmailTextBox.Foreground = System.Windows.Media.Brushes.Black;
         
         // Check email format
         if (IsValidEmailFormat(email))
@@ -89,8 +86,34 @@ public partial class TrialExpiredDialog : Window
             _logger.LogInformation("📞 TRIAL EXPIRED: User clicked Register PRO - Email: {Email}", email);
 
             UserEmail = email;
+            
+            // ✅ TẠO KEY VÀ GHI VÀO GOOGLE SHEETS
+            var hardwareId = _hardwareIdService.GetHardwareId();
+            _logger.LogInformation("🔑 HARDWARE ID: {HardwareId}", hardwareId);
+            
+            // Tạo key
+            var generatedKey = _licenseService.GenerateKey(email, hardwareId);
+            var keyCreatedTime = DateTime.UtcNow;
+            var keyValidDuration = TimeSpan.FromMinutes(10);
+            var expiryTime = keyCreatedTime.Add(keyValidDuration);
+            
+            _logger.LogInformation("🔑 KEY GENERATED: {Key}, Expiry: {ExpiryTime}", generatedKey, expiryTime);
+            
+            // Ghi key + thông tin vào Sheets (async, không cần đợi)
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await _sheetsService.WriteActivationRequestAsync(email, hardwareId, generatedKey, expiryTime);
+                    _logger.LogInformation("✅ TRIAL EXPIRED: Key + Email + Hardware ID written to Sheets");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "❌ TRIAL EXPIRED: Failed to write to Sheets");
+                }
+            });
 
-            // Mở ActivationDialog
+            // Tạo ActivationDialog làm child của TrialExpiredDialog
             var loggerFactory = Microsoft.Extensions.Logging.LoggerFactory.Create(builder =>
             {
                 builder.AddConsole();
@@ -106,7 +129,8 @@ public partial class TrialExpiredDialog : Window
                 _sheetsService,
                 _trialManager)
             {
-                Owner = this
+                Owner = this, // ActivationDialog is child of TrialExpiredDialog
+                WindowStartupLocation = WindowStartupLocation.CenterOwner
             };
 
             var activationResult = activationDialog.ShowDialog();
@@ -114,19 +138,19 @@ public partial class TrialExpiredDialog : Window
             
             if (activationResult == true)
             {
-                // User activated successfully
+                // User activated successfully - Đóng TrialExpiredDialog
                 _logger.LogInformation("✅ TRIAL EXPIRED: User activated successfully");
                 ActivatedSuccessfully = true;
-                _logger.LogInformation("🔍 TRIAL EXPIRED: Set ActivatedSuccessfully=true, setting DialogResult=true and closing...");
+                
+                // Set DialogResult trực tiếp (dialog vẫn đang modal nên có thể set)
                 DialogResult = true;
-                Close();
-                _logger.LogInformation("✅ TRIAL EXPIRED: Dialog closed successfully");
+                _logger.LogInformation("✅ TRIAL EXPIRED: DialogResult set to true, closing...");
             }
             else
             {
                 // User closed activation dialog without activating
                 _logger.LogWarning("⚠️ TRIAL EXPIRED: User closed activation dialog without activating");
-                // Không đóng TrialExpiredDialog - user phải activate mới được dùng app
+                // Không cần làm gì, dialog vẫn hiển thị để user có thể retry
             }
         }
         catch (Exception ex)
