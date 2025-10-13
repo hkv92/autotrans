@@ -35,6 +35,15 @@ public partial class TrialExpiredDialog : Window
         _logger.LogInformation("⚠️ TRIAL EXPIRED: Dialog opened - Trial has expired");
     }
 
+    private void CloseButton_Click(object sender, RoutedEventArgs e)
+    {
+        _logger.LogInformation("❌ TRIAL EXPIRED: User clicked Close button - App will exit");
+        
+        // Set DialogResult = false → App.xaml.cs will call Shutdown()
+        DialogResult = false;
+        Close();
+    }
+
     private void RegisterProButton_Click(object sender, RoutedEventArgs e)
     {
         try
@@ -117,26 +126,20 @@ public partial class TrialExpiredDialog : Window
     }
 
     /// <summary>
-    /// Override OnClosing để prevent user đóng dialog
-    /// User BẮT BUỘC phải activate mới được dùng app
+    /// Override OnClosing - Allow close nếu user đã activate hoặc click "Đóng"
+    /// Nếu user dùng Alt+F4 hoặc ESC, cho phép đóng (app sẽ exit)
     /// </summary>
     protected override void OnClosing(CancelEventArgs e)
     {
-        // Chỉ cho phép đóng nếu đã activate successfully
-        if (!ActivatedSuccessfully)
+        // Cho phép đóng nếu:
+        // 1. User đã activate successfully, hoặc
+        // 2. DialogResult đã được set (user clicked "Đóng" button)
+        
+        if (!ActivatedSuccessfully && DialogResult == null)
         {
-            _logger.LogWarning("⚠️ TRIAL EXPIRED: User tried to close dialog without activation - BLOCKED");
-            
-            // Hiển thị thông báo
-            MessageBox.Show(
-                "Bạn phải đăng ký PRO để tiếp tục sử dụng autoTrans.\n\nNếu không muốn đăng ký, hãy đóng app.",
-                "Cần kích hoạt",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
-            
-            // Cancel close event
-            e.Cancel = true;
-            return;
+            // User trying to close by Alt+F4/ESC without using button
+            _logger.LogWarning("⚠️ TRIAL EXPIRED: User tried to close dialog with Alt+F4/ESC - Allow (app will exit)");
+            DialogResult = false; // App will exit
         }
 
         base.OnClosing(e);
