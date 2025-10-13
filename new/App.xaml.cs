@@ -188,13 +188,14 @@ public partial class App : System.Windows.Application
                 {
                     Log.Information("✅ LICENSE: Activation verified - License is now active");
                     isActivatedPro = true; // Set flag sau khi verify
+                    Log.Information("🔧 LICENSE: Set isActivatedPro=true after verification");
                 }
                 else
                 {
                     Log.Warning("⚠️ LICENSE: Activation reported successful but IsActivated() returns false!");
                 }
                 
-                Log.Information("✅ LICENSE: User activated successfully - Continuing to main window");
+                Log.Information("✅ LICENSE: User activated successfully - Continuing to main window (isActivatedPro={IsActivated})", isActivatedPro);
             }
             // 4. First install
             else if (!trialManager.HasTrialFile())

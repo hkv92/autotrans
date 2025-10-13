@@ -610,6 +610,9 @@ public partial class MainWindow : HandyControl.Controls.Window
             var isActivated = _licenseService?.IsActivated() ?? false;
             var isTrialActive = _trialManager?.IsTrialActive() ?? false;
 
+            _logger.LogInformation("🔍 UPDATE UI: Checking license - IsActivated={IsActivated}, IsTrialActive={IsTrialActive}", 
+                isActivated, isTrialActive);
+
             _isLicenseValid = isActivated || isTrialActive;
 
             if (_isLicenseValid)
@@ -621,8 +624,8 @@ public partial class MainWindow : HandyControl.Controls.Window
             else
             {
                 // ❌ Trial hết hạn → Disable UI + Show overlay
+                _logger.LogWarning("⚠️ UI STATE: License invalid - Will call DisableUI() which exits app");
                 DisableUI();
-                _logger.LogWarning("⚠️ UI STATE: License invalid - UI disabled with overlay");
             }
         }
         catch (Exception ex)
@@ -654,6 +657,8 @@ public partial class MainWindow : HandyControl.Controls.Window
     {
         try
         {
+            _logger?.LogWarning("⚠️ DisableUI CALLED - IsActivationInProgress={Flag}", IsActivationInProgress);
+            
             MainContent.IsEnabled = false; // Disable tất cả controls
 
             // QUAN TRỌNG: Không shutdown nếu đang trong quá trình activation
