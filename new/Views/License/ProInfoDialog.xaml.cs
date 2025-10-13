@@ -127,4 +127,13 @@ public partial class ProInfoDialog : Window
                 MessageBoxImage.Error);
         }
     }
+
+    private void Header_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        // Allow dragging the dialog by clicking on header
+        if (e.LeftButton == System.Windows.Input.MouseButtonState.Pressed)
+        {
+            this.DragMove();
+        }
+    }
 }
