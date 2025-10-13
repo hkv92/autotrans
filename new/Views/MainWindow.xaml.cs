@@ -22,17 +22,19 @@ public partial class MainWindow : HandyControl.Controls.Window
     private readonly SystemTrayService _systemTrayService; // RE-ENABLED
     private readonly LicenseService _licenseService;
     private readonly TrialManager _trialManager;
+    private readonly HardwareIdService _hardwareIdService;
     private DispatcherTimer? _signalMonitorTimer;
     private DispatcherTimer? _licenseCheckTimer; // Periodic license check
     private bool _isLicenseValid = true; // Track license state
 
-    public MainWindow(MainViewModel viewModel, ILogger<MainWindow> logger, SmartPureHotkeyService hotkeyService, SystemTrayService systemTrayService, LicenseService licenseService, TrialManager trialManager)
+    public MainWindow(MainViewModel viewModel, ILogger<MainWindow> logger, SmartPureHotkeyService hotkeyService, SystemTrayService systemTrayService, LicenseService licenseService, TrialManager trialManager, HardwareIdService hardwareIdService)
     {
         _logger = logger;
         _hotkeyService = hotkeyService;
         _systemTrayService = systemTrayService; // RE-ENABLED
         _licenseService = licenseService;
         _trialManager = trialManager;
+        _hardwareIdService = hardwareIdService;
         InitializeComponent();
         DataContext = viewModel;
 
@@ -539,9 +541,14 @@ public partial class MainWindow : HandyControl.Controls.Window
         try
         {
             MainContent.IsEnabled = false; // Disable tất cả controls trong MainContent
+            
+            // Populate Hardware ID
+            var hardwareId = _hardwareIdService?.GetHardwareId() ?? "N/A";
+            HardwareIdTextBlock.Text = hardwareId;
+            
             TrialExpiredOverlay.Visibility = Visibility.Visible;
 
-            _logger?.LogWarning("🔒 UI: Disabled due to expired trial");
+            _logger?.LogWarning("🔒 UI: Disabled due to expired trial - Hardware ID: {HardwareId}", hardwareId);
         }
         catch (Exception ex)
         {
@@ -574,5 +581,67 @@ public partial class MainWindow : HandyControl.Controls.Window
     {
         _logger?.LogInformation("❌ USER: Exiting app from overlay");
         Application.Current.Shutdown();
+    }
+
+    /// <summary>
+    /// User click Phone Number để copy
+    /// </summary>
+    private void PhoneNumber_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        try
+        {
+            Clipboard.SetText("0376838024");
+            _logger?.LogInformation("📋 USER: Copied phone number from overlay");
+            
+            // Show tooltip feedback
+            var originalText = PhoneNumberTextBlock.Text;
+            PhoneNumberTextBlock.Text = "0376838024 ✅ Đã copy!";
+            
+            // Reset sau 2 giây
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+            timer.Tick += (s, args) =>
+            {
+                PhoneNumberTextBlock.Text = originalText;
+                timer.Stop();
+            };
+            timer.Start();
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "❌ Failed to copy phone number");
+        }
+    }
+
+    /// <summary>
+    /// User click Hardware ID để copy
+    /// </summary>
+    private void HardwareId_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        try
+        {
+            var hardwareId = HardwareIdTextBlock.Text;
+            if (!string.IsNullOrEmpty(hardwareId) && hardwareId != "N/A")
+            {
+                Clipboard.SetText(hardwareId);
+                _logger?.LogInformation("📋 USER: Copied Hardware ID from overlay: {HardwareId}", hardwareId);
+                
+                // Show feedback
+                var originalText = HardwareIdTextBlock.Text;
+                HardwareIdTextBlock.Text = "✅ Đã copy mã máy!";
+                
+                // Reset sau 2 giây
+                var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+                timer.Tick += (s, args) =>
+                {
+                    HardwareIdTextBlock.Text = originalText;
+                    timer.Stop();
+                };
+                timer.Start();
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "❌ Failed to copy hardware ID");
+        }
     }
 }
