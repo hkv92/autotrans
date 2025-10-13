@@ -58,6 +58,17 @@ public partial class ActivationDialog : Window
         MainWindow.IsActivationInProgress = false;
         _logger.LogInformation("🔓 ACTIVATION: Dialog closing - Cleared IsActivationInProgress flag");
     }
+    
+    private void ShowKeyError(string message)
+    {
+        KeyErrorText.Text = message;
+        KeyErrorText.Visibility = Visibility.Visible;
+    }
+    
+    private void HideKeyError()
+    {
+        KeyErrorText.Visibility = Visibility.Collapsed;
+    }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
@@ -154,6 +165,9 @@ public partial class ActivationDialog : Window
         {
             _logger.LogInformation("🔐 ACTIVATION: User clicked Activate button");
 
+            // Ẩn error trước khi validate
+            HideKeyError();
+
             // Disable nút để tránh double-click
             ActivateButton.IsEnabled = false;
 
@@ -163,8 +177,7 @@ public partial class ActivationDialog : Window
             // Validate key format
             if (string.IsNullOrEmpty(inputKey))
             {
-                MessageBox.Show("Vui lòng nhập key kích hoạt", "Thông báo",
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                ShowKeyError("Vui lòng nhập key kích hoạt");
                 ActivateButton.IsEnabled = true;
                 KeyTextBox.Focus();
                 return;
@@ -172,11 +185,7 @@ public partial class ActivationDialog : Window
 
             if (!inputKey.StartsWith("KEY-") || inputKey.Length != 23)
             {
-                MessageBox.Show(
-                    "Key không đúng định dạng.\nĐịnh dạng đúng: KEY-XXXX-XXXX-XXXX-XXXX",
-                    "Key không hợp lệ",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                ShowKeyError("Key không đúng định dạng: KEY-XXXX-XXXX-XXXX-XXXX");
                 ActivateButton.IsEnabled = true;
                 KeyTextBox.Focus();
                 return;
@@ -199,12 +208,7 @@ public partial class ActivationDialog : Window
                 if (!emailExists || !hardwareMatch)
                 {
                     _logger.LogWarning("⚠️ REACTIVATION: Email+Hardware not found in Sheets");
-                    MessageBox.Show(
-                        "Không tìm thấy license cho email và máy này trong hệ thống.\n" +
-                        "Vui lòng liên hệ nhà cung cấp: 0376838024",
-                        "Không tìm thấy license",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Warning);
+                    ShowKeyError("Không tìm thấy license cho email này. Liên hệ: 0376838024");
                     ActivateButton.IsEnabled = true;
                     return;
                 }
@@ -216,12 +220,7 @@ public partial class ActivationDialog : Window
                 if (!isValid)
                 {
                     _logger.LogWarning("⚠️ REACTIVATION: Input key does not match key in Sheets");
-                    MessageBox.Show(
-                        "Key không khớp với key đã đăng ký.\n\n" +
-                        "Nếu bạn quên key, liên hệ: 0376838024",
-                        "Key không đúng",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Error);
+                    ShowKeyError("Key không đúng. Quên key? Liên hệ: 0376838024");
                     ActivateButton.IsEnabled = true;
                     KeyTextBox.SelectAll();
                     KeyTextBox.Focus();
@@ -240,11 +239,7 @@ public partial class ActivationDialog : Window
                 if (elapsed >= _keyValidDuration)
                 {
                     _logger.LogWarning("⚠️ ACTIVATION: Key expired - Elapsed: {Elapsed}", elapsed);
-                    MessageBox.Show(
-                        "Key đã hết hạn (quá 10 phút).\nVui lòng đóng dialog và mở lại để nhận key mới.",
-                        "Key hết hạn",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Warning);
+                    ShowKeyError("Key hết hạn (>10 phút). Đóng dialog và mở lại để nhận key mới");
                     ActivateButton.IsEnabled = true;
                     return;
                 }
@@ -256,11 +251,7 @@ public partial class ActivationDialog : Window
                 if (!isValid)
                 {
                     _logger.LogWarning("⚠️ ACTIVATION: Key verification failed");
-                    MessageBox.Show(
-                        "Key không hợp lệ hoặc không khớp với email/máy này.\nVui lòng kiểm tra lại.",
-                        "Key không hợp lệ",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Error);
+                    ShowKeyError("Key không hợp lệ. Vui lòng kiểm tra lại");
                     ActivateButton.IsEnabled = true;
                     KeyTextBox.SelectAll();
                     KeyTextBox.Focus();
