@@ -135,11 +135,13 @@ public partial class App : System.Windows.Application
             
             // Track if user just activated from expired state
             bool justActivatedFromExpired = false;
+            bool isActivatedPro = false;
             
             // 1. Check đã activate chưa
             if (licenseService.IsActivated())
             {
                 Log.Information("✅ LICENSE: App is activated (PRO)");
+                isActivatedPro = true;
                 // Continue normal startup
             }
             // 2. Check trial
@@ -238,19 +240,26 @@ public partial class App : System.Windows.Application
             var systemTrayService = _serviceProvider.GetRequiredService<SystemTrayService>();
             var mainViewModel = _serviceProvider.GetRequiredService<MainViewModel>();
 
-            // Kiểm tra xem có vừa activate từ expired dialog không
-            if (justActivatedFromExpired)
+            // Quyết định show/hide MainWindow dựa trên license status
+            if (justActivatedFromExpired || isActivatedPro)
             {
-                // Vừa activate thành công → Hiện MainWindow để user biết app đã chạy
-                Log.Information("🎉 APP STARTUP: Just activated - Showing MainWindow");
+                // App đã kích hoạt PRO hoặc vừa activate → Hiện MainWindow
+                if (justActivatedFromExpired)
+                {
+                    Log.Information("🎉 APP STARTUP: Just activated from expired - Showing MainWindow");
+                }
+                else
+                {
+                    Log.Information("✅ APP STARTUP: PRO activated - Showing MainWindow");
+                }
+                
                 systemTrayService.Initialize(mainWindow);
-                Log.Information("🔧 APP STARTUP: Showing MainWindow after successful activation...");
                 mainWindow.Show();
             }
             else
             {
-                // Startup bình thường → Chạy trong system tray
-                Log.Information("🔄 APP STARTUP: Normal startup - App khởi động trong system tray");
+                // App đang dùng thử → Ẩn vào system tray
+                Log.Information("⏰ APP STARTUP: Trial mode - App khởi động trong system tray");
                 systemTrayService.Initialize(mainWindow);
                 
                 // Show window để trigger Loaded event (hotkey init), sau đó hide

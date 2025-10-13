@@ -212,7 +212,7 @@ AI:   🚨 PHẢI COMMIT CHAT 1 TRƯỚC!
    git add -A
    ```
 
-2. **Commit với message HOÀN TOÀN BẰNG TIẾNG VIỆT:**
+2. **Commit với message HOÀN TOÀN BẰNG TIẾNG VIỆT CÓ DẤU ĐẦY ĐỦ:**
    ```bash
    git commit -m "type: Tóm tắt thay đổi
    
@@ -226,11 +226,11 @@ AI:   🚨 PHẢI COMMIT CHAT 1 TRƯỚC!
    ```
 
 3. **Commit message format:**
-   - **Title (dòng 1):** `type: Tóm tắt ngắn gọn BẰNG TIẾNG VIỆT` (< 72 ký tự)
-   - **Body (dòng 3+):** Chi tiết thay đổi BẰNG TIẾNG VIỆT (bullet points)
+   - **Title (dòng 1):** `type: Tóm tắt ngắn gọn BẰNG TIẾNG VIỆT CÓ DẤU` (< 72 ký tự)
+   - **Body (dòng 3+):** Chi tiết thay đổi BẰNG TIẾNG VIỆT CÓ DẤU (bullet points)
    - **Testing note:** Ghi rõ "User đã test OK" / "User báo không lỗi" / "Chưa test"
    - **Co-author:** Luôn có dòng Co-authored-by
-   - **⚠️ QUAN TRỌNG:** Tất cả text phải là TIẾNG VIỆT (kể cả tên file, method, class)
+   - **⚠️ QUAN TRỌNG:** Tất cả text phải là TIẾNG VIỆT CÓ DẤU ĐẦY ĐỦ (ví dụ: "Sửa", "Thêm", "Đã", không viết "Sua", "Them", "Da")
 
 4. **Commit types (giữ nguyên tiếng Anh):**
    - `feat:` - Thêm tính năng mới

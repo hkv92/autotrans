@@ -73,18 +73,15 @@ public partial class ProInfoDialog : Window
         {
             _logger.LogInformation("🔓 PRO INFO: User clicked Deactivate button");
 
-            // Xác nhận
-            var result = MessageBox.Show(
-                "Bạn có chắc muốn HỦY PRO và khôi phục về phiên bản TRIAL?\n\n" +
-                "⚠️ Lưu ý:\n" +
-                "- License sẽ bị xóa khỏi máy này\n" +
-                "- Bạn sẽ có 1 ngày trial mới\n" +
-                "- Cần kích hoạt lại nếu muốn dùng PRO",
-                "Xác nhận hủy PRO",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
+            // Hiện dialog xác nhận
+            var confirmDialog = new DeactivateConfirmDialog
+            {
+                Owner = this
+            };
+            
+            var result = confirmDialog.ShowDialog();
 
-            if (result != MessageBoxResult.Yes)
+            if (result != true)
             {
                 _logger.LogInformation("🔓 PRO INFO: User cancelled deactivation");
                 return;
