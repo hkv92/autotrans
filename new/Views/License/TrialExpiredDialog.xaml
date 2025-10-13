@@ -102,7 +102,8 @@
                 <TextBox x:Name="EmailTextBox"
                          Height="35"
                          Padding="10,0"
-                         FontSize="13"
+                         FontSize="14"
+                         FontWeight="SemiBold"
                          VerticalContentAlignment="Center"
                          BorderBrush="#CCCCCC"
                          BorderThickness="1"
@@ -129,7 +130,7 @@
                 
                 <!-- Email Hint -->
                 <TextBlock Text="Chỉ nhận Gmail và Hotmail"
-                           FontSize="11"
+                           FontSize="14"
                            Foreground="#999999"
                            FontStyle="Italic"
                            HorizontalAlignment="Left"
@@ -162,6 +163,7 @@
                             BorderBrush="#CCCCCC"
                             BorderThickness="1"
                             FontSize="14"
+                            FontWeight="SemiBold"
                             Click="CloseButton_Click"
                             Cursor="Hand">
                         <Button.Style>
@@ -192,7 +194,7 @@
                     <!-- Register PRO Button (Right) -->
                     <Button Grid.Column="2"
                             x:Name="RegisterProButton"
-                            Content="📞 Đăng ký PRO"
+                            Content="📞 Kích hoạt PRO"
                             Height="38"
                             FontSize="14"
                             FontWeight="SemiBold"

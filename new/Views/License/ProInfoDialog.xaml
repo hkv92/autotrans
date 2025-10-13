@@ -80,7 +80,7 @@
                 </Grid>
 
                 <!-- Email -->
-                <Grid Margin="0,0,0,15">
+                <Grid Margin="0,0,0,20">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
@@ -96,13 +96,14 @@
                                x:Name="EmailText"
                                Text="user@email.com"
                                FontSize="14"
+                               FontWeight="SemiBold"
                                Foreground="#333333"
                                TextWrapping="Wrap"
                                VerticalAlignment="Center"/>
                 </Grid>
 
                 <!-- Activated Date -->
-                <Grid Margin="0,0,0,15">
+                <Grid Margin="0,0,0,20">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
@@ -118,6 +119,7 @@
                                x:Name="ActivatedDateText"
                                Text="2025-01-15 10:30:00"
                                FontSize="14"
+                               FontWeight="SemiBold"
                                Foreground="#333333"
                                VerticalAlignment="Center"/>
                 </Grid>

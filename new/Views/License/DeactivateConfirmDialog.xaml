@@ -77,11 +77,11 @@
                             Margin="0,0,0,10">
                         <StackPanel>
                             <TextBlock Text="⚠️ Lưu ý:"
-                                       FontSize="13"
+                                       FontSize="14"
                                        FontWeight="SemiBold"
                                        Foreground="#E65100"
                                        Margin="0,0,0,8"/>
-                            <TextBlock FontSize="12"
+                            <TextBlock FontSize="14"
                                        Foreground="#555555"
                                        TextWrapping="Wrap"
                                        LineHeight="20">
@@ -120,6 +120,7 @@
                             BorderBrush="#CCCCCC"
                             BorderThickness="1"
                             FontSize="14"
+                            FontWeight="SemiBold"
                             Click="CancelButton_Click"
                             Cursor="Hand">
                         <Button.Style>

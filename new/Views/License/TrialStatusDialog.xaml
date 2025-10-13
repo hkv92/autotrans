@@ -70,7 +70,7 @@
                                    Margin="0,0,0,5"/>
                         <TextBlock x:Name="RemainingTimeText"
                                    Text="Còn lại: 23 giờ 45 phút"
-                                   FontSize="13"
+                                   FontSize="14"
                                    Foreground="#F57C00"
                                    HorizontalAlignment="Center"/>
                     </StackPanel>
@@ -92,13 +92,14 @@
 
                 <!-- Email Input -->
                 <TextBlock Text="📧 Email của bạn:"
-                           FontSize="13"
+                           FontSize="14"
                            Foreground="#555555"
                            Margin="0,0,0,5"/>
                 <TextBox x:Name="EmailTextBox"
                          Height="35"
                          Padding="10,0"
-                         FontSize="13"
+                         FontSize="14"
+                         FontWeight="SemiBold"
                          VerticalContentAlignment="Center"
                          BorderBrush="#CCCCCC"
                          BorderThickness="1"
@@ -135,7 +136,7 @@
                 <StackPanel>
                     <!-- Register PRO Button -->
                     <Button x:Name="RegisterProButton"
-                            Content="📞 Đăng ký PRO"
+                            Content="📞 Kích hoạt PRO"
                             Height="38"
                             FontSize="14"
                             FontWeight="SemiBold"
@@ -179,7 +180,8 @@
                             Foreground="#666666"
                             BorderBrush="#CCCCCC"
                             BorderThickness="1"
-                            FontSize="13"
+                            FontSize="14"
+                            FontWeight="SemiBold"
                             Click="CloseButton_Click"
                             Cursor="Hand">
                         <Button.Style>

@@ -62,7 +62,7 @@
                     
                     <!-- Contact Info -->
                     <TextBlock Text="📞 Liên hệ thanh toán:"
-                               FontSize="13"
+                               FontSize="14"
                                FontWeight="SemiBold"
                                Foreground="#555555"
                                Margin="0,0,0,8"/>
@@ -85,13 +85,14 @@
 
                     <!-- Email -->
                     <TextBlock Text="📧 Email đăng ký:"
-                               FontSize="13"
+                               FontSize="14"
                                Foreground="#555555"
                                Margin="0,0,0,5"/>
                     <TextBox x:Name="EmailTextBox"
                              Height="35"
                              Padding="10,0"
-                             FontSize="13"
+                             FontSize="14"
+                             FontWeight="SemiBold"
                              IsReadOnly="True"
                              Background="#F5F5F5"
                              VerticalContentAlignment="Center"
@@ -119,13 +120,14 @@
 
                     <!-- Key Input -->
                     <TextBlock Text="🔑 Nhập Key kích hoạt:"
-                               FontSize="13"
+                               FontSize="14"
                                Foreground="#555555"
                                Margin="0,0,0,5"/>
                     <TextBox x:Name="KeyTextBox"
                              Height="35"
                              Padding="10,0"
-                             FontSize="13"
+                             FontSize="14"
+                             FontWeight="SemiBold"
                              VerticalContentAlignment="Center"
                              BorderBrush="#CCCCCC"
                              BorderThickness="1"
@@ -177,6 +179,7 @@
                             BorderBrush="#CCCCCC"
                             BorderThickness="1"
                             FontSize="14"
+                            FontWeight="SemiBold"
                             Click="CloseButton_Click"
                             Cursor="Hand">
                         <Button.Style>
