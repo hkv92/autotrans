@@ -114,6 +114,7 @@ public partial class App : System.Windows.Application
             services.AddSingleton<AutoTrans.Services.License.TrialManager>();
             services.AddSingleton<AutoTrans.Services.License.LicenseService>();
             services.AddSingleton<AutoTrans.Services.License.RegistryService>();
+            services.AddSingleton<AutoTrans.Services.License.GoogleSheetsService>();
             
             // ViewModels and Views
             services.AddSingleton<MainViewModel>(); // Singleton để tránh duplicate event subscription

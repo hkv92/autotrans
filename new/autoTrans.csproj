@@ -64,6 +64,8 @@
     
     <!-- License System -->
     <PackageReference Include="System.Management" Version="9.0.0" />
+    <PackageReference Include="Google.Apis.Sheets.v4" Version="1.68.0.3490" />
+    <PackageReference Include="Google.Apis.Auth" Version="1.68.0" />
   </ItemGroup>
 
   <ItemGroup>

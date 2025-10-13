@@ -1,0 +1,288 @@
+using System;
+using System.IO;
+using System.Threading.Tasks;
+using Google.Apis.Auth.OAuth2;
+using Google.Apis.Sheets.v4;
+using Google.Apis.Sheets.v4.Data;
+using Google.Apis.Services;
+using Microsoft.Extensions.Logging;
+
+namespace AutoTrans.Services.License;
+
+/// <summary>
+/// Service để ghi dữ liệu license lên Google Sheets
+/// Sử dụng Service Account để authenticate
+/// </summary>
+public class GoogleSheetsService
+{
+    private readonly ILogger<GoogleSheetsService> _logger;
+    private SheetsService? _sheetsService;
+    
+    // TODO: Load từ config
+    private const string SPREADSHEET_ID = "YOUR_SPREADSHEET_ID"; // Thay bằng ID thật
+    private const string SHEET_NAME = "AutoTrans_Licenses";
+    private readonly string _credentialsPath;
+
+    public GoogleSheetsService(ILogger<GoogleSheetsService> logger)
+    {
+        _logger = logger;
+        
+        // Tìm credentials file trong thư mục json key/
+        var baseDir = AppDomain.CurrentDomain.BaseDirectory;
+        var projectRoot = Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "..", ".."));
+        _credentialsPath = Path.Combine(projectRoot, "json key");
+        
+        _logger.LogInformation("📂 SHEETS: Credentials path: {Path}", _credentialsPath);
+    }
+
+    /// <summary>
+    /// Initialize Google Sheets service với Service Account credentials
+    /// </summary>
+    private async Task<bool> InitializeAsync()
+    {
+        try
+        {
+            if (_sheetsService != null)
+                return true;
+
+            _logger.LogInformation("🔧 SHEETS: Initializing Google Sheets service...");
+
+            // Tìm file JSON credentials
+            if (!Directory.Exists(_credentialsPath))
+            {
+                _logger.LogError("❌ SHEETS: Credentials directory not found: {Path}", _credentialsPath);
+                return false;
+            }
+
+            var jsonFiles = Directory.GetFiles(_credentialsPath, "*.json");
+            if (jsonFiles.Length == 0)
+            {
+                _logger.LogError("❌ SHEETS: No JSON credentials file found in {Path}", _credentialsPath);
+                return false;
+            }
+
+            var credentialFile = jsonFiles[0];
+            _logger.LogInformation("📂 SHEETS: Using credentials: {File}", Path.GetFileName(credentialFile));
+
+            // Load Service Account credentials
+            GoogleCredential credential;
+            using (var stream = new FileStream(credentialFile, FileMode.Open, FileAccess.Read))
+            {
+                credential = GoogleCredential.FromStream(stream)
+                    .CreateScoped(SheetsService.Scope.Spreadsheets);
+            }
+
+            // Tạo Sheets service
+            _sheetsService = new SheetsService(new BaseClientService.Initializer()
+            {
+                HttpClientInitializer = credential,
+                ApplicationName = "AutoTrans License System"
+            });
+
+            _logger.LogInformation("✅ SHEETS: Google Sheets service initialized");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ SHEETS: Failed to initialize Google Sheets service");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Ghi thông tin trial vào Google Sheets
+    /// </summary>
+    public async Task<bool> WriteTrialDataAsync(string email, string hardwareId)
+    {
+        try
+        {
+            if (!await InitializeAsync())
+                return false;
+
+            _logger.LogInformation("📝 SHEETS: Writing trial data - Email: {Email}, HW: {HardwareId}", 
+                email, hardwareId);
+
+            var values = new ValueRange
+            {
+                Values = new List<IList<object>>
+                {
+                    new List<object>
+                    {
+                        DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss"),
+                        email,
+                        hardwareId,
+                        "", // Key (empty for trial)
+                        "", // Expiry Time
+                        "Trial", // Status
+                        "", // Activated Time
+                        "", // Payment Note
+                        GetLocalIPAddress() // IP Address
+                    }
+                }
+            };
+
+            var request = _sheetsService!.Spreadsheets.Values.Append(
+                values,
+                SPREADSHEET_ID,
+                $"{SHEET_NAME}!A:I");
+            request.ValueInputOption = SpreadsheetsResource.ValuesResource.AppendRequest.ValueInputOptionEnum.USERENTERED;
+
+            var response = await request.ExecuteAsync();
+            _logger.LogInformation("✅ SHEETS: Trial data written - Updates: {Updates}", 
+                response.Updates?.UpdatedRows);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ SHEETS: Failed to write trial data");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Ghi activation request (email + key) vào Google Sheets
+    /// </summary>
+    public async Task<bool> WriteActivationRequestAsync(string email, string hardwareId, string key, DateTime expiryTime)
+    {
+        try
+        {
+            if (!await InitializeAsync())
+                return false;
+
+            _logger.LogInformation("📝 SHEETS: Writing activation request - Email: {Email}, Key: {Key}", 
+                email, key);
+
+            var values = new ValueRange
+            {
+                Values = new List<IList<object>>
+                {
+                    new List<object>
+                    {
+                        DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss"),
+                        email,
+                        hardwareId,
+                        key,
+                        expiryTime.ToString("yyyy-MM-dd HH:mm:ss"),
+                        "Pending", // Status
+                        "", // Activated Time
+                        "User requested key", // Payment Note
+                        GetLocalIPAddress()
+                    }
+                }
+            };
+
+            var request = _sheetsService!.Spreadsheets.Values.Append(
+                values,
+                SPREADSHEET_ID,
+                $"{SHEET_NAME}!A:I");
+            request.ValueInputOption = SpreadsheetsResource.ValuesResource.AppendRequest.ValueInputOptionEnum.USERENTERED;
+
+            var response = await request.ExecuteAsync();
+            _logger.LogInformation("✅ SHEETS: Activation request written - Updates: {Updates}", 
+                response.Updates?.UpdatedRows);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ SHEETS: Failed to write activation request");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Cập nhật status = "Activated" sau khi user nhập key thành công
+    /// </summary>
+    public async Task<bool> UpdateActivationStatusAsync(string email, string hardwareId)
+    {
+        try
+        {
+            if (!await InitializeAsync())
+                return false;
+
+            _logger.LogInformation("📝 SHEETS: Updating activation status - Email: {Email}", email);
+
+            // Tìm row của email + hardwareId
+            var range = $"{SHEET_NAME}!A:I";
+            var request = _sheetsService!.Spreadsheets.Values.Get(SPREADSHEET_ID, range);
+            var response = await request.ExecuteAsync();
+
+            if (response.Values == null || response.Values.Count == 0)
+            {
+                _logger.LogWarning("⚠️ SHEETS: No data found to update");
+                return false;
+            }
+
+            // Tìm row matching email + hardwareId
+            int rowIndex = -1;
+            for (int i = 0; i < response.Values.Count; i++)
+            {
+                var row = response.Values[i];
+                if (row.Count >= 3 && 
+                    row[1].ToString() == email && 
+                    row[2].ToString() == hardwareId)
+                {
+                    rowIndex = i + 1; // Sheet rows are 1-based
+                    break;
+                }
+            }
+
+            if (rowIndex == -1)
+            {
+                _logger.LogWarning("⚠️ SHEETS: Row not found for email: {Email}", email);
+                return false;
+            }
+
+            // Update status và activated time
+            var updateValues = new ValueRange
+            {
+                Values = new List<IList<object>>
+                {
+                    new List<object>
+                    {
+                        "Activated", // Status (column F)
+                        DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss") // Activated Time (column G)
+                    }
+                }
+            };
+
+            var updateRequest = _sheetsService.Spreadsheets.Values.Update(
+                updateValues,
+                SPREADSHEET_ID,
+                $"{SHEET_NAME}!F{rowIndex}:G{rowIndex}");
+            updateRequest.ValueInputOption = SpreadsheetsResource.ValuesResource.UpdateRequest.ValueInputOptionEnum.USERENTERED;
+
+            var updateResponse = await updateRequest.ExecuteAsync();
+            _logger.LogInformation("✅ SHEETS: Status updated - Row: {Row}, Updates: {Updates}", 
+                rowIndex, updateResponse.UpdatedCells);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ SHEETS: Failed to update activation status");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Lấy local IP address
+    /// </summary>
+    private string GetLocalIPAddress()
+    {
+        try
+        {
+            var host = System.Net.Dns.GetHostEntry(System.Net.Dns.GetHostName());
+            foreach (var ip in host.AddressList)
+            {
+                if (ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+                {
+                    return ip.ToString();
+                }
+            }
+            return "N/A";
+        }
+        catch
+        {
+            return "N/A";
+        }
+    }
+}
