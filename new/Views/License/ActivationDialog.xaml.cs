@@ -277,13 +277,7 @@ public partial class ActivationDialog : Window
             _trialManager.InvalidateTrial();
             _logger.LogInformation("✅ ACTIVATION: Trial invalidated");
 
-            // Success!
-            MessageBox.Show(
-                "🎉 Kích hoạt thành công!\n\nautoTrans PRO đã được kích hoạt.",
-                "Thành công",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
-
+            // Success! - Không show MessageBox, đóng dialog trực tiếp
             DialogResult = true;
             Close();
         }

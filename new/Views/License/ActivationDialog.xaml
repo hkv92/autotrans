@@ -6,7 +6,6 @@
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         ShowInTaskbar="False"
-        Topmost="True"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent">
@@ -34,29 +33,29 @@
             <Border Grid.Row="0"
                     Background="#4CAF50"
                     CornerRadius="10,10,0,0"
-                    Padding="20,15">
+                    Padding="15,10">
                 <StackPanel HorizontalAlignment="Center">
                     <TextBlock Text="💎" 
-                               FontSize="48"
+                               FontSize="36"
                                HorizontalAlignment="Center"
-                               Margin="0,0,0,5"/>
+                               Margin="0,0,0,3"/>
                     <TextBlock Text="Đăng ký autoTrans PRO" 
-                               FontSize="20"
+                               FontSize="16"
                                FontWeight="Bold"
                                Foreground="White"
                                HorizontalAlignment="Center"/>
                     <TextBlock Text="30,000đ - Sử dụng VĨNH VIỄN"
-                               FontSize="14"
+                               FontSize="12"
                                Foreground="#E8F5E9"
                                HorizontalAlignment="Center"
-                               Margin="0,3,0,0"/>
+                               Margin="0,2,0,0"/>
                 </StackPanel>
             </Border>
 
             <!-- Content -->
             <ScrollViewer Grid.Row="1" 
                           VerticalScrollBarVisibility="Auto"
-                          Padding="20,25">
+                          Padding="15,20">
                 <StackPanel>
                     
                     <!-- Contact Info -->
@@ -150,33 +149,6 @@
                         </TextBox.Style>
                     </TextBox>
 
-                    <!-- Instructions -->
-                    <Border Background="#FFF9C4"
-                            BorderBrush="#FBC02D"
-                            BorderThickness="1"
-                            CornerRadius="6"
-                            Padding="12"
-                            Margin="0,0,0,10">
-                        <StackPanel>
-                            <TextBlock Text="💡 Hướng dẫn:"
-                                       FontSize="12"
-                                       FontWeight="SemiBold"
-                                       Foreground="#F57F17"
-                                       Margin="0,0,0,5"/>
-                            <TextBlock FontSize="11"
-                                       Foreground="#F57F17"
-                                       TextWrapping="Wrap">
-                                <Run Text="1. Chuyển khoản 30,000đ qua Zalo/SĐT"/>
-                                <LineBreak/>
-                                <Run Text="2. Gửi email đã nhập cho admin"/>
-                                <LineBreak/>
-                                <Run Text="3. Nhận key qua Zalo/Email"/>
-                                <LineBreak/>
-                                <Run Text="4. Nhập key và kích hoạt"/>
-                            </TextBlock>
-                        </StackPanel>
-                    </Border>
-
                 </StackPanel>
             </ScrollViewer>
 
@@ -198,8 +170,8 @@
                     <Button Grid.Column="0"
                             x:Name="ActivateButton"
                             Content="✅ Kích hoạt"
-                            Height="45"
-                            FontSize="15"
+                            Height="38"
+                            FontSize="14"
                             FontWeight="SemiBold"
                             Click="ActivateButton_Click"
                             Cursor="Hand">
@@ -235,12 +207,12 @@
                     <!-- Close Button -->
                     <Button Grid.Column="2"
                             Content="Đóng"
-                            Height="45"
+                            Height="38"
                             Background="Transparent"
                             Foreground="#666666"
                             BorderBrush="#CCCCCC"
                             BorderThickness="1"
-                            FontSize="15"
+                            FontSize="14"
                             Click="CloseButton_Click"
                             Cursor="Hand">
                         <Button.Style>

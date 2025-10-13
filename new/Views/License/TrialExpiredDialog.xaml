@@ -6,7 +6,6 @@
         WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize"
         ShowInTaskbar="True"
-        Topmost="True"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
@@ -35,40 +34,45 @@
             <Border Grid.Row="0"
                     Background="#FF6F00"
                     CornerRadius="10,10,0,0"
-                    Padding="20,15">
+                    Padding="15,10">
                 <StackPanel HorizontalAlignment="Center">
                     <TextBlock Text="⏰" 
-                               FontSize="48"
+                               FontSize="36"
                                HorizontalAlignment="Center"
-                               Margin="0,0,0,5"/>
+                               Margin="0,0,0,3"/>
                     <TextBlock Text="Trial đã hết hạn" 
-                               FontSize="20"
+                               FontSize="16"
                                FontWeight="Bold"
                                Foreground="White"
                                HorizontalAlignment="Center"/>
+                    <TextBlock Text="Cần kích hoạt để tiếp tục sử dụng"
+                               FontSize="12"
+                               Foreground="#FFE0B2"
+                               HorizontalAlignment="Center"
+                               Margin="0,2,0,0"/>
                 </StackPanel>
             </Border>
 
             <!-- Content -->
-            <Border Grid.Row="1" Padding="20,25">
+            <Border Grid.Row="1" Padding="15,20">
                 <StackPanel VerticalAlignment="Center" 
                             HorizontalAlignment="Stretch">
                 
                 <!-- Message -->
                 <TextBlock Text="Thời gian dùng thử đã kết thúc."
-                           FontSize="15"
+                           FontSize="14"
                            Foreground="#333333"
                            HorizontalAlignment="Center"
                            TextAlignment="Center"
                            TextWrapping="Wrap"
                            Margin="0,0,0,5"/>
                 <TextBlock Text="Nâng cấp PRO để tiếp tục sử dụng."
-                           FontSize="15"
+                           FontSize="14"
                            Foreground="#333333"
                            HorizontalAlignment="Center"
                            TextAlignment="Center"
                            TextWrapping="Wrap"
-                           Margin="0,0,0,20"/>
+                           Margin="0,0,0,15"/>
 
                 <!-- Price Box -->
                 <Border Background="#E8F5E9"
@@ -141,12 +145,12 @@
                     <Button Grid.Column="0"
                             x:Name="CloseButton"
                             Content="Đóng"
-                            Height="45"
+                            Height="38"
                             Background="Transparent"
                             Foreground="#666666"
                             BorderBrush="#CCCCCC"
                             BorderThickness="1"
-                            FontSize="15"
+                            FontSize="14"
                             Click="CloseButton_Click"
                             Cursor="Hand">
                         <Button.Style>
@@ -178,8 +182,8 @@
                     <Button Grid.Column="2"
                             x:Name="RegisterProButton"
                             Content="📞 Đăng ký PRO"
-                            Height="45"
-                            FontSize="15"
+                            Height="38"
+                            FontSize="14"
                             FontWeight="SemiBold"
                             Click="RegisterProButton_Click"
                             Cursor="Hand">

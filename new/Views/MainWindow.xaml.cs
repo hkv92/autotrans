@@ -636,49 +636,23 @@ public partial class MainWindow : HandyControl.Controls.Window
     }
 
     /// <summary>
-    /// Disable toàn bộ UI controls và hiện expired window
+    /// Disable toàn bộ UI controls khi trial hết hạn
     /// </summary>
     private void DisableUI()
     {
         try
         {
-            MainContent.IsEnabled = false; // Disable tất cả controls trong MainContent
+            MainContent.IsEnabled = false; // Disable tất cả controls
 
-            _logger?.LogWarning("🔒 UI: Disabled due to expired trial");
+            _logger?.LogWarning("🔒 UI: Trial expired - App will exit");
             
-            // Show trial expired window
-            ShowTrialExpiredWindow();
+            // Thoát app trực tiếp - Khi user mở lại sẽ thấy TrialExpiredDialog
+            _logger?.LogInformation("📤 EXIT: Closing app due to expired trial");
+            Application.Current.Shutdown();
         }
         catch (Exception ex)
         {
             _logger?.LogError(ex, "❌ Failed to disable UI");
-        }
-    }
-
-    /// <summary>
-    /// Hiện trial expired window (độc lập với MainWindow)
-    /// </summary>
-    private void ShowTrialExpiredWindow()
-    {
-        try
-        {
-            var app = (App)Application.Current;
-            var expiredWindow = app._serviceProvider?.GetService(typeof(TrialExpiredWindow)) as TrialExpiredWindow;
-            if (expiredWindow != null)
-            {
-                expiredWindow.Owner = this;
-                var result = expiredWindow.ShowDialog();
-                
-                if (result == true)
-                {
-                    // User clicked activate, open activation dialog
-                    StatusButton_Click(null!, null!);
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger?.LogError(ex, "❌ Failed to show trial expired window");
         }
     }
 

@@ -6,7 +6,6 @@
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         ShowInTaskbar="False"
-        Topmost="True"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent">
@@ -34,14 +33,14 @@
             <Border Grid.Row="0"
                     Background="#2196F3"
                     CornerRadius="10,10,0,0"
-                    Padding="20,15">
+                    Padding="15,10">
                 <StackPanel HorizontalAlignment="Center">
                     <TextBlock Text="🎉" 
-                               FontSize="48"
+                               FontSize="36"
                                HorizontalAlignment="Center"
-                               Margin="0,0,0,5"/>
+                               Margin="0,0,0,3"/>
                     <TextBlock Text="Chào mừng đến autoTrans!" 
-                               FontSize="20"
+                               FontSize="16"
                                FontWeight="Bold"
                                Foreground="White"
                                HorizontalAlignment="Center"/>
@@ -49,7 +48,7 @@
             </Border>
 
             <!-- Content -->
-            <Border Grid.Row="1" Padding="20,25">
+            <Border Grid.Row="1" Padding="15,20">
                 <StackPanel VerticalAlignment="Center" 
                             HorizontalAlignment="Stretch">
                 
@@ -135,8 +134,8 @@
                     <!-- Register PRO Button -->
                     <Button x:Name="RegisterProButton"
                             Content="📞 Đăng ký PRO"
-                            Height="45"
-                            FontSize="15"
+                            Height="38"
+                            FontSize="14"
                             FontWeight="SemiBold"
                             Click="RegisterProButton_Click"
                             Cursor="Hand">

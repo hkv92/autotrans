@@ -218,11 +218,7 @@ public partial class TrialStatusDialog : Window
                     if (result == MessageBoxResult.Yes)
                     {
                         Clipboard.SetText("0376838024");
-                        MessageBox.Show(
-                            "✅ Đã copy số điện thoại!\n\n0376838024",
-                            "Thành công",
-                            MessageBoxButton.OK,
-                            MessageBoxImage.Information);
+                        // Không show MessageBox thành công, đã copy xong
                     }
                     
                     RegisterProButton.IsEnabled = true;

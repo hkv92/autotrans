@@ -133,6 +133,9 @@ public partial class App : System.Windows.Application
             
             Log.Information("🔐 LICENSE: Checking license status...");
             
+            // Track if user just activated from expired state
+            bool justActivatedFromExpired = false;
+            
             // 1. Check đã activate chưa
             if (licenseService.IsActivated())
             {
@@ -171,8 +174,9 @@ public partial class App : System.Windows.Application
                     return;
                 }
                 
-                // User activated → Continue
-                Log.Information("✅ LICENSE: User activated successfully");
+                // User activated → Continue và set flag
+                justActivatedFromExpired = true;
+                Log.Information("✅ LICENSE: User activated successfully - Continuing to main window");
             }
             // 4. First install
             else if (!trialManager.HasTrialFile())
@@ -227,28 +231,39 @@ public partial class App : System.Windows.Application
             
             // === LICENSE CHECK - END ===
             
+            Log.Information("🚀 APP STARTUP: Creating MainWindow...");
             var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
+            Log.Information("✅ APP STARTUP: MainWindow created");
+            
             var systemTrayService = _serviceProvider.GetRequiredService<SystemTrayService>();
             var mainViewModel = _serviceProvider.GetRequiredService<MainViewModel>();
 
-            // ĐƠN GIẢN HÓA: App luôn khởi động trong system tray
-            // Chỉ hiển thị cửa sổ chính khi user click vào system tray icon
-            Log.Information("🔄 APP STARTUP: App khởi động trong system tray - click icon để hiển thị cửa sổ chính");
-
-            // Initialize System Tray ngay khi startup (không cần đợi MainWindow load)
-            systemTrayService.Initialize(mainWindow);
-
-            // FIXED: Show window để trigger Loaded event (hotkey init), sau đó hide
-            // Giống 7old nhưng thêm auto-hide sau khi init xong
-            Log.Information("🔧 APP STARTUP: Showing window to initialize hotkeys (will auto-hide)...");
-            mainWindow.Show();
-            
-            // Auto-hide sau khi Loaded + hotkey init hoàn tất
-            System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(new Action(() =>
+            // Kiểm tra xem có vừa activate từ expired dialog không
+            if (justActivatedFromExpired)
             {
-                mainWindow.Hide();
-                Log.Information("✅ APP STARTUP: Window auto-hidden, app running in system tray");
-            }), System.Windows.Threading.DispatcherPriority.ApplicationIdle); // Dùng ApplicationIdle để chờ init xong
+                // Vừa activate thành công → Hiện MainWindow để user biết app đã chạy
+                Log.Information("🎉 APP STARTUP: Just activated - Showing MainWindow");
+                systemTrayService.Initialize(mainWindow);
+                Log.Information("🔧 APP STARTUP: Showing MainWindow after successful activation...");
+                mainWindow.Show();
+            }
+            else
+            {
+                // Startup bình thường → Chạy trong system tray
+                Log.Information("🔄 APP STARTUP: Normal startup - App khởi động trong system tray");
+                systemTrayService.Initialize(mainWindow);
+                
+                // Show window để trigger Loaded event (hotkey init), sau đó hide
+                Log.Information("🔧 APP STARTUP: Showing window to initialize hotkeys (will auto-hide)...");
+                mainWindow.Show();
+                
+                // Auto-hide sau khi Loaded + hotkey init hoàn tất
+                System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(new Action(() =>
+                {
+                    mainWindow.Hide();
+                    Log.Information("✅ APP STARTUP: Window auto-hidden, app running in system tray");
+                }), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            }
             
             base.OnStartup(e);
         }

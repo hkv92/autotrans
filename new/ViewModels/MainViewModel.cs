@@ -607,33 +607,9 @@ public class MainViewModel : INotifyPropertyChanged
             // ❌ Trial hết hạn → Block action
             _logger.LogWarning("⚠️ LICENSE CHECK: Action '{Action}' blocked - Trial expired", actionName);
 
-            // Show notification (non-blocking)
-            System.Windows.Application.Current.Dispatcher.Invoke(() =>
-            {
-                var result = System.Windows.MessageBox.Show(
-                    "Thời gian dùng thử đã hết hạn!\n\n" +
-                    "Bạn cần kích hoạt autoTrans PRO để sử dụng chức năng này.\n\n" +
-                    "💎 Giá: 30,000đ - VĨNH VIỄN\n\n" +
-                    "Bạn có muốn kích hoạt ngay không?",
-                    "Yêu cầu kích hoạt",
-                    System.Windows.MessageBoxButton.YesNo,
-                    System.Windows.MessageBoxImage.Warning);
-
-                if (result == System.Windows.MessageBoxResult.Yes)
-                {
-                    // Open activation flow - trigger MainWindow's StatusButton_Click
-                    _logger.LogInformation("📞 USER: Opening activation from hotkey block");
-                    
-                    // TODO: Có thể emit event hoặc gọi trực tiếp MainWindow.StatusButton_Click
-                    // Tạm thời user phải click badge thủ công
-                    System.Windows.MessageBox.Show(
-                        "Vui lòng click vào badge \"TRIAL\" trên thanh tiêu đề để kích hoạt.",
-                        "Hướng dẫn",
-                        System.Windows.MessageBoxButton.OK,
-                        System.Windows.MessageBoxImage.Information);
-                }
-            });
-
+            // Không show notification - Log only  
+            _logger.LogWarning("⚠️ LICENSE: Action blocked - Trial expired or not activated");
+            
             return false; // Block action
         }
         catch (Exception ex)

@@ -116,15 +116,7 @@ public partial class ProInfoDialog : Window
             _trialManager.StartTrial();
             _logger.LogInformation("✅ PRO INFO: New trial started");
 
-            // Success
-            MessageBox.Show(
-                "✅ Đã hủy PRO thành công!\n\n" +
-                "Bạn có 1 ngày trial mới.\n" +
-                "App sẽ khởi động lại để cập nhật.",
-                "Thành công",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
-
+            // Success - Không show MessageBox, đóng dialog trực tiếp
             ShouldResetToTrial = true;
             DialogResult = true;
             Close();
