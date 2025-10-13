@@ -1,4 +1,14 @@
-thay giao diện app
+
+
+
+- làm sau đi:
+-tại sao app luôn chui vào khay hệ thống khi chạy app?
+tôi muốn khi khởi động máy tính app sẽ không hiển thị ui nhưng khi chạy trực tiếp file thì sẽ hiển thị ui
+
+
+
+
+
 app không dùng cần phải click vào app sau đó phím tắt mới hoạt động trở lại
 lỗi dịch nagst dòng không trả vè đúng ngắt dòng, đặc biệt khi dịch sub srt
 
