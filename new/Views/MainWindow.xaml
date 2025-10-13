@@ -174,8 +174,8 @@
             <Border Background="White"
                     CornerRadius="12"
                     Padding="30,25"
-                    Width="480"
-                    MaxHeight="580"
+                    Width="520"
+                    MaxHeight="680"
                     VerticalAlignment="Center"
                     HorizontalAlignment="Center">
                 <Border.Effect>
@@ -189,13 +189,13 @@
                     <StackPanel>
                         <!-- Icon -->
                         <TextBlock Text="🔒" 
-                                   FontSize="52"
+                                   FontSize="48"
                                    HorizontalAlignment="Center"
-                                   Margin="0,0,0,12"/>
+                                   Margin="0,0,0,10"/>
                         
                         <!-- Title -->
                         <TextBlock Text="Thời gian dùng thử đã hết hạn"
-                                   FontSize="18"
+                                   FontSize="17"
                                    FontWeight="Bold"
                                    Foreground="#E53935"
                                    HorizontalAlignment="Center"
@@ -206,7 +206,7 @@
                         <!-- Price Info -->
                         <StackPanel Orientation="Horizontal" 
                                     HorizontalAlignment="Center"
-                                    Margin="0,0,0,20">
+                                    Margin="0,0,0,15">
                             <TextBlock Text="💎 " FontSize="16"/>
                             <TextBlock Text="Giá: " FontSize="14" Foreground="#555555" VerticalAlignment="Center"/>
                             <TextBlock Text="30,000đ" FontSize="16" FontWeight="Bold" Foreground="#4CAF50" VerticalAlignment="Center"/>
@@ -218,8 +218,8 @@
                                 BorderBrush="#2196F3"
                                 BorderThickness="1"
                                 CornerRadius="8"
-                                Padding="15"
-                                Margin="0,0,0,15">
+                                Padding="12"
+                                Margin="0,0,0,12">
                             <StackPanel>
                                 <TextBlock Text="📞 Liên hệ thanh toán:"
                                            FontSize="13"
@@ -260,8 +260,8 @@
                                 BorderBrush="#FF9800"
                                 BorderThickness="1"
                                 CornerRadius="8"
-                                Padding="15"
-                                Margin="0,0,0,15">
+                                Padding="12"
+                                Margin="0,0,0,12">
                             <StackPanel>
                                 <TextBlock Text="🖥️ Mã máy tính của bạn:"
                                            FontSize="13"
@@ -304,8 +304,8 @@
                                 BorderBrush="#E0E0E0"
                                 BorderThickness="1"
                                 CornerRadius="8"
-                                Padding="15"
-                                Margin="0,0,0,20">
+                                Padding="12"
+                                Margin="0,0,0,15">
                             <StackPanel>
                                 <TextBlock Text="📋 Hướng dẫn kích hoạt:"
                                            FontSize="13"
@@ -348,10 +348,10 @@
                     <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch">
                         <Button x:Name="ActivateProButton"
                                 Content="✅ Kích hoạt PRO ngay"
-                                Height="42"
+                                Height="40"
                                 FontSize="14"
                                 FontWeight="Bold"
-                                Margin="0,0,0,10"
+                                Margin="0,0,0,8"
                                 Click="ActivateProButton_Click"
                                 Cursor="Hand">
                             <Button.Style>
@@ -385,8 +385,8 @@
                         
                         <Button x:Name="ExitAppButton"
                                 Content="Thoát ứng dụng"
-                                Height="36"
-                                FontSize="13"
+                                Height="34"
+                                FontSize="12"
                                 Click="ExitAppButton_Click"
                                 Cursor="Hand">
                             <Button.Style>
