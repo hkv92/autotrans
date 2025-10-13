@@ -102,6 +102,9 @@ public partial class ActivationDialog : Window
                 _keyCreatedTime = DateTime.UtcNow;
 
                 _logger.LogInformation("✅ ACTIVATION: Key generated: {Key}", _generatedKey);
+                
+                // Set key vào TextBox để user thấy
+                KeyTextBox.Text = _generatedKey;
 
                 // Gửi key về Google Sheets
                 var expiryTime = _keyCreatedTime.Add(_keyValidDuration);
