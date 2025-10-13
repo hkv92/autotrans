@@ -109,6 +109,12 @@ public partial class App : System.Windows.Application
             services.AddSingleton<ClipboardService>();
             services.AddSingleton<SystemTrayService>(); // System Tray Service - RE-ENABLED
             
+            // License System Services
+            services.AddSingleton<AutoTrans.Services.License.HardwareIdService>();
+            services.AddSingleton<AutoTrans.Services.License.TrialManager>();
+            services.AddSingleton<AutoTrans.Services.License.LicenseService>();
+            services.AddSingleton<AutoTrans.Services.License.RegistryService>();
+            
             // ViewModels and Views
             services.AddSingleton<MainViewModel>(); // Singleton để tránh duplicate event subscription
             services.AddTransient<MainWindow>();

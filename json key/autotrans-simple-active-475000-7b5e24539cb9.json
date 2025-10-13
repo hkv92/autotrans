@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "autotrans-simple-active-475000",
+  "private_key_id": "7b5e24539cb94e47ae020a5b8fc52f28e2823305",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvwIBADANBgkqhkiG9w0BAQEFAASCBKkwggSlAgEAAoIBAQCkfrr3KQOqu3jC\n4NQsdksAaF51N4iqtN7kgsD4yN0sEfPEaFWuGOXUE7wRihQmv3OvR3IgBOWX6LDG\nTHxi4DZVcsBD8+Ya9stabUXREK+851HFN0pNvCIi4ElZvGPS4Qy42Dw9FP7nH7wZ\nSY3HLcfG4PqOUpl2Z753Dnt6xQ7MKh9EHDeqAqK8/klk6Y32zf39F8iaSpKIxcKj\nDFxycchB04u1sAa7gIOU/e1pYKXxQCDWSB8aLrsnLzqD8KI5yUNpBlWseNlaUWvZ\n6eY4mqimoCPRYNLAO9NuUR0aag30ax3g/8M5UZFe6AH4J12HFpGgpJFhCOiFqYCC\nWIPl2QG1AgMBAAECggEAGMcHbeqypQlUw7NOol010kY7pte08VRfQqJjY4C2DUkC\n+UcR/jBn5g228Blmtv4dnyhZi3Mmtj6+6eUO02ycd+XaCiJMkIEzg60erW11sImo\nv9Z34xpUi1ZSFinnYMC0xDRmFnlO0AzwA2Bt8l5LT6yxxmBbbKzB0Xh6pwp/E8eC\nl9+/nSHbbOwhSmY2VIS8IDKUBIxMAWUAouAda/vcZM8sA4R53juE+LLsNdVN8CtN\nqOpu3K0dtcmu2Q+PbApP+HxFg2adeavDv3p7hTudnpCVuIcbrhUURXIZ5CuxeZHa\nZgVmQmv3HkzC86QMYfJPdDgmRnDY6SVxBbEydivaXQKBgQDYVacuCTRiPPNTarCo\nLzfqO0MpZMw0W5djseGCAmqFChNLpx/qsQnT991HfagEiR5/erwH8DV9sObSgiEi\nbF3ccyRyaamMSYgm95SOPTWJ3gaxvwKnWcV48mx3plWn8VwJvrFN6QKDyL/RVV+w\nhu8kWCrw/pSgb8ZAtr1jdvzHGwKBgQDCp9Mb8s03q+OxbF2MMopC07KBjBVwI32e\n53dhxQvKgB+XqnvzIpafC7L41ZQbEjodhKgudRn7su3x31x3UMJAONxLgIbJmJt8\nn+wQrs2iHrMcle3tTbPmbgA0QiKebR/MKA0vz033mOizMD5RWHaScsgjYb4CES0T\nVZsj1oXXbwKBgQDI7q1r5eLAyAndVcAlRk4yAb88yEGe899mGsbw4VucnCIV53GO\no8cUGSlvCHgxVkZ8czwIR4T3bILHzVQHTA3V/yBAIIH5KicKwnQ5tQJwPkeLenV1\niL0QvGIgs97lMRmid3rpeV37l08KmLhbFskxwa6Iznyvk4HZg6Heq5rXNwKBgQCz\noSehvPhADbF7A2N4gxMwBCfQgLMv3rCIOVXjtXDiGEYPMdZcUmjosGUiWAXqzXEv\n2EFTTeECcuY9tD+iI7Z+iXpRenPoCZpC8VlpM8azet0S3hDIUlJXrN8nWniT9mPH\nhJZWrllmyYbEBRsc+iPBlYa3j/VF9w+/rdoSwl6UpQKBgQC6Wt+XwR3FQGSX+sni\ns3VU3wvCly2CT1cv4aG34SYw2qTJfxxPTHBbAUgFZAuWgNzYmSLPm6OUlV5+ReE5\nuNCoF5KyLMhaL+Ybm7/TORxKn/A0U2ps2Gqh7OSLyQ+A0Gb/QrhJrgehSt6LJGyC\nqWfzDyHr/TMH1VIUNQK/l2N7lA==\n-----END PRIVATE KEY-----\n",
+  "client_email": "autotrans-service@autotrans-simple-active-475000.iam.gserviceaccount.com",
+  "client_id": "107383939403962818647",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/autotrans-service%40autotrans-simple-active-475000.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}

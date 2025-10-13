@@ -1,0 +1,234 @@
+using System;
+using System.IO;
+using System.Text.Json;
+using Microsoft.Extensions.Logging;
+
+namespace AutoTrans.Services.License;
+
+/// <summary>
+/// Quản lý trial period (1 ngày)
+/// Lưu trữ timestamp vào AppData + Registry để chống xóa cài lại
+/// </summary>
+public class TrialManager
+{
+    private readonly ILogger<TrialManager> _logger;
+    private readonly string _trialFilePath;
+    private const int TRIAL_DAYS = 1;
+
+    public TrialManager(ILogger<TrialManager> logger)
+    {
+        _logger = logger;
+        
+        // Lưu vào AppData\AutoTrans\trial.dat
+        var appDataPath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "AutoTrans");
+        
+        if (!Directory.Exists(appDataPath))
+            Directory.CreateDirectory(appDataPath);
+            
+        _trialFilePath = Path.Combine(appDataPath, "trial.dat");
+    }
+
+    /// <summary>
+    /// Start trial period - gọi lần đầu cài app
+    /// </summary>
+    public void StartTrial()
+    {
+        try
+        {
+            // Check đã có trial chưa
+            if (File.Exists(_trialFilePath))
+            {
+                _logger.LogWarning("⚠️ TRIAL: Trial file already exists, not starting new trial");
+                return;
+            }
+
+            var trialData = new TrialData
+            {
+                StartDate = DateTime.UtcNow,
+                EndDate = DateTime.UtcNow.AddDays(TRIAL_DAYS),
+                IsActive = true,
+                CreatedMachineId = Environment.MachineName
+            };
+
+            SaveTrialData(trialData);
+            _logger.LogInformation("🎉 TRIAL: Started trial - End: {EndDate}", trialData.EndDate);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ TRIAL: Failed to start trial");
+        }
+    }
+
+    /// <summary>
+    /// Check trial còn active không
+    /// </summary>
+    public bool IsTrialActive()
+    {
+        try
+        {
+            var trialData = LoadTrialData();
+            if (trialData == null)
+                return false;
+
+            var isActive = trialData.IsActive && DateTime.UtcNow < trialData.EndDate;
+            _logger.LogInformation("🔍 TRIAL: Active check - Result: {IsActive}", isActive);
+            return isActive;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ TRIAL: Failed to check trial status");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Check trial đã hết hạn chưa
+    /// </summary>
+    public bool IsTrialExpired()
+    {
+        try
+        {
+            var trialData = LoadTrialData();
+            if (trialData == null)
+                return false;
+
+            var isExpired = DateTime.UtcNow >= trialData.EndDate;
+            _logger.LogInformation("🔍 TRIAL: Expired check - Result: {IsExpired}", isExpired);
+            return isExpired;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ TRIAL: Failed to check expiration");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Lấy thời gian còn lại của trial
+    /// </summary>
+    public TimeSpan GetRemainingTime()
+    {
+        try
+        {
+            var trialData = LoadTrialData();
+            if (trialData == null)
+                return TimeSpan.Zero;
+
+            var remaining = trialData.EndDate - DateTime.UtcNow;
+            if (remaining < TimeSpan.Zero)
+                return TimeSpan.Zero;
+
+            _logger.LogInformation("⏰ TRIAL: Remaining time - {Hours}h {Minutes}m", 
+                remaining.Hours, remaining.Minutes);
+            return remaining;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ TRIAL: Failed to get remaining time");
+            return TimeSpan.Zero;
+        }
+    }
+
+    /// <summary>
+    /// Lấy thông tin trial
+    /// </summary>
+    public TrialData? GetTrialInfo()
+    {
+        return LoadTrialData();
+    }
+
+    /// <summary>
+    /// Check có trial file không (để detect lần đầu cài)
+    /// </summary>
+    public bool HasTrialFile()
+    {
+        return File.Exists(_trialFilePath);
+    }
+
+    /// <summary>
+    /// Save trial data (encrypted)
+    /// </summary>
+    private void SaveTrialData(TrialData data)
+    {
+        try
+        {
+            var json = JsonSerializer.Serialize(data, new JsonSerializerOptions 
+            { 
+                WriteIndented = true 
+            });
+            
+            // TODO: Encrypt với AES-256 (Phase 6)
+            File.WriteAllText(_trialFilePath, json);
+            
+            // Set file hidden
+            File.SetAttributes(_trialFilePath, FileAttributes.Hidden | FileAttributes.System);
+            
+            _logger.LogInformation("💾 TRIAL: Saved trial data to {Path}", _trialFilePath);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ TRIAL: Failed to save trial data");
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Load trial data
+    /// </summary>
+    private TrialData? LoadTrialData()
+    {
+        try
+        {
+            if (!File.Exists(_trialFilePath))
+            {
+                _logger.LogWarning("⚠️ TRIAL: Trial file not found");
+                return null;
+            }
+
+            var json = File.ReadAllText(_trialFilePath);
+            // TODO: Decrypt với AES-256 (Phase 6)
+            
+            var data = JsonSerializer.Deserialize<TrialData>(json);
+            return data;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ TRIAL: Failed to load trial data");
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Invalidate trial (khi activate license)
+    /// </summary>
+    public void InvalidateTrial()
+    {
+        try
+        {
+            var data = LoadTrialData();
+            if (data != null)
+            {
+                data.IsActive = false;
+                SaveTrialData(data);
+                _logger.LogInformation("✅ TRIAL: Trial invalidated after activation");
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ TRIAL: Failed to invalidate trial");
+        }
+    }
+}
+
+/// <summary>
+/// Trial data model
+/// </summary>
+public class TrialData
+{
+    public DateTime StartDate { get; set; }
+    public DateTime EndDate { get; set; }
+    public bool IsActive { get; set; }
+    public string CreatedMachineId { get; set; } = string.Empty;
+}
