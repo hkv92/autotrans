@@ -187,6 +187,7 @@ public partial class App : System.Windows.Application
                 if (licenseService.IsActivated())
                 {
                     Log.Information("✅ LICENSE: Activation verified - License is now active");
+                    isActivatedPro = true; // Set flag sau khi verify
                 }
                 else
                 {
