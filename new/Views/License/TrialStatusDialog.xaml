@@ -103,7 +103,8 @@
                          VerticalContentAlignment="Center"
                          BorderBrush="#CCCCCC"
                          BorderThickness="1"
-                         Margin="0,0,0,20">
+                         Margin="0,0,0,5"
+                         TextChanged="EmailTextBox_TextChanged">
                     <TextBox.Style>
                         <Style TargetType="TextBox">
                             <Setter Property="Template">
@@ -122,6 +123,13 @@
                         </Style>
                     </TextBox.Style>
                 </TextBox>
+                
+                <!-- Email Hint -->
+                <TextBlock Text="Chỉ nhận Gmail và Hotmail"
+                           FontSize="14"
+                           Foreground="#999999"
+                           HorizontalAlignment="Right"
+                           Margin="0,0,0,20"/>
 
                 </StackPanel>
             </Border>
