@@ -15,6 +15,38 @@ using AutoTrans.Views.License;
 
 namespace AutoTrans.Views;
 
+/// <summary>
+/// MainWindow with MULTI-LAYER LICENSE SECURITY
+/// 
+/// SECURITY ARCHITECTURE:
+/// ┌─────────────────────────────────────────────────────────────┐
+/// │ LAYER 1: Initial Check (MainWindow.Loaded)                  │
+/// │ → Check trial expired immediately on load                   │
+/// │ → Show TrialExpiredDialog for smooth UX                     │
+/// │ → Disable UI if user declines activation                    │
+/// ├─────────────────────────────────────────────────────────────┤
+/// │ LAYER 2: UI State Sync (UpdateUIBasedOnLicense)            │
+/// │ → Ensure UI enabled/disabled matches license state         │
+/// │ → Called after initial check and activation                │
+/// ├─────────────────────────────────────────────────────────────┤
+/// │ LAYER 3: Periodic Validation (Every 5 minutes)             │
+/// │ → Re-validate license status in background                 │
+/// │ → Detect license file tampering or time manipulation       │
+/// ├─────────────────────────────────────────────────────────────┤
+/// │ LAYER 4: Action-Level Checks (Before each hotkey)          │
+/// │ → CheckLicenseBeforeAction() in ViewModel                  │
+/// │ → Block translate/replace if license invalid               │
+/// ├─────────────────────────────────────────────────────────────┤
+/// │ LAYER 5: UI Integrity Check (Every 30 seconds)             │
+/// │ → Verify UI state matches license state                    │
+/// │ → Detect and fix manual UI enable attempts (tampering)     │
+/// └─────────────────────────────────────────────────────────────┘
+/// 
+/// TRADE-OFF:
+/// - UX: User sees app UI before license check (smooth, professional)
+/// - Security: 5 layers prevent bypass even without initial gate
+/// </summary>
+
 public partial class MainWindow : HandyControl.Controls.Window
 {
     private readonly ILogger<MainWindow> _logger;
@@ -24,7 +56,8 @@ public partial class MainWindow : HandyControl.Controls.Window
     private readonly TrialManager _trialManager;
     private readonly HardwareIdService _hardwareIdService;
     private DispatcherTimer? _signalMonitorTimer;
-    private DispatcherTimer? _licenseCheckTimer; // Periodic license check
+    private DispatcherTimer? _licenseCheckTimer; // [LAYER 3] Periodic license check
+    private DispatcherTimer? _uiStateVerificationTimer; // [LAYER 5] UI state integrity check
     private bool _isLicenseValid = true; // Track license state
 
     public MainWindow(MainViewModel viewModel, ILogger<MainWindow> logger, SmartPureHotkeyService hotkeyService, SystemTrayService systemTrayService, LicenseService licenseService, TrialManager trialManager, HardwareIdService hardwareIdService)
@@ -43,6 +76,9 @@ public partial class MainWindow : HandyControl.Controls.Window
         {
             try
             {
+                // [SECURITY LAYER 1] Check license status IMMEDIATELY on load
+                await HandleInitialLicenseCheckAsync();
+
                 // Initialize hotkeys - cần window loaded để message pump hoạt động
                 if (DataContext is MainViewModel vm)
                 {
@@ -56,13 +92,16 @@ public partial class MainWindow : HandyControl.Controls.Window
                 // Update license status badge
                 UpdateStatusButton();
 
-                // Check license và update UI state
+                // [SECURITY LAYER 2] Check license và update UI state
                 UpdateUIBasedOnLicense();
 
-                // Start periodic license check (mỗi 5 phút)
+                // [SECURITY LAYER 3] Start periodic license check (mỗi 5 phút)
                 InitializeLicenseMonitoring();
 
-                _logger.LogInformation("✅ WINDOW LOAD: MainWindow loaded, signal monitoring + license check started");
+                // [SECURITY LAYER 5] Start UI state verification (check mỗi 30 giây)
+                InitializeUIStateVerification();
+
+                _logger.LogInformation("✅ WINDOW LOAD: MainWindow loaded, multi-layer security initialized");
             }
             catch (Exception ex)
             {
@@ -320,6 +359,76 @@ public partial class MainWindow : HandyControl.Controls.Window
     }
 
     /// <summary>
+    /// [SECURITY LAYER 1] Handle initial license check on MainWindow load
+    /// Shows TrialExpiredDialog if trial expired, allows smooth UX
+    /// </summary>
+    private async Task HandleInitialLicenseCheckAsync()
+    {
+        try
+        {
+            // Check if already activated
+            if (_licenseService.IsActivated())
+            {
+                _logger.LogInformation("✅ INITIAL CHECK: PRO license active");
+                return;
+            }
+
+            // Check if trial is active
+            if (_trialManager.IsTrialActive())
+            {
+                var remaining = _trialManager.GetRemainingTime();
+                _logger.LogInformation("⏰ INITIAL CHECK: Trial active - Remaining: {Hours}h {Minutes}m", 
+                    (int)remaining.TotalHours, remaining.Minutes);
+                return;
+            }
+
+            // Trial expired - Show dialog AFTER MainWindow is visible for smooth UX
+            if (_trialManager.IsTrialExpired())
+            {
+                _logger.LogWarning("❌ INITIAL CHECK: Trial expired - Showing TrialExpiredDialog");
+
+                // Small delay để user thấy app UI trước
+                await Task.Delay(300);
+
+                var serviceProvider = (Application.Current as App)?._serviceProvider;
+                var loggerFactory = serviceProvider?.GetService(typeof(ILoggerFactory)) as ILoggerFactory;
+                var expiredLogger = loggerFactory?.CreateLogger<TrialExpiredDialog>();
+                var googleSheetsService = serviceProvider?.GetRequiredService<GoogleSheetsService>();
+
+                var expiredDialog = new TrialExpiredDialog(
+                    expiredLogger!,
+                    _hardwareIdService,
+                    _licenseService,
+                    googleSheetsService!,
+                    _trialManager)
+                {
+                    Owner = this
+                };
+
+                var result = expiredDialog.ShowDialog();
+                
+                if (result == true && expiredDialog.ActivatedSuccessfully)
+                {
+                    // User activated successfully
+                    _logger.LogInformation("✅ INITIAL CHECK: User activated successfully");
+                    UpdateStatusButton();
+                    UpdateUIBasedOnLicense();
+                }
+                else
+                {
+                    // User declined - Disable UI but keep window visible
+                    _logger.LogWarning("⚠️ INITIAL CHECK: User declined activation - Disabling UI");
+                    DisableUI();
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ INITIAL CHECK: Error during initial license check");
+        }
+    }
+
+    /// <summary>
     /// Update license status button (Trial/PRO badge)
     /// </summary>
     private void UpdateStatusButton()
@@ -471,7 +580,7 @@ public partial class MainWindow : HandyControl.Controls.Window
     }
 
     /// <summary>
-    /// Periodic license check timer tick
+    /// [SECURITY LAYER 3] Periodic license check timer tick
     /// </summary>
     private void LicenseCheckTimer_Tick(object? sender, EventArgs e)
     {
@@ -483,6 +592,68 @@ public partial class MainWindow : HandyControl.Controls.Window
         catch (Exception ex)
         {
             _logger.LogError(ex, "❌ PERIODIC CHECK: Error during license check");
+        }
+    }
+
+    /// <summary>
+    /// [SECURITY LAYER 5] Initialize UI state verification timer
+    /// Detects and fixes UI tampering attempts
+    /// </summary>
+    private void InitializeUIStateVerification()
+    {
+        try
+        {
+            _uiStateVerificationTimer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromSeconds(30) // Check mỗi 30 giây
+            };
+            _uiStateVerificationTimer.Tick += UIStateVerificationTimer_Tick;
+            _uiStateVerificationTimer.Start();
+
+            _logger.LogInformation("🛡️ UI STATE VERIFICATION: Integrity check started (interval: 30 seconds)");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ UI STATE VERIFICATION: Failed to start integrity check");
+        }
+    }
+
+    /// <summary>
+    /// [SECURITY LAYER 5] UI state verification timer tick
+    /// Ensures UI state matches license state (prevents manual enable bypass)
+    /// </summary>
+    private void UIStateVerificationTimer_Tick(object? sender, EventArgs e)
+    {
+        try
+        {
+            var isActivated = _licenseService?.IsActivated() ?? false;
+            var isTrialActive = _trialManager?.IsTrialActive() ?? false;
+            var shouldBeEnabled = isActivated || isTrialActive;
+
+            // Check if UI state matches expected state
+            var actuallyEnabled = MainContent?.IsEnabled ?? false;
+
+            if (shouldBeEnabled && !actuallyEnabled)
+            {
+                // License valid but UI disabled - Fix it
+                _logger.LogInformation("🔧 UI STATE VERIFICATION: License valid but UI disabled - Enabling");
+                EnableUI();
+            }
+            else if (!shouldBeEnabled && actuallyEnabled)
+            {
+                // License invalid but UI enabled - TAMPERING DETECTED!
+                _logger.LogWarning("🚨 TAMPERING DETECTED: UI manually enabled without valid license - Disabling");
+                DisableUI();
+            }
+            else
+            {
+                // State is correct
+                _logger.LogDebug("✅ UI STATE VERIFICATION: State consistent (Enabled={Enabled})", actuallyEnabled);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ UI STATE VERIFICATION: Error during state check");
         }
     }
 

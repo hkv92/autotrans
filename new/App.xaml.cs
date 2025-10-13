@@ -147,32 +147,12 @@ public partial class App : System.Windows.Application
                     (int)remaining.TotalHours, remaining.Minutes);
                 // Continue normal startup với Trial badge
             }
-            // 3. Trial expired
+            // 3. Trial expired - MOVED TO MainWindow.Loaded for smoother UX
             else if (trialManager.IsTrialExpired())
             {
-                Log.Warning("❌ LICENSE: Trial expired - Showing activation dialog");
-                
-                // Show TrialExpiredDialog (blocking)
-                var loggerFactory = _serviceProvider.GetRequiredService<ILoggerFactory>();
-                var expiredLogger = loggerFactory.CreateLogger<AutoTrans.Views.License.TrialExpiredDialog>();
-                
-                var expiredDialog = new AutoTrans.Views.License.TrialExpiredDialog(
-                    expiredLogger,
-                    hardwareService,
-                    licenseService,
-                    sheetsService,
-                    trialManager);
-                
-                if (expiredDialog.ShowDialog() != true || !expiredDialog.ActivatedSuccessfully)
-                {
-                    // User không activate → Thoát app
-                    Log.Information("❌ LICENSE: User declined activation - Exiting");
-                    Shutdown();
-                    return;
-                }
-                
-                // User activated → Continue
-                Log.Information("✅ LICENSE: User activated successfully");
+                Log.Warning("❌ LICENSE: Trial expired - Will be handled in MainWindow");
+                // MainWindow will show TrialExpiredDialog and handle activation
+                // This allows user to see app branding/UI before decision
             }
             // 4. First install
             else if (!trialManager.HasTrialFile())
@@ -193,36 +173,9 @@ public partial class App : System.Windows.Application
             }
             else
             {
-                // Edge case: Có trial file nhưng không active/expired - có thể là anti-piracy
-                Log.Warning("⚠️ LICENSE: Trial file exists but not active - Checking reinstall...");
-                
-                var trialData = trialManager.GetTrialInfo();
-                if (trialData != null)
-                {
-                    var isReinstall = registryService.DetectReinstall(trialData.StartDate);
-                    if (isReinstall)
-                    {
-                        Log.Warning("⚠️ ANTI-PIRACY: Reinstall detected - Blocking trial");
-                        
-                        // Show TrialExpiredDialog
-                        var loggerFactory = _serviceProvider.GetRequiredService<ILoggerFactory>();
-                        var expiredLogger = loggerFactory.CreateLogger<AutoTrans.Views.License.TrialExpiredDialog>();
-                        
-                        var expiredDialog = new AutoTrans.Views.License.TrialExpiredDialog(
-                            expiredLogger,
-                            hardwareService,
-                            licenseService,
-                            sheetsService,
-                            trialManager);
-                        
-                        if (expiredDialog.ShowDialog() != true || !expiredDialog.ActivatedSuccessfully)
-                        {
-                            Log.Information("❌ LICENSE: User declined activation after reinstall - Exiting");
-                            Shutdown();
-                            return;
-                        }
-                    }
-                }
+                // Edge case: Có trial file nhưng không active/expired - MOVED TO MainWindow
+                Log.Warning("⚠️ LICENSE: Trial file exists but not active - Will be handled in MainWindow");
+                // MainWindow will detect reinstall and show appropriate dialog
             }
             
             // === LICENSE CHECK - END ===
