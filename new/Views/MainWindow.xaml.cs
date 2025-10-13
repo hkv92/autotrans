@@ -23,6 +23,8 @@ public partial class MainWindow : HandyControl.Controls.Window
     private readonly LicenseService _licenseService;
     private readonly TrialManager _trialManager;
     private DispatcherTimer? _signalMonitorTimer;
+    private DispatcherTimer? _licenseCheckTimer; // Periodic license check
+    private bool _isLicenseValid = true; // Track license state
 
     public MainWindow(MainViewModel viewModel, ILogger<MainWindow> logger, SmartPureHotkeyService hotkeyService, SystemTrayService systemTrayService, LicenseService licenseService, TrialManager trialManager)
     {
@@ -52,7 +54,13 @@ public partial class MainWindow : HandyControl.Controls.Window
                 // Update license status badge
                 UpdateStatusButton();
 
-                _logger.LogInformation("✅ WINDOW LOAD: MainWindow loaded, signal monitoring started");
+                // Check license và update UI state
+                UpdateUIBasedOnLicense();
+
+                // Start periodic license check (mỗi 5 phút)
+                InitializeLicenseMonitoring();
+
+                _logger.LogInformation("✅ WINDOW LOAD: MainWindow loaded, signal monitoring + license check started");
             }
             catch (Exception ex)
             {
@@ -422,9 +430,10 @@ public partial class MainWindow : HandyControl.Controls.Window
 
                     if (activationDialog.ShowDialog() == true)
                     {
-                        // Activated successfully - Update badge
-                        _logger.LogInformation("✅ LICENSE: Activation successful, updating badge");
+                        // Activated successfully - Update badge + UI
+                        _logger.LogInformation("✅ LICENSE: Activation successful, updating badge + UI");
                         UpdateStatusButton();
+                        UpdateUIBasedOnLicense(); // Re-enable UI if was disabled
                     }
                 }
             }
@@ -435,5 +444,135 @@ public partial class MainWindow : HandyControl.Controls.Window
             System.Windows.MessageBox.Show($"Có lỗi xảy ra: {ex.Message}",
                 "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
         }
+    }
+
+    /// <summary>
+    /// Initialize periodic license monitoring (check mỗi 5 phút)
+    /// </summary>
+    private void InitializeLicenseMonitoring()
+    {
+        try
+        {
+            _licenseCheckTimer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromMinutes(5) // Check mỗi 5 phút
+            };
+            _licenseCheckTimer.Tick += LicenseCheckTimer_Tick;
+            _licenseCheckTimer.Start();
+
+            _logger.LogInformation("⏰ LICENSE MONITOR: Periodic check started (interval: 5 minutes)");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ LICENSE MONITOR: Failed to start periodic check");
+        }
+    }
+
+    /// <summary>
+    /// Periodic license check timer tick
+    /// </summary>
+    private void LicenseCheckTimer_Tick(object? sender, EventArgs e)
+    {
+        try
+        {
+            _logger.LogInformation("⏰ PERIODIC CHECK: Running license validation...");
+            UpdateUIBasedOnLicense();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ PERIODIC CHECK: Error during license check");
+        }
+    }
+
+    /// <summary>
+    /// Update UI state dựa trên license status
+    /// </summary>
+    private void UpdateUIBasedOnLicense()
+    {
+        try
+        {
+            var isActivated = _licenseService?.IsActivated() ?? false;
+            var isTrialActive = _trialManager?.IsTrialActive() ?? false;
+
+            _isLicenseValid = isActivated || isTrialActive;
+
+            if (_isLicenseValid)
+            {
+                // ✅ PRO hoặc Trial còn hạn → Enable UI
+                EnableUI();
+                _logger.LogInformation("✅ UI STATE: License valid - UI enabled");
+            }
+            else
+            {
+                // ❌ Trial hết hạn → Disable UI + Show overlay
+                DisableUI();
+                _logger.LogWarning("⚠️ UI STATE: License invalid - UI disabled with overlay");
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "❌ Failed to update UI based on license");
+        }
+    }
+
+    /// <summary>
+    /// Enable toàn bộ UI controls
+    /// </summary>
+    private void EnableUI()
+    {
+        try
+        {
+            MainContent.IsEnabled = true;
+            TrialExpiredOverlay.Visibility = Visibility.Collapsed;
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "❌ Failed to enable UI");
+        }
+    }
+
+    /// <summary>
+    /// Disable toàn bộ UI controls và hiện overlay
+    /// </summary>
+    private void DisableUI()
+    {
+        try
+        {
+            MainContent.IsEnabled = false; // Disable tất cả controls trong MainContent
+            TrialExpiredOverlay.Visibility = Visibility.Visible;
+
+            _logger?.LogWarning("🔒 UI: Disabled due to expired trial");
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "❌ Failed to disable UI");
+        }
+    }
+
+    /// <summary>
+    /// User click "Kích hoạt PRO ngay" từ overlay
+    /// </summary>
+    private void ActivateProButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            _logger?.LogInformation("📞 USER: Clicked Activate PRO from overlay");
+
+            // Reuse StatusButton_Click logic
+            StatusButton_Click(sender, e);
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "❌ Failed to open activation dialog from overlay");
+        }
+    }
+
+    /// <summary>
+    /// User click "Thoát ứng dụng" từ overlay
+    /// </summary>
+    private void ExitAppButton_Click(object sender, RoutedEventArgs e)
+    {
+        _logger?.LogInformation("❌ USER: Exiting app from overlay");
+        Application.Current.Shutdown();
     }
 }

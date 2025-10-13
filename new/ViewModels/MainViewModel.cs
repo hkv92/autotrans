@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using AutoTrans.Views;
 using AutoTrans.Services;
 using AutoTrans.Services.Hotkeys;
+using AutoTrans.Services.License;
 using AutoTrans.Models;
 
 namespace AutoTrans.ViewModels;
@@ -20,6 +21,8 @@ public class MainViewModel : INotifyPropertyChanged
     private readonly ClipboardService _clipboardService;
     private readonly TranslationPopupWindow _popupWindow;
     private readonly ILogger<MainViewModel> _logger;
+    private readonly LicenseService _licenseService;
+    private readonly TrialManager _trialManager;
     
     // AUTO-SAVE PATTERN: Flag để tránh auto-save khi load settings
     private bool _isInitializing = true;
@@ -43,11 +46,15 @@ public class MainViewModel : INotifyPropertyChanged
         SmartPureHotkeyService hotkeyService,
         ClipboardService clipboardService,
         TranslationPopupWindow popupWindow,
-        ILogger<MainViewModel> logger)
+        ILogger<MainViewModel> logger,
+        LicenseService licenseService,
+        TrialManager trialManager)
     {
         _translationService = translationService;
         _settingsService = settingsService;
         _hotkeyService = hotkeyService;
+        _licenseService = licenseService;
+        _trialManager = trialManager;
         _clipboardService = clipboardService;
         _popupWindow = popupWindow;
         _logger = logger;
@@ -178,6 +185,10 @@ public class MainViewModel : INotifyPropertyChanged
     {
         try
         {
+            // ✅ CHECK LICENSE TRƯỚC KHI EXECUTE
+            if (!CheckLicenseBeforeAction("translate"))
+                return;
+
             _logger.LogInformation("🔥 Hotkey pressed: Starting smart translation workflow");
 
             // Get text from clipboard
@@ -230,6 +241,10 @@ public class MainViewModel : INotifyPropertyChanged
     {
         try
         {
+            // ✅ CHECK LICENSE TRƯỚC KHI EXECUTE
+            if (!CheckLicenseBeforeAction("replace"))
+                return;
+
             _logger.LogInformation("🚀 REPLACE: Starting automatic text replacement workflow");
 
             // BƯỚC 1: TỰ ĐỘNG COPY SELECTED TEXT
@@ -571,6 +586,61 @@ public class MainViewModel : INotifyPropertyChanged
             "Ctrl" or "Shift" or "Alt" or "Win" => true,
             _ => false
         };
+    }
+
+    /// <summary>
+    /// Check license trước khi thực hiện action (translate/replace)
+    /// </summary>
+    private bool CheckLicenseBeforeAction(string actionName)
+    {
+        try
+        {
+            var isActivated = _licenseService?.IsActivated() ?? false;
+            var isTrialActive = _trialManager?.IsTrialActive() ?? false;
+
+            if (isActivated || isTrialActive)
+            {
+                _logger.LogInformation("✅ LICENSE CHECK: Action '{Action}' allowed", actionName);
+                return true; // Allow action
+            }
+
+            // ❌ Trial hết hạn → Block action
+            _logger.LogWarning("⚠️ LICENSE CHECK: Action '{Action}' blocked - Trial expired", actionName);
+
+            // Show notification (non-blocking)
+            System.Windows.Application.Current.Dispatcher.Invoke(() =>
+            {
+                var result = System.Windows.MessageBox.Show(
+                    "Thời gian dùng thử đã hết hạn!\n\n" +
+                    "Bạn cần kích hoạt autoTrans PRO để sử dụng chức năng này.\n\n" +
+                    "💎 Giá: 30,000đ - VĨNH VIỄN\n\n" +
+                    "Bạn có muốn kích hoạt ngay không?",
+                    "Yêu cầu kích hoạt",
+                    System.Windows.MessageBoxButton.YesNo,
+                    System.Windows.MessageBoxImage.Warning);
+
+                if (result == System.Windows.MessageBoxResult.Yes)
+                {
+                    // Open activation flow - trigger MainWindow's StatusButton_Click
+                    _logger.LogInformation("📞 USER: Opening activation from hotkey block");
+                    
+                    // TODO: Có thể emit event hoặc gọi trực tiếp MainWindow.StatusButton_Click
+                    // Tạm thời user phải click badge thủ công
+                    System.Windows.MessageBox.Show(
+                        "Vui lòng click vào badge \"TRIAL\" trên thanh tiêu đề để kích hoạt.",
+                        "Hướng dẫn",
+                        System.Windows.MessageBoxButton.OK,
+                        System.Windows.MessageBoxImage.Information);
+                }
+            });
+
+            return false; // Block action
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ Failed to check license for action '{Action}'", actionName);
+            return false; // Safe fallback: block nếu có lỗi
+        }
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

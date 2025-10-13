@@ -53,8 +53,9 @@
         </StackPanel>
     </hc:Window.NonClientAreaContent>
 
-    <Grid Margin="15">
-        <StackPanel Margin="5">
+    <Grid>
+        <!-- Main Content -->
+        <StackPanel x:Name="MainContent" Margin="20,15">
             <!-- Remember Position Checkbox -->
             <CheckBox x:Name="RememberPositionCheckBox"
                       Content="Nhớ vị trí popup"
@@ -165,5 +166,135 @@
                                   ToolTip="0 = không tự động đóng"/>
             </Grid>
         </StackPanel>
+
+        <!-- TRIAL EXPIRED OVERLAY -->
+        <Grid x:Name="TrialExpiredOverlay" 
+              Visibility="Collapsed"
+              Background="#DD000000">
+            <Border Background="White"
+                    CornerRadius="12"
+                    Padding="35,30"
+                    Width="350"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center">
+                <Border.Effect>
+                    <DropShadowEffect Color="Black" 
+                                      ShadowDepth="5" 
+                                      Opacity="0.4"
+                                      BlurRadius="15"/>
+                </Border.Effect>
+                
+                <StackPanel>
+                    <!-- Icon -->
+                    <TextBlock Text="🔒" 
+                               FontSize="56"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,15"/>
+                    
+                    <!-- Title -->
+                    <TextBlock Text="Thời gian dùng thử đã hết hạn"
+                               FontSize="16"
+                               FontWeight="Bold"
+                               Foreground="#E53935"
+                               HorizontalAlignment="Center"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,12"/>
+                    
+                    <!-- Message -->
+                    <TextBlock TextWrapping="Wrap"
+                               FontSize="13"
+                               Foreground="#555555"
+                               HorizontalAlignment="Center"
+                               TextAlignment="Center"
+                               Margin="0,0,0,20"
+                               LineHeight="20">
+                        <Run Text="Nâng cấp lên autoTrans PRO"/>
+                        <LineBreak/>
+                        <Run Text="để tiếp tục sử dụng."/>
+                        <LineBreak/>
+                        <LineBreak/>
+                        <Run Text="💎 Giá: 30,000đ" FontWeight="Bold" Foreground="#4CAF50" FontSize="14"/>
+                        <LineBreak/>
+                        <Run Text="SỬ DỤNG VĨNH VIỄN" FontWeight="Bold" Foreground="#4CAF50" FontSize="14"/>
+                    </TextBlock>
+                    
+                    <!-- Buttons -->
+                    <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch">
+                        <Button x:Name="ActivateProButton"
+                                Content="✅ Kích hoạt PRO ngay"
+                                Height="42"
+                                FontSize="14"
+                                FontWeight="Bold"
+                                Margin="0,0,0,10"
+                                Click="ActivateProButton_Click"
+                                Cursor="Hand">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Background" Value="#4CAF50"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="border"
+                                                        Background="{TemplateBinding Background}"
+                                                        CornerRadius="6">
+                                                    <ContentPresenter HorizontalAlignment="Center"
+                                                                    VerticalAlignment="Center"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="border" Property="Background" Value="#388E3C"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsPressed" Value="True">
+                                                        <Setter TargetName="border" Property="Background" Value="#2E7D32"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        
+                        <Button x:Name="ExitAppButton"
+                                Content="Thoát ứng dụng"
+                                Height="36"
+                                FontSize="13"
+                                Click="ExitAppButton_Click"
+                                Cursor="Hand">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Background" Value="Transparent"/>
+                                    <Setter Property="Foreground" Value="#666666"/>
+                                    <Setter Property="BorderBrush" Value="#CCCCCC"/>
+                                    <Setter Property="BorderThickness" Value="1"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="border"
+                                                        Background="{TemplateBinding Background}"
+                                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                                        CornerRadius="6">
+                                                    <ContentPresenter HorizontalAlignment="Center"
+                                                                    VerticalAlignment="Center"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="border" Property="Background" Value="#F5F5F5"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
     </Grid>
 </hc:Window>
