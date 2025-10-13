@@ -60,6 +60,9 @@ public partial class MainWindow : HandyControl.Controls.Window
     private DispatcherTimer? _licenseCheckTimer; // [LAYER 3] Periodic license check
     private DispatcherTimer? _uiStateVerificationTimer; // [LAYER 5] UI state integrity check
     private bool _isLicenseValid = true; // Track license state
+    
+    // Flag để track khi đang activation (để tránh shutdown trong lúc activate)
+    public static bool IsActivationInProgress { get; set; } = false;
 
     public MainWindow(MainViewModel viewModel, ILogger<MainWindow> logger, SmartPureHotkeyService hotkeyService, SystemTrayService systemTrayService, LicenseService licenseService, TrialManager trialManager, HardwareIdService hardwareIdService)
     {
@@ -650,6 +653,13 @@ public partial class MainWindow : HandyControl.Controls.Window
         try
         {
             MainContent.IsEnabled = false; // Disable tất cả controls
+
+            // QUAN TRỌNG: Không shutdown nếu đang trong quá trình activation
+            if (IsActivationInProgress)
+            {
+                _logger?.LogWarning("⚠️ UI: Trial expired detected but activation in progress - SKIP shutdown");
+                return;
+            }
 
             _logger?.LogWarning("🔒 UI: Trial expired - App will exit");
             

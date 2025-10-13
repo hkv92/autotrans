@@ -49,12 +49,24 @@ public partial class ActivationDialog : Window
         _expiryTimer.Tick += ExpiryTimer_Tick;
 
         Loaded += OnLoaded;
+        Closing += OnClosing;
+    }
+    
+    private void OnClosing(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        // Clear activation in progress flag khi dialog đóng
+        MainWindow.IsActivationInProgress = false;
+        _logger.LogInformation("🔓 ACTIVATION: Dialog closing - Cleared IsActivationInProgress flag");
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
         try
         {
+            // Set flag để prevent MainWindow shutdown trong lúc activation
+            MainWindow.IsActivationInProgress = true;
+            _logger.LogInformation("🔒 ACTIVATION: Dialog loaded - Set IsActivationInProgress flag");
+            
             var email = EmailTextBox.Text.Trim();
             var hardwareId = _hardwareIdService.GetHardwareId();
 
