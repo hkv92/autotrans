@@ -278,8 +278,11 @@ public partial class ActivationDialog : Window
             _logger.LogInformation("✅ ACTIVATION: Trial invalidated");
 
             // Success! - Không show MessageBox, đóng dialog trực tiếp
+            _logger.LogInformation("🎉 ACTIVATION: Activation successful! Setting DialogResult=true and closing...");
             DialogResult = true;
+            _logger.LogInformation("🔍 ACTIVATION: Calling Close()...");
             Close();
+            _logger.LogInformation("✅ ACTIVATION: Dialog closed successfully");
         }
         catch (Exception ex)
         {

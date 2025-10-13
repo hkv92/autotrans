@@ -69,7 +69,7 @@
                                Text="Trạng thái:"
                                FontSize="14"
                                Foreground="#666666"
-                               Width="120"
+                               Width="135"
                                VerticalAlignment="Center"/>
                     <TextBlock Grid.Column="1"
                                Text="KÍCH HOẠT"
@@ -90,7 +90,7 @@
                                Text="📧 Email:"
                                FontSize="14"
                                Foreground="#666666"
-                               Width="120"
+                               Width="135"
                                VerticalAlignment="Center"/>
                     <TextBlock Grid.Column="1"
                                x:Name="EmailText"
@@ -113,7 +113,7 @@
                                Text="📅 Ngày kích hoạt:"
                                FontSize="14"
                                Foreground="#666666"
-                               Width="120"
+                               Width="135"
                                VerticalAlignment="Center"/>
                     <TextBlock Grid.Column="1"
                                x:Name="ActivatedDateText"

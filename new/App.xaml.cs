@@ -168,7 +168,11 @@ public partial class App : System.Windows.Application
                     sheetsService,
                     trialManager);
                 
-                if (expiredDialog.ShowDialog() != true || !expiredDialog.ActivatedSuccessfully)
+                var dialogResult = expiredDialog.ShowDialog();
+                Log.Information("🔍 LICENSE: TrialExpiredDialog closed - DialogResult={DialogResult}, ActivatedSuccessfully={Activated}", 
+                    dialogResult, expiredDialog.ActivatedSuccessfully);
+                
+                if (dialogResult != true || !expiredDialog.ActivatedSuccessfully)
                 {
                     // User không activate → Thoát app
                     Log.Information("❌ LICENSE: User declined activation - Exiting");
@@ -178,6 +182,17 @@ public partial class App : System.Windows.Application
                 
                 // User activated → Continue và set flag
                 justActivatedFromExpired = true;
+                
+                // Re-verify activation
+                if (licenseService.IsActivated())
+                {
+                    Log.Information("✅ LICENSE: Activation verified - License is now active");
+                }
+                else
+                {
+                    Log.Warning("⚠️ LICENSE: Activation reported successful but IsActivated() returns false!");
+                }
+                
                 Log.Information("✅ LICENSE: User activated successfully - Continuing to main window");
             }
             // 4. First install
@@ -241,6 +256,9 @@ public partial class App : System.Windows.Application
             var mainViewModel = _serviceProvider.GetRequiredService<MainViewModel>();
 
             // Quyết định show/hide MainWindow dựa trên license status
+            Log.Information("🔍 APP STARTUP: Deciding MainWindow visibility - justActivatedFromExpired={JustActivated}, isActivatedPro={IsActivatedPro}",
+                justActivatedFromExpired, isActivatedPro);
+                
             if (justActivatedFromExpired || isActivatedPro)
             {
                 // App đã kích hoạt PRO hoặc vừa activate → Hiện MainWindow
@@ -253,8 +271,11 @@ public partial class App : System.Windows.Application
                     Log.Information("✅ APP STARTUP: PRO activated - Showing MainWindow");
                 }
                 
+                Log.Information("💻 APP STARTUP: Initializing system tray...");
                 systemTrayService.Initialize(mainWindow);
+                Log.Information("👀 APP STARTUP: Calling mainWindow.Show()...");
                 mainWindow.Show();
+                Log.Information("✅ APP STARTUP: MainWindow.Show() completed");
             }
             else
             {

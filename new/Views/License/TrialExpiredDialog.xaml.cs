@@ -109,13 +109,18 @@ public partial class TrialExpiredDialog : Window
                 Owner = this
             };
 
-            if (activationDialog.ShowDialog() == true)
+            var activationResult = activationDialog.ShowDialog();
+            _logger.LogInformation("🔍 TRIAL EXPIRED: ActivationDialog closed - DialogResult={Result}", activationResult);
+            
+            if (activationResult == true)
             {
                 // User activated successfully
                 _logger.LogInformation("✅ TRIAL EXPIRED: User activated successfully");
                 ActivatedSuccessfully = true;
+                _logger.LogInformation("🔍 TRIAL EXPIRED: Set ActivatedSuccessfully=true, setting DialogResult=true and closing...");
                 DialogResult = true;
                 Close();
+                _logger.LogInformation("✅ TRIAL EXPIRED: Dialog closed successfully");
             }
             else
             {
