@@ -287,16 +287,16 @@ public class GoogleSheetsService
                 return false;
             }
 
-            // Tìm row matching email + hardwareId (skip header row 0)
+            // Tìm row matching email ONLY (không check hardware ID vì có thể khác)
             int rowIndex = -1;
             for (int i = 1; i < response.Values.Count; i++)
             {
                 var row = response.Values[i];
-                if (row.Count >= 3 && 
-                    row[1].ToString()?.Trim().Equals(email, StringComparison.OrdinalIgnoreCase) == true && 
-                    row[2].ToString()?.Trim().Equals(hardwareId, StringComparison.OrdinalIgnoreCase) == true)
+                if (row.Count >= 2 && 
+                    row[1].ToString()?.Trim().Equals(email, StringComparison.OrdinalIgnoreCase) == true)
                 {
                     rowIndex = i + 1; // Sheet rows are 1-based
+                    _logger.LogInformation("🔍 SHEETS: Found email at row {Row}, will overwrite with new hardware", rowIndex);
                     break;
                 }
             }
