@@ -263,6 +263,72 @@ public class GoogleSheetsService
     }
 
     /// <summary>
+    /// Xóa registration từ Google Sheets (dùng khi timeout 10 phút)
+    /// </summary>
+    public async Task<bool> DeleteActivationRequestAsync(string email, string hardwareId)
+    {
+        try
+        {
+            if (!await InitializeAsync() || _sheetsService == null)
+                return false;
+
+            _logger.LogInformation("🗑️ SHEETS: Deleting registration - Email: {Email}, HW: {HardwareId}", email, hardwareId);
+
+            // Tìm row chứa email + hardwareId
+            var range = $"{SHEET_NAME}!A:H";
+            var request = _sheetsService.Spreadsheets.Values.Get(SPREADSHEET_ID, range);
+            var response = await request.ExecuteAsync();
+            var values = response.Values;
+
+            if (values == null || values.Count == 0)
+            {
+                _logger.LogWarning("⚠️ SHEETS: No data found in sheet");
+                return false;
+            }
+
+            // Tìm row (bỏ qua header row 1)
+            int rowIndex = -1;
+            for (int i = 1; i < values.Count; i++)
+            {
+                var row = values[i];
+                if (row.Count >= 2)
+                {
+                    var rowEmail = row[0]?.ToString() ?? "";
+                    var rowHardwareId = row[1]?.ToString() ?? "";
+
+                    if (rowEmail.Equals(email, StringComparison.OrdinalIgnoreCase) &&
+                        rowHardwareId.Equals(hardwareId, StringComparison.OrdinalIgnoreCase))
+                    {
+                        rowIndex = i + 1; // Sheet rows are 1-indexed
+                        break;
+                    }
+                }
+            }
+
+            if (rowIndex == -1)
+            {
+                _logger.LogWarning("⚠️ SHEETS: Row not found for Email: {Email}, HW: {HardwareId}", email, hardwareId);
+                return false;
+            }
+
+            // Xóa row bằng cách clear content
+            var clearRequest = _sheetsService.Spreadsheets.Values.Clear(
+                new ClearValuesRequest(),
+                SPREADSHEET_ID,
+                $"{SHEET_NAME}!A{rowIndex}:H{rowIndex}");
+            
+            await clearRequest.ExecuteAsync();
+            _logger.LogInformation("✅ SHEETS: Registration deleted - Row: {Row}", rowIndex);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ SHEETS: Failed to delete registration");
+            return false;
+        }
+    }
+
+    /// <summary>
     /// Lấy local IP address
     /// </summary>
     private string GetLocalIPAddress()

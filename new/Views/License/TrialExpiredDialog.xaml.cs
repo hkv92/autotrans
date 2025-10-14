@@ -76,7 +76,7 @@ public partial class TrialExpiredDialog : Window
         }
     }
 
-    private void RegisterProButton_Click(object sender, RoutedEventArgs e)
+    private async void RegisterProButton_Click(object sender, RoutedEventArgs e)
     {
         try
         {
@@ -87,31 +87,53 @@ public partial class TrialExpiredDialog : Window
 
             UserEmail = email;
             
-            // ✅ TẠO KEY VÀ GHI VÀO GOOGLE SHEETS
             var hardwareId = _hardwareIdService.GetHardwareId();
             _logger.LogInformation("🔑 HARDWARE ID: {HardwareId}", hardwareId);
             
-            // Tạo key
-            var generatedKey = _licenseService.GenerateKey(email, hardwareId);
-            var keyCreatedTime = DateTime.UtcNow;
-            var keyValidDuration = TimeSpan.FromMinutes(10);
-            var expiryTime = keyCreatedTime.Add(keyValidDuration);
+            // ✅ CHECK EMAIL TRONG SHEETS TRƯỚC
+            _logger.LogInformation("🔍 TRIAL EXPIRED: Checking email in Sheets - Email: {Email}, HW: {HardwareId}", email, hardwareId);
+            var (emailExists, hardwareMatch, existingKey, status) = 
+                await _sheetsService.CheckEmailAndHardwareAsync(email, hardwareId);
             
-            _logger.LogInformation("🔑 KEY GENERATED: {Key}, Expiry: {ExpiryTime}", generatedKey, expiryTime);
+            bool isNewRegistration = false;
+            string keyToUse = existingKey ?? "";
             
-            // Ghi key + thông tin vào Sheets (async, không cần đợi)
-            _ = Task.Run(async () =>
+            if (!emailExists)
             {
-                try
-                {
-                    await _sheetsService.WriteActivationRequestAsync(email, hardwareId, generatedKey, expiryTime);
-                    _logger.LogInformation("✅ TRIAL EXPIRED: Key + Email + Hardware ID written to Sheets");
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex, "❌ TRIAL EXPIRED: Failed to write to Sheets");
-                }
-            });
+                // ✅ CASE 1: EMAIL MỚI - Tạo key + Ghi Sheets
+                _logger.LogInformation("🆕 TRIAL EXPIRED: New email - Creating key and writing to Sheets");
+                isNewRegistration = true;
+                
+                // Tạo key mới
+                keyToUse = _licenseService.GenerateKey(email, hardwareId);
+                var keyCreatedTime = DateTime.UtcNow;
+                var keyValidDuration = TimeSpan.FromMinutes(10);
+                var expiryTime = keyCreatedTime.Add(keyValidDuration);
+                
+                _logger.LogInformation("🔑 KEY GENERATED: {Key}, Expiry: {ExpiryTime}", keyToUse, expiryTime);
+                
+                // Ghi vào Sheets (đồng bộ, cần đợi)
+                await _sheetsService.WriteActivationRequestAsync(email, hardwareId, keyToUse, expiryTime);
+                _logger.LogInformation("✅ TRIAL EXPIRED: New registration written to Sheets");
+            }
+            else if (hardwareMatch)
+            {
+                // ✅ CASE 2: EMAIL CŨ + HARDWARE TRÙNG - Re-activation
+                _logger.LogInformation("🔄 TRIAL EXPIRED: Existing email + Hardware match - Re-activation mode");
+                isNewRegistration = false;
+                // Dùng key có sẵn trong Sheets (existingKey)
+            }
+            else
+            {
+                // ❌ CASE 3: EMAIL CŨ + HARDWARE KHÁC - Block
+                _logger.LogWarning("🚫 TRIAL EXPIRED: Existing email + Hardware mismatch - Blocking");
+                MessageBox.Show(
+                    "Email đã có trong hệ thống.\n\nVui lòng liên hệ Phone/Zalo: 0376838024",
+                    "Không thể đăng ký",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return; // Không mở ActivationDialog
+            }
 
             // ✅ ẨN TrialExpiredDialog trước khi mở ActivationDialog
             _logger.LogInformation("🔄 TRIAL EXPIRED: Hiding TrialExpiredDialog temporarily");
@@ -126,7 +148,7 @@ public partial class TrialExpiredDialog : Window
 
             var activationDialog = new ActivationDialog(
                 email,
-                false, // TrialExpiredDialog always opens in new activation mode
+                isNewRegistration, // true = new registration (10 min countdown), false = re-activation
                 activationLogger,
                 _hardwareIdService,
                 _licenseService,
