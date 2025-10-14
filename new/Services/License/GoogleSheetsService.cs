@@ -107,7 +107,7 @@ public class GoogleSheetsService
                 {
                     new List<object>
                     {
-                        DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss"),
+                        DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
                         email,
                         hardwareId,
                         "", // Key (empty for trial)
@@ -157,7 +157,7 @@ public class GoogleSheetsService
                 {
                     new List<object>
                     {
-                        DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss"),
+                        DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
                         email,
                         hardwareId,
                         key,
@@ -239,7 +239,7 @@ public class GoogleSheetsService
                     new List<object>
                     {
                         "Activated", // Status (column F)
-                        DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss") // Activated Time (column G)
+                        DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") // Activated Time (column G)
                     }
                 }
             };
@@ -314,7 +314,7 @@ public class GoogleSheetsService
                 {
                     new List<object>
                     {
-                        DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss"), // Timestamp (A)
+                        DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"), // Timestamp (A)
                         email, // Email (B) - keep same
                         hardwareId, // Hardware ID (C) - keep same
                         newKey, // Key (D) - NEW

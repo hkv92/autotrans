@@ -46,8 +46,8 @@ public class TrialManager
 
             var trialData = new TrialData
             {
-                StartDate = DateTime.UtcNow,
-                EndDate = DateTime.UtcNow.AddMinutes(TRIAL_MINUTES),
+                StartDate = DateTime.Now,
+                EndDate = DateTime.Now.AddMinutes(TRIAL_MINUTES),
                 IsActive = true,
                 CreatedMachineId = Environment.MachineName
             };
@@ -72,7 +72,7 @@ public class TrialManager
             if (trialData == null)
                 return false;
 
-            var isActive = trialData.IsActive && DateTime.UtcNow < trialData.EndDate;
+            var isActive = trialData.IsActive && DateTime.Now < trialData.EndDate;
             _logger.LogInformation("🔍 TRIAL: Active check - Result: {IsActive}", isActive);
             return isActive;
         }
@@ -94,7 +94,7 @@ public class TrialManager
             if (trialData == null)
                 return false;
 
-            var isExpired = DateTime.UtcNow >= trialData.EndDate;
+            var isExpired = DateTime.Now >= trialData.EndDate;
             _logger.LogInformation("🔍 TRIAL: Expired check - Result: {IsExpired}", isExpired);
             return isExpired;
         }
@@ -116,7 +116,7 @@ public class TrialManager
             if (trialData == null)
                 return TimeSpan.Zero;
 
-            var remaining = trialData.EndDate - DateTime.UtcNow;
+            var remaining = trialData.EndDate - DateTime.Now;
             if (remaining < TimeSpan.Zero)
                 return TimeSpan.Zero;
 
