@@ -123,7 +123,7 @@ public partial class TrialExpiredDialog : Window
                 
                 // Tạo key mới
                 keyToUse = _licenseService.GenerateKey(email, hardwareId);
-                var keyCreatedTime = DateTime.UtcNow;
+                var keyCreatedTime = DateTime.Now;
                 var keyValidDuration = TimeSpan.FromMinutes(10);
                 var expiryTime = keyCreatedTime.Add(keyValidDuration);
                 

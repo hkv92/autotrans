@@ -138,7 +138,7 @@ public class LicenseService
                 Email = email,
                 Key = key,
                 HardwareId = hardwareId,
-                ActivatedDate = DateTime.UtcNow,
+                ActivatedDate = DateTime.Now,
                 IsActivated = true
             };
 
