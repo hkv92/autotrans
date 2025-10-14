@@ -13,7 +13,7 @@ public class TrialManager
 {
     private readonly ILogger<TrialManager> _logger;
     private readonly string _trialFilePath;
-    private const int TRIAL_MINUTES = 1; // Giảm xuống 1 phút
+    private const int TRIAL_MINUTES = 2; // 2 phút trial
 
     public TrialManager(ILogger<TrialManager> logger)
     {

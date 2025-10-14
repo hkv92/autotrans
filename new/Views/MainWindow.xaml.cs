@@ -56,6 +56,7 @@ public partial class MainWindow : HandyControl.Controls.Window
     private readonly LicenseService _licenseService;
     private readonly TrialManager _trialManager;
     private readonly HardwareIdService _hardwareIdService;
+    private readonly GoogleSheetsService _sheetsService;
     private DispatcherTimer? _signalMonitorTimer;
     private DispatcherTimer? _licenseCheckTimer; // [LAYER 3] Periodic license check
     private DispatcherTimer? _uiStateVerificationTimer; // [LAYER 5] UI state integrity check
@@ -64,7 +65,7 @@ public partial class MainWindow : HandyControl.Controls.Window
     // Flag để track khi đang activation (để tránh shutdown trong lúc activate)
     public static bool IsActivationInProgress { get; set; } = false;
 
-    public MainWindow(MainViewModel viewModel, ILogger<MainWindow> logger, SmartPureHotkeyService hotkeyService, SystemTrayService systemTrayService, LicenseService licenseService, TrialManager trialManager, HardwareIdService hardwareIdService)
+    public MainWindow(MainViewModel viewModel, ILogger<MainWindow> logger, SmartPureHotkeyService hotkeyService, SystemTrayService systemTrayService, LicenseService licenseService, TrialManager trialManager, HardwareIdService hardwareIdService, GoogleSheetsService sheetsService)
     {
         _logger = logger;
         _hotkeyService = hotkeyService;
@@ -72,6 +73,7 @@ public partial class MainWindow : HandyControl.Controls.Window
         _licenseService = licenseService;
         _trialManager = trialManager;
         _hardwareIdService = hardwareIdService;
+        _sheetsService = sheetsService;
         InitializeComponent();
         DataContext = viewModel;
 
@@ -509,32 +511,93 @@ public partial class MainWindow : HandyControl.Controls.Window
         {
             _licenseCheckTimer = new DispatcherTimer
             {
-                Interval = TimeSpan.FromMinutes(5) // Check mỗi 5 phút
+                Interval = TimeSpan.FromMinutes(1) // Check mỗi 1 phút (online verification)
             };
             _licenseCheckTimer.Tick += LicenseCheckTimer_Tick;
             _licenseCheckTimer.Start();
 
-            _logger.LogInformation("⏰ LICENSE MONITOR: Periodic check started (interval: 5 minutes)");
+            _logger.LogInformation("⏰ LICENSE MONITOR: Online verification started (interval: 1 minute)");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ LICENSE MONITOR: Failed to start periodic check");
+            _logger.LogError(ex, "❌ LICENSE MONITOR: Failed to start online verification");
         }
     }
 
     /// <summary>
-    /// [SECURITY LAYER 3] Periodic license check timer tick
+    /// [SECURITY LAYER 3] Periodic license check timer tick - ONLINE VERIFICATION
     /// </summary>
-    private void LicenseCheckTimer_Tick(object? sender, EventArgs e)
+    private async void LicenseCheckTimer_Tick(object? sender, EventArgs e)
     {
         try
         {
-            _logger.LogInformation("⏰ PERIODIC CHECK: Running license validation...");
-            UpdateUIBasedOnLicense();
+            _logger.LogInformation("⏰ ONLINE CHECK: Running online verification...");
+            
+            // Chỉ verify nếu đã activated (có license file)
+            if (!_licenseService.IsActivated())
+            {
+                _logger.LogInformation("⏰ ONLINE CHECK: Not activated yet, skip online check");
+                return;
+            }
+
+            // Lấy license info
+            var licenseInfo = _licenseService.GetLicenseInfo();
+            if (licenseInfo == null)
+            {
+                _logger.LogWarning("⚠️ ONLINE CHECK: License info not found, locking app");
+                LockApp();
+                return;
+            }
+
+            // Verify online với Google Sheets
+            var (isOnline, isValid, status) = await _sheetsService.VerifyLicenseOnlineAsync(
+                licenseInfo.Email, 
+                licenseInfo.HardwareId);
+
+            if (!isOnline)
+            {
+                // Không có internet → KHÓA APP NGAY
+                _logger.LogWarning("🚫 ONLINE CHECK: No internet connection, locking app immediately");
+                LockApp();
+                return;
+            }
+
+            if (!isValid || status != "Activated")
+            {
+                // Status không hợp lệ → KHÓA APP
+                _logger.LogWarning("🚫 ONLINE CHECK: Invalid status ({Status}), locking app", status);
+                LockApp();
+                return;
+            }
+
+            _logger.LogInformation("✅ ONLINE CHECK: License verified successfully");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ PERIODIC CHECK: Error during license check");
+            _logger.LogError(ex, "❌ ONLINE CHECK: Error during verification, locking app");
+            LockApp();
+        }
+    }
+
+    /// <summary>
+    /// Khóa app khi phát hiện vấn đề với license hoặc không có internet
+    /// </summary>
+    private void LockApp()
+    {
+        try
+        {
+            _logger.LogWarning("🔒 LOCK APP: Shutting down application");
+            
+            // Disable UI
+            if (MainContent != null)
+                MainContent.IsEnabled = false;
+
+            // Shutdown app ngay lập tức (không hiển thị thông báo)
+            Application.Current.Shutdown();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ LOCK APP: Error during shutdown");
         }
     }
 

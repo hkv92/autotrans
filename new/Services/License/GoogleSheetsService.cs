@@ -549,4 +549,56 @@ public class GoogleSheetsService
         }
     }
 
+    /// <summary>
+    /// Verify license online từ Google Sheets mỗi 1 phút
+    /// Returns: (isOnline, isValid, status)
+    /// </summary>
+    public async Task<(bool isOnline, bool isValid, string? status)> VerifyLicenseOnlineAsync(string email, string hardwareId)
+    {
+        try
+        {
+            _logger.LogInformation("🌐 SHEETS: Verifying license online - Email: {Email}, HW: {HardwareId}", email, hardwareId);
+
+            // Try to connect to Sheets
+            var request = _sheetsService.Spreadsheets.Values.Get(SPREADSHEET_ID, $"{SHEET_NAME}!A:H");
+            var response = await request.ExecuteAsync();
+
+            if (response?.Values == null || response.Values.Count < 2)
+            {
+                _logger.LogWarning("⚠️ SHEETS: No data found online");
+                return (true, false, null); // Online but no data
+            }
+
+            // Find row with matching email + hardware
+            for (int i = 1; i < response.Values.Count; i++)
+            {
+                var row = response.Values[i];
+                if (row.Count < 6) continue;
+
+                var existingEmail = row[1]?.ToString()?.Trim();
+                var existingHardwareId = row[2]?.ToString()?.Trim();
+                var status = row[5]?.ToString()?.Trim();
+
+                if (existingEmail?.Equals(email, StringComparison.OrdinalIgnoreCase) == true &&
+                    existingHardwareId == hardwareId)
+                {
+                    // Found matching row
+                    bool isValid = status?.Equals("Activated", StringComparison.OrdinalIgnoreCase) == true;
+                    _logger.LogInformation("✅ SHEETS: Online verification - Status: {Status}, Valid: {IsValid}", status, isValid);
+                    return (true, isValid, status);
+                }
+            }
+
+            // Email+Hardware not found in sheets
+            _logger.LogWarning("⚠️ SHEETS: License not found online - Email: {Email}", email);
+            return (true, false, null);
+        }
+        catch (Exception ex)
+        {
+            // Network error or no internet
+            _logger.LogError(ex, "❌ SHEETS: Failed to verify online (no internet?)");
+            return (false, false, null); // Offline
+        }
+    }
+
 }
