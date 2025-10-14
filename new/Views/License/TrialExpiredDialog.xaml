@@ -128,11 +128,16 @@
                     </TextBox.Style>
                 </TextBox>
                 
-                <!-- Email Hint -->
-                <TextBlock Text="Chỉ nhận Gmail và Hotmail"
-                           FontSize="14"
+                <!-- Email Hint / Notification -->
+                <TextBlock x:Name="EmailHintText"
+                           Text="Chỉ nhận Gmail và Hotmail"
+                           FontSize="13"
                            Foreground="#999999"
+                           FontFamily="Segoe UI Emoji, Segoe UI"
                            HorizontalAlignment="Right"
+                           TextAlignment="Right"
+                           TextWrapping="Wrap"
+                           MaxWidth="400"
                            Margin="0,0,0,15"/>
 
                 </StackPanel>

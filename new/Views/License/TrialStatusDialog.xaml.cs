@@ -69,8 +69,25 @@ public partial class TrialStatusDialog : Window
         // Email textbox ready
     }
     
+    private void ShowEmailHint(string message, string color)
+    {
+        EmailHintText.Text = message;
+        EmailHintText.Foreground = new System.Windows.Media.SolidColorBrush(
+            (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(color));
+    }
+    
+    private void ResetEmailHint()
+    {
+        EmailHintText.Text = "Chỉ nhận Gmail và Hotmail";
+        EmailHintText.Foreground = new System.Windows.Media.SolidColorBrush(
+            (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#999999"));
+    }
+
     private void EmailTextBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
     {
+        // Reset hint về default khi user đang nhập
+        ResetEmailHint();
+        
         ValidateEmailAndUpdateButton();
     }
 
@@ -173,58 +190,59 @@ public partial class TrialStatusDialog : Window
             var (emailExists, hardwareMatch, existingKey, status) = 
                 await _sheetsService.CheckEmailAndHardwareAsync(email, hardwareId);
             
+            bool shouldOverwrite = false; // Flag để quyết định ghi đè hay tạo mới
+            
             if (emailExists)
             {
                 if (hardwareMatch)
                 {
-                    // ✅ TRƯỜNG HỢP 1: Email + Hardware ID MATCH (Reinstall cùng máy)
-                    _logger.LogInformation("✅ DIALOG: Email+Hardware MATCH - Email: {Email}, Status: {Status}", 
-                        email, status);
-                    
-                    // Không show MessageBox - mở ActivationDialog trực tiếp
-                    
-                    // Mở ActivationDialog ở chế độ REACTIVATION
-                    UserEmail = email;
-                    ShouldOpenActivationDialog = true;
-                    IsReactivation = true; // Flag reactivation mode
-                    DialogResult = true;
-                    Close();
-                    return;
+                    // ✅ TRƯỜNG HỢP 1: Email + Hardware ID MATCH
+                    // Check Status: Pending/Trial = ghi đè, Activated = re-activation
+                    if (status?.Equals("Activated", StringComparison.OrdinalIgnoreCase) == true)
+                    {
+                        // Status = Activated → Re-activation mode
+                        _logger.LogInformation("✅ DIALOG: Email Activated + Hardware MATCH - Re-activation mode");
+                        ShowEmailHint("Email đã đăng ký. Nhập key để kích hoạt lại.", "#4CAF50");
+                        
+                        UserEmail = email;
+                        ShouldOpenActivationDialog = true;
+                        IsReactivation = true;
+                        DialogResult = true;
+                        Close();
+                        return;
+                    }
+                    else
+                    {
+                        // Status = Pending/Trial → GHI ĐÈ row cũ
+                        _logger.LogInformation("🔄 DIALOG: Email Pending + Hardware MATCH - Will overwrite existing request");
+                        shouldOverwrite = true;
+                    }
                 }
                 else
                 {
-                    // ❌ TRƯỜNG HỢP 2: Email MATCH nhưng Hardware ID KHÁC (Máy mới)
-                    _logger.LogWarning("⚠️ DIALOG: Email EXISTS but Hardware MISMATCH - Email: {Email}", email);
-                    
-                    var result = MessageBox.Show(
-                        $"Email {email} đang được kích hoạt trên máy khác!\n\n" +
-                        "Hệ thống chỉ cho phép 1 email kích hoạt trên 1 máy.\n\n" +
-                        "Nếu bạn đã thay máy tính, liên hệ nhà cung cấp:\n" +
-                        "📞 SĐT/Zalo: 0376838024\n\n" +
-                        "Admin sẽ hỗ trợ chuyển license sang máy mới.\n\n" +
-                        "Bạn có muốn copy số điện thoại không?",
-                        "Email đã đăng ký trên máy khác",
-                        MessageBoxButton.YesNo,
-                        MessageBoxImage.Warning);
-                    
-                    if (result == MessageBoxResult.Yes)
+                    // ❌ TRƯỜNG HỢP 2: Email MATCH nhưng Hardware ID KHÁC
+                    // Check Status: Activated = block, Pending/Trial = tạo row mới
+                    if (status?.Equals("Activated", StringComparison.OrdinalIgnoreCase) == true)
                     {
-                        Clipboard.SetText("0376838024");
-                        // Không show MessageBox thành công, đã copy xong
+                        // Status = Activated → Block
+                        _logger.LogWarning("⚠️ DIALOG: Email Activated + Hardware MISMATCH - Blocking");
+                        ShowEmailHint("Email đã đăng ký, nhập email mới hoặc liên hệ Phone/Zalo: 0376838024", "#F44336");
+                        
+                        RegisterProButton.IsEnabled = true;
+                        return;
                     }
-                    
-                    RegisterProButton.IsEnabled = true;
-                    return;
+                    else
+                    {
+                        // Status = Pending/Trial + Hardware khác → GHI ĐÈ ROW CŨ (update hardware ID)
+                        _logger.LogInformation("🔄 DIALOG: Email Pending + Hardware MISMATCH - Will overwrite with new hardware");
+                        shouldOverwrite = true;
+                    }
                 }
             }
 
-            // ✅ TRƯỜNG HỢP 3: Email mới (chưa đăng ký)
-            _logger.LogInformation("📞 DIALOG: New email - Opening ActivationDialog: {Email}", email);
-            
-            // ✅ TẠO KEY VÀ GHI VÀO GOOGLE SHEETS
+            // ✅ TẠO KEY
             _logger.LogInformation("🔑 HARDWARE ID: {HardwareId}", hardwareId);
             
-            // Tạo key
             var generatedKey = _licenseService.GenerateKey(email, hardwareId);
             var keyCreatedTime = DateTime.UtcNow;
             var keyValidDuration = TimeSpan.FromMinutes(10);
@@ -232,13 +250,23 @@ public partial class TrialStatusDialog : Window
             
             _logger.LogInformation("🔑 KEY GENERATED: {Key}, Expiry: {ExpiryTime}", generatedKey, expiryTime);
             
-            // Ghi key + thông tin vào Sheets (async, không cần đợi)
+            // GHI VÀO GOOGLE SHEETS (ghi đè hoặc tạo mới)
             _ = Task.Run(async () =>
             {
                 try
                 {
-                    await _sheetsService.WriteActivationRequestAsync(email, hardwareId, generatedKey, expiryTime);
-                    _logger.LogInformation("✅ DIALOG: Key + Email + Hardware ID written to Sheets");
+                    if (shouldOverwrite)
+                    {
+                        // GHI ĐÈ row cũ
+                        await _sheetsService.UpdatePendingActivationRequestAsync(email, hardwareId, generatedKey, expiryTime);
+                        _logger.LogInformation("✅ DIALOG: Overwritten existing request in Sheets");
+                    }
+                    else
+                    {
+                        // TẠO ROW MỚI
+                        await _sheetsService.WriteActivationRequestAsync(email, hardwareId, generatedKey, expiryTime);
+                        _logger.LogInformation("✅ DIALOG: Created new row in Sheets");
+                    }
                 }
                 catch (Exception ex)
                 {

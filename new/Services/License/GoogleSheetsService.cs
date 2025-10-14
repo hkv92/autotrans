@@ -263,6 +263,89 @@ public class GoogleSheetsService
     }
 
     /// <summary>
+    /// Ghi đè activation request cũ (email + hardware trùng nhưng chưa kích hoạt)
+    /// Update: Key, Expiry Time, Timestamp, Status = Pending
+    /// </summary>
+    public async Task<bool> UpdatePendingActivationRequestAsync(string email, string hardwareId, string newKey, DateTime newExpiryTime)
+    {
+        try
+        {
+            if (!await InitializeAsync())
+                return false;
+
+            _logger.LogInformation("🔄 SHEETS: Updating pending request - Email: {Email}, NewKey: {Key}", 
+                email, newKey);
+
+            // Tìm row của email + hardwareId
+            var range = $"{SHEET_NAME}!A:N";
+            var request = _sheetsService!.Spreadsheets.Values.Get(SPREADSHEET_ID, range);
+            var response = await request.ExecuteAsync();
+
+            if (response.Values == null || response.Values.Count == 0)
+            {
+                _logger.LogWarning("⚠️ SHEETS: No data found to update");
+                return false;
+            }
+
+            // Tìm row matching email + hardwareId (skip header row 0)
+            int rowIndex = -1;
+            for (int i = 1; i < response.Values.Count; i++)
+            {
+                var row = response.Values[i];
+                if (row.Count >= 3 && 
+                    row[1].ToString()?.Trim().Equals(email, StringComparison.OrdinalIgnoreCase) == true && 
+                    row[2].ToString()?.Trim().Equals(hardwareId, StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    rowIndex = i + 1; // Sheet rows are 1-based
+                    break;
+                }
+            }
+
+            if (rowIndex == -1)
+            {
+                _logger.LogWarning("⚠️ SHEETS: Row not found for email: {Email}", email);
+                return false;
+            }
+
+            // Update: Timestamp (A), Key (D), Expiry (E), Status=Pending (F), Clear Activated Time (G)
+            var updateValues = new ValueRange
+            {
+                Values = new List<IList<object>>
+                {
+                    new List<object>
+                    {
+                        DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss"), // Timestamp (A)
+                        email, // Email (B) - keep same
+                        hardwareId, // Hardware ID (C) - keep same
+                        newKey, // Key (D) - NEW
+                        newExpiryTime.ToString("yyyy-MM-dd HH:mm:ss"), // Expiry Time (E) - NEW
+                        "Pending", // Status (F) - Reset to Pending
+                        "", // Activated Time (G) - Clear
+                        "Re-registration (pending overwrite)", // Payment Note (H)
+                        GetLocalIPAddress() // IP Address (I)
+                    }
+                }
+            };
+
+            var updateRequest = _sheetsService.Spreadsheets.Values.Update(
+                updateValues,
+                SPREADSHEET_ID,
+                $"{SHEET_NAME}!A{rowIndex}:I{rowIndex}");
+            updateRequest.ValueInputOption = SpreadsheetsResource.ValuesResource.UpdateRequest.ValueInputOptionEnum.USERENTERED;
+
+            var updateResponse = await updateRequest.ExecuteAsync();
+            _logger.LogInformation("✅ SHEETS: Pending request updated - Row: {Row}, Updates: {Updates}", 
+                rowIndex, updateResponse.UpdatedCells);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ SHEETS: Failed to update pending request");
+            return false;
+        }
+    }
+
+    /// <summary>
     /// Xóa registration từ Google Sheets (dùng khi timeout 10 phút)
     /// </summary>
     public async Task<bool> DeleteActivationRequestAsync(string email, string hardwareId)

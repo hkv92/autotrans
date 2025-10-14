@@ -54,8 +54,25 @@ public partial class TrialExpiredDialog : Window
         }
     }
 
+    private void ShowEmailHint(string message, string color)
+    {
+        EmailHintText.Text = message;
+        EmailHintText.Foreground = new System.Windows.Media.SolidColorBrush(
+            (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(color));
+    }
+    
+    private void ResetEmailHint()
+    {
+        EmailHintText.Text = "Chỉ nhận Gmail và Hotmail";
+        EmailHintText.Foreground = new System.Windows.Media.SolidColorBrush(
+            (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#999999"));
+    }
+
     private void EmailTextBox_TextChanged(object sender, TextChangedEventArgs e)
     {
+        // Reset hint về default khi user đang nhập
+        ResetEmailHint();
+        
         // Enable/disable RegisterProButton based on email validity
         var email = EmailTextBox.Text.Trim();
         
@@ -118,21 +135,59 @@ public partial class TrialExpiredDialog : Window
             }
             else if (hardwareMatch)
             {
-                // ✅ CASE 2: EMAIL CŨ + HARDWARE TRÙNG - Re-activation
-                _logger.LogInformation("🔄 TRIAL EXPIRED: Existing email + Hardware match - Re-activation mode");
-                isNewRegistration = false;
-                // Dùng key có sẵn trong Sheets (existingKey)
+                // ✅ CASE 2: EMAIL CŨ + HARDWARE TRÙNG
+                // Check Status: Pending/Trial = cho đăng ký lại, Activated = thông báo re-activation
+                if (status?.Equals("Activated", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    // Status = Activated → Re-activation mode
+                    _logger.LogInformation("🔄 TRIAL EXPIRED: Email Activated + Hardware match - Re-activation mode");
+                    isNewRegistration = false;
+                    ShowEmailHint("Email đã đăng ký. Nhập key để kích hoạt lại.", "#4CAF50");
+                }
+                else
+                {
+                    // Status = Pending/Trial → GHI ĐÈ row cũ (không tạo row mới)
+                    _logger.LogInformation("🔄 TRIAL EXPIRED: Email Pending + Hardware match - Overwriting existing request");
+                    isNewRegistration = true;
+                    
+                    // Tạo key mới
+                    keyToUse = _licenseService.GenerateKey(email, hardwareId);
+                    var keyCreatedTime = DateTime.UtcNow;
+                    var keyValidDuration = TimeSpan.FromMinutes(10);
+                    var expiryTime = keyCreatedTime.Add(keyValidDuration);
+                    
+                    _logger.LogInformation("🔑 KEY GENERATED: {Key}, Expiry: {ExpiryTime}", keyToUse, expiryTime);
+                    // GHI ĐÈ row cũ thay vì tạo mới
+                    await _sheetsService.UpdatePendingActivationRequestAsync(email, hardwareId, keyToUse, expiryTime);
+                }
             }
             else
             {
-                // ❌ CASE 3: EMAIL CŨ + HARDWARE KHÁC - Block
-                _logger.LogWarning("🚫 TRIAL EXPIRED: Existing email + Hardware mismatch - Blocking");
-                MessageBox.Show(
-                    "Email đã có trong hệ thống.\n\nVui lòng liên hệ Phone/Zalo: 0376838024",
-                    "Không thể đăng ký",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-                return; // Không mở ActivationDialog
+                // ❌ CASE 3: EMAIL CŨ + HARDWARE KHÁC
+                // Check Status: Activated = block, Pending/Trial = cho đăng ký lại như email mới
+                if (status?.Equals("Activated", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    // Status = Activated → Block
+                    _logger.LogWarning("🚫 TRIAL EXPIRED: Email Activated + Hardware mismatch - Blocking");
+                    ShowEmailHint("Email đã đăng ký, nhập email mới hoặc liên hệ Phone/Zalo: 0376838024", "#F44336");
+                    return; // Không mở ActivationDialog
+                }
+                else
+                {
+                    // Status = Pending/Trial + Hardware khác → GHI ĐÈ ROW CŨ (update hardware ID)
+                    _logger.LogInformation("🔄 TRIAL EXPIRED: Email Pending + Hardware mismatch - Overwriting with new hardware");
+                    isNewRegistration = true;
+                    
+                    // Tạo key mới với hardware ID mới
+                    keyToUse = _licenseService.GenerateKey(email, hardwareId);
+                    var keyCreatedTime = DateTime.UtcNow;
+                    var keyValidDuration = TimeSpan.FromMinutes(10);
+                    var expiryTime = keyCreatedTime.Add(keyValidDuration);
+                    
+                    _logger.LogInformation("🔑 KEY GENERATED: {Key}, Expiry: {ExpiryTime}", keyToUse, expiryTime);
+                    // GHI ĐÈ ROW CŨ (cập nhật hardware ID mới)
+                    await _sheetsService.UpdatePendingActivationRequestAsync(email, hardwareId, keyToUse, expiryTime);
+                }
             }
 
             // ✅ ẨN TrialExpiredDialog trước khi mở ActivationDialog
