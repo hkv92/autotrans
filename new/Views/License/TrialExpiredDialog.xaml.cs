@@ -11,9 +11,8 @@ public partial class TrialExpiredDialog : Window
 {
     private readonly ILogger<TrialExpiredDialog> _logger;
     private readonly HardwareIdService _hardwareIdService;
-    private readonly LicenseService _licenseService;
     private readonly GoogleSheetsService _sheetsService;
-    private readonly TrialManager _trialManager;
+    private readonly LicenseService? _licenseService; // Keep for GenerateKey only
     
     public string UserEmail { get; private set; } = string.Empty;
     public bool ActivatedSuccessfully { get; private set; }
@@ -21,17 +20,16 @@ public partial class TrialExpiredDialog : Window
     public TrialExpiredDialog(
         ILogger<TrialExpiredDialog> logger,
         HardwareIdService hardwareIdService,
-        LicenseService licenseService,
+        LicenseService? licenseService, // Keep for GenerateKey
         GoogleSheetsService sheetsService,
-        TrialManager trialManager)
+        TrialManager? trialManager) // Not used anymore
     {
         InitializeComponent();
         
         _logger = logger;
         _hardwareIdService = hardwareIdService;
-        _licenseService = licenseService;
         _sheetsService = sheetsService;
-        _trialManager = trialManager;
+        _licenseService = licenseService; // Keep for GenerateKey
 
         _logger.LogInformation("⚠️ TRIAL EXPIRED: Dialog opened - Trial has expired");
     }
@@ -136,11 +134,11 @@ public partial class TrialExpiredDialog : Window
             else if (hardwareMatch)
             {
                 // ✅ CASE 2: EMAIL CŨ + HARDWARE TRÙNG
-                // Check Status: Pending/Trial = cho đăng ký lại, Activated = thông báo re-activation
-                if (status?.Equals("Activated", StringComparison.OrdinalIgnoreCase) == true)
+                // Check Status: Pending/Trial = cho đăng ký lại, Pro = thông báo re-activation
+                if (status?.Equals("Pro", StringComparison.OrdinalIgnoreCase) == true)
                 {
-                    // Status = Activated → Re-activation mode
-                    _logger.LogInformation("🔄 TRIAL EXPIRED: Email Activated + Hardware match - Re-activation mode");
+                    // Status = Pro → Re-activation mode
+                    _logger.LogInformation("🔄 TRIAL EXPIRED: Email Pro + Hardware match - Re-activation mode");
                     isNewRegistration = false;
                     ShowEmailHint("Email đã đăng ký. Nhập key để kích hoạt lại.", "#4CAF50");
                 }
@@ -164,11 +162,11 @@ public partial class TrialExpiredDialog : Window
             else
             {
                 // ❌ CASE 3: EMAIL CŨ + HARDWARE KHÁC
-                // Check Status: Activated = block, Pending/Trial = cho đăng ký lại như email mới
-                if (status?.Equals("Activated", StringComparison.OrdinalIgnoreCase) == true)
+                // Check Status: Pro = block, Pending/Trial = cho đăng ký lại như email mới
+                if (status?.Equals("Pro", StringComparison.OrdinalIgnoreCase) == true)
                 {
-                    // Status = Activated → Block
-                    _logger.LogWarning("🚫 TRIAL EXPIRED: Email Activated + Hardware mismatch - Blocking");
+                    // Status = Pro → Block
+                    _logger.LogWarning("🚫 TRIAL EXPIRED: Email Pro + Hardware mismatch - Blocking");
                     ShowEmailHint("Email đã đăng ký, nhập email mới hoặc liên hệ Phone/Zalo: 0376838024", "#F44336");
                     return; // Không mở ActivationDialog
                 }
@@ -208,7 +206,7 @@ public partial class TrialExpiredDialog : Window
                 _hardwareIdService,
                 _licenseService,
                 _sheetsService,
-                _trialManager);
+                null); // TrialManager not used
 
             var activationResult = activationDialog.ShowDialog();
             _logger.LogInformation("🔍 TRIAL EXPIRED: ActivationDialog closed - DialogResult={Result}", activationResult);

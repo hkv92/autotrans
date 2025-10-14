@@ -89,7 +89,124 @@ public class GoogleSheetsService
     }
 
     /// <summary>
-    /// Ghi thông tin trial vào Google Sheets
+    /// Ghi thông tin trial tự động khi cài app (không cần email)
+    /// </summary>
+    public async Task<bool> WriteAutoTrialAsync(string hardwareId)
+    {
+        try
+        {
+            if (!await InitializeAsync())
+                return false;
+
+            _logger.LogInformation("📝 SHEETS: Writing auto trial - HW: {HardwareId}", hardwareId);
+
+            var startTime = DateTime.Now;
+            var endTime = startTime.AddMinutes(3); // 3 phút trial
+
+            var values = new ValueRange
+            {
+                Values = new List<IList<object>>
+                {
+                    new List<object>
+                    {
+                        startTime.ToString("yyyy-MM-dd HH:mm:ss"), // Timestamp (A) - Start Time
+                        "", // Email (B) - empty for trial
+                        hardwareId, // Hardware_ID (C)
+                        "", // Key (D) - empty for trial
+                        endTime.ToString("yyyy-MM-dd HH:mm:ss"), // Expiry_Time (E) - End Time
+                        "Trial", // Status (F)
+                        "", // Pro_Time (G)
+                        "Auto trial registration", // Payment_Note (H)
+                        GetLocalIPAddress() // IP Address (I)
+                    }
+                }
+            };
+
+            var request = _sheetsService!.Spreadsheets.Values.Append(
+                values,
+                SPREADSHEET_ID,
+                $"{SHEET_NAME}!A:I");
+            request.ValueInputOption = SpreadsheetsResource.ValuesResource.AppendRequest.ValueInputOptionEnum.USERENTERED;
+
+            var response = await request.ExecuteAsync();
+            _logger.LogInformation("✅ SHEETS: Auto trial written - StartTime: {Start}, EndTime: {End}", 
+                startTime, endTime);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ SHEETS: Failed to write auto trial");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Check status theo mã máy (hardware ID)
+    /// Returns: (found, status, startTime, endTime, email)
+    /// </summary>
+    public async Task<(bool found, string? status, DateTime? startTime, DateTime? endTime, string? email)> 
+        CheckStatusByHardwareAsync(string hardwareId)
+    {
+        try
+        {
+            if (!await InitializeAsync())
+                return (false, null, null, null, null);
+
+            _logger.LogInformation("🔍 SHEETS: Checking status by hardware - HW: {HardwareId}", hardwareId);
+
+            var range = $"{SHEET_NAME}!A:I";
+            var request = _sheetsService!.Spreadsheets.Values.Get(SPREADSHEET_ID, range);
+            var response = await request.ExecuteAsync();
+
+            if (response.Values == null || response.Values.Count < 2)
+            {
+                _logger.LogInformation("📂 SHEETS: No data found for hardware");
+                return (false, null, null, null, null);
+            }
+
+            // Tìm row theo Hardware_ID (column C = index 2)
+            for (int i = 1; i < response.Values.Count; i++) // Skip header
+            {
+                var row = response.Values[i];
+                if (row.Count < 6) continue;
+
+                var existingHardwareId = row[2]?.ToString()?.Trim();
+                
+                if (existingHardwareId == hardwareId)
+                {
+                    var startTimeStr = row[0]?.ToString()?.Trim();
+                    var email = row.Count > 1 ? row[1]?.ToString()?.Trim() : "";
+                    var status = row.Count > 5 ? row[5]?.ToString()?.Trim() : "";
+                    var endTimeStr = row.Count > 4 ? row[4]?.ToString()?.Trim() : "";
+
+                    DateTime? startTime = null;
+                    DateTime? endTime = null;
+
+                    if (!string.IsNullOrEmpty(startTimeStr) && DateTime.TryParse(startTimeStr, out var parsedStart))
+                        startTime = parsedStart;
+
+                    if (!string.IsNullOrEmpty(endTimeStr) && DateTime.TryParse(endTimeStr, out var parsedEnd))
+                        endTime = parsedEnd;
+
+                    _logger.LogInformation("✅ SHEETS: Found hardware at row {Row} - Status: {Status}, StartTime: {Start}, EndTime: {End}", 
+                        i + 1, status, startTime, endTime);
+
+                    return (true, status, startTime, endTime, email);
+                }
+            }
+
+            _logger.LogInformation("📂 SHEETS: Hardware not found in sheet");
+            return (false, null, null, null, null);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ SHEETS: Failed to check status by hardware");
+            return (false, null, null, null, null);
+        }
+    }
+
+    /// <summary>
+    /// Ghi thông tin trial vào Google Sheets (legacy - giữ lại cho tương thích)
     /// </summary>
     public async Task<bool> WriteTrialDataAsync(string email, string hardwareId)
     {
@@ -189,9 +306,9 @@ public class GoogleSheetsService
     }
 
     /// <summary>
-    /// Cập nhật status = "Activated" sau khi user nhập key thành công
+    /// Cập nhật status = "Pro" sau khi user nhập key thành công
     /// </summary>
-    public async Task<bool> UpdateActivationStatusAsync(string email, string hardwareId)
+    public async Task<bool> UpdateProStatusAsync(string email, string hardwareId)
     {
         try
         {
@@ -231,15 +348,15 @@ public class GoogleSheetsService
                 return false;
             }
 
-            // Update status và activated time
+            // Update status và pro time
             var updateValues = new ValueRange
             {
                 Values = new List<IList<object>>
                 {
                     new List<object>
                     {
-                        "Activated", // Status (column F)
-                        DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") // Activated Time (column G)
+                        "Pro", // Status (column F)
+                        DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") // Pro Time (column G)
                     }
                 }
             };
@@ -307,7 +424,7 @@ public class GoogleSheetsService
                 return false;
             }
 
-            // Update: Timestamp (A), Key (D), Expiry (E), Status=Pending (F), Clear Activated Time (G)
+            // Update: Timestamp (A), Key (D), Expiry (E), Status=Pending (F), Clear Pro Time (G)
             var updateValues = new ValueRange
             {
                 Values = new List<IList<object>>
@@ -320,7 +437,7 @@ public class GoogleSheetsService
                         newKey, // Key (D) - NEW
                         newExpiryTime.ToString("yyyy-MM-dd HH:mm:ss"), // Expiry Time (E) - NEW
                         "Pending", // Status (F) - Reset to Pending
-                        "", // Activated Time (G) - Clear
+                        "", // Pro Time (G) - Clear
                         "Re-registration (pending overwrite)", // Payment Note (H)
                         GetLocalIPAddress() // IP Address (I)
                     }
@@ -518,7 +635,7 @@ public class GoogleSheetsService
                 var row = response.Values[i];
                 
                 // Column indices: A=0(Timestamp), B=1(Email), C=2(Hardware_ID), 
-                //                 D=3(Key), E=4(Expiry), F=5(Status), G=6(Activated_Time)
+                //                 D=3(Key), E=4(Expiry), F=5(Status), G=6(Pro_Time)
                 if (row.Count < 6) continue; // Cần ít nhất đến column F (Status)
                 
                 var existingEmail = row[1]?.ToString()?.ToLower().Trim();
@@ -583,7 +700,7 @@ public class GoogleSheetsService
                     existingHardwareId == hardwareId)
                 {
                     // Found matching row
-                    bool isValid = status?.Equals("Activated", StringComparison.OrdinalIgnoreCase) == true;
+                    bool isValid = status?.Equals("Pro", StringComparison.OrdinalIgnoreCase) == true;
                     _logger.LogInformation("✅ SHEETS: Online verification - Status: {Status}, Valid: {IsValid}", status, isValid);
                     return (true, isValid, status);
                 }

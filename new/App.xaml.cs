@@ -42,6 +42,12 @@ public partial class App : System.Windows.Application
             return;
         }
 
+        // Call async startup
+        OnStartupAsync(e).GetAwaiter().GetResult();
+    }
+
+    private async System.Threading.Tasks.Task OnStartupAsync(StartupEventArgs e)
+    {
         try
         {
 #if DEBUG_FULL_LOGGING
@@ -109,12 +115,11 @@ public partial class App : System.Windows.Application
             services.AddSingleton<ClipboardService>();
             services.AddSingleton<SystemTrayService>(); // System Tray Service - RE-ENABLED
             
-            // License System Services
+            // License System Services (Online-only)
             services.AddSingleton<AutoTrans.Services.License.HardwareIdService>();
-            services.AddSingleton<AutoTrans.Services.License.TrialManager>();
-            services.AddSingleton<AutoTrans.Services.License.LicenseService>();
-            services.AddSingleton<AutoTrans.Services.License.RegistryService>();
             services.AddSingleton<AutoTrans.Services.License.GoogleSheetsService>();
+            services.AddSingleton<AutoTrans.Services.License.LicenseService>(); // Keep for GenerateKey only
+            // Removed: TrialManager, RegistryService (online-only verification)
             
             // ViewModels and Views
             services.AddSingleton<MainViewModel>(); // Singleton để tránh duplicate event subscription
@@ -124,132 +129,8 @@ public partial class App : System.Windows.Application
             
             _serviceProvider = services.BuildServiceProvider();
             
-            // === LICENSE CHECK - START ===
-            var licenseService = _serviceProvider.GetRequiredService<AutoTrans.Services.License.LicenseService>();
-            var trialManager = _serviceProvider.GetRequiredService<AutoTrans.Services.License.TrialManager>();
-            var registryService = _serviceProvider.GetRequiredService<AutoTrans.Services.License.RegistryService>();
-            var hardwareService = _serviceProvider.GetRequiredService<AutoTrans.Services.License.HardwareIdService>();
-            var sheetsService = _serviceProvider.GetRequiredService<AutoTrans.Services.License.GoogleSheetsService>();
-            
-            Log.Information("🔐 LICENSE: Checking license status...");
-            
-            // Track if user just activated from expired state
-            bool justActivatedFromExpired = false;
-            bool isActivatedPro = false;
-            
-            // 1. Check đã activate chưa
-            if (licenseService.IsActivated())
-            {
-                Log.Information("✅ LICENSE: App is activated (PRO)");
-                isActivatedPro = true;
-                // Continue normal startup
-            }
-            // 2. Check trial
-            else if (trialManager.IsTrialActive())
-            {
-                var remaining = trialManager.GetRemainingTime();
-                Log.Information("⏰ LICENSE: Trial active - Remaining: {Hours}h {Minutes}m", 
-                    (int)remaining.TotalHours, remaining.Minutes);
-                // Continue normal startup với Trial badge
-            }
-            // 3. Trial expired - BLOCKING GATE (High Security)
-            else if (trialManager.IsTrialExpired())
-            {
-                Log.Warning("❌ LICENSE: Trial expired - Showing activation dialog (BLOCKING)");
-                
-                // Show TrialExpiredDialog BEFORE MainWindow (blocking)
-                var loggerFactory = _serviceProvider.GetRequiredService<ILoggerFactory>();
-                var expiredLogger = loggerFactory.CreateLogger<AutoTrans.Views.License.TrialExpiredDialog>();
-                
-                var expiredDialog = new AutoTrans.Views.License.TrialExpiredDialog(
-                    expiredLogger,
-                    hardwareService,
-                    licenseService,
-                    sheetsService,
-                    trialManager);
-                
-                var dialogResult = expiredDialog.ShowDialog();
-                Log.Information("🔍 LICENSE: TrialExpiredDialog closed - DialogResult={DialogResult}, ActivatedSuccessfully={Activated}", 
-                    dialogResult, expiredDialog.ActivatedSuccessfully);
-                
-                // Chỉ check ActivatedSuccessfully, không check DialogResult (vì dialog đã Hidden nên DialogResult = null)
-                if (!expiredDialog.ActivatedSuccessfully)
-                {
-                    // User không activate → Thoát app
-                    Log.Information("❌ LICENSE: User declined activation - Exiting");
-                    Shutdown();
-                    return;
-                }
-                
-                // User activated → Continue và set flag
-                justActivatedFromExpired = true;
-                
-                // Re-verify activation
-                if (licenseService.IsActivated())
-                {
-                    Log.Information("✅ LICENSE: Activation verified - License is now active");
-                    isActivatedPro = true; // Set flag sau khi verify
-                    Log.Information("🔧 LICENSE: Set isActivatedPro=true after verification");
-                }
-                else
-                {
-                    Log.Warning("⚠️ LICENSE: Activation reported successful but IsActivated() returns false!");
-                }
-                
-                Log.Information("✅ LICENSE: User activated successfully - Continuing to main window (isActivatedPro={IsActivated})", isActivatedPro);
-            }
-            // 4. First install
-            else if (!trialManager.HasTrialFile())
-            {
-                Log.Information("🎉 LICENSE: First install - Starting trial");
-                
-                // Start trial
-                trialManager.StartTrial();
-                
-                // Save to Registry
-                var hwId = hardwareService.GetHardwareId();
-                registryService.SaveInstallDate(DateTime.UtcNow, hwId);
-                
-                // Ghi trial vào Sheets (async, không cần đợi)
-                _ = sheetsService.WriteTrialDataAsync("trial@autotrans", hwId);
-                
-                Log.Information("✅ LICENSE: Trial started successfully");
-            }
-            else
-            {
-                // Edge case: Có trial file nhưng không active/expired - có thể là anti-piracy
-                Log.Warning("⚠️ LICENSE: Trial file exists but not active - Checking reinstall...");
-                
-                var trialData = trialManager.GetTrialInfo();
-                if (trialData != null)
-                {
-                    var isReinstall = registryService.DetectReinstall(trialData.StartDate);
-                    if (isReinstall)
-                    {
-                        Log.Warning("⚠️ ANTI-PIRACY: Reinstall detected - Blocking trial");
-                        
-                        // Show TrialExpiredDialog (BLOCKING)
-                        var loggerFactory = _serviceProvider.GetRequiredService<ILoggerFactory>();
-                        var expiredLogger = loggerFactory.CreateLogger<AutoTrans.Views.License.TrialExpiredDialog>();
-                        
-                        var expiredDialog = new AutoTrans.Views.License.TrialExpiredDialog(
-                            expiredLogger,
-                            hardwareService,
-                            licenseService,
-                            sheetsService,
-                            trialManager);
-                        
-                        if (expiredDialog.ShowDialog() != true || !expiredDialog.ActivatedSuccessfully)
-                        {
-                            Log.Information("❌ LICENSE: User declined activation after reinstall - Exiting");
-                            Shutdown();
-                            return;
-                        }
-                    }
-                }
-            }
-            
-            // === LICENSE CHECK - END ===
+            // === ONLINE-ONLY LICENSE CHECK - START ===
+            // === ONLINE-ONLY LICENSE CHECK - END ===
             
             Log.Information("🚀 APP STARTUP: Creating MainWindow...");
             var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
@@ -262,45 +143,12 @@ public partial class App : System.Windows.Application
             var systemTrayService = _serviceProvider.GetRequiredService<SystemTrayService>();
             var mainViewModel = _serviceProvider.GetRequiredService<MainViewModel>();
 
-            // Quyết định show/hide MainWindow dựa trên license status
-            Log.Information("🔍 APP STARTUP: Deciding MainWindow visibility - justActivatedFromExpired={JustActivated}, isActivatedPro={IsActivatedPro}",
-                justActivatedFromExpired, isActivatedPro);
-                
-            if (justActivatedFromExpired || isActivatedPro)
-            {
-                // App đã kích hoạt PRO hoặc vừa activate → Hiện MainWindow
-                if (justActivatedFromExpired)
-                {
-                    Log.Information("🎉 APP STARTUP: Just activated from expired - Showing MainWindow");
-                }
-                else
-                {
-                    Log.Information("✅ APP STARTUP: PRO activated - Showing MainWindow");
-                }
-                
-                Log.Information("💻 APP STARTUP: Initializing system tray...");
-                systemTrayService.Initialize(mainWindow);
-                Log.Information("👀 APP STARTUP: Calling mainWindow.Show()...");
-                mainWindow.Show();
-                Log.Information("✅ APP STARTUP: MainWindow.Show() completed");
-            }
-            else
-            {
-                // App đang dùng thử → Ẩn vào system tray
-                Log.Information("⏰ APP STARTUP: Trial mode - App khởi động trong system tray");
-                systemTrayService.Initialize(mainWindow);
-                
-                // Show window để trigger Loaded event (hotkey init), sau đó hide
-                Log.Information("🔧 APP STARTUP: Showing window to initialize hotkeys (will auto-hide)...");
-                mainWindow.Show();
-                
-                // Auto-hide sau khi Loaded + hotkey init hoàn tất
-                System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(new Action(() =>
-                {
-                    mainWindow.Hide();
-                    Log.Information("✅ APP STARTUP: Window auto-hidden, app running in system tray");
-                }), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
-            }
+            // Show MainWindow ngay - License check sẽ chạy trong Loaded event
+            Log.Information("💻 APP STARTUP: Initializing system tray...");
+            systemTrayService.Initialize(mainWindow);
+            Log.Information("👀 APP STARTUP: Showing MainWindow...");
+            mainWindow.Show();
+            Log.Information("✅ APP STARTUP: MainWindow shown - License check will run in Loaded event");
             
             base.OnStartup(e);
         }

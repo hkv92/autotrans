@@ -21,8 +21,7 @@ public class MainViewModel : INotifyPropertyChanged
     private readonly ClipboardService _clipboardService;
     private readonly TranslationPopupWindow _popupWindow;
     private readonly ILogger<MainViewModel> _logger;
-    private readonly LicenseService _licenseService;
-    private readonly TrialManager _trialManager;
+    // Removed: LicenseService, TrialManager (online-only, check in MainWindow)
     
     // AUTO-SAVE PATTERN: Flag để tránh auto-save khi load settings
     private bool _isInitializing = true;
@@ -46,15 +45,11 @@ public class MainViewModel : INotifyPropertyChanged
         SmartPureHotkeyService hotkeyService,
         ClipboardService clipboardService,
         TranslationPopupWindow popupWindow,
-        ILogger<MainViewModel> logger,
-        LicenseService licenseService,
-        TrialManager trialManager)
+        ILogger<MainViewModel> logger)
     {
         _translationService = translationService;
         _settingsService = settingsService;
         _hotkeyService = hotkeyService;
-        _licenseService = licenseService;
-        _trialManager = trialManager;
         _clipboardService = clipboardService;
         _popupWindow = popupWindow;
         _logger = logger;
@@ -185,9 +180,7 @@ public class MainViewModel : INotifyPropertyChanged
     {
         try
         {
-            // ✅ CHECK LICENSE TRƯỚC KHI EXECUTE
-            if (!CheckLicenseBeforeAction("translate"))
-                return;
+            // License check moved to MainWindow - hotkey will be disabled if expired
 
             _logger.LogInformation("🔥 Hotkey pressed: Starting smart translation workflow");
 
@@ -241,9 +234,7 @@ public class MainViewModel : INotifyPropertyChanged
     {
         try
         {
-            // ✅ CHECK LICENSE TRƯỚC KHI EXECUTE
-            if (!CheckLicenseBeforeAction("replace"))
-                return;
+            // License check moved to MainWindow - hotkey will be disabled if expired
 
             _logger.LogInformation("🚀 REPLACE: Starting automatic text replacement workflow");
 
@@ -588,36 +579,7 @@ public class MainViewModel : INotifyPropertyChanged
         };
     }
 
-    /// <summary>
-    /// Check license trước khi thực hiện action (translate/replace)
-    /// </summary>
-    private bool CheckLicenseBeforeAction(string actionName)
-    {
-        try
-        {
-            var isActivated = _licenseService?.IsActivated() ?? false;
-            var isTrialActive = _trialManager?.IsTrialActive() ?? false;
-
-            if (isActivated || isTrialActive)
-            {
-                _logger.LogInformation("✅ LICENSE CHECK: Action '{Action}' allowed", actionName);
-                return true; // Allow action
-            }
-
-            // ❌ Trial hết hạn → Block action
-            _logger.LogWarning("⚠️ LICENSE CHECK: Action '{Action}' blocked - Trial expired", actionName);
-
-            // Không show notification - Log only  
-            _logger.LogWarning("⚠️ LICENSE: Action blocked - Trial expired or not activated");
-            
-            return false; // Block action
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "❌ Failed to check license for action '{Action}'", actionName);
-            return false; // Safe fallback: block nếu có lỗi
-        }
-    }
+    // CheckLicenseBeforeAction removed - license check moved to MainWindow
 
     public event PropertyChangedEventHandler? PropertyChanged;
     

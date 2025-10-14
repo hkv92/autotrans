@@ -10,9 +10,7 @@ public partial class ActivationDialog : Window
 {
     private readonly ILogger<ActivationDialog> _logger;
     private readonly HardwareIdService _hardwareIdService;
-    private readonly LicenseService _licenseService;
     private readonly GoogleSheetsService _sheetsService;
-    private readonly TrialManager _trialManager;
     
     private readonly bool _isNewRegistration;
     private readonly string _userEmail;
@@ -22,17 +20,16 @@ public partial class ActivationDialog : Window
         bool isNewRegistration, // true = new registration (countdown), false = re-activation
         ILogger<ActivationDialog> logger,
         HardwareIdService hardwareIdService,
-        LicenseService licenseService,
+        LicenseService? licenseService, // Nullable for backward compatibility
         GoogleSheetsService sheetsService,
-        TrialManager trialManager)
+        TrialManager? trialManager) // Nullable for backward compatibility
     {
         InitializeComponent();
         
         _logger = logger;
         _hardwareIdService = hardwareIdService;
-        _licenseService = licenseService;
         _sheetsService = sheetsService;
-        _trialManager = trialManager;
+        // licenseService and trialManager không dùng nữa (online-only)
         _isNewRegistration = isNewRegistration;
         _userEmail = userEmail;
 
@@ -175,24 +172,17 @@ public partial class ActivationDialog : Window
             
             _logger.LogInformation("✅ ACTIVATION: Key matched with Sheets - Status: {Status}", status);
 
-            // Save license
-            _licenseService.SaveLicense(email, inputKey, hardwareId);
-            _logger.LogInformation("💾 ACTIVATION: License saved");
-
-            // Update Google Sheets status = "Activated"
-            var sheetsSuccess = await _sheetsService.UpdateActivationStatusAsync(email, hardwareId);
-            if (sheetsSuccess)
+            // Update Google Sheets status = "Pro" (Online-only, không save local)
+            var sheetsSuccess = await _sheetsService.UpdateProStatusAsync(email, hardwareId);
+            if (!sheetsSuccess)
             {
-                _logger.LogInformation("✅ ACTIVATION: Google Sheets updated to 'Activated'");
+                _logger.LogError("❌ ACTIVATION: Failed to update Google Sheets - Cannot activate");
+                ShowKeyError("Không thể kết nối Google Sheets. Kiểm tra internet.");
+                ActivateButton.IsEnabled = true;
+                return;
             }
-            else
-            {
-                _logger.LogWarning("⚠️ ACTIVATION: Failed to update Google Sheets (license still saved locally)");
-            }
-
-            // Invalidate trial
-            _trialManager.InvalidateTrial();
-            _logger.LogInformation("✅ ACTIVATION: Trial invalidated");
+            
+            _logger.LogInformation("✅ ACTIVATION: Google Sheets updated to 'Pro'");
 
             // Success! - Không show MessageBox, đóng dialog trực tiếp
             _logger.LogInformation("🎉 ACTIVATION: Activation successful! Setting DialogResult=true and closing...");
