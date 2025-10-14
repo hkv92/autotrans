@@ -101,7 +101,7 @@ public class GoogleSheetsService
             _logger.LogInformation("📝 SHEETS: Writing auto trial - HW: {HardwareId}", hardwareId);
 
             var startTime = DateTime.Now;
-            var endTime = startTime.AddMinutes(3); // 3 phút trial
+            var endTime = startTime.AddMinutes(TrialManager.TRIAL_MINUTES); // Dùng từ TrialManager (single source of truth)
 
             var values = new ValueRange
             {

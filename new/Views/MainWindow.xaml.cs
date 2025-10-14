@@ -59,6 +59,7 @@ public partial class MainWindow : HandyControl.Controls.Window
     private readonly GoogleSheetsService _sheetsService;
     private readonly MigrationService _migrationService;
     private DispatcherTimer? _signalMonitorTimer;
+    private DispatcherTimer? _trialCheckTimer; // Timer check trial hết hạn
     private bool _isLicenseValid = true; // Track license state
     private bool _isDialogOpen = false; // Track khi dialog đang mở (để pause check)
     
@@ -276,6 +277,9 @@ public partial class MainWindow : HandyControl.Controls.Window
 
                 // Start monitoring for show window signals
                 StartSignalMonitoring();
+                
+                // Start trial expiry check timer
+                StartTrialCheckTimer();
 
                 _logger.LogInformation("✅ WINDOW LOAD: MainWindow initialization complete (OFFLINE-FIRST)");
             }
@@ -532,6 +536,68 @@ public partial class MainWindow : HandyControl.Controls.Window
 
         _signalMonitorTimer.Start();
         _logger.LogInformation("🔍 SINGLE INSTANCE: Signal monitoring started");
+    }
+
+    /// <summary>
+    /// Start timer check trial expiry (mỗi 5 giây)
+    /// </summary>
+    private void StartTrialCheckTimer()
+    {
+        _trialCheckTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromSeconds(5) // Check mỗi 5 giây
+        };
+
+        _trialCheckTimer.Tick += (s, e) =>
+        {
+            try
+            {
+                // Skip check nếu dialog đang mở
+                if (_isDialogOpen)
+                {
+                    _logger.LogDebug("⏸️ TRIAL CHECK: Skipped (dialog open)");
+                    return;
+                }
+
+                // Skip check nếu đã có PRO license
+                if (_licenseService.IsActivated())
+                {
+                    _logger.LogDebug("✅ TRIAL CHECK: Skipped (PRO activated)");
+                    return;
+                }
+
+                // Check trial expiry
+                if (_trialManager.HasTrialFile())
+                {
+                    if (_trialManager.IsTrialExpired())
+                    {
+                        _logger.LogWarning("⏰ TRIAL CHECK: Trial expired - Showing dialog");
+                        
+                        // Stop timer trước khi show dialog
+                        _trialCheckTimer.Stop();
+                        
+                        // Show dialog
+                        ShowTrialExpiredDialog();
+                    }
+                    else
+                    {
+                        var remaining = _trialManager.GetRemainingTime();
+                        _logger.LogDebug("⏰ TRIAL CHECK: Trial active - Remaining: {Seconds}s", (int)remaining.TotalSeconds);
+                    }
+                }
+                else
+                {
+                    _logger.LogDebug("📂 TRIAL CHECK: No trial file found");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "❌ TRIAL CHECK: Error checking trial status");
+            }
+        };
+
+        _trialCheckTimer.Start();
+        _logger.LogInformation("⏰ TRIAL CHECK: Timer started (interval: 5 seconds)");
     }
 
     /// <summary>

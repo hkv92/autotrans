@@ -11,10 +11,12 @@ namespace AutoTrans.Services.License;
 /// </summary>
 public class TrialManager
 {
+    // SINGLE SOURCE OF TRUTH: Chỉ sửa 1 chỗ này cho toàn bộ app
+    public const int TRIAL_MINUTES = 1; // 1 phút trial
+    
     private readonly ILogger<TrialManager> _logger;
     private readonly EncryptionService _encryptionService;
     private readonly string _trialFilePath;
-    private const int TRIAL_MINUTES = 3; // 3 phút trial
 
     public TrialManager(
         ILogger<TrialManager> logger,
