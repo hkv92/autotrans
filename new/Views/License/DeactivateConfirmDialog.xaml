@@ -87,7 +87,7 @@
                                        LineHeight="20">
                                 <Run Text="• Tài khoản này sẽ bị hủy kích hoạt PRO"/>
                                 <LineBreak/>
-                                <Run Text="• Bạn sẽ có 1 ngày trial mới"/>
+                                <Run Text="• Bạn sẽ có 24 giờ trial mới"/>
                                 <LineBreak/>
                                 <Run Text="• Cần kích hoạt lại nếu muốn dùng PRO"/>
                             </TextBlock>

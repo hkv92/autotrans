@@ -62,7 +62,7 @@
                         Padding="15"
                         Margin="0,0,0,20">
                     <StackPanel>
-                        <TextBlock Text="⏰ Dùng thử MIỄN PHÍ: 1 ngày"
+                        <TextBlock Text="⏰ Dùng thử MIỄN PHÍ: 24 giờ"
                                    FontSize="14"
                                    FontWeight="SemiBold"
                                    Foreground="#E65100"

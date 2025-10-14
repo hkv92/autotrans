@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 namespace AutoTrans.Services.License;
 
 /// <summary>
-/// Quản lý trial period (1 ngày)
+/// Quản lý trial period (24 giờ)
 /// Lưu trữ timestamp vào AppData + Registry để chống xóa cài lại
 /// </summary>
 public class TrialManager
