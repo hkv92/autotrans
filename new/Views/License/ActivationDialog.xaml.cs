@@ -122,9 +122,11 @@ public partial class ActivationDialog : Window
                 return;
             }
 
-            if (!inputKey.StartsWith("KEY-") || inputKey.Length != 23)
+            // Regex validation: KEY-XXXX-XXXX-XXXX-XXXX (chỉ chấp nhận chữ và số)
+            var keyPattern = @"^KEY-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$";
+            if (!System.Text.RegularExpressions.Regex.IsMatch(inputKey, keyPattern))
             {
-                ShowKeyError("Key không đúng định dạng: KEY-XXXX-XXXX-XXXX-XXXX");
+                ShowKeyError("Key không đúng định dạng: KEY-XXXX-XXXX-XXXX-XXXX (chỉ chữ và số)");
                 ActivateButton.IsEnabled = true;
                 KeyTextBox.Focus();
                 return;
