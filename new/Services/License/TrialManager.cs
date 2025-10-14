@@ -12,12 +12,16 @@ namespace AutoTrans.Services.License;
 public class TrialManager
 {
     private readonly ILogger<TrialManager> _logger;
+    private readonly EncryptionService _encryptionService;
     private readonly string _trialFilePath;
     private const int TRIAL_MINUTES = 3; // 3 phút trial
 
-    public TrialManager(ILogger<TrialManager> logger)
+    public TrialManager(
+        ILogger<TrialManager> logger,
+        EncryptionService encryptionService)
     {
         _logger = logger;
+        _encryptionService = encryptionService;
         
         // Lưu vào AppData\AutoTrans\trial.dat
         var appDataPath = Path.Combine(
@@ -159,13 +163,21 @@ public class TrialManager
                 WriteIndented = true 
             });
             
-            // TODO: Encrypt với AES-256 (Phase 6)
-            File.WriteAllText(_trialFilePath, json);
+            // Mã hóa với AES-256 + HMAC
+            var encrypted = _encryptionService.EncryptWithSignature(json);
+            
+            // Remove old file attributes nếu tồn tại
+            if (File.Exists(_trialFilePath))
+            {
+                File.SetAttributes(_trialFilePath, FileAttributes.Normal);
+            }
+            
+            File.WriteAllBytes(_trialFilePath, encrypted);
             
             // Set file hidden
             File.SetAttributes(_trialFilePath, FileAttributes.Hidden | FileAttributes.System);
             
-            _logger.LogInformation("💾 TRIAL: Saved trial data to {Path}", _trialFilePath);
+            _logger.LogInformation("💾 TRIAL: Saved encrypted trial data to {Path}", _trialFilePath);
         }
         catch (Exception ex)
         {
@@ -187,8 +199,16 @@ public class TrialManager
                 return null;
             }
 
-            var json = File.ReadAllText(_trialFilePath);
-            // TODO: Decrypt với AES-256 (Phase 6)
+            var encrypted = File.ReadAllBytes(_trialFilePath);
+            
+            // Giải mã và verify HMAC
+            var (isValid, json) = _encryptionService.DecryptAndVerify(encrypted);
+            
+            if (!isValid || string.IsNullOrEmpty(json))
+            {
+                _logger.LogWarning("⚠️ TRIAL: File tampered or invalid - Signature verification failed");
+                return null;
+            }
             
             var data = JsonSerializer.Deserialize<TrialData>(json);
             return data;

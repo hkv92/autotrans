@@ -11,8 +11,8 @@ public partial class TrialExpiredDialog : Window
 {
     private readonly ILogger<TrialExpiredDialog> _logger;
     private readonly HardwareIdService _hardwareIdService;
-    private readonly GoogleSheetsService _sheetsService;
     private readonly LicenseService? _licenseService; // Keep for GenerateKey only
+    private readonly GoogleSheetsService _sheetsService;
     
     public string UserEmail { get; private set; } = string.Empty;
     public bool ActivatedSuccessfully { get; private set; }
@@ -28,8 +28,8 @@ public partial class TrialExpiredDialog : Window
         
         _logger = logger;
         _hardwareIdService = hardwareIdService;
+        _licenseService = licenseService; // Keep for GenerateKey only
         _sheetsService = sheetsService;
-        _licenseService = licenseService; // Keep for GenerateKey
 
         _logger.LogInformation("⚠️ TRIAL EXPIRED: Dialog opened - Trial has expired");
     }

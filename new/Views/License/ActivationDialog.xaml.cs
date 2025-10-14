@@ -10,6 +10,7 @@ public partial class ActivationDialog : Window
 {
     private readonly ILogger<ActivationDialog> _logger;
     private readonly HardwareIdService _hardwareIdService;
+    private readonly LicenseService? _licenseService; // Keep for GenerateKey only
     private readonly GoogleSheetsService _sheetsService;
     
     private readonly bool _isNewRegistration;
@@ -28,8 +29,8 @@ public partial class ActivationDialog : Window
         
         _logger = logger;
         _hardwareIdService = hardwareIdService;
+        _licenseService = licenseService; // Keep for GenerateKey only
         _sheetsService = sheetsService;
-        // licenseService and trialManager không dùng nữa (online-only)
         _isNewRegistration = isNewRegistration;
         _userEmail = userEmail;
 

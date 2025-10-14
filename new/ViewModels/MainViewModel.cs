@@ -180,7 +180,13 @@ public class MainViewModel : INotifyPropertyChanged
     {
         try
         {
-            // License check moved to MainWindow - hotkey will be disabled if expired
+            // ⛔ BLOCK if dialog is open or license invalid
+            var mainWindow = System.Windows.Application.Current.MainWindow as MainWindow;
+            if (mainWindow != null && (mainWindow.IsDialogOpen || !mainWindow.IsLicenseValid))
+            {
+                _logger.LogWarning("⛔ HOTKEY BLOCKED: Dialog open or license invalid");
+                return;
+            }
 
             _logger.LogInformation("🔥 Hotkey pressed: Starting smart translation workflow");
 
@@ -234,7 +240,13 @@ public class MainViewModel : INotifyPropertyChanged
     {
         try
         {
-            // License check moved to MainWindow - hotkey will be disabled if expired
+            // ⛔ BLOCK if dialog is open or license invalid
+            var mainWindow = System.Windows.Application.Current.MainWindow as MainWindow;
+            if (mainWindow != null && (mainWindow.IsDialogOpen || !mainWindow.IsLicenseValid))
+            {
+                _logger.LogWarning("⛔ HOTKEY BLOCKED: Dialog open or license invalid");
+                return;
+            }
 
             _logger.LogInformation("🚀 REPLACE: Starting automatic text replacement workflow");
 

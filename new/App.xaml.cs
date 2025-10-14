@@ -115,11 +115,13 @@ public partial class App : System.Windows.Application
             services.AddSingleton<ClipboardService>();
             services.AddSingleton<SystemTrayService>(); // System Tray Service - RE-ENABLED
             
-            // License System Services (Online-only)
+            // License System Services (Offline-first with encryption)
             services.AddSingleton<AutoTrans.Services.License.HardwareIdService>();
+            services.AddSingleton<AutoTrans.Services.License.EncryptionService>();
+            services.AddSingleton<AutoTrans.Services.License.TrialManager>();
+            services.AddSingleton<AutoTrans.Services.License.LicenseService>();
             services.AddSingleton<AutoTrans.Services.License.GoogleSheetsService>();
-            services.AddSingleton<AutoTrans.Services.License.LicenseService>(); // Keep for GenerateKey only
-            // Removed: TrialManager, RegistryService (online-only verification)
+            services.AddSingleton<AutoTrans.Services.License.MigrationService>();
             
             // ViewModels and Views
             services.AddSingleton<MainViewModel>(); // Singleton để tránh duplicate event subscription

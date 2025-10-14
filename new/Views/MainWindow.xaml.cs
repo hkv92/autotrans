@@ -53,116 +53,219 @@ public partial class MainWindow : HandyControl.Controls.Window
     private readonly ILogger<MainWindow> _logger;
     private readonly SmartPureHotkeyService _hotkeyService;
     private readonly SystemTrayService _systemTrayService;
-    private readonly LicenseService _licenseService; // Keep for GenerateKey only
+    private readonly LicenseService _licenseService;
+    private readonly TrialManager _trialManager;
     private readonly HardwareIdService _hardwareIdService;
     private readonly GoogleSheetsService _sheetsService;
-    // Removed: TrialManager (online-only verification)
+    private readonly MigrationService _migrationService;
     private DispatcherTimer? _signalMonitorTimer;
-    private DispatcherTimer? _licenseCheckTimer; // [LAYER 3] Periodic license check
-    private DispatcherTimer? _uiStateVerificationTimer; // [LAYER 5] UI state integrity check
     private bool _isLicenseValid = true; // Track license state
+    private bool _isDialogOpen = false; // Track khi dialog đang mở (để pause check)
+    
+    // Public properties để ViewModel có thể check
+    public bool IsDialogOpen => _isDialogOpen;
+    public bool IsLicenseValid => _isLicenseValid;
     
     // Flag để track khi đang activation (để tránh shutdown trong lúc activate)
     public static bool IsActivationInProgress { get; set; } = false;
 
-    public MainWindow(MainViewModel viewModel, ILogger<MainWindow> logger, SmartPureHotkeyService hotkeyService, SystemTrayService systemTrayService, LicenseService licenseService, HardwareIdService hardwareIdService, GoogleSheetsService sheetsService)
+    public MainWindow(
+        MainViewModel viewModel, 
+        ILogger<MainWindow> logger, 
+        SmartPureHotkeyService hotkeyService, 
+        SystemTrayService systemTrayService, 
+        LicenseService licenseService, 
+        TrialManager trialManager,
+        HardwareIdService hardwareIdService, 
+        GoogleSheetsService sheetsService,
+        MigrationService migrationService)
     {
         _logger = logger;
         _hotkeyService = hotkeyService;
         _systemTrayService = systemTrayService;
-        _licenseService = licenseService; // Keep for GenerateKey only
+        _licenseService = licenseService;
+        _trialManager = trialManager;
         _hardwareIdService = hardwareIdService;
         _sheetsService = sheetsService;
-        // trialManager removed
+        _migrationService = migrationService;
         InitializeComponent();
         DataContext = viewModel;
 
-        // Initialize hotkeys after window is loaded - RESTORED FROM 7OLD approach
+        // Initialize hotkeys after window is loaded
         Loaded += async (s, e) =>
         {
             try
             {
-                _logger.LogInformation("🚀 WINDOW LOAD: MainWindow loaded - Starting license check...");
+                _logger.LogInformation("🚀 WINDOW LOAD: MainWindow loaded - Starting OFFLINE-FIRST license check...");
                 
-                // === ONLINE LICENSE CHECK - START ===
-                var hardwareId = _hardwareIdService.GetHardwareId();
-                _logger.LogInformation("🔐 LICENSE CHECK: Hardware ID: {HardwareId}", hardwareId);
+                // === OFFLINE-FIRST LICENSE CHECK - START ===
                 
-                // Check status từ Google Sheets
-                var (found, status, startTime, endTime, email) = await _sheetsService.CheckStatusByHardwareAsync(hardwareId);
+                // BƯỚC 1: Check file local trước
+                var hasLicense = _licenseService.IsActivated();
+                var hasTrial = _trialManager.HasTrialFile();
                 
-                if (!found)
+                _logger.LogInformation("📂 LOCAL CHECK: License={HasLicense}, Trial={HasTrial}", hasLicense, hasTrial);
+                
+                if (hasLicense)
                 {
-                    // 1️⃣ LẦN ĐẦU CÀI - Tạo trial tự động
-                    _logger.LogInformation("🎉 LICENSE: First install - Creating trial automatically");
-                    
-                    var writeSuccess = await _sheetsService.WriteAutoTrialAsync(hardwareId);
-                    if (!writeSuccess)
+                    // ✅ Có license PRO local → Dùng luôn (offline 100%)
+                    var license = _licenseService.GetLicenseInfo();
+                    if (license != null)
                     {
-                        // Không có internet
-                        _logger.LogError("❌ LICENSE: Cannot connect to Google Sheets");
-                        System.Windows.MessageBox.Show(
-                            "Kiểm tra kết nối internet\n\nApp chỉ sử dụng khi có kết nối internet",
-                            "Cần kết nối internet",
-                            MessageBoxButton.OK,
-                            MessageBoxImage.Warning);
-                        Application.Current.Shutdown();
+                        _logger.LogInformation("✅ OFFLINE: Using local PRO license - Email: {Email}", license.Email);
+                        _isLicenseValid = true;
+                    }
+                    else
+                    {
+                        // File license bị hỏng/tampered → Fallback online
+                        _logger.LogWarning("⚠️ TAMPERING: License file corrupted - Falling back to online check");
+                        await HandleTamperedFileAsync();
                         return;
                     }
-                    
-                    _logger.LogInformation("✅ LICENSE: Trial created successfully - 3 minutes");
                 }
-                else
+                else if (hasTrial)
                 {
-                    // Tìm thấy trong Sheet - Check status
-                    _logger.LogInformation("📂 LICENSE: Found in Sheet - Status: {Status}, EndTime: {EndTime}", status, endTime);
-                    
-                    if (status == "Pro")
+                    // ✅ Có trial local → Check thời gian
+                    var isActive = _trialManager.IsTrialActive();
+                    if (isActive)
                     {
-                        // ✅ PRO - Không giới hạn
-                        _logger.LogInformation("✅ LICENSE: Pro account - Full access");
+                        var remaining = _trialManager.GetRemainingTime();
+                        _logger.LogInformation("✅ OFFLINE: Using local trial - Remaining: {Minutes}m", (int)remaining.TotalMinutes);
+                        _isLicenseValid = true;
                     }
-                    else if (status == "Trial" || status == "Pending")
+                    else if (_trialManager.IsTrialExpired())
                     {
-                        // Check thời gian
-                        if (endTime.HasValue && DateTime.Now < endTime.Value)
+                        // Trial hết hạn → Show TrialExpiredDialog
+                        _logger.LogWarning("⏰ OFFLINE: Trial expired - Showing activation dialog");
+                        ShowTrialExpiredDialog();
+                        return;
+                    }
+                    else
+                    {
+                        // File trial bị hỏng/tampered hoặc file cũ chưa mã hóa
+                        // → Xóa file cũ và check migration hoặc first install
+                        _logger.LogWarning("⚠️ OLD FILE: Trial file corrupted or old format - Deleting and checking migration");
+                        
+                        try
                         {
-                            var remaining = endTime.Value - DateTime.Now;
-                            _logger.LogInformation("⏰ LICENSE: {Status} active - Remaining: {Minutes}m", status, (int)remaining.TotalMinutes);
+                            var trialFilePath = Path.Combine(
+                                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                                "AutoTrans", "trial.dat");
+                            if (File.Exists(trialFilePath))
+                            {
+                                File.SetAttributes(trialFilePath, FileAttributes.Normal);
+                                File.Delete(trialFilePath);
+                                _logger.LogInformation("🗑️ OLD FILE: Deleted old trial file");
+                            }
                         }
-                        else
+                        catch (Exception ex)
                         {
-                            // Trial/Pending hết hạn
-                            _logger.LogWarning("❌ LICENSE: {Status} expired - Showing activation dialog", status);
+                            _logger.LogError(ex, "❌ OLD FILE: Failed to delete old trial file");
+                        }
+                        
+                        // Check migration hoặc first install
+                        hasTrial = false; // Reset flag
+                        var (success, status, message) = await _migrationService.MigrateFromOnlineAsync();
+                        
+                        if (success)
+                        {
+                            _logger.LogInformation("✅ MIGRATION: {Message}", message);
+                            _isLicenseValid = true;
                             
-                            // Show TrialExpiredDialog
-                            var loggerFactory = Application.Current.Properties["ServiceProvider"] as IServiceProvider;
-                            var expiredLogger = (loggerFactory as Microsoft.Extensions.DependencyInjection.ServiceProvider)
-                                ?.GetService(typeof(ILogger<AutoTrans.Views.License.TrialExpiredDialog>)) as ILogger<AutoTrans.Views.License.TrialExpiredDialog>;
+                            // Reload để check lại
+                            hasLicense = _licenseService.IsActivated();
+                            hasTrial = _trialManager.HasTrialFile();
                             
-                            var expiredDialog = new AutoTrans.Views.License.TrialExpiredDialog(
-                                expiredLogger!,
-                                _hardwareIdService,
-                                _licenseService,
-                                _sheetsService,
-                                null)
+                            if (!hasLicense && hasTrial && !_trialManager.IsTrialActive())
                             {
-                                Owner = this
-                            };
-                            
-                            var dialogResult = expiredDialog.ShowDialog();
-                            
-                            if (!expiredDialog.ActivatedSuccessfully)
-                            {
-                                _logger.LogInformation("❌ LICENSE: User declined activation - Exiting");
-                                Application.Current.Shutdown();
+                                ShowTrialExpiredDialog();
                                 return;
                             }
                         }
+                        else if (status == "NotFound")
+                        {
+                            // First install
+                            _logger.LogInformation("🆕 FIRST INSTALL: Creating trial...");
+                            await HandleFirstInstallAsync();
+                            return;
+                        }
+                        else if (status == "Expired")
+                        {
+                            ShowTrialExpiredDialog();
+                            return;
+                        }
+                        else
+                        {
+                            _logger.LogError("❌ MIGRATION: Failed - {Message}", message);
+                            System.Windows.MessageBox.Show(
+                                $"Không thể tải dữ liệu từ server:\n{message}\n\nKiểm tra kết nối internet",
+                                "Lỗi kết nối",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Error);
+                            Application.Current.Shutdown();
+                            return;
+                        }
+                    }
+                }
+                else
+                {
+                    // BƯỚC 2: Không có file local → Migration hoặc First install
+                    _logger.LogInformation("📂 NO LOCAL: Checking if migration needed...");
+                    
+                    if (_migrationService.NeedsMigration())
+                    {
+                        // Try migration từ online
+                        _logger.LogInformation("🔄 MIGRATION: Attempting to migrate from online...");
+                        var (success, status, message) = await _migrationService.MigrateFromOnlineAsync();
+                        
+                        if (success)
+                        {
+                            _logger.LogInformation("✅ MIGRATION: {Message}", message);
+                            _isLicenseValid = true;
+                            
+                            // Reload để check lại
+                            hasLicense = _licenseService.IsActivated();
+                            hasTrial = _trialManager.HasTrialFile();
+                            
+                            if (!hasLicense && hasTrial)
+                            {
+                                // Migrated trial → Check expiry
+                                if (!_trialManager.IsTrialActive())
+                                {
+                                    ShowTrialExpiredDialog();
+                                    return;
+                                }
+                            }
+                        }
+                        else if (status == "NotFound")
+                        {
+                            // First install → Tạo trial online + local
+                            _logger.LogInformation("🆕 FIRST INSTALL: Creating trial...");
+                            await HandleFirstInstallAsync();
+                            return;
+                        }
+                        else if (status == "Expired")
+                        {
+                            // Trial đã hết hạn online
+                            ShowTrialExpiredDialog();
+                            return;
+                        }
+                        else
+                        {
+                            // Migration failed → Show error
+                            _logger.LogError("❌ MIGRATION: Failed - {Message}", message);
+                            System.Windows.MessageBox.Show(
+                                $"Không thể tải dữ liệu từ server:\n{message}\n\nKiểm tra kết nối internet",
+                                "Lỗi kết nối",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Error);
+                            Application.Current.Shutdown();
+                            return;
+                        }
                     }
                 }
                 
-                // === ONLINE LICENSE CHECK - END ===
+                // === OFFLINE-FIRST LICENSE CHECK - END ===
                 
                 // Initialize hotkeys - cần window loaded để message pump hoạt động
                 if (DataContext is MainViewModel vm)
@@ -174,20 +277,7 @@ public partial class MainWindow : HandyControl.Controls.Window
                 // Start monitoring for show window signals
                 StartSignalMonitoring();
 
-                // TODO: Refactor these to use Google Sheets instead of offline files
-                // Update license status badge
-                // UpdateStatusButton();  // DISABLED - checking offline files
-
-                // [SECURITY LAYER 2] Check license và update UI state
-                // UpdateUIBasedOnLicense();  // DISABLED - checking offline files
-
-                // [SECURITY LAYER 3] Start periodic license check (mỗi 1 phút)
-                // InitializeLicenseMonitoring();  // DISABLED - will implement Sheet-based check
-
-                // [SECURITY LAYER 5] Start UI state verification (check mỗi 30 giây)
-                // InitializeUIStateVerification();  // DISABLED - will implement Sheet-based check
-
-                _logger.LogInformation("✅ WINDOW LOAD: MainWindow initialization complete");
+                _logger.LogInformation("✅ WINDOW LOAD: MainWindow initialization complete (OFFLINE-FIRST)");
             }
             catch (Exception ex)
             {
@@ -445,6 +535,170 @@ public partial class MainWindow : HandyControl.Controls.Window
     }
 
     /// <summary>
+    /// Xử lý khi file bị tamper - Fallback sang online check
+    /// </summary>
+    private async Task HandleTamperedFileAsync()
+    {
+        try
+        {
+            _logger.LogWarning("⚠️ TAMPERING: File corrupted, checking online to restore...");
+            
+            var hardwareId = _hardwareIdService.GetHardwareId();
+            var (found, status, startTime, endTime, email) = await _sheetsService.CheckStatusByHardwareAsync(hardwareId);
+            
+            if (!found)
+            {
+                _logger.LogError("❌ TAMPERING: No online data found - Cannot restore");
+                System.Windows.MessageBox.Show(
+                    "File dữ liệu bị hỏng và không tìm thấy dữ liệu online.\n\nLiên hệ hỗ trợ: 0376838024",
+                    "Lỗi dữ liệu",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+                Application.Current.Shutdown();
+                return;
+            }
+            
+            // Restore từ online data
+            if (status == "Pro")
+            {
+                _logger.LogInformation("🔄 TAMPERING: Restoring PRO license from online...");
+                var licenseData = new LicenseData
+                {
+                    Email = email ?? "unknown@autotrans.app",
+                    Key = "RESTORED-FROM-ONLINE",
+                    HardwareId = hardwareId,
+                    ActivatedDate = DateTime.Now,
+                    IsActivated = true
+                };
+                _licenseService.SaveLicense(licenseData.Email, licenseData.Key, licenseData.HardwareId);
+                _isLicenseValid = true;
+                _logger.LogInformation("✅ TAMPERING: PRO license restored");
+            }
+            else if ((status == "Trial" || status == "Pending") && endTime.HasValue && endTime.Value > DateTime.Now)
+            {
+                _logger.LogInformation("🔄 TAMPERING: Restoring trial from online...");
+                var remaining = endTime.Value - DateTime.Now;
+                _trialManager.StartTrial(); // Sẽ tạo trial mới với 3 phút
+                _isLicenseValid = true;
+                _logger.LogInformation("✅ TAMPERING: Trial restored - Remaining: {Minutes}m", (int)remaining.TotalMinutes);
+            }
+            else
+            {
+                _logger.LogWarning("❌ TAMPERING: Trial expired or invalid status");
+                ShowTrialExpiredDialog();
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ TAMPERING: Failed to restore from online - No internet?");
+            System.Windows.MessageBox.Show(
+                "Không thể kết nối server để khôi phục dữ liệu.\n\nKiểm tra kết nối internet.",
+                "Cần kết nối internet",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            Application.Current.Shutdown();
+        }
+    }
+    
+    /// <summary>
+    /// Xử lý first install - Tạo trial online + local
+    /// </summary>
+    private async Task HandleFirstInstallAsync()
+    {
+        try
+        {
+            _logger.LogInformation("🆕 FIRST INSTALL: Creating trial online + local...");
+            
+            var hardwareId = _hardwareIdService.GetHardwareId();
+            
+            // Ghi vào Google Sheets
+            var writeSuccess = await _sheetsService.WriteAutoTrialAsync(hardwareId);
+            if (!writeSuccess)
+            {
+                _logger.LogError("❌ FIRST INSTALL: Cannot connect to Google Sheets");
+                System.Windows.MessageBox.Show(
+                    "Kiểm tra kết nối internet\n\nApp cần internet lần đầu cài đặt",
+                    "Cần kết nối internet",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                Application.Current.Shutdown();
+                return;
+            }
+            
+            // Tạo trial local
+            _trialManager.StartTrial();
+            _isLicenseValid = true;
+            
+            _logger.LogInformation("✅ FIRST INSTALL: Trial created successfully - 3 minutes");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ FIRST INSTALL: Failed to create trial");
+            System.Windows.MessageBox.Show(
+                "Không thể tạo trial.\n\nKiểm tra kết nối internet.",
+                "Lỗi tạo trial",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            Application.Current.Shutdown();
+        }
+    }
+
+    /// <summary>
+    /// Show Trial Expired Dialog (set flag trước khi show)
+    /// </summary>
+    private void ShowTrialExpiredDialog()
+    {
+        try
+        {
+            _isDialogOpen = true; // Set flag để pause timer
+
+            _logger.LogInformation("🚨 ONLINE CHECK: Showing TrialExpiredDialog");
+
+            var loggerFactory = Application.Current.Properties["ServiceProvider"] as IServiceProvider;
+            var expiredLogger = (loggerFactory as Microsoft.Extensions.DependencyInjection.ServiceProvider)
+                ?.GetService(typeof(ILogger<AutoTrans.Views.License.TrialExpiredDialog>)) as ILogger<AutoTrans.Views.License.TrialExpiredDialog>;
+
+            var expiredDialog = new AutoTrans.Views.License.TrialExpiredDialog(
+                expiredLogger!,
+                _hardwareIdService,
+                _licenseService,
+                _sheetsService,
+                _trialManager)
+            {
+                Owner = this
+            };
+
+            expiredDialog.Closed += (s, e) =>
+            {
+                _isDialogOpen = false; // Reset flag khi dialog đóng
+                _logger.LogInformation("✅ DIALOG: TrialExpiredDialog closed");
+            };
+
+            var dialogResult = expiredDialog.ShowDialog();
+
+            if (!expiredDialog.ActivatedSuccessfully)
+            {
+                _logger.LogInformation("❌ DIALOG: User declined activation - Exiting app");
+                Application.Current.Shutdown();
+            }
+            else
+            {
+                // User activated thành công → File đã được tạo, set valid
+                _logger.LogInformation("✅ DIALOG: User activated successfully");
+                _isLicenseValid = true;
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ Failed to show TrialExpiredDialog");
+        }
+        finally
+        {
+            _isDialogOpen = false;
+        }
+    }
+
+    /// <summary>
     /// Update license status button (Trial/PRO badge)
     /// </summary>
     private void UpdateStatusButton()
@@ -477,8 +731,8 @@ public partial class MainWindow : HandyControl.Controls.Window
                 StatusText.Foreground = new SolidColorBrush(Color.FromRgb(255, 111, 0)); // #FF6F00 - Cam đậm
                 StatusBadge.Background = System.Windows.Media.Brushes.Transparent; // Bỏ màu nền
 
-                // TODO: Get remaining time from Google Sheets
-                var remaining = TimeSpan.Zero;
+                // Get remaining time from local trial file
+                var remaining = _trialManager.GetRemainingTime();
                 var hours = (int)remaining.TotalHours;
                 var minutes = remaining.Minutes;
                 StatusButton.ToolTip = $"Trial - Còn {hours}h {minutes}m";
@@ -508,7 +762,7 @@ public partial class MainWindow : HandyControl.Controls.Window
                 _logger.LogInformation("ℹ️ LICENSE: Opening PRO Info dialog");
 
                 var proLogger = loggerFactory?.CreateLogger<ProInfoDialog>();
-                var proDialog = new ProInfoDialog(proLogger!, _licenseService, null) // TrialManager removed
+                var proDialog = new ProInfoDialog(proLogger!, _licenseService, _trialManager)
                 {
                     Owner = this
                 };
@@ -533,7 +787,7 @@ public partial class MainWindow : HandyControl.Controls.Window
                 var trialLogger = loggerFactory?.CreateLogger<TrialStatusDialog>();
                 var googleSheetsService = serviceProvider?.GetRequiredService<GoogleSheetsService>();
                 var hardwareService = serviceProvider?.GetRequiredService<HardwareIdService>();
-                var trialDialog = new TrialStatusDialog(trialLogger!, null, googleSheetsService!, hardwareService!, _licenseService) // TrialManager removed
+                var trialDialog = new TrialStatusDialog(trialLogger!, _trialManager, googleSheetsService!, hardwareService!, _licenseService)
                 {
                     Owner = this
                 };
@@ -554,7 +808,7 @@ public partial class MainWindow : HandyControl.Controls.Window
                         hardwareService!,
                         _licenseService,
                         googleSheetsService!,
-                        null) // TrialManager removed
+                        _trialManager)
                     {
                         Owner = this
                     };
@@ -590,12 +844,13 @@ public partial class MainWindow : HandyControl.Controls.Window
     {
         try
         {
-            _licenseCheckTimer = new DispatcherTimer
-            {
-                Interval = TimeSpan.FromMinutes(1) // Check mỗi 1 phút (online verification)
-            };
-            _licenseCheckTimer.Tick += LicenseCheckTimer_Tick;
-            _licenseCheckTimer.Start();
+            // DISABLED - Replaced by _onlineCheckTimer in StartOnlineCheckTimer()
+            // _licenseCheckTimer = new DispatcherTimer
+            // {
+            //     Interval = TimeSpan.FromMinutes(1) // Check mỗi 1 phút (online verification)
+            // };
+            // _licenseCheckTimer.Tick += LicenseCheckTimer_Tick;
+            // _licenseCheckTimer.Start();
 
             _logger.LogInformation("⏰ LICENSE MONITOR: Online verification started (interval: 1 minute)");
         }
@@ -707,12 +962,13 @@ public partial class MainWindow : HandyControl.Controls.Window
     {
         try
         {
-            _uiStateVerificationTimer = new DispatcherTimer
-            {
-                Interval = TimeSpan.FromSeconds(30) // Check mỗi 30 giây
-            };
-            _uiStateVerificationTimer.Tick += UIStateVerificationTimer_Tick;
-            _uiStateVerificationTimer.Start();
+            // DISABLED - Replaced by _onlineCheckTimer
+            // _uiStateVerificationTimer = new DispatcherTimer
+            // {
+            //     Interval = TimeSpan.FromSeconds(30) // Check mỗi 30 giây
+            // };
+            // _uiStateVerificationTimer.Tick += UIStateVerificationTimer_Tick;
+            // _uiStateVerificationTimer.Start();
 
             _logger.LogInformation("🛡️ UI STATE VERIFICATION: Integrity check started (interval: 30 seconds)");
         }

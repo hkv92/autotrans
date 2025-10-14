@@ -41,7 +41,7 @@
 
   <!-- Debug Configuration - Enable Full Logging -->
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
-    <DefineConstants>$(DefineConstants);DEBUG_FULL_LOGGING</DefineConstants>
+    <DefineConstants>$(DefineConstants);DEBUG;DEBUG_FULL_LOGGING</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>

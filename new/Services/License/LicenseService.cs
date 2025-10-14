@@ -14,6 +14,7 @@ public class LicenseService
 {
     private readonly ILogger<LicenseService> _logger;
     private readonly HardwareIdService _hardwareIdService;
+    private readonly EncryptionService _encryptionService;
     private readonly string _licenseFilePath;
     
     // Secret key để tạo license - Load từ config hoặc environment variable
@@ -21,10 +22,12 @@ public class LicenseService
     
     public LicenseService(
         ILogger<LicenseService> logger,
-        HardwareIdService hardwareIdService)
+        HardwareIdService hardwareIdService,
+        EncryptionService encryptionService)
     {
         _logger = logger;
         _hardwareIdService = hardwareIdService;
+        _encryptionService = encryptionService;
         
         // TODO: Load từ secure config trong production
         _secretKey = "AutoTrans-" + Environment.MachineName + "-2025";
@@ -147,19 +150,21 @@ public class LicenseService
                 WriteIndented = true 
             });
             
+            // Mã hóa với AES-256 + HMAC
+            var encrypted = _encryptionService.EncryptWithSignature(json);
+            
             // Remove read-only/hidden attributes if exists
             if (File.Exists(_licenseFilePath))
             {
                 File.SetAttributes(_licenseFilePath, FileAttributes.Normal);
             }
             
-            // TODO: Encrypt với AES-256 (Phase 6)
-            File.WriteAllText(_licenseFilePath, json);
+            File.WriteAllBytes(_licenseFilePath, encrypted);
             
             // Set file hidden
             File.SetAttributes(_licenseFilePath, FileAttributes.Hidden | FileAttributes.System);
             
-            _logger.LogInformation("💾 LICENSE: Saved license for {Email}", email);
+            _logger.LogInformation("💾 LICENSE: Saved encrypted license for {Email}", email);
         }
         catch (Exception ex)
         {
@@ -181,14 +186,22 @@ public class LicenseService
                 return null;
             }
 
-            var json = File.ReadAllText(_licenseFilePath);
-            // TODO: Decrypt với AES-256 (Phase 6)
+            var encrypted = File.ReadAllBytes(_licenseFilePath);
+            
+            // Giải mã và verify HMAC
+            var (isValid, json) = _encryptionService.DecryptAndVerify(encrypted);
+            
+            if (!isValid || string.IsNullOrEmpty(json))
+            {
+                _logger.LogWarning("⚠️ LICENSE: File tampered or invalid - Signature verification failed");
+                return null;
+            }
             
             var license = JsonSerializer.Deserialize<LicenseData>(json);
             
             if (license != null)
             {
-                _logger.LogInformation("📂 LICENSE: Loaded license for {Email}, Activated: {Date}", 
+                _logger.LogInformation("📂 LICENSE: Loaded encrypted license for {Email}, Activated: {Date}", 
                     license.Email, license.ActivatedDate);
             }
             
