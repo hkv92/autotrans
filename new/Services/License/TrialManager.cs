@@ -174,8 +174,8 @@ public class TrialManager
             
             File.WriteAllBytes(_trialFilePath, encrypted);
             
-            // Set file hidden
-            File.SetAttributes(_trialFilePath, FileAttributes.Hidden | FileAttributes.System);
+            // TODO: Set file hidden khi hoàn thiện app
+            // File.SetAttributes(_trialFilePath, FileAttributes.Hidden | FileAttributes.System);
             
             _logger.LogInformation("💾 TRIAL: Saved encrypted trial data to {Path}", _trialFilePath);
         }

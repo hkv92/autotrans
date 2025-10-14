@@ -19,22 +19,22 @@ Không được bỏ qua bước này! Build app để:
 
 ### **LỆNH 1: KILL + BUILD KIỂM TRA LỖI**
 ```powershell
-taskkill /F /IM cutV.exe 2>$null; taskkill /F /IM dotnet.exe 2>$null; dotnet build
+taskkill /F /IM autoTrans.exe 2>$null; taskkill /F /IM dotnet.exe 2>$null; dotnet build
 ```
 - **Cách chạy**: Execute tool với `timeout=60`
-- **Working directory**: `C:\Users\hokha\Máy tính\cutV\new`
+- **Working directory**: `C:\Users\hokha\Máy tính\autotrans\new`
 - **⚠️ LƯU Ý TIMEOUT**: Lệnh này mất 5-10 giây, **BẮT BUỘC dùng timeout=60** để tránh timeout
 - **Kết quả**:
   - Return code = 0 và có `Build succeeded` → **Tiếp tục LỆNH 2**
   - Return code ≠ 0 hoặc có `error CS...` → **SỬA LỖI** (xem phần bên dưới)
 
-### **LỆNH 2: CHẠY BUILD.LNK (CHỈ KHI LỆNH 1 THÀNH CÔNG)**
+### **LỆNH 2: CHẠY APP TRỰC TIẾP (CHỈ KHI LỆNH 1 THÀNH CÔNG)**
 ```powershell
-Start-Process ".\build.lnk"
+Start-Process ".\bin\Debug\net8.0-windows\win-x64\autoTrans.exe"
 ```
 - **Cách chạy**: Execute tool (không cần timeout vì return ngay)
-- **Working directory**: `C:\Users\hokha\Máy tính\cutV\new`
-- **Lưu ý**: Trả về ngay lập tức, không cần đợi hay kiểm tra (vì LỆNH 1 đã kiểm tra)
+- **Working directory**: `C:\Users\hokha\Máy tính\autotrans\new`
+- **Lưu ý**: Chạy app trực tiếp từ thư mục build, trả về ngay lập tức
 - **Kết quả**: Chạy xong → **Báo cáo và DỪNG** ✅
 
 ### **🔧 SỬA LỖI (CHỈ KHI LỆNH 1 CÓ LỖI)**
@@ -60,7 +60,7 @@ Start-Process ".\build.lnk"
 
 ### **📝 FILE TEST LOG**
 
-- **Đường dẫn**: `C:\Users\hokha\Máy tính\cutV\new\logs\test.log`
+- **Đường dẫn**: `C:\Users\hokha\Máy tính\autotrans\new\logs\test.log`
 - **Chức năng**: Ghi lại tất cả log khi user test app
 - **Khi nào đọc**: Sau khi user báo "có lỗi" hoặc "test xong"
 
@@ -68,7 +68,7 @@ Start-Process ".\build.lnk"
 
 **BƯỚC 1: Đọc file log mới nhất**
 ```
-Read tool: C:\Users\hokha\Máy tính\cutV\new\logs\test.log
+Read tool: C:\Users\hokha\Máy tính\autotrans\new\logs\test.log
 ```
 - Đọc từ cuối file lên (offset = -100, limit = 100) để xem log mới nhất
 - Tìm error/exception/warning liên quan đến tính năng vừa sửa
@@ -93,7 +93,7 @@ Read tool: C:\Users\hokha\Máy tính\cutV\new\logs\test.log
 **Khi user nói:** "Test xong, có lỗi khi ấn nút Dịch"
 
 **Bạn làm:**
-1. Đọc log: `Read: C:\Users\hokha\Máy tính\cutV\new\logs\test.log (offset=-100)`
+1. Đọc log: `Read: C:\Users\hokha\Máy tính\autotrans\new\logs\test.log (offset=-100)`
 2. Tìm error liên quan đến "Dịch" hoặc "Translate"
 3. Phân tích stacktrace và message
 4. Sửa code
@@ -148,10 +148,10 @@ Read tool: C:\Users\hokha\Máy tính\cutV\new\logs\test.log
 
 #### **BƯỚC 4: BUILD APP** 🏗️ (BẮT BUỘC)
 - ⚠️ **SAU KHI SỬA XONG → PHẢI BUILD NGAY**
-- **Lệnh build:** `cd "C:\Users\hokha\Máy tính\cutV\new"; taskkill /F /IM cutV.exe 2>$null; taskkill /F /IM dotnet.exe 2>$null; dotnet build`
+- **Lệnh build:** `Set-Location "C:\Users\hokha\Máy tính\autotrans\new"; taskkill /F /IM autoTrans.exe 2>$null; taskkill /F /IM dotnet.exe 2>$null; dotnet build`
 - **⚠️ BẮT BUỘC dùng `timeout=60`** cho lệnh build (mất 5-10 giây)
 - Kiểm tra: `Build succeeded` = OK, có `error CS...` = SỬA LỖI
-- Nếu build thành công → Chạy app: `cd "C:\Users\hokha\Máy tính\cutV\new"; Start-Process ".\build.lnk"`
+- Nếu build thành công → Chạy app: `Set-Location "C:\Users\hokha\Máy tính\autotrans\new"; Start-Process ".\bin\Debug\net8.0-windows\win-x64\autoTrans.exe"`
 
 #### **BƯỚC 5: COMMIT NGAY SAU KHI BUILD THÀNH CÔNG** 💾 (BẮT BUỘC)
 

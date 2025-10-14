@@ -161,8 +161,8 @@ public class LicenseService
             
             File.WriteAllBytes(_licenseFilePath, encrypted);
             
-            // Set file hidden
-            File.SetAttributes(_licenseFilePath, FileAttributes.Hidden | FileAttributes.System);
+            // TODO: Set file hidden khi hoàn thiện app
+            // File.SetAttributes(_licenseFilePath, FileAttributes.Hidden | FileAttributes.System);
             
             _logger.LogInformation("💾 LICENSE: Saved encrypted license for {Email}", email);
         }
