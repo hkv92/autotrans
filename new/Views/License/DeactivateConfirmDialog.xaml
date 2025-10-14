@@ -6,6 +6,7 @@
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         ShowInTaskbar="False"
+        Icon="pack://application:,,,/icon/autotrans.ico"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent">
