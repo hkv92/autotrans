@@ -148,15 +148,12 @@ public partial class TrialExpiredDialog : Window
 
             var activationDialog = new ActivationDialog(
                 email,
-                isNewRegistration, // true = new registration (10 min countdown), false = re-activation
+                isNewRegistration, // true = new registration, false = re-activation
                 activationLogger,
                 _hardwareIdService,
                 _licenseService,
                 _sheetsService,
-                _trialManager)
-            {
-                WindowStartupLocation = WindowStartupLocation.CenterScreen // Center độc lập
-            };
+                _trialManager);
 
             var activationResult = activationDialog.ShowDialog();
             _logger.LogInformation("🔍 TRIAL EXPIRED: ActivationDialog closed - DialogResult={Result}", activationResult);
