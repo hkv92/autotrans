@@ -526,6 +526,7 @@ public partial class MainWindow : HandyControl.Controls.Window
 
     /// <summary>
     /// [SECURITY LAYER 3] Periodic license check timer tick - ONLINE VERIFICATION
+    /// Áp dụng cho cả TRIAL và PRO
     /// </summary>
     private async void LicenseCheckTimer_Tick(object? sender, EventArgs e)
     {
@@ -533,66 +534,81 @@ public partial class MainWindow : HandyControl.Controls.Window
         {
             _logger.LogInformation("⏰ ONLINE CHECK: Running online verification...");
             
-            // Chỉ verify nếu đã activated (có license file)
-            if (!_licenseService.IsActivated())
+            bool isPro = _licenseService.IsActivated();
+            bool isTrial = _trialManager.IsTrialActive();
+            
+            if (!isPro && !isTrial)
             {
-                _logger.LogInformation("⏰ ONLINE CHECK: Not activated yet, skip online check");
+                _logger.LogInformation("⏰ ONLINE CHECK: Not activated and no trial, skip check");
                 return;
             }
 
-            // Lấy license info
-            var licenseInfo = _licenseService.GetLicenseInfo();
-            if (licenseInfo == null)
+            string email;
+            string hardwareId = _hardwareIdService.GetHardwareId();
+
+            if (isPro)
             {
-                _logger.LogWarning("⚠️ ONLINE CHECK: License info not found, locking app");
-                LockApp();
-                return;
+                // PRO: Lấy email từ license file
+                var licenseInfo = _licenseService.GetLicenseInfo();
+                if (licenseInfo == null)
+                {
+                    _logger.LogWarning("⚠️ ONLINE CHECK: PRO license info not found");
+                    LockAppWithMessage("Không tìm thấy thông tin license.\n\nKiểm tra kết nối internet, app chỉ hoạt động khi có kết nối internet!");
+                    return;
+                }
+                email = licenseInfo.Email;
+            }
+            else
+            {
+                // TRIAL: Sử dụng trial email placeholder
+                email = "trial@autotrans";
             }
 
             // Verify online với Google Sheets
-            var (isOnline, isValid, status) = await _sheetsService.VerifyLicenseOnlineAsync(
-                licenseInfo.Email, 
-                licenseInfo.HardwareId);
+            var (isOnline, isValid, status) = await _sheetsService.VerifyLicenseOnlineAsync(email, hardwareId);
 
             if (!isOnline)
             {
-                // Không có internet → KHÓA APP NGAY
-                _logger.LogWarning("🚫 ONLINE CHECK: No internet connection, locking app immediately");
-                LockApp();
+                // Không kết nối được Sheets → KHÓA APP
+                _logger.LogWarning("🚫 ONLINE CHECK: Cannot connect to Sheets");
+                LockAppWithMessage("Kiểm tra kết nối internet, app chỉ hoạt động khi có kết nối internet!");
                 return;
             }
 
-            if (!isValid || status != "Activated")
+            if (!isValid)
             {
                 // Status không hợp lệ → KHÓA APP
-                _logger.LogWarning("🚫 ONLINE CHECK: Invalid status ({Status}), locking app", status);
-                LockApp();
+                _logger.LogWarning("🚫 ONLINE CHECK: Invalid status ({Status})", status);
+                LockAppWithMessage($"Trạng thái license không hợp lệ: {status}\n\nKiểm tra kết nối internet, app chỉ hoạt động khi có kết nối internet!");
                 return;
             }
 
-            _logger.LogInformation("✅ ONLINE CHECK: License verified successfully");
+            _logger.LogInformation("✅ ONLINE CHECK: Verification successful - Status: {Status}", status);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ ONLINE CHECK: Error during verification, locking app");
-            LockApp();
+            _logger.LogError(ex, "❌ ONLINE CHECK: Error during verification");
+            LockAppWithMessage("Kiểm tra kết nối internet, app chỉ hoạt động khi có kết nối internet!");
         }
     }
 
     /// <summary>
-    /// Khóa app khi phát hiện vấn đề với license hoặc không có internet
+    /// Khóa app với thông báo khi không kết nối được Sheets
     /// </summary>
-    private void LockApp()
+    private void LockAppWithMessage(string message)
     {
         try
         {
-            _logger.LogWarning("🔒 LOCK APP: Shutting down application");
+            _logger.LogWarning("🔒 LOCK APP: Showing message and shutting down");
             
             // Disable UI
             if (MainContent != null)
                 MainContent.IsEnabled = false;
 
-            // Shutdown app ngay lập tức (không hiển thị thông báo)
+            // Hiển thị thông báo
+            MessageBox.Show(message, "autoTrans - Lỗi Kết Nối", MessageBoxButton.OK, MessageBoxImage.Warning);
+
+            // Shutdown app
             Application.Current.Shutdown();
         }
         catch (Exception ex)
