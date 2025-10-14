@@ -1,0 +1,33 @@
+# Các file môi trường chứa thông tin nhạy cảm
+.env
+.env.*
+
+# File token xác thực
+**/auth_token.json
+**/auth_token.dat
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+
+# Logs
+*.log
+log/
+logs/
+
+# IDE
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# OS specific files
+.DS_Store
+Thumbs.db 
