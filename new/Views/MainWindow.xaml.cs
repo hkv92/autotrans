@@ -720,9 +720,10 @@ public partial class MainWindow : HandyControl.Controls.Window
 
             _logger.LogInformation("🚨 ONLINE CHECK: Showing TrialExpiredDialog");
 
-            var loggerFactory = Application.Current.Properties["ServiceProvider"] as IServiceProvider;
-            var expiredLogger = (loggerFactory as Microsoft.Extensions.DependencyInjection.ServiceProvider)
-                ?.GetService(typeof(ILogger<AutoTrans.Views.License.TrialExpiredDialog>)) as ILogger<AutoTrans.Views.License.TrialExpiredDialog>;
+            // Get ServiceProvider from App
+            var serviceProvider = (Application.Current as App)?._serviceProvider;
+            var loggerFactory = serviceProvider?.GetService(typeof(ILoggerFactory)) as ILoggerFactory;
+            var expiredLogger = loggerFactory?.CreateLogger<AutoTrans.Views.License.TrialExpiredDialog>();
 
             var expiredDialog = new AutoTrans.Views.License.TrialExpiredDialog(
                 expiredLogger!,
@@ -847,7 +848,16 @@ public partial class MainWindow : HandyControl.Controls.Window
             }
             else
             {
-                // Show Trial status dialog
+                // ✅ CHECK TRIAL EXPIRED TRƯỚC KHI MỞ DIALOG
+                if (_trialManager.IsTrialExpired())
+                {
+                    // Trial hết hạn → Show TrialExpiredDialog
+                    _logger.LogInformation("⏰ LICENSE: Trial expired - Opening TrialExpiredDialog");
+                    ShowTrialExpiredDialog();
+                    return; // Không cần xử lý thêm
+                }
+                
+                // Trial còn active → Show Trial status dialog
                 _logger.LogInformation("⏰ LICENSE: Opening Trial Status dialog");
 
                 var trialLogger = loggerFactory?.CreateLogger<TrialStatusDialog>();
