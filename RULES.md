@@ -153,16 +153,198 @@ Read tool: C:\Users\hokha\Máy tính\autotrans\new\logs\test.log
 - Kiểm tra: `Build succeeded` = OK, có `error CS...` = SỬA LỖI
 - Nếu build thành công → Chạy app: `Set-Location "C:\Users\hokha\Máy tính\autotrans\new"; Start-Process ".\bin\Debug\net8.0-windows\win-x64\autoTrans.exe"`
 
-#### **BƯỚC 5: COMMIT NGAY SAU KHI BUILD THÀNH CÔNG** 💾 (BẮT BUỘC)
+#### **BƯỚC 5: COMMIT STRATEGY - TÁCH/GỘP THEO NHÓM TASK** 💾 (BẮT BUỘC)
 
 **🚨 QUY TẮC MỚI: LUÔN COMMIT NGAY SAU BUILD THÀNH CÔNG!**
+
+---
+
+### **📦 PHÂN NHÓM TASKS - TÁCH HAY GỘP?**
+
+**Quy tắc cơ bản:**
+- ✅ **GỘP commits** khi tasks cùng nhóm (UI/UX, Logic, Docs/Scripts)
+- ❌ **TÁCH commits** khi tasks khác nhóm
+
+**3 nhóm chính:**
+
+#### **Nhóm 1: UI/UX** (Giao diện, trải nghiệm người dùng)
+- **Categories**: `ui`, `style`, `ux`
+- **Files**: `.xaml`, `.css`, UI-related `.xaml.cs`
+- **Ví dụ**: XAML layout, styling, dialogs, animations, hover effects, margins, colors
+
+#### **Nhóm 2: Logic/Content** (Business logic, services)
+- **Categories**: `license`, `translation`, `capcut`, `sheet`, `core`, `config`
+- **Files**: Services, ViewModels, Managers, APIs
+- **Ví dụ**: License validation, Google Sheets API, Translation logic, Data processing
+
+#### **Nhóm 3: Docs/Scripts** (Tài liệu, build scripts)
+- **Categories**: `docs`, `chore`, `build`
+- **Files**: `.md`, `.bat`, `.sh`, config files
+- **Ví dụ**: RULES.md, README.md, build.bat, setup scripts
+
+---
+
+### **📝 FORMAT COMMIT MỚI (với Category)**
+
+```bash
+type(category): Tóm tắt thay đổi (< 72 ký tự, TIẾNG VIỆT CÓ DẤU)
+
+Tasks: (nếu gộp nhiều tasks cùng nhóm)
+- Task 1: Mô tả ngắn
+- Task 2: Mô tả ngắn
+
+Changes:
+- Chi tiết thay đổi 1
+- Chi tiết thay đổi 2
+- Chi tiết thay đổi 3
+
+Files:
+- path/to/file1
+- path/to/file2
+
+Testing: [Kết quả test]
+
+Co-authored-by: factory-droid[bot] <138933559+factory-droid[bot]@users.noreply.github.com>
+```
+
+**Commit types (giữ nguyên tiếng Anh):**
+- `feat` - Thêm tính năng mới
+- `fix` - Sửa bug
+- `refactor` - Refactor code (không thay đổi chức năng)
+- `docs` - Cập nhật documentation
+- `chore` - Tasks khác (build, config, etc.)
+- `style` - Format code, UI styling
+- `test` - Thêm/sửa tests
+
+---
+
+### **💡 VÍ DỤ CỤ THỂ**
+
+#### **Ví dụ 1: GỘP - Cùng nhóm UI**
+
+**Scenario:** Sửa 3 chỗ UI trong dialogs (cùng nhóm UI)
+
+```bash
+style(license): Cải tiến UI trial dialogs
+
+Tasks:
+- Thêm inline notification thay MessageBox
+- Tăng spacing PRO/TRIAL badge
+- Thêm hover effect lift up
+
+Changes:
+- EmailHintText với MaxWidth=400, TextAlignment=Right
+- StatusButton margin từ 15 → 8
+- Hover trigger margin 8,-2,0,2 (lift 2px)
+- Xóa opacity hover, chỉ giữ lift effect
+
+Files:
+- new/Views/License/TrialExpiredDialog.xaml
+- new/Views/License/TrialStatusDialog.xaml
+- new/Views/MainWindow.xaml
+
+Testing: User đã test, UI đẹp hơn ✅
+```
+
+#### **Ví dụ 2: GỘP - Cùng nhóm Logic**
+
+**Scenario:** Sửa 3 bugs logic (cùng nhóm License)
+
+```bash
+fix(license): Sửa duplicate và timezone logic
+
+Tasks:
+- Fix duplicate rows trên Google Sheets
+- Chuyển timezone UTC → GMT+7
+- Thêm validation key format
+
+Changes:
+- UpdatePendingActivationRequestAsync search by email-only
+- DateTime.UtcNow → DateTime.Now (5 files)
+- Regex pattern: ^KEY-[0-9A-F]{4}-[0-9A-F]{4}...
+- Cập nhật error message validation rõ ràng hơn
+
+Files:
+- new/Services/License/GoogleSheetsService.cs
+- new/Services/License/LicenseService.cs
+- new/Services/License/TrialManager.cs
+- new/Views/License/ActivationDialog.xaml.cs
+
+Testing: User đã test, logic hoạt động đúng ✅
+```
+
+#### **Ví dụ 3: GỘP - Cùng nhóm Docs**
+
+**Scenario:** Cập nhật RULES.md và build.bat
+
+```bash
+docs: Cải tiến commit format và build scripts
+
+Tasks:
+- Thêm commit format với category
+- Cập nhật build.bat với timeout mới
+- Thêm ví dụ commit messages
+
+Changes:
+- RULES.md: Thêm 3 nhóm tasks (UI/Logic/Docs)
+- RULES.md: Thêm rule tách/gộp commits
+- build.bat: Thêm taskkill với timeout 60s
+- Thêm 6 ví dụ commit chi tiết
+
+Files:
+- RULES.md
+- build.bat
+
+Testing: Không cần test (docs only)
+```
+
+#### **Ví dụ 4: TÁCH - Khác nhóm (UI + Logic)**
+
+**Scenario:** Sửa UI dialog + Sửa logic validation
+
+→ **TÁCH 2 COMMITS** (khác nhóm)
+
+**Commit 1 - UI:**
+```bash
+style(license): Cải tiến UI activation dialog
+
+- Tăng font size title từ 20 → 24
+- Thêm margin cho input field
+- Thêm hover effect cho button
+- Căn giữa dialog content
+
+Files:
+- new/Views/License/ActivationDialog.xaml
+
+Testing: User đã test UI ✅
+```
+
+**Commit 2 - Logic:**
+```bash
+fix(license): Thêm regex validation cho key
+
+- Pattern: ^KEY-[0-9A-F]{4}-[0-9A-F]{4}...
+- Cập nhật error message rõ ràng
+- Thêm trim() cho input
+- Kiểm tra độ dài trước regex
+
+Files:
+- new/Views/License/ActivationDialog.xaml.cs
+
+Testing: User đã test validation ✅
+```
+
+---
+
+### **🔄 QUY TRÌNH COMMIT**
 
 **Khi build thành công → COMMIT NGAY với trạng thái:**
 
 1. **Nếu CHƯA TEST (user chưa test):**
    ```bash
-   git commit -m "type: Tóm tắt thay đổi
+   git commit -m "type(category): Tóm tắt thay đổi
    
+   Changes:
    - Chi tiết thay đổi 1
    - Chi tiết thay đổi 2
    
@@ -187,8 +369,9 @@ Read tool: C:\Users\hokha\Máy tính\autotrans\new\logs\test.log
 
 1. **Amend commit để cập nhật trạng thái test:**
    ```bash
-   git commit --amend -m "type: Tóm tắt thay đổi
+   git commit --amend -m "type(category): Tóm tắt thay đổi
    
+   Changes:
    - Chi tiết 1
    - Chi tiết 2
    - Chi tiết 3
@@ -201,93 +384,11 @@ Read tool: C:\Users\hokha\Máy tính\autotrans\new\logs\test.log
 2. **Báo user:**
    - "✅ Đã cập nhật commit với trạng thái: Test thành công!"
 
-3. **Commit message format:**
-   - **Title (dòng 1):** `type: Tóm tắt ngắn gọn BẰNG TIẾNG VIỆT CÓ DẤU` (< 72 ký tự)
-   - **Body (dòng 3+):** Chi tiết thay đổi BẰNG TIẾNG VIỆT CÓ DẤU (bullet points)
-   - **Testing note:** Ghi rõ "User đã test OK" / "User báo không lỗi" / "Chưa test"
-   - **Co-author:** Luôn có dòng Co-authored-by
-   - **⚠️ QUAN TRỌNG:** Tất cả text phải là TIẾNG VIỆT CÓ DẤU ĐẦY ĐỦ (ví dụ: "Sửa", "Thêm", "Đã", không viết "Sua", "Them", "Da")
+3. **Xem ví dụ commit messages chi tiết:**
+   - Xem phần **💡 VÍ DỤ CỤ THỂ** ở trên (BƯỚC 5)
+   - Có 4 ví dụ: GỘP UI, GỘP Logic, GỘP Docs, TÁCH UI+Logic
 
-4. **Commit types (giữ nguyên tiếng Anh):**
-   - `feat:` - Thêm tính năng mới
-   - `fix:` - Sửa bug
-   - `refactor:` - Refactor code (không thay đổi chức năng)
-   - `docs:` - Cập nhật documentation
-   - `chore:` - Tasks khác (build, config, etc.)
-   - `style:` - Format code, UI styling
-   - `test:` - Thêm/sửa tests
-
-5. **Ví dụ commit messages (HOÀN TOÀN TIẾNG VIỆT):**
-
-   ```bash
-   # Ví dụ 1: Thêm tính năng
-   git commit -m "feat: Thêm nút tạo dự án CapCut tự động
-   
-   - Thêm lệnh tạo dự án trong SrtTabViewModel
-   - Thêm nút trong giao diện SrtTabView
-   - Tích hợp với service xử lý CapCut
-   - Kiểm tra đầu vào (video, audio, phụ đề)
-   
-   Testing: User đã test, tạo dự án thành công
-   
-   Co-authored-by: factory-droid[bot] <138933559+factory-droid[bot]@users.noreply.github.com>"
-   ```
-
-   ```bash
-   # Ví dụ 2: Sửa bug
-   git commit -m "fix: Sửa lỗi nút Sheet không cập nhật text
-   
-   - Sửa hàm cập nhật text không chờ kết quả
-   - Thêm kiểm tra null cho tên sheet
-   - Cập nhật text nút sau khi load sheet
-   
-   Testing: User test OK, text nút cập nhật đúng
-   
-   Co-authored-by: factory-droid[bot] <138933559+factory-droid[bot]@users.noreply.github.com>"
-   ```
-
-   ```bash
-   # Ví dụ 3: Refactor
-   git commit -m "refactor: Tách logic tìm file SRT vào sub-ViewModel
-   
-   - Di chuyển logic tìm file từ ViewModel chính
-   - Giảm ViewModel chính 67 dòng code
-   - Tăng khả năng test của logic tìm file
-   
-   Testing: User test OK, tìm file hoạt động bình thường
-   
-   Co-authored-by: factory-droid[bot] <138933559+factory-droid[bot]@users.noreply.github.com>"
-   ```
-
-   ```bash
-   # Ví dụ 4: Xóa code thừa
-   git commit -m "chore: Loại bỏ Ollama và thêm tự động kết nối MCP
-   
-   - Đổi tên enum trạng thái kết nối AI (16 chỗ)
-   - Xóa logic fallback Ollama (15 dòng)
-   - Xóa comments nhắc đến Ollama
-   - Thêm hàm tự động kết nối MCP khi khởi động
-   - Thêm cài đặt bật/tắt tự động kết nối
-   
-   Testing: Chưa test - đang chạy app
-   
-   Co-authored-by: factory-droid[bot] <138933559+factory-droid[bot]@users.noreply.github.com>"
-   ```
-
-   ```bash
-   # Ví dụ 5: Cập nhật tài liệu
-   git commit -m "docs: Cập nhật quy tắc commit trong RULES.md
-   
-   - Yêu cầu commit hoàn toàn bằng tiếng Việt
-   - Thêm 5 ví dụ mẫu tiếng Việt
-   - Làm rõ format và yêu cầu bắt buộc
-   
-   Testing: Không cần test (chỉ cập nhật docs)
-   
-   Co-authored-by: factory-droid[bot] <138933559+factory-droid[bot]@users.noreply.github.com>"
-   ```
-
-6. **Xác nhận commit:**
+4. **Xác nhận commit:**
    - Chạy `git log -1` để xem commit vừa tạo
    - Báo user: "✅ Đã commit: [commit message title]. Có thể quay lại thời điểm này bằng git reset nếu cần."
 
@@ -312,7 +413,7 @@ Read tool: C:\Users\hokha\Máy tính\autotrans\new\logs\test.log
    - Build lại (quay lại BƯỚC 4)
    - **COMMIT FIX NGAY** với message:
      ```bash
-     git commit -m "fix: Sửa lỗi [tên lỗi]
+     git commit -m "fix(category): Sửa lỗi [tên lỗi]
      
      - Mô tả lỗi
      - Cách sửa
@@ -345,7 +446,7 @@ Commit 4: "fix: Sửa lỗi C" → User test → OK ✅
    git reset --soft HEAD~4
    
    # Commit lại với message tổng hợp
-   git commit -m "fix: Sửa dialog flow hoàn chỉnh
+   git commit -m "fix(license): Sửa dialog flow hoàn chỉnh
    
    - Sửa dialog ẩn khi mở ActivationDialog
    - Fix lỗi DialogResult sau khi Hide

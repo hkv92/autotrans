@@ -13,6 +13,7 @@ test-google/
 test-FastText/
 logs/
 .vs/
+
 autoTrans_*.csproj
 
 # Generated build scripts
