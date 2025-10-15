@@ -13,6 +13,7 @@ test-google/
 test-FastText/
 logs/
 .vs/
+*old/
 
 autoTrans_*.csproj
 
