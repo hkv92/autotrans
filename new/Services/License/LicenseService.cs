@@ -32,14 +32,18 @@ public class LicenseService
         // TODO: Load từ secure config trong production
         _secretKey = "AutoTrans-" + Environment.MachineName + "-2025";
         
-        var appDataPath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "AutoTrans");
+        // DEV: Lưu vào thư mục new (cùng chỗ với exe) để dễ debug
+        // PRODUCTION: Chuyển về AppData
+        var baseDir = AppDomain.CurrentDomain.BaseDirectory;
+        var projectRoot = Directory.GetParent(baseDir)?.Parent?.Parent?.Parent?.Parent?.FullName ?? baseDir;
+        var dataPath = projectRoot; // Lưu trực tiếp vào thư mục new
         
-        if (!Directory.Exists(appDataPath))
-            Directory.CreateDirectory(appDataPath);
+        if (!Directory.Exists(dataPath))
+            Directory.CreateDirectory(dataPath);
             
-        _licenseFilePath = Path.Combine(appDataPath, "license.dat");
+        _licenseFilePath = Path.Combine(dataPath, "license.dat");
+        
+        _logger.LogInformation("📂 LICENSE: File path set to: {Path}", _licenseFilePath);
     }
 
     /// <summary>

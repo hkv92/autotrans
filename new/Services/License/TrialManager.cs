@@ -25,15 +25,18 @@ public class TrialManager
         _logger = logger;
         _encryptionService = encryptionService;
         
-        // Lưu vào AppData\AutoTrans\trial.dat
-        var appDataPath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "AutoTrans");
+        // DEV: Lưu vào thư mục new (cùng chỗ với exe) để dễ debug
+        // PRODUCTION: Chuyển về AppData
+        var baseDir = AppDomain.CurrentDomain.BaseDirectory;
+        var projectRoot = Directory.GetParent(baseDir)?.Parent?.Parent?.Parent?.Parent?.FullName ?? baseDir;
+        var dataPath = projectRoot; // Lưu trực tiếp vào thư mục new
         
-        if (!Directory.Exists(appDataPath))
-            Directory.CreateDirectory(appDataPath);
+        if (!Directory.Exists(dataPath))
+            Directory.CreateDirectory(dataPath);
             
-        _trialFilePath = Path.Combine(appDataPath, "trial.dat");
+        _trialFilePath = Path.Combine(dataPath, "trial.dat");
+        
+        _logger.LogInformation("📂 TRIAL: File path set to: {Path}", _trialFilePath);
     }
 
     /// <summary>

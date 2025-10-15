@@ -1,4 +1,15 @@
 
+- luôn commit theo rules.md, 
+app đã hoạt động, 
+bây giờ hãy bắt đầu check khi không phải lúc đăng khí tức là check khi các dialog không mở
+- app sẽ check mã máy + trial/pending + thời gian còn lại, nếu còn cho dùng tiếp, nếu không thì sẽ block và hiển thị dialogtrial hết hạn
+- check pro, nếu email+ mã máy + pro cho dùng vĩnh viễn
+nói chung bạn cần check tương tự như file local
+
+- quét mã để liên hệ, vẫn có sđt, làm đơn giản hơn dùng qr code tham gia hoặc liên hệ nhanh
+
+
+-trong trang đăng ký pro, khi nhập sai key hiển thị "Key sai, vui lòng liên hệ phone/zalo: 0376838024" thay vì "key không đúng định dạng..."
 
 
 - làm sau đi:
