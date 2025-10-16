@@ -271,6 +271,10 @@ public partial class TrialStatusDialog : Window
                         _logger.LogInformation("🔄 DIALOG: Calling UpdatePendingActivationRequestAsync - Email: {Email}, Key: {Key}", email, generatedKey);
                         await _sheetsService.UpdatePendingActivationRequestAsync(email, hardwareId, generatedKey, expiryTime);
                         _logger.LogInformation("✅ DIALOG: Overwritten existing request in Sheets");
+                        
+                        // ✅ CẬP NHẬT FILE LOCAL → Status = Pending
+                        _trialManager.UpdateToPending(email);
+                        _logger.LogInformation("✅ DIALOG: Updated local file to Pending status");
                     }
                     else
                     {
@@ -278,6 +282,10 @@ public partial class TrialStatusDialog : Window
                         _logger.LogInformation("🆕 DIALOG: Calling WriteActivationRequestAsync - Email: {Email}, Key: {Key}", email, generatedKey);
                         await _sheetsService.WriteActivationRequestAsync(email, hardwareId, generatedKey, expiryTime);
                         _logger.LogInformation("✅ DIALOG: Created new row in Sheets");
+                        
+                        // ✅ CẬP NHẬT FILE LOCAL → Status = Pending
+                        _trialManager.UpdateToPending(email);
+                        _logger.LogInformation("✅ DIALOG: Updated local file to Pending status");
                     }
                 }
                 catch (Exception ex)

@@ -13,6 +13,7 @@ public partial class TrialExpiredDialog : Window
     private readonly HardwareIdService _hardwareIdService;
     private readonly LicenseService? _licenseService; // Keep for GenerateKey only
     private readonly GoogleSheetsService _sheetsService;
+    private readonly TrialManager? _trialManager;
     
     public string UserEmail { get; private set; } = string.Empty;
     public bool ActivatedSuccessfully { get; private set; }
@@ -30,6 +31,7 @@ public partial class TrialExpiredDialog : Window
         _hardwareIdService = hardwareIdService;
         _licenseService = licenseService; // Keep for GenerateKey only
         _sheetsService = sheetsService;
+        _trialManager = trialManager;
 
         _logger.LogInformation("⚠️ TRIAL EXPIRED: Dialog opened - Trial has expired");
     }
@@ -168,6 +170,10 @@ public partial class TrialExpiredDialog : Window
                 // CẬP NHẬT row (theo Hardware_ID)
                 await _sheetsService.UpdatePendingActivationRequestAsync(email, hardwareId, keyToUse, expiryTime);
                 _logger.LogInformation("✅ TRIAL EXPIRED: Updated existing row");
+                
+                // ✅ CẬP NHẬT FILE LOCAL → Status = Pending
+                _trialManager.UpdateToPending(email);
+                _logger.LogInformation("✅ TRIAL EXPIRED: Updated local file to Pending status");
             }
 
             // ✅ ẨN TrialExpiredDialog trước khi mở ActivationDialog

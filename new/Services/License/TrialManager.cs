@@ -16,14 +16,17 @@ public class TrialManager
     
     private readonly ILogger<TrialManager> _logger;
     private readonly EncryptionService _encryptionService;
+    private readonly HardwareIdService _hardwareIdService;
     private readonly string _trialFilePath;
 
     public TrialManager(
         ILogger<TrialManager> logger,
-        EncryptionService encryptionService)
+        EncryptionService encryptionService,
+        HardwareIdService hardwareIdService)
     {
         _logger = logger;
         _encryptionService = encryptionService;
+        _hardwareIdService = hardwareIdService;
         
         // DEV: Lưu vào thư mục new (cùng chỗ với exe) để dễ debug
         // PRODUCTION: Chuyển về AppData
@@ -55,9 +58,11 @@ public class TrialManager
 
             var trialData = new TrialData
             {
+                Status = "Trial",
                 StartDate = DateTime.Now,
                 EndDate = DateTime.Now.AddMinutes(TRIAL_MINUTES),
                 IsActive = true,
+                HardwareId = _hardwareIdService.GetHardwareId(),
                 CreatedMachineId = Environment.MachineName
             };
 
@@ -89,9 +94,11 @@ public class TrialManager
 
             var trialData = new TrialData
             {
+                Status = "Trial",
                 StartDate = startDate,
                 EndDate = endDate,
                 IsActive = true,
+                HardwareId = _hardwareIdService.GetHardwareId(),
                 CreatedMachineId = Environment.MachineName
             };
 
@@ -128,7 +135,7 @@ public class TrialManager
     }
 
     /// <summary>
-    /// Check trial đã hết hạn chưa
+    /// Check trial đã hết hạn chưa (SKIP nếu Status = Pending/Pro)
     /// </summary>
     public bool IsTrialExpired()
     {
@@ -137,6 +144,13 @@ public class TrialManager
             var trialData = LoadTrialData();
             if (trialData == null)
                 return false;
+
+            // SKIP nếu Status = Pending (đang chờ nhập key) hoặc Pro (đã kích hoạt)
+            if (trialData.Status == "Pending" || trialData.Status == "Pro")
+            {
+                _logger.LogInformation("🔍 TRIAL: Status = {Status} - Skip expiration check", trialData.Status);
+                return false;
+            }
 
             var isExpired = DateTime.Now >= trialData.EndDate;
             _logger.LogInformation("🔍 TRIAL: Expired check - Result: {IsExpired}", isExpired);
@@ -280,15 +294,82 @@ public class TrialManager
             _logger.LogError(ex, "❌ TRIAL: Failed to invalidate trial");
         }
     }
+
+    /// <summary>
+    /// CẬP NHẬT Status = Pending (sau khi đăng ký Pro)
+    /// </summary>
+    public void UpdateToPending(string email)
+    {
+        try
+        {
+            var data = LoadTrialData();
+            if (data == null)
+            {
+                _logger.LogWarning("⚠️ TRIAL: Cannot update to Pending - No trial data found");
+                return;
+            }
+
+            data.Status = "Pending";
+            data.Email = email;
+            // Xóa EndDate để không còn check hết hạn trial
+            data.IsActive = false;
+            
+            SaveTrialData(data);
+            _logger.LogInformation("✅ TRIAL: Updated to Pending status for email: {Email}", email);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ TRIAL: Failed to update to Pending");
+        }
+    }
+
+    /// <summary>
+    /// CẬP NHẬT Status = Pro (sau khi kích hoạt thành công)
+    /// </summary>
+    public void UpdateToPro(string email, string key)
+    {
+        try
+        {
+            var data = LoadTrialData();
+            if (data == null)
+            {
+                _logger.LogWarning("⚠️ TRIAL: Cannot update to Pro - No trial data found");
+                return;
+            }
+
+            data.Status = "Pro";
+            data.Email = email;
+            data.Key = key;
+            data.ActivatedDate = DateTime.Now;
+            data.IsActive = false; // Trial không còn active
+            
+            SaveTrialData(data);
+            _logger.LogInformation("✅ TRIAL: Updated to Pro status for email: {Email}", email);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ TRIAL: Failed to update to Pro");
+        }
+    }
 }
 
 /// <summary>
-/// Trial data model
+/// Trial data model (GỘP với License - dùng Status để phân biệt)
 /// </summary>
 public class TrialData
 {
+    // Common fields
+    public string Status { get; set; } = "Trial"; // "Trial" | "Pending" | "Pro"
+    public string HardwareId { get; set; } = string.Empty;
+    public string CreatedMachineId { get; set; } = string.Empty;
+    
+    // Trial fields
     public DateTime StartDate { get; set; }
     public DateTime EndDate { get; set; }
     public bool IsActive { get; set; }
-    public string CreatedMachineId { get; set; } = string.Empty;
+    
+    // Pending/Pro fields
+    public string? Email { get; set; }
+    public string? Key { get; set; }
+    public DateTime? ActivatedDate { get; set; }
 }

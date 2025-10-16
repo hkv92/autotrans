@@ -12,6 +12,7 @@ public partial class ActivationDialog : Window
     private readonly HardwareIdService _hardwareIdService;
     private readonly LicenseService? _licenseService; // Keep for GenerateKey only
     private readonly GoogleSheetsService _sheetsService;
+    private readonly TrialManager? _trialManager;
     
     private readonly bool _isNewRegistration;
     private readonly string _userEmail;
@@ -32,6 +33,7 @@ public partial class ActivationDialog : Window
         _hardwareIdService = hardwareIdService;
         _licenseService = licenseService; // Keep for GenerateKey only
         _sheetsService = sheetsService;
+        _trialManager = trialManager;
         _isNewRegistration = isNewRegistration;
         _userEmail = userEmail;
 
@@ -204,6 +206,10 @@ public partial class ActivationDialog : Window
             }
             
             _logger.LogInformation("✅ ACTIVATION: Google Sheets updated to 'Pro'");
+
+            // ✅ CẬP NHẬT FILE LOCAL → Status = Pro
+            _trialManager.UpdateToPro(email, inputKey);
+            _logger.LogInformation("✅ ACTIVATION: Updated local file to Pro status");
 
             // Success! - Stop timer và đóng dialog
             _expiryTimer.Stop();
