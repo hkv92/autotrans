@@ -37,9 +37,9 @@ public class TrialManager
         if (!Directory.Exists(dataPath))
             Directory.CreateDirectory(dataPath);
             
-        _trialFilePath = Path.Combine(dataPath, "trial.dat");
+        _trialFilePath = Path.Combine(dataPath, "license.dat");
         
-        _logger.LogInformation("📂 TRIAL: File path set to: {Path}", _trialFilePath);
+        _logger.LogInformation("📂 LICENSE: File path set to: {Path}", _trialFilePath);
     }
 
     /// <summary>
