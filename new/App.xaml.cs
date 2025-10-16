@@ -197,49 +197,76 @@ public partial class App : System.Windows.Application
                 
                 Log.Information("✅ LICENSE: User activated successfully - Continuing to main window");
             }
-            // 4. First install - TẠO .DAT OFFLINE ONLY (NO AWAIT SHEET)
+            // 4. First install - CHECK SHEET TRƯỚC, TẠO .DAT SAU (BACKGROUND)
             else if (!trialManager.HasTrialFile())
             {
-                Log.Information("🎉 LICENSE: First install - Creating trial offline");
+                Log.Information("🎉 LICENSE: First install - Creating temporary trial");
                 
-                // Tạo trial.dat ngay lập tức (KHÔNG await Sheet)
+                // Tạo trial.dat TẠM THỜI ngay lập tức (để app chạy được)
                 trialManager.StartTrial();
-                Log.Information("✅ LICENSE: Trial created successfully (offline)");
+                Log.Information("✅ LICENSE: Temporary trial created (will check Sheet in background)");
                 
-                // Background task: Sync với Sheet (fire-and-forget)
+                // Background task: Check Sheet → Restore hoặc Create new
                 var hwId = hardwareService.GetHardwareId();
                 _ = Task.Run(async () =>
                 {
                     try
                     {
                         await Task.Delay(2000); // Delay 2s để app khởi động xong
-                        Log.Information("📝 BACKGROUND: Syncing trial to Sheet...");
+                        Log.Information("📝 BACKGROUND: Checking Sheet for existing data...");
                         
-                        // Check xem có trong Sheet chưa
+                        // Check xem máy này đã có trong Sheet chưa
                         var (found, status, startTime, endTime, email) = await sheetsService.CheckStatusByHardwareAsync(hwId);
                         
-                        if (!found)
+                        if (found)
                         {
-                            // Chưa có → Ghi mới
-                            Log.Information("📝 BACKGROUND: Machine not in Sheet - Writing new entry");
-                            var writeSuccess = await sheetsService.WriteAutoTrialAsync(hwId);
-                            if (writeSuccess)
+                            // ĐÃ CÓ trong Sheet → Restore dữ liệu
+                            Log.Information("✅ BACKGROUND: Found machine in Sheet - Status={Status}", status);
+                            
+                            if (status == "Pro")
                             {
-                                Log.Information("✅ BACKGROUND: Trial synced to Sheet successfully");
+                                // TODO: Tạo lại license.dat (Pro) - cần implement sau
+                                Log.Warning("💎 BACKGROUND: Found Pro in Sheet but cannot restore yet (need manual activation)");
                             }
-                            else
+                            else if (status == "Trial" && startTime.HasValue && endTime.HasValue)
                             {
-                                Log.Warning("⚠️ BACKGROUND: Failed to sync to Sheet");
+                                // Tạo lại trial.dat với thời gian từ Sheet
+                                var now = DateTime.Now;
+                                
+                                if (endTime.Value > now)
+                                {
+                                    // Trial còn hạn
+                                    Log.Information("⏰ BACKGROUND: Restoring active trial - Remaining: {Minutes}m", 
+                                        (endTime.Value - now).TotalMinutes);
+                                }
+                                else
+                                {
+                                    // Trial đã hết hạn - VẪN TẠO FILE (để app biết đã hết)
+                                    Log.Information("⏰ BACKGROUND: Restoring EXPIRED trial - Will trigger activation dialog");
+                                }
+                                
+                                trialManager.RecreateTrialFromSheet(startTime.Value, endTime.Value);
+                                Log.Information("✅ BACKGROUND: trial.dat restored from Sheet");
                             }
                         }
                         else
                         {
-                            Log.Information("📋 BACKGROUND: Machine already in Sheet - Status={Status}", status);
+                            // CHƯA CÓ trong Sheet → Máy mới, ghi thông tin lên
+                            Log.Information("🆕 BACKGROUND: Machine NOT in Sheet - Creating new entry");
+                            var writeSuccess = await sheetsService.WriteAutoTrialAsync(hwId);
+                            if (writeSuccess)
+                            {
+                                Log.Information("✅ BACKGROUND: New trial synced to Sheet successfully");
+                            }
+                            else
+                            {
+                                Log.Warning("⚠️ BACKGROUND: Failed to sync to Sheet (offline mode)");
+                            }
                         }
                     }
                     catch (Exception ex)
                     {
-                        Log.Error(ex, "❌ BACKGROUND: Sheet sync exception");
+                        Log.Error(ex, "❌ BACKGROUND: Sheet check/sync exception");
                     }
                 });
             }
