@@ -379,7 +379,7 @@ public partial class MainWindow : HandyControl.Controls.Window
     {
         _trialCheckTimer = new DispatcherTimer
         {
-            Interval = TimeSpan.FromSeconds(5) // Check mỗi 5 giây
+            Interval = TimeSpan.FromSeconds(1) // Check mỗi giây để hiển thị real-time
         };
 
         _trialCheckTimer.Tick += (s, e) =>
@@ -399,6 +399,9 @@ public partial class MainWindow : HandyControl.Controls.Window
                     _logger.LogDebug("✅ TRIAL CHECK: Skipped (PRO activated)");
                     return;
                 }
+
+                // Update badge mỗi giây để hiển thị real-time
+                UpdateStatusButton();
 
                 // Check trial expiry
                 if (_trialManager.HasTrialFile())
@@ -431,7 +434,7 @@ public partial class MainWindow : HandyControl.Controls.Window
         };
 
         _trialCheckTimer.Start();
-        _logger.LogInformation("⏰ TRIAL CHECK: Timer started (interval: 5 seconds)");
+        _logger.LogInformation("⏰ TRIAL CHECK: Timer started (interval: 1 second - real-time display)");
     }
 
     /// <summary>
@@ -636,9 +639,10 @@ public partial class MainWindow : HandyControl.Controls.Window
                 var remaining = _trialManager.GetRemainingTime();
                 var hours = (int)remaining.TotalHours;
                 var minutes = remaining.Minutes;
-                StatusButton.ToolTip = $"Trial - Còn {hours}h {minutes}m";
+                var seconds = remaining.Seconds;
+                StatusButton.ToolTip = $"Trial - Còn {hours}h {minutes}m {seconds}s";
 
-                _logger.LogInformation("⏰ LICENSE: Badge updated to TRIAL - Remaining: {Hours}h {Minutes}m", hours, minutes);
+                _logger.LogInformation("⏰ LICENSE: Badge updated to TRIAL - Remaining: {Hours}h {Minutes}m {Seconds}s", hours, minutes, seconds);
             }
         }
         catch (Exception ex)
