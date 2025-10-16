@@ -97,22 +97,30 @@ public partial class ActivationDialog : Window
             var hardwareId = _hardwareIdService.GetHardwareId();
 
             // ✅ MANUAL KEY ENTRY MODE: User nhập key được tạo sẵn từ Google Sheets
-            _logger.LogInformation("📋 ACTIVATION: Dialog opened for email: {Email} - User will enter key from Google Sheets", email);
-            _logger.LogInformation("🔑 HARDWARE ID: {HardwareId}", hardwareId);
+            _logger.LogInformation("╔═══════════════════════════════════════════════════════════════╗");
+            _logger.LogInformation("║        🎯 ACTIVATION DIALOG OPENED - WAITING FOR KEY         ║");
+            _logger.LogInformation("╚═══════════════════════════════════════════════════════════════╝");
+            _logger.LogInformation("📧 Email: {Email}", email);
+            _logger.LogInformation("🔑 Hardware ID: {HardwareId}", hardwareId);
+            _logger.LogInformation("🆕 Mode: {Mode}", _isNewRegistration ? "NEW REGISTRATION" : "RE-ACTIVATION");
             
             if (_isNewRegistration)
             {
-                _logger.LogInformation("🆕 ACTIVATION: New registration mode");
-                _logger.LogInformation("💡 INSTRUCTION: User should contact support (0376838024) to get activation key");
+                _logger.LogInformation("💡 INSTRUCTION: User should get key from Google Sheet and paste here");
+                _logger.LogInformation("📝 Next steps:");
+                _logger.LogInformation("   1. User will paste key into textbox");
+                _logger.LogInformation("   2. User will click 'Kích hoạt' button");
+                _logger.LogInformation("   3. App will verify key and activate");
             }
             else
             {
-                _logger.LogInformation("🔄 ACTIVATION: Re-activation mode");
+                _logger.LogInformation("🔄 Re-activation: User can use existing key");
             }
             
             // Start timer 10 phút
             _expiryTimer.Start();
-            _logger.LogInformation("⏰ ACTIVATION: Started 10-minute expiry timer");
+            _logger.LogInformation("⏰ Started 10-minute expiry timer");
+            _logger.LogInformation("⏳ Waiting for user to enter key and click activate button...");
         }
         catch (Exception ex)
         {
@@ -130,20 +138,28 @@ public partial class ActivationDialog : Window
     {
         try
         {
-            _logger.LogInformation("🔐 ACTIVATION: User clicked Activate button");
+            _logger.LogInformation("╔═══════════════════════════════════════════════════════════════╗");
+            _logger.LogInformation("║           🚀 USER CLICKED 'KÍCH HOẠT' BUTTON!               ║");
+            _logger.LogInformation("╚═══════════════════════════════════════════════════════════════╝");
 
             // Ẩn error trước khi validate
             HideKeyError();
 
             // Disable nút để tránh double-click
             ActivateButton.IsEnabled = false;
+            _logger.LogInformation("🔒 Button disabled to prevent double-click");
 
             var email = EmailTextBox.Text.Trim();
             var inputKey = KeyTextBox.Text.Trim().ToUpper();
 
+            _logger.LogInformation("📧 Email from textbox: {Email}", email);
+            _logger.LogInformation("🔑 Key from textbox: {Key}", inputKey);
+
             // Validate key format
+            _logger.LogInformation("🔍 Step 1/5: Validating key format...");
             if (string.IsNullOrEmpty(inputKey))
             {
+                _logger.LogWarning("❌ Validation failed: Key is empty");
                 ShowKeyError("Vui lòng nhập key kích hoạt");
                 ActivateButton.IsEnabled = true;
                 KeyTextBox.Focus();
@@ -154,29 +170,39 @@ public partial class ActivationDialog : Window
             var keyPattern = @"^KEY-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$";
             if (!System.Text.RegularExpressions.Regex.IsMatch(inputKey, keyPattern))
             {
+                _logger.LogWarning("❌ Validation failed: Key format incorrect - Expected: KEY-XXXX-XXXX-XXXX-XXXX");
                 ShowKeyError("Key không đúng định dạng: KEY-XXXX-XXXX-XXXX-XXXX (chỉ chữ và số)");
                 ActivateButton.IsEnabled = true;
                 KeyTextBox.Focus();
                 return;
             }
 
-            _logger.LogInformation("🔐 ACTIVATION: Validating key: {Key}", inputKey);
+            _logger.LogInformation("✅ Step 1/5: Key format valid");
+            _logger.LogInformation("🔍 Step 2/5: Checking key against Google Sheets...");
 
             var hardwareId = _hardwareIdService.GetHardwareId();
 
             // ✅ VERIFY KEY FROM GOOGLE SHEETS: Tìm row theo Hardware_ID
-            _logger.LogInformation("🔍 ACTIVATION: Checking key against Google Sheets - Email: {Email}, Key: {Key}", email, inputKey);
+            _logger.LogInformation("   → Querying Google Sheets for Hardware_ID: {HardwareId}", hardwareId);
             
             var (rowFound, existingEmail, existingKey, status) = 
                 await _sheetsService.CheckEmailAndHardwareAsync(email, hardwareId);
             
             if (!rowFound)
             {
-                _logger.LogWarning("⚠️ ACTIVATION: Hardware_ID not found in Sheets");
+                _logger.LogError("❌ Step 2/5 FAILED: Hardware_ID not found in Sheets!");
+                _logger.LogError("   Machine has not been registered. Contact support.");
                 ShowKeyError("Máy này chưa đăng ký. Liên hệ: 0376838024");
                 ActivateButton.IsEnabled = true;
                 return;
             }
+            
+            _logger.LogInformation("✅ Step 2/5: Found machine in Sheets");
+            _logger.LogInformation("   → Existing Email: {ExistingEmail}", existingEmail ?? "EMPTY");
+            _logger.LogInformation("   → Existing Key: {ExistingKey}", existingKey ?? "EMPTY");
+            _logger.LogInformation("   → Current Status: {Status}", status ?? "NULL");
+            
+            _logger.LogInformation("🔍 Step 3/5: Comparing input key with key from Sheets...");
             
             // Check key match với key trong Sheets
             var isValid = !string.IsNullOrEmpty(existingKey) && 
@@ -184,8 +210,9 @@ public partial class ActivationDialog : Window
             
             if (!isValid)
             {
-                _logger.LogWarning("⚠️ ACTIVATION: Input key does not match key in Sheets - Expected: {Expected}, Got: {Got}", 
-                    existingKey, inputKey);
+                _logger.LogError("❌ Step 3/5 FAILED: Key mismatch!");
+                _logger.LogError("   → Expected (from Sheet): {Expected}", existingKey ?? "NULL");
+                _logger.LogError("   → Got (from user): {Got}", inputKey);
                 ShowKeyError("Key không đúng. Vui lòng kiểm tra lại hoặc liên hệ: 0376838024");
                 ActivateButton.IsEnabled = true;
                 KeyTextBox.SelectAll();
@@ -193,31 +220,94 @@ public partial class ActivationDialog : Window
                 return;
             }
             
-            _logger.LogInformation("✅ ACTIVATION: Key matched with Sheets - Status: {Status}", status);
+            _logger.LogInformation("✅ Step 3/5: Key matched! User entered correct key.");
+            _logger.LogInformation("🔍 Step 4/5: Updating Google Sheets to Pro status...");
 
             // Update Google Sheets status = "Pro" (Online-only, không save local)
+            _logger.LogInformation("   → Calling UpdateProStatusAsync...");
             var sheetsSuccess = await _sheetsService.UpdateProStatusAsync(email, hardwareId);
             if (!sheetsSuccess)
             {
-                _logger.LogError("❌ ACTIVATION: Failed to update Google Sheets - Cannot activate");
+                _logger.LogError("❌ Step 4/5 FAILED: Cannot update Google Sheets!");
+                _logger.LogError("   Check internet connection or Sheet permissions.");
                 ShowKeyError("Không thể kết nối Google Sheets. Kiểm tra internet.");
                 ActivateButton.IsEnabled = true;
                 return;
             }
             
-            _logger.LogInformation("✅ ACTIVATION: Google Sheets updated to 'Pro'");
+            _logger.LogInformation("✅ Step 4/5: Google Sheets updated to 'Pro' successfully!");
+            _logger.LogInformation("🔍 Step 5/5: Updating local file to Pro status...");
 
-            // ✅ CẬP NHẬT FILE LOCAL → Status = Pro
-            _trialManager.UpdateToPro(email, inputKey);
-            _logger.LogInformation("✅ ACTIVATION: Updated local file to Pro status");
+            // ✅ CẬP NHẬT FILE LOCAL → Status = Pro (WITH EXCEPTION HANDLING + RETRY)
+            _logger.LogInformation("   → Calling TrialManager.UpdateToPro()...");
+            bool fileSaved = false;
+            Exception? lastException = null;
+            
+            for (int retry = 0; retry < 3; retry++)
+            {
+                try
+                {
+                    if (retry > 0)
+                    {
+                        _logger.LogWarning("   ⚠️ Retry attempt {Retry}/3 after failure...", retry);
+                        await Task.Delay(500); // Đợi 0.5s trước khi retry
+                    }
+                    
+                    _trialManager.UpdateToPro(email, inputKey);
+                    _logger.LogInformation("   ✅ File saved successfully! (Attempt {Attempt}/3)", retry + 1);
+                    fileSaved = true;
+                    break; // Success → Thoát loop
+                }
+                catch (Exception ex)
+                {
+                    lastException = ex;
+                    _logger.LogError(ex, "   ❌ Failed to save file (Attempt {Attempt}/3): {Error}", retry + 1, ex.Message);
+                    
+                    if (retry < 2) // Còn retry
+                    {
+                        ShowKeyError($"Lỗi lưu file (lần {retry + 1}/3). Đang thử lại...");
+                    }
+                }
+            }
+            
+            if (!fileSaved)
+            {
+                // Retry 3 lần đều fail → Hướng dẫn user
+                _logger.LogError("╔═══════════════════════════════════════════════════════════════╗");
+                _logger.LogError("║              ⚠️ CRITICAL ERROR AFTER 3 RETRIES!             ║");
+                _logger.LogError("╚═══════════════════════════════════════════════════════════════╝");
+                _logger.LogError("✅ Google Sheets: Updated to Pro successfully");
+                _logger.LogError("❌ Local File: Failed to save after 3 attempts");
+                _logger.LogError("💡 Solution: User should restart app to auto-restore from Sheet");
+                _logger.LogError("🔧 Error details: {Error}", lastException?.Message);
+                
+                ShowKeyError(
+                    "⚠️ ĐÃ KÍCH HOẠT THÀNH CÔNG TRÊN SERVER!\n\n" +
+                    "Nhưng không thể lưu vào máy sau 3 lần thử.\n\n" +
+                    "Giải pháp:\n" +
+                    "1. Khởi động lại app → Tự động restore từ server\n" +
+                    "2. Hoặc liên hệ: 0376838024\n\n" +
+                    $"Chi tiết lỗi: {lastException?.Message}"
+                );
+                
+                ActivateButton.IsEnabled = true;
+                return; // Không close dialog để user đọc thông báo
+            }
+
+            _logger.LogInformation("✅ Step 5/5: Local file updated to Pro successfully!");
+            _logger.LogInformation("╔═══════════════════════════════════════════════════════════════╗");
+            _logger.LogInformation("║          🎉 ACTIVATION COMPLETED SUCCESSFULLY! 🎉            ║");
+            _logger.LogInformation("╚═══════════════════════════════════════════════════════════════╝");
+            _logger.LogInformation("📧 Email: {Email}", email);
+            _logger.LogInformation("🔑 Key: {Key}", inputKey);
+            _logger.LogInformation("✅ Google Sheets: Pro");
+            _logger.LogInformation("✅ Local File: Pro");
+            _logger.LogInformation("🔒 Closing dialog and continuing to ProInfoDialog...");
 
             // Success! - Stop timer và đóng dialog
             _expiryTimer.Stop();
-            _logger.LogInformation("🎉 ACTIVATION: Activation successful! Setting DialogResult=true and closing...");
             DialogResult = true;
-            _logger.LogInformation("🔍 ACTIVATION: Calling Close()...");
             Close();
-            _logger.LogInformation("✅ ACTIVATION: Dialog closed successfully");
         }
         catch (Exception ex)
         {

@@ -194,7 +194,7 @@ public partial class TrialExpiredDialog : Window
                 _hardwareIdService,
                 _licenseService,
                 _sheetsService,
-                null); // TrialManager not used
+                _trialManager); // PASS TrialManager để UpdateToPro() hoạt động!
 
             var activationResult = activationDialog.ShowDialog();
             _logger.LogInformation("🔍 TRIAL EXPIRED: ActivationDialog closed - DialogResult={Result}", activationResult);

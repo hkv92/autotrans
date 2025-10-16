@@ -43,7 +43,7 @@ public class MigrationService
             var hardwareId = _hardwareIdService.GetHardwareId();
             
             // Check Google Sheets theo mã máy
-            var (found, status, startTime, endTime, email) = 
+            var (found, status, startTime, endTime, email, key, activatedDate) = 
                 await _sheetsService.CheckStatusByHardwareAsync(hardwareId);
             
             if (!found)

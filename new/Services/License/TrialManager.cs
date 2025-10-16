@@ -113,6 +113,46 @@ public class TrialManager
     }
 
     /// <summary>
+    /// Recreate Pro file từ Google Sheets (recovery khi file bị xóa)
+    /// </summary>
+    public void RecreateProFromSheet(string email, string key, DateTime activatedDate)
+    {
+        try
+        {
+            _logger.LogInformation("🔄 RECOVERY: Recreating Pro from Sheet - Email: {Email}, Key: {Key}", email, key);
+
+            // Xóa file cũ nếu có (bị tampered)
+            if (File.Exists(_trialFilePath))
+            {
+                File.SetAttributes(_trialFilePath, FileAttributes.Normal);
+                File.Delete(_trialFilePath);
+                _logger.LogInformation("🗑️ RECOVERY: Deleted tampered license file");
+            }
+
+            var trialData = new TrialData
+            {
+                Status = "Pro",
+                Email = email,
+                Key = key,
+                ActivatedDate = activatedDate,
+                HardwareId = _hardwareIdService.GetHardwareId(),
+                CreatedMachineId = Environment.MachineName,
+                IsActive = false, // Pro không dùng trial active
+                StartDate = DateTime.MinValue, // Pro không dùng trial dates
+                EndDate = DateTime.MinValue
+            };
+
+            SaveTrialData(trialData);
+            _logger.LogInformation("✅ RECOVERY: Pro file recreated from Sheet data");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ RECOVERY: Failed to recreate Pro from Sheet");
+            throw;
+        }
+    }
+
+    /// <summary>
     /// Check trial còn active không
     /// </summary>
     public bool IsTrialActive()

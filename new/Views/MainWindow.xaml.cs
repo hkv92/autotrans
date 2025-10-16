@@ -473,7 +473,7 @@ public partial class MainWindow : HandyControl.Controls.Window
             try
             {
                 var hwId = _hardwareIdService.GetHardwareId();
-                var (found, status, startTime, endTime, email) = await _sheetsService.CheckStatusByHardwareAsync(hwId);
+                var (found, status, startTime, endTime, email, key, activatedDate) = await _sheetsService.CheckStatusByHardwareAsync(hwId);
                 
                 if (found)
                 {
@@ -537,7 +537,7 @@ public partial class MainWindow : HandyControl.Controls.Window
             _logger.LogWarning("⚠️ TAMPERING: File corrupted, checking online to restore...");
             
             var hardwareId = _hardwareIdService.GetHardwareId();
-            var (found, status, startTime, endTime, email) = await _sheetsService.CheckStatusByHardwareAsync(hardwareId);
+            var (found, status, startTime, endTime, email, key, activatedDate) = await _sheetsService.CheckStatusByHardwareAsync(hardwareId);
             
             if (!found)
             {
@@ -696,7 +696,7 @@ public partial class MainWindow : HandyControl.Controls.Window
     /// <summary>
     /// Update license status button (Trial/PRO badge)
     /// </summary>
-    private void UpdateStatusButton()
+    public void UpdateStatusButton()
     {
         try
         {
