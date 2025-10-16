@@ -192,37 +192,11 @@ public class GoogleSheetsService
     }
 
     /// <summary>
-    /// Check status theo mã máy (hardware ID) với timeout
+    /// Check status theo mã máy (hardware ID)
     /// Returns: (found, status, startTime, endTime, email)
     /// </summary>
     public async Task<(bool found, string? status, DateTime? startTime, DateTime? endTime, string? email)> 
         CheckStatusByHardwareAsync(string hardwareId)
-    {
-        _logger.LogInformation("🔍 SHEETS: CheckStatusByHardwareAsync START - HW: {HardwareId}", hardwareId);
-        
-        // Wrap toàn bộ logic trong Task.Run với timeout
-        var checkTask = Task.Run(async () => await CheckStatusByHardwareInternalAsync(hardwareId));
-        
-        if (await Task.WhenAny(checkTask, Task.Delay(TimeSpan.FromSeconds(REQUEST_TIMEOUT_SECONDS))) == checkTask)
-        {
-            // Task completed before timeout
-            var result = await checkTask;
-            _logger.LogInformation("✅ SHEETS: CheckStatusByHardwareAsync COMPLETED - Found={Found}", result.found);
-            return result;
-        }
-        else
-        {
-            // Timeout
-            _logger.LogError("⏱️ SHEETS: CheckStatusByHardwareAsync TIMEOUT after {Timeout}s", REQUEST_TIMEOUT_SECONDS);
-            return (false, null, null, null, null);
-        }
-    }
-
-    /// <summary>
-    /// Internal method để check status (không có timeout wrapper)
-    /// </summary>
-    private async Task<(bool found, string? status, DateTime? startTime, DateTime? endTime, string? email)> 
-        CheckStatusByHardwareInternalAsync(string hardwareId)
     {
         try
         {
@@ -279,6 +253,7 @@ public class GoogleSheetsService
             }
 
             _logger.LogInformation("📂 SHEETS: Hardware NOT FOUND in {RowCount} rows", response.Values.Count - 1);
+            _logger.LogInformation("📤 SHEETS: Returning (found=false)");
             return (false, null, null, null, null);
         }
         catch (Google.GoogleApiException gex)

@@ -197,55 +197,41 @@ public partial class App : System.Windows.Application
                 
                 Log.Information("✅ LICENSE: User activated successfully - Continuing to main window");
             }
-            // 4. First install (không có file trial) - OFFLINE ONLY
+            // 4. First install hoặc file .dat bị corrupt - Check Sheet backup
             else if (!trialManager.HasTrialFile())
             {
-                Log.Information("🎉 LICENSE: First install - Starting trial (OFFLINE)");
+                Log.Information("🎉 LICENSE: First install - Checking Sheet backup before creating new trial");
                 
-                // Tạo file .dat local ngay lập tức
-                trialManager.StartTrial();
-                Log.Information("✅ LICENSE: Trial file created locally");
-                Log.Information("✅ LICENSE: Trial started successfully (Offline mode)");
-            }
-            else
-            {
-                // Edge case: Có trial file nhưng không active/expired/corrupted
-                Log.Warning("⚠️ LICENSE: Trial file exists but not active - Checking Google Sheets for recovery");
-                
-                // Try khôi phục từ Google Sheets
                 var hwId = hardwareService.GetHardwareId();
-                Log.Information("🔄 RECOVERY: Attempting to recover trial from Google Sheets - HW: {HwId}", hwId);
+                Log.Information("🔍 FIRST INSTALL: Hardware ID: {HwId}", hwId);
                 
+                // Check Sheet trước (có timeout, không block lâu)
                 var (found, status, startTime, endTime, email) = await sheetsService.CheckStatusByHardwareAsync(hwId);
                 
                 if (found && status == "Trial" && startTime.HasValue && endTime.HasValue)
                 {
-                    // Tìm thấy trial trên Sheet
+                    // Tìm thấy trial trên Sheet (có thể .dat bị xóa)
                     var now = DateTime.Now;
                     if (endTime.Value > now)
                     {
-                        // Trial còn hạn trên Sheet → Khôi phục file .dat với thời gian từ Sheet
-                        Log.Information("✅ RECOVERY: Found active trial on Sheet - EndTime: {EndTime}, Remaining: {Minutes}m", 
-                            endTime.Value, (endTime.Value - now).TotalMinutes);
+                        Log.Information("✅ FIRST INSTALL: Found existing trial on Sheet - Restoring .dat");
+                        Log.Information("📊 SHEET DATA: StartTime={Start}, EndTime={End}, Remaining={Minutes}m", 
+                            startTime.Value, endTime.Value, (endTime.Value - now).TotalMinutes);
                         
-                        // Recreate trial file từ Sheet data (GIỮ NGUYÊN thời gian từ Sheet)
                         trialManager.RecreateTrialFromSheet(startTime.Value, endTime.Value);
-                        
-                        Log.Information("✅ RECOVERY: Trial file recovered with original times from Sheet");
+                        Log.Information("✅ LICENSE: Trial restored from Sheet");
                     }
                     else
                     {
-                        // Trial đã hết hạn trên Sheet
-                        Log.Warning("⏰ RECOVERY: Trial expired on Sheet - EndTime: {EndTime}", endTime.Value);
+                        Log.Warning("⏰ FIRST INSTALL: Found expired trial on Sheet - Need activation");
                         goto ShowExpiredDialog;
                     }
                 }
                 else if (found && status == "Pro")
                 {
-                    // Tìm thấy Pro trên Sheet nhưng file license.dat bị lỗi
-                    Log.Warning("💎 RECOVERY: Found Pro license on Sheet but local file corrupted");
+                    Log.Warning("💎 FIRST INSTALL: Found Pro license on Sheet but no local file");
                     System.Windows.MessageBox.Show(
-                        "Tìm thấy license PRO trên hệ thống nhưng file local bị lỗi.\n\nVui lòng kích hoạt lại bằng email và key.",
+                        "Tìm thấy license PRO trên hệ thống.\n\nVui lòng kích hoạt lại bằng email và key.",
                         "Khôi phục License",
                         MessageBoxButton.OK,
                         MessageBoxImage.Warning);
@@ -253,34 +239,133 @@ public partial class App : System.Windows.Application
                 }
                 else
                 {
-                    // Không tìm thấy trên Sheet → File .dat bị tampered
-                    Log.Warning("⚠️ RECOVERY: Trial not found on Sheet - File may be tampered");
-                    goto ShowExpiredDialog;
+                    // Không tìm thấy trong Sheet → Máy mới thật
+                    Log.Information("🆕 FIRST INSTALL: Machine NOT found on Sheet - Creating new trial");
+                    
+                    // Tạo local .dat trước (instant)
+                    trialManager.StartTrial();
+                    Log.Information("✅ LICENSE: Local trial.dat created");
+                    
+                    // Ghi lên Sheet trong background (fire-and-forget, có log)
+                    _ = Task.Run(async () =>
+                    {
+                        try
+                        {
+                            Log.Information("📝 BACKGROUND: Writing new trial to Sheet...");
+                            var writeSuccess = await sheetsService.WriteAutoTrialAsync(hwId);
+                            if (writeSuccess)
+                            {
+                                Log.Information("✅ BACKGROUND: Trial written to Sheet successfully");
+                            }
+                            else
+                            {
+                                Log.Warning("⚠️ BACKGROUND: Failed to write to Sheet (offline mode)");
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            Log.Error(ex, "❌ BACKGROUND: Exception writing to Sheet");
+                        }
+                    });
+                    
+                    Log.Information("✅ LICENSE: Trial started successfully (Sheet sync in background)");
                 }
                 
-                // Skip showing dialog nếu đã khôi phục thành công
                 goto SkipExpiredDialog;
                 
                 ShowExpiredDialog:
-                // Show TrialExpiredDialog (BLOCKING)
-                var loggerFactory = _serviceProvider.GetRequiredService<ILoggerFactory>();
-                var expiredLogger = loggerFactory.CreateLogger<AutoTrans.Views.License.TrialExpiredDialog>();
-                
-                var expiredDialog = new AutoTrans.Views.License.TrialExpiredDialog(
-                    expiredLogger,
-                    hardwareService,
-                    licenseService,
-                    sheetsService,
-                    trialManager);
-                
-                if (expiredDialog.ShowDialog() != true || !expiredDialog.ActivatedSuccessfully)
                 {
-                    Log.Information("❌ LICENSE: User declined activation - Exiting");
-                    Shutdown();
-                    return;
+                    var loggerFactory = _serviceProvider.GetRequiredService<ILoggerFactory>();
+                    var expiredLogger = loggerFactory.CreateLogger<AutoTrans.Views.License.TrialExpiredDialog>();
+                    
+                    var expiredDialog = new AutoTrans.Views.License.TrialExpiredDialog(
+                        expiredLogger,
+                        hardwareService,
+                        licenseService,
+                        sheetsService,
+                        trialManager);
+                    
+                    if (expiredDialog.ShowDialog() != true || !expiredDialog.ActivatedSuccessfully)
+                    {
+                        Log.Information("❌ LICENSE: User declined activation - Exiting");
+                        Shutdown();
+                        return;
+                    }
+                    
+                    justActivatedFromExpired = true;
+                    if (licenseService.IsActivated())
+                    {
+                        isActivatedPro = true;
+                    }
                 }
                 
                 SkipExpiredDialog:
+                ; // Empty statement for label
+            }
+            else
+            {
+                // Edge case: Có trial file nhưng corrupt/invalid
+                Log.Warning("⚠️ LICENSE: Trial file exists but corrupted - Attempting recovery from Sheet");
+                
+                var hwId = hardwareService.GetHardwareId();
+                Log.Information("🔄 RECOVERY: Hardware ID: {HwId}", hwId);
+                
+                var (found, status, startTime, endTime, email) = await sheetsService.CheckStatusByHardwareAsync(hwId);
+                
+                if (found && status == "Trial" && startTime.HasValue && endTime.HasValue)
+                {
+                    var now = DateTime.Now;
+                    if (endTime.Value > now)
+                    {
+                        Log.Information("✅ RECOVERY: Found active trial on Sheet - Recreating .dat");
+                        trialManager.RecreateTrialFromSheet(startTime.Value, endTime.Value);
+                        Log.Information("✅ LICENSE: Trial recovered from Sheet");
+                    }
+                    else
+                    {
+                        Log.Warning("⏰ RECOVERY: Trial expired on Sheet");
+                        goto ShowCorruptedExpiredDialog;
+                    }
+                }
+                else if (found && status == "Pro")
+                {
+                    Log.Warning("💎 RECOVERY: Found Pro license on Sheet");
+                    System.Windows.MessageBox.Show(
+                        "Tìm thấy license PRO trên hệ thống.\n\nVui lòng kích hoạt lại.",
+                        "Khôi phục License",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                    goto ShowCorruptedExpiredDialog;
+                }
+                else
+                {
+                    Log.Warning("⚠️ RECOVERY: NOT found on Sheet - File may be tampered");
+                    goto ShowCorruptedExpiredDialog;
+                }
+                
+                goto SkipCorruptedDialog;
+                
+                ShowCorruptedExpiredDialog:
+                {
+                    var loggerFactory = _serviceProvider.GetRequiredService<ILoggerFactory>();
+                    var expiredLogger = loggerFactory.CreateLogger<AutoTrans.Views.License.TrialExpiredDialog>();
+                    
+                    var expiredDialog = new AutoTrans.Views.License.TrialExpiredDialog(
+                        expiredLogger,
+                        hardwareService,
+                        licenseService,
+                        sheetsService,
+                        trialManager);
+                    
+                    if (expiredDialog.ShowDialog() != true || !expiredDialog.ActivatedSuccessfully)
+                    {
+                        Log.Information("❌ LICENSE: User declined activation - Exiting");
+                        Shutdown();
+                        return;
+                    }
+                }
+                
+                SkipCorruptedDialog:
                 ; // Empty statement for label
             }
             // === OFFLINE-ONLY LICENSE CHECK - END ===
