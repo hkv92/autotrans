@@ -61,13 +61,14 @@ public class MigrationService
                 _logger.LogInformation("🔄 MIGRATION: Migrating PRO license...");
                 
                 // Tạo license data (không có key vì đã activate rồi)
-                var licenseData = new LicenseData
+                var licenseData = new TrialData
                 {
+                    Status = "Pro",
                     Email = email ?? "unknown@autotrans.app",
                     Key = "MIGRATED-FROM-ONLINE", // Placeholder key
                     HardwareId = hardwareId,
                     ActivatedDate = DateTime.Now,
-                    IsActivated = true
+                    IsActive = false
                 };
                 
                 _licenseService.SaveLicense(

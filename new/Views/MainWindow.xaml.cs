@@ -555,13 +555,14 @@ public partial class MainWindow : HandyControl.Controls.Window
             if (status == "Pro")
             {
                 _logger.LogInformation("🔄 TAMPERING: Restoring PRO license from online...");
-                var licenseData = new LicenseData
+                var licenseData = new TrialData
                 {
+                    Status = "Pro",
                     Email = email ?? "unknown@autotrans.app",
                     Key = "RESTORED-FROM-ONLINE",
                     HardwareId = hardwareId,
                     ActivatedDate = DateTime.Now,
-                    IsActivated = true
+                    IsActive = false
                 };
                 _licenseService.SaveLicense(licenseData.Email, licenseData.Key, licenseData.HardwareId);
                 _isLicenseValid = true;

@@ -140,13 +140,14 @@ public class LicenseService
     {
         try
         {
-            var license = new LicenseData
+            var license = new TrialData
             {
+                Status = "Pro",
                 Email = email,
                 Key = key,
                 HardwareId = hardwareId,
                 ActivatedDate = DateTime.Now,
-                IsActivated = true
+                IsActive = false
             };
 
             var json = JsonSerializer.Serialize(license, new JsonSerializerOptions 
@@ -178,9 +179,9 @@ public class LicenseService
     }
 
     /// <summary>
-    /// Load license từ file
+    /// Load license từ file (DEPRECATED - dùng TrialManager.GetTrialInfo thay thế)
     /// </summary>
-    public LicenseData? LoadLicense()
+    public TrialData? LoadLicense()
     {
         try
         {
@@ -201,7 +202,7 @@ public class LicenseService
                 return null;
             }
             
-            var license = JsonSerializer.Deserialize<LicenseData>(json);
+            var license = JsonSerializer.Deserialize<TrialData>(json);
             
             if (license != null)
             {
@@ -219,14 +220,14 @@ public class LicenseService
     }
 
     /// <summary>
-    /// Check app đã được activate chưa
+    /// Check app đã được activate chưa (CHECK Status = Pro)
     /// </summary>
     public bool IsActivated()
     {
         try
         {
             var license = LoadLicense();
-            if (license == null || !license.IsActivated)
+            if (license == null || license.Status != "Pro")
                 return false;
 
             // Verify hardware ID
@@ -249,22 +250,13 @@ public class LicenseService
     }
 
     /// <summary>
-    /// Get license info
+    /// Get license info (DEPRECATED - dùng TrialManager.GetTrialInfo thay thế)
     /// </summary>
-    public LicenseData? GetLicenseInfo()
+    public TrialData? GetLicenseInfo()
     {
         return LoadLicense();
     }
 }
 
-/// <summary>
-/// License data model
-/// </summary>
-public class LicenseData
-{
-    public string Email { get; set; } = string.Empty;
-    public string Key { get; set; } = string.Empty;
-    public string HardwareId { get; set; } = string.Empty;
-    public DateTime ActivatedDate { get; set; }
-    public bool IsActivated { get; set; }
-}
+// LicenseData class đã GỘP vào TrialData trong TrialManager.cs
+// Dùng TrialData cho cả Trial và License
