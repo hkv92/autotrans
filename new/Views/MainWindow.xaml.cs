@@ -424,7 +424,81 @@ public partial class MainWindow : HandyControl.Controls.Window
                 }
                 else
                 {
-                    _logger.LogDebug("📂 TRIAL CHECK: No trial file found");
+                    // FILE MẤT TRONG KHI APP ĐANG CHẠY → Restore từ Sheet ngay
+                    _logger.LogWarning("🚨 TRIAL CHECK: File .dat bị xóa khi đang chạy - Restoring từ Sheet...");
+                    
+                    // Stop timer để tránh check liên tục
+                    _trialCheckTimer.Stop();
+                    
+                    // Restore trong background
+                    _ = Task.Run(async () =>
+                    {
+                        try
+                        {
+                            var hwId = _hardwareIdService.GetHardwareId();
+                            var (found, status, startTime, endTime, email) = await _sheetsService.CheckStatusByHardwareAsync(hwId);
+                            
+                            if (found)
+                            {
+                                if (status == "Pro" || status == "Activated")
+                                {
+                                    _logger.LogInformation("💎 RESTORE: Found Pro license on Sheet - Cần kích hoạt lại thủ công");
+                                    
+                                    Dispatcher.Invoke(() =>
+                                    {
+                                        MessageBox.Show("Phát hiện bạn đã kích hoạt Pro.\n\nVui lòng kích hoạt lại bằng email và key.",
+                                            "Khôi phục License Pro",
+                                            MessageBoxButton.OK,
+                                            MessageBoxImage.Information);
+                                        
+                                        // Restart timer
+                                        _trialCheckTimer.Start();
+                                    });
+                                }
+                                else if (status == "Trial" && startTime.HasValue && endTime.HasValue)
+                                {
+                                    var now = DateTime.Now;
+                                    if (endTime.Value > now)
+                                    {
+                                        _logger.LogInformation("✅ RESTORE: Found active trial on Sheet - Restoring .dat");
+                                        _trialManager.RecreateTrialFromSheet(startTime.Value, endTime.Value);
+                                        
+                                        Dispatcher.Invoke(() =>
+                                        {
+                                            _logger.LogInformation("✅ RESTORE: Trial restored successfully");
+                                            UpdateStatusButton();
+                                            _trialCheckTimer.Start();
+                                        });
+                                    }
+                                    else
+                                    {
+                                        _logger.LogWarning("⏰ RESTORE: Trial expired on Sheet");
+                                        Dispatcher.Invoke(() =>
+                                        {
+                                            ShowTrialExpiredDialog();
+                                        });
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                _logger.LogWarning("⚠️ RESTORE: NOT found on Sheet - Showing expired dialog");
+                                Dispatcher.Invoke(() =>
+                                {
+                                    ShowTrialExpiredDialog();
+                                });
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogError(ex, "❌ RESTORE: Failed to restore from Sheet");
+                            Dispatcher.Invoke(() =>
+                            {
+                                // Restart timer để tiếp tục check
+                                _trialCheckTimer.Start();
+                            });
+                        }
+                    });
                 }
             }
             catch (Exception ex)
