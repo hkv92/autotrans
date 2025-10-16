@@ -164,7 +164,8 @@ public partial class TrialStatusDialog : Window
             {
                 var hours = (int)remaining.TotalHours;
                 var minutes = remaining.Minutes;
-                RemainingTimeText.Text = $"Còn lại: {hours} giờ {minutes} phút";
+                var seconds = remaining.Seconds;
+                RemainingTimeText.Text = $"Còn lại: {hours} giờ {minutes} phút {seconds} giây";
             }
         }
         catch (Exception ex)
