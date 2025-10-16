@@ -1,6 +1,9 @@
 using System;
 using System.IO;
+using System.Linq;
+using System.Net.Http;
 using System.Threading.Tasks;
+using Google;
 using Google.Apis.Auth.OAuth2;
 using Google.Apis.Sheets.v4;
 using Google.Apis.Sheets.v4.Data;
@@ -95,9 +98,17 @@ public class GoogleSheetsService
     {
         try
         {
+            var startInitTime = DateTime.Now;
+            _logger.LogInformation("🔧 SHEETS: Starting initialization for WriteAutoTrialAsync...");
+            
             if (!await InitializeAsync())
+            {
+                _logger.LogWarning("⚠️ SHEETS: Initialization failed");
                 return false;
+            }
 
+            var initDuration = (DateTime.Now - startInitTime).TotalSeconds;
+            _logger.LogInformation("✅ SHEETS: Initialization completed in {Duration}s", initDuration);
             _logger.LogInformation("📝 SHEETS: Writing auto trial - HW: {HardwareId}", hardwareId);
 
             var startTime = DateTime.Now;
@@ -128,14 +139,53 @@ public class GoogleSheetsService
                 $"{SHEET_NAME}!A:I");
             request.ValueInputOption = SpreadsheetsResource.ValuesResource.AppendRequest.ValueInputOptionEnum.USERENTERED;
 
-            var response = await request.ExecuteAsync();
-            _logger.LogInformation("✅ SHEETS: Auto trial written - StartTime: {Start}, EndTime: {End}", 
-                startTime, endTime);
-            return true;
+            var startRequestTime = DateTime.Now;
+            _logger.LogInformation("📤 SHEETS: Sending append request to Google Sheets...");
+            _logger.LogInformation("📤 SHEETS: SpreadsheetID={SpreadsheetId}, Range={Range}", SPREADSHEET_ID, $"{SHEET_NAME}!A:I");
+            
+            // Tăng timeout lên 60 giây - OAuth2 + Network có thể chậm
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+            
+            try
+            {
+                var response = await request.ExecuteAsync(cts.Token);
+                
+                var requestDuration = (DateTime.Now - startRequestTime).TotalSeconds;
+                _logger.LogInformation("✅ SHEETS: Auto trial written - StartTime: {Start}, EndTime: {End}, RequestDuration: {Duration}s", 
+                    startTime, endTime, requestDuration);
+                _logger.LogInformation("✅ SHEETS: Response UpdatedRange={UpdatedRange}, UpdatedRows={UpdatedRows}", 
+                    response.Updates.UpdatedRange, response.Updates.UpdatedRows);
+                return true;
+            }
+            catch (TaskCanceledException tcex)
+            {
+                var duration = (DateTime.Now - startRequestTime).TotalSeconds;
+                _logger.LogError("⏱️ SHEETS: Request TIMEOUT after {Duration}s - TaskCanceledException", duration);
+                _logger.LogError(tcex, "⏱️ SHEETS: TaskCanceledException details");
+                throw;
+            }
+            catch (Google.GoogleApiException gex)
+            {
+                _logger.LogError("🚫 SHEETS: Google API Exception - StatusCode={StatusCode}, Message={Message}", 
+                    gex.HttpStatusCode, gex.Message);
+                _logger.LogError(gex, "🚫 SHEETS: Google API Exception details");
+                
+                if (gex.Error != null)
+                {
+                    _logger.LogError("🚫 SHEETS: Error Code={Code}, Errors={Errors}", 
+                        gex.Error.Code, string.Join(", ", gex.Error.Errors?.Select(e => $"{e.Reason}: {e.Message}") ?? Array.Empty<string>()));
+                }
+                throw;
+            }
+            catch (HttpRequestException hex)
+            {
+                _logger.LogError(hex, "🌐 SHEETS: HTTP Request Exception - Network issue or DNS problem");
+                throw;
+            }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ SHEETS: Failed to write auto trial");
+            _logger.LogError(ex, "❌ SHEETS: Failed to write auto trial - ExceptionType={Type}", ex.GetType().Name);
             return false;
         }
     }
