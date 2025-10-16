@@ -57,7 +57,7 @@ public partial class MainWindow : HandyControl.Controls.Window
     private readonly TrialManager _trialManager;
     private readonly HardwareIdService _hardwareIdService;
     private readonly GoogleSheetsService _sheetsService;
-    private readonly MigrationService _migrationService;
+    // _migrationService REMOVED - Offline 100%
     private DispatcherTimer? _signalMonitorTimer;
     private DispatcherTimer? _trialCheckTimer; // Timer check trial hết hạn
     private bool _isLicenseValid = true; // Track license state
@@ -78,8 +78,7 @@ public partial class MainWindow : HandyControl.Controls.Window
         LicenseService licenseService, 
         TrialManager trialManager,
         HardwareIdService hardwareIdService, 
-        GoogleSheetsService sheetsService,
-        MigrationService migrationService)
+        GoogleSheetsService sheetsService)
     {
         _logger = logger;
         _hotkeyService = hotkeyService;
@@ -88,185 +87,17 @@ public partial class MainWindow : HandyControl.Controls.Window
         _trialManager = trialManager;
         _hardwareIdService = hardwareIdService;
         _sheetsService = sheetsService;
-        _migrationService = migrationService;
+        // _migrationService REMOVED - Offline 100%
         InitializeComponent();
         DataContext = viewModel;
 
-        // Initialize hotkeys after window is loaded
+        // Initialize hotkeys after window is loaded (Restored from 10old - OFFLINE 100%)
         Loaded += async (s, e) =>
         {
             try
             {
-                _logger.LogInformation("🚀 WINDOW LOAD: MainWindow loaded - Starting OFFLINE-FIRST license check...");
-                
-                // === OFFLINE-FIRST LICENSE CHECK - START ===
-                
-                // BƯỚC 1: Check file local trước
-                var hasLicense = _licenseService.IsActivated();
-                var hasTrial = _trialManager.HasTrialFile();
-                
-                _logger.LogInformation("📂 LOCAL CHECK: License={HasLicense}, Trial={HasTrial}", hasLicense, hasTrial);
-                
-                if (hasLicense)
-                {
-                    // ✅ Có license PRO local → Dùng luôn (offline 100%)
-                    var license = _licenseService.GetLicenseInfo();
-                    if (license != null)
-                    {
-                        _logger.LogInformation("✅ OFFLINE: Using local PRO license - Email: {Email}", license.Email);
-                        _isLicenseValid = true;
-                    }
-                    else
-                    {
-                        // File license bị hỏng/tampered → Fallback online
-                        _logger.LogWarning("⚠️ TAMPERING: License file corrupted - Falling back to online check");
-                        await HandleTamperedFileAsync();
-                        return;
-                    }
-                }
-                else if (hasTrial)
-                {
-                    // ✅ Có trial local → Check thời gian
-                    var isActive = _trialManager.IsTrialActive();
-                    if (isActive)
-                    {
-                        var remaining = _trialManager.GetRemainingTime();
-                        _logger.LogInformation("✅ OFFLINE: Using local trial - Remaining: {Minutes}m", (int)remaining.TotalMinutes);
-                        _isLicenseValid = true;
-                    }
-                    else if (_trialManager.IsTrialExpired())
-                    {
-                        // Trial hết hạn → Show TrialExpiredDialog
-                        _logger.LogWarning("⏰ OFFLINE: Trial expired - Showing activation dialog");
-                        ShowTrialExpiredDialog();
-                        return;
-                    }
-                    else
-                    {
-                        // File trial bị hỏng/tampered hoặc file cũ chưa mã hóa
-                        // → Xóa file cũ và check migration hoặc first install
-                        _logger.LogWarning("⚠️ OLD FILE: Trial file corrupted or old format - Deleting and checking migration");
-                        
-                        try
-                        {
-                            var trialFilePath = Path.Combine(
-                                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                                "AutoTrans", "trial.dat");
-                            if (File.Exists(trialFilePath))
-                            {
-                                File.SetAttributes(trialFilePath, FileAttributes.Normal);
-                                File.Delete(trialFilePath);
-                                _logger.LogInformation("🗑️ OLD FILE: Deleted old trial file");
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            _logger.LogError(ex, "❌ OLD FILE: Failed to delete old trial file");
-                        }
-                        
-                        // Check migration hoặc first install
-                        hasTrial = false; // Reset flag
-                        var (success, status, message) = await _migrationService.MigrateFromOnlineAsync();
-                        
-                        if (success)
-                        {
-                            _logger.LogInformation("✅ MIGRATION: {Message}", message);
-                            _isLicenseValid = true;
-                            
-                            // Reload để check lại
-                            hasLicense = _licenseService.IsActivated();
-                            hasTrial = _trialManager.HasTrialFile();
-                            
-                            if (!hasLicense && hasTrial && !_trialManager.IsTrialActive())
-                            {
-                                ShowTrialExpiredDialog();
-                                return;
-                            }
-                        }
-                        else if (status == "NotFound")
-                        {
-                            // First install
-                            _logger.LogInformation("🆕 FIRST INSTALL: Creating trial...");
-                            await HandleFirstInstallAsync();
-                            return;
-                        }
-                        else if (status == "Expired")
-                        {
-                            ShowTrialExpiredDialog();
-                            return;
-                        }
-                        else
-                        {
-                            _logger.LogError("❌ MIGRATION: Failed - {Message}", message);
-                            System.Windows.MessageBox.Show(
-                                $"Không thể tải dữ liệu từ server:\n{message}\n\nKiểm tra kết nối internet",
-                                "Lỗi kết nối",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Error);
-                            Application.Current.Shutdown();
-                            return;
-                        }
-                    }
-                }
-                else
-                {
-                    // BƯỚC 2: Không có file local → Migration hoặc First install
-                    _logger.LogInformation("📂 NO LOCAL: Checking if migration needed...");
-                    
-                    if (_migrationService.NeedsMigration())
-                    {
-                        // Try migration từ online
-                        _logger.LogInformation("🔄 MIGRATION: Attempting to migrate from online...");
-                        var (success, status, message) = await _migrationService.MigrateFromOnlineAsync();
-                        
-                        if (success)
-                        {
-                            _logger.LogInformation("✅ MIGRATION: {Message}", message);
-                            _isLicenseValid = true;
-                            
-                            // Reload để check lại
-                            hasLicense = _licenseService.IsActivated();
-                            hasTrial = _trialManager.HasTrialFile();
-                            
-                            if (!hasLicense && hasTrial)
-                            {
-                                // Migrated trial → Check expiry
-                                if (!_trialManager.IsTrialActive())
-                                {
-                                    ShowTrialExpiredDialog();
-                                    return;
-                                }
-                            }
-                        }
-                        else if (status == "NotFound")
-                        {
-                            // First install → Tạo trial online + local
-                            _logger.LogInformation("🆕 FIRST INSTALL: Creating trial...");
-                            await HandleFirstInstallAsync();
-                            return;
-                        }
-                        else if (status == "Expired")
-                        {
-                            // Trial đã hết hạn online
-                            ShowTrialExpiredDialog();
-                            return;
-                        }
-                        else
-                        {
-                            // Migration failed → Show error
-                            _logger.LogError("❌ MIGRATION: Failed - {Message}", message);
-                            System.Windows.MessageBox.Show(
-                                $"Không thể tải dữ liệu từ server:\n{message}\n\nKiểm tra kết nối internet",
-                                "Lỗi kết nối",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Error);
-                            Application.Current.Shutdown();
-                            return;
-                        }
-                    }
-                }
-                
-                // === OFFLINE-FIRST LICENSE CHECK - END ===
+                // NOTE: License check đã xong trong App.xaml.cs (blocking gate)
+                // MainWindow chỉ khởi tạo hotkeys và UI
                 
                 // Initialize hotkeys - cần window loaded để message pump hoạt động
                 if (DataContext is MainViewModel vm)
@@ -278,10 +109,13 @@ public partial class MainWindow : HandyControl.Controls.Window
                 // Start monitoring for show window signals
                 StartSignalMonitoring();
                 
-                // Start trial expiry check timer
+                // Update license status badge
+                UpdateStatusButton();
+                
+                // Start trial expiry check timer (check mỗi 5 giây)
                 StartTrialCheckTimer();
 
-                _logger.LogInformation("✅ WINDOW LOAD: MainWindow initialization complete (OFFLINE-FIRST)");
+                _logger.LogInformation("✅ WINDOW LOAD: MainWindow loaded (OFFLINE 100%)");
             }
             catch (Exception ex)
             {
