@@ -6,12 +6,38 @@
 
 ## ⚠️ QUY TẮC QUAN TRỌNG NHẤT
 
-**🚨 SAU KHI SỬA CODE → PHẢI BUILD APP NGAY LẬP TỨC 🚨**
+### **1. 🚨 SAU KHI SỬA CODE → PHẢI BUILD APP NGAY LẬP TỨC 🚨**
 
 Không được bỏ qua bước này! Build app để:
 - ✅ Kiểm tra lỗi compile
 - ✅ Đảm bảo code chạy được
 - ✅ Phát hiện lỗi sớm
+
+### **2. 🇻🇳 COMMIT MESSAGE PHẢI BẰNG TIẾNG VIỆT CÓ DẤU 🇻🇳**
+
+**BẮT BUỘC:**
+- ✅ **Commit title**: TIẾNG VIỆT CÓ DẤU (ví dụ: "Sửa lỗi duplicate trên Google Sheets")
+- ✅ **Tasks, Changes, Testing**: TIẾNG VIỆT CÓ DẤU
+- ✅ **Commit type**: Tiếng Anh (feat, fix, refactor, docs, chore, style, test)
+- ✅ **Code**: Tiếng Anh (tên biến, hàm, class)
+- ✅ **Comments trong code**: Tiếng Việt (nếu cần)
+
+**Ví dụ đúng:**
+```bash
+fix(license): Sửa duplicate và timezone logic
+
+Changes:
+- UpdatePendingActivationRequestAsync search by email-only
+- DateTime.UtcNow → DateTime.Now (5 files)
+
+Testing: User đã test, logic hoạt động đúng ✅
+```
+
+**Ví dụ SAI:**
+```bash
+fix(license): Fix duplicate and timezone logic  ❌ (Tiếng Anh)
+fix(license): Sua loi duplicate                 ❌ (Không dấu)
+```
 
 ---
 
