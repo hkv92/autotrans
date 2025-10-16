@@ -186,30 +186,35 @@ public partial class TrialStatusDialog : Window
 
             _logger.LogInformation("📞 DIALOG: Checking if email already registered: {Email}", email);
             
-            // Kiểm tra email + hardware ID
+            // Tìm row theo Hardware ID
             var hardwareId = _hardwareIdService.GetHardwareId();
-            var (emailExists, hardwareMatch, existingKey, status) = 
+            var (rowFound, existingEmail, existingKey, status) = 
                 await _sheetsService.CheckEmailAndHardwareAsync(email, hardwareId);
             
-            _logger.LogInformation("🔍 DIALOG: Check result - EmailExists: {EmailExists}, HardwareMatch: {HardwareMatch}, Status: {Status}", 
-                emailExists, hardwareMatch, status ?? "NULL");
+            _logger.LogInformation("🔍 DIALOG: Check result - RowFound: {RowFound}, ExistingEmail: '{ExistingEmail}', Status: {Status}", 
+                rowFound, existingEmail ?? "EMPTY", status ?? "NULL");
             
             bool shouldOverwrite = false; // Flag để quyết định ghi đè hay tạo mới
             
-            if (emailExists)
+            if (rowFound)
             {
-                if (hardwareMatch)
+                // ✅ TÌM THẤY ROW CỦA MÁY NÀY (theo Hardware_ID)
+                _logger.LogInformation("📋 DIALOG: Found row for this machine - ExistingEmail: '{ExistingEmail}', Status: {Status}", 
+                    existingEmail ?? "EMPTY", status ?? "NULL");
+                
+                // Check Status
+                if (status?.Equals("Pro", StringComparison.OrdinalIgnoreCase) == true ||
+                    status?.Equals("Activated", StringComparison.OrdinalIgnoreCase) == true)
                 {
-                    // ✅ TRƯỜNG HỢP 1: Email + Hardware ID MATCH
-                    // Check Status: Pending/Trial/Pro = ghi đè hoặc re-activation
-                    _logger.LogInformation("📋 DIALOG: Email + Hardware MATCH - Status: {Status}", status ?? "NULL");
+                    // Status = Pro → Check email
+                    var inputEmail = email.ToLower().Trim();
+                    var existingEmailLower = existingEmail?.ToLower().Trim() ?? "";
                     
-                    if (status?.Equals("Pro", StringComparison.OrdinalIgnoreCase) == true ||
-                        status?.Equals("Activated", StringComparison.OrdinalIgnoreCase) == true)
+                    if (existingEmailLower == inputEmail)
                     {
-                        // Status = Activated → Re-activation mode
-                        _logger.LogInformation("✅ DIALOG: Email Activated + Hardware MATCH - Re-activation mode");
-                        ShowEmailHint("Email đã đăng ký. Nhập key để kích hoạt lại.", "#4CAF50");
+                        // Email TRÙNG → Re-activation mode
+                        _logger.LogInformation("✅ DIALOG: Status=Pro + Email MATCH - Re-activation mode");
+                        ShowEmailHint("Máy này đã kích hoạt Pro. Nhập key để kích hoạt lại.", "#4CAF50");
                         
                         UserEmail = email;
                         ShouldOpenActivationDialog = true;
@@ -220,34 +225,27 @@ public partial class TrialStatusDialog : Window
                     }
                     else
                     {
-                        // Status = Pending/Trial → GHI ĐÈ row cũ
-                        _logger.LogInformation("🔄 DIALOG: Email Pending + Hardware MATCH - Will overwrite existing request");
-                        shouldOverwrite = true;
+                        // Email KHÁC → BLOCK
+                        _logger.LogWarning("⚠️ DIALOG: Status=Pro + Email MISMATCH - Blocking");
+                        ShowEmailHint("Máy này đã kích hoạt với email khác. Liên hệ: 0376838024", "#F44336");
+                        RegisterProButton.IsEnabled = true;
+                        return;
                     }
                 }
                 else
                 {
-                    // ❌ TRƯỜNG HỢP 2: Email MATCH nhưng Hardware ID KHÁC
-                    _logger.LogInformation("⚠️ DIALOG: Email MATCH but Hardware MISMATCH - Status: {Status}", status ?? "NULL");
-                    
-                    // Check Status: Pro/Activated = block, Pending/Trial = ghi đè
-                    if (status?.Equals("Pro", StringComparison.OrdinalIgnoreCase) == true ||
-                        status?.Equals("Activated", StringComparison.OrdinalIgnoreCase) == true)
-                    {
-                        // Status = Activated → Block
-                        _logger.LogWarning("⚠️ DIALOG: Email Activated + Hardware MISMATCH - Blocking");
-                        ShowEmailHint("Email đã đăng ký, nhập email mới hoặc liên hệ Phone/Zalo: 0376838024", "#F44336");
-                        
-                        RegisterProButton.IsEnabled = true;
-                        return;
-                    }
-                    else
-                    {
-                        // Status = Pending/Trial + Hardware khác → GHI ĐÈ ROW CŨ (update hardware ID)
-                        _logger.LogInformation("🔄 DIALOG: Email Pending + Hardware MISMATCH - Will overwrite with new hardware");
-                        shouldOverwrite = true;
-                    }
+                    // Status = Trial/Pending → GHI ĐÈ row này (cập nhật email + key)
+                    _logger.LogInformation("🔄 DIALOG: Status is Trial/Pending - Will update this row with new email + key");
+                    shouldOverwrite = true;
                 }
+            }
+            else
+            {
+                // KHÔNG TÌM THẤY MÃ MÁY → BLOCK
+                _logger.LogWarning("⚠️ DIALOG: Hardware_ID not found - Blocking");
+                ShowEmailHint("Máy này chưa đăng ký. Liên hệ: 0376838024", "#F44336");
+                RegisterProButton.IsEnabled = true;
+                return;
             }
 
             // ✅ TẠO KEY

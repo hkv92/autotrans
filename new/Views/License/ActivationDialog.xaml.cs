@@ -162,24 +162,16 @@ public partial class ActivationDialog : Window
 
             var hardwareId = _hardwareIdService.GetHardwareId();
 
-            // ✅ VERIFY KEY FROM GOOGLE SHEETS: Kiểm tra key trực tiếp từ Sheets
+            // ✅ VERIFY KEY FROM GOOGLE SHEETS: Tìm row theo Hardware_ID
             _logger.LogInformation("🔍 ACTIVATION: Checking key against Google Sheets - Email: {Email}, Key: {Key}", email, inputKey);
             
-            var (emailExists, hardwareMatch, existingKey, status) = 
+            var (rowFound, existingEmail, existingKey, status) = 
                 await _sheetsService.CheckEmailAndHardwareAsync(email, hardwareId);
             
-            if (!emailExists)
+            if (!rowFound)
             {
-                _logger.LogWarning("⚠️ ACTIVATION: Email not found in Sheets");
-                ShowKeyError("Email chưa được đăng ký. Liên hệ: 0376838024");
-                ActivateButton.IsEnabled = true;
-                return;
-            }
-            
-            if (!hardwareMatch)
-            {
-                _logger.LogWarning("⚠️ ACTIVATION: Hardware ID mismatch");
-                ShowKeyError("Máy tính này chưa được liên kết với email. Liên hệ: 0376838024");
+                _logger.LogWarning("⚠️ ACTIVATION: Hardware_ID not found in Sheets");
+                ShowKeyError("Máy này chưa đăng ký. Liên hệ: 0376838024");
                 ActivateButton.IsEnabled = true;
                 return;
             }

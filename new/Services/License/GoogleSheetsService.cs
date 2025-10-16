@@ -666,19 +666,20 @@ public class GoogleSheetsService
     }
 
     /// <summary>
-    /// Kiểm tra Email + Hardware ID có match trong Google Sheets không
-    /// Return: (emailExists, hardwareMatch, existingKey, status)
+    /// Kiểm tra Hardware ID trong Google Sheets và lấy thông tin row
+    /// Flow: Tìm row theo Hardware_ID → Trả về thông tin row đó
+    /// Return: (rowFound, existingEmail, existingKey, status)
     /// </summary>
-    public async Task<(bool emailExists, bool hardwareMatch, string? existingKey, string? status)> 
+    public async Task<(bool rowFound, string? existingEmail, string? existingKey, string? status)> 
         CheckEmailAndHardwareAsync(string email, string hardwareId)
     {
         try
         {
             if (!await InitializeAsync())
-                return (false, false, null, null);
+                return (false, null, null, null);
 
-            _logger.LogInformation("🔍 SHEETS: Checking Email+Hardware - Email: {Email}, HW: {HardwareId}", 
-                email, hardwareId);
+            _logger.LogInformation("🔍 SHEETS: Checking Hardware_ID - HW: {HardwareId}, InputEmail: {Email}", 
+                hardwareId, email);
 
             // Đọc tất cả data trong sheet (columns A-I)
             var range = $"{SHEET_NAME}!A:I";
@@ -687,54 +688,49 @@ public class GoogleSheetsService
 
             if (response.Values == null || response.Values.Count == 0)
             {
-                _logger.LogInformation("✅ SHEETS: No data found (sheet empty), email+hardware are new");
-                return (false, false, null, null);
+                _logger.LogInformation("✅ SHEETS: No data found (sheet empty), hardware is new");
+                return (false, null, null, null);
             }
 
             _logger.LogInformation("🔍 SHEETS: Sheet has {RowCount} rows (including header)", response.Values.Count);
-
-            // Tìm email trong danh sách (bỏ qua header row)
-            email = email.ToLower().Trim();
-            _logger.LogInformation("🔍 SHEETS: Searching for email: '{Email}' (lowercase+trim)", email);
             
+            // TÌM THEO HARDWARE_ID (không phải email!)
             for (int i = 1; i < response.Values.Count; i++) // Skip header row
             {
                 var row = response.Values[i];
                 
                 // Column indices: A=0(Timestamp), B=1(Email), C=2(Hardware_ID), 
                 //                 D=3(Key), E=4(Expiry), F=5(Status), G=6(Pro_Time)
-                if (row.Count < 2)
+                if (row.Count < 3)
                 {
-                    _logger.LogWarning("⚠️ SHEETS: Row {Row} has < 2 columns, skipping", i + 1);
+                    _logger.LogWarning("⚠️ SHEETS: Row {Row} has < 3 columns (no Hardware_ID), skipping", i + 1);
                     continue;
                 }
                 
-                var existingEmail = row[1]?.ToString()?.ToLower().Trim();
-                _logger.LogDebug("🔍 SHEETS: Row {Row} - Email: '{Email}', RowCount: {Count}", i + 1, existingEmail, row.Count);
+                var existingHardwareId = row[2]?.ToString()?.Trim();
                 
-                if (existingEmail == email)
+                // TÌM THEO HARDWARE_ID
+                if (existingHardwareId == hardwareId)
                 {
-                    // Email match! Check hardware ID
-                    var existingHardwareId = row.Count > 2 ? row[2]?.ToString()?.Trim() : null;
+                    // FOUND ROW! Lấy thông tin
+                    var existingEmail = row.Count > 1 ? row[1]?.ToString()?.ToLower().Trim() : null;
                     var existingKey = row.Count > 3 ? row[3]?.ToString()?.Trim() : null;
                     var status = row.Count > 5 ? row[5]?.ToString()?.Trim() : null;
                     
-                    var hardwareMatch = existingHardwareId == hardwareId;
+                    _logger.LogInformation("✅ SHEETS: Found Hardware_ID at row {Row} - ExistingEmail: '{ExistingEmail}', Status: '{Status}'", 
+                        i + 1, existingEmail ?? "EMPTY", status ?? "NULL");
                     
-                    _logger.LogInformation("✅ SHEETS: Found email at row {Row} - ExistingHW: '{ExistingHW}', InputHW: '{InputHW}', HardwareMatch: {Match}, Status: '{Status}'", 
-                        i + 1, existingHardwareId, hardwareId, hardwareMatch, status ?? "NULL");
-                    
-                    return (true, hardwareMatch, existingKey, status);
+                    return (true, existingEmail, existingKey, status);
                 }
             }
 
-            _logger.LogInformation("✅ SHEETS: Email not found, it's new");
-            return (false, false, null, null);
+            _logger.LogInformation("✅ SHEETS: Hardware_ID not found, this machine is new");
+            return (false, null, null, null);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ SHEETS: Failed to check email+hardware");
-            return (false, false, null, null);
+            _logger.LogError(ex, "❌ SHEETS: Failed to check hardware");
+            return (false, null, null, null);
         }
     }
 
