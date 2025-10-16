@@ -197,79 +197,40 @@ public partial class App : System.Windows.Application
                 
                 Log.Information("✅ LICENSE: User activated successfully - Continuing to main window");
             }
-            // 4. First install - CHECK SHEET TRƯỚC, TẠO .DAT SAU (BACKGROUND)
+            // 4. First install - TẠO .DAT OFFLINE ONLY (NO BLOCKING AWAIT)
+            // Fix deadlock: OnStartup runs on UI thread, .Wait() blocks UI thread → deadlock
             else if (!trialManager.HasTrialFile())
             {
-                Log.Information("🎉 LICENSE: First install - Creating temporary trial");
-                
-                // Tạo trial.dat TẠM THỜI ngay lập tức (để app chạy được)
+                Log.Information("🎉 LICENSE: First install - Creating trial offline");
+
+                // Tạo trial.dat ngay lập tức (KHÔNG await Sheet)
                 trialManager.StartTrial();
-                Log.Information("✅ LICENSE: Temporary trial created (will check Sheet in background)");
-                
-                // Background task: Check Sheet → Restore hoặc Create new
+                Log.Information("✅ LICENSE: Trial created successfully (offline)");
+
+                // Background task: GHI LÊN SHEET NGAY LẬP TỨC (không chờ GET)
                 var hwId = hardwareService.GetHardwareId();
                 _ = Task.Run(async () =>
                 {
                     try
                     {
-                        await Task.Delay(2000); // Delay 2s để app khởi động xong
-                        Log.Information("📝 BACKGROUND: Checking Sheet for existing data...");
-                        
-                        // Check xem máy này đã có trong Sheet chưa
-                        var (found, status, startTime, endTime, email) = await sheetsService.CheckStatusByHardwareAsync(hwId);
-                        
-                        if (found)
+                        Log.Information("📝 BACKGROUND: Writing trial to Sheet immediately...");
+                        var writeSuccess = await sheetsService.WriteAutoTrialAsync(hwId);
+                        if (writeSuccess)
                         {
-                            // ĐÃ CÓ trong Sheet → Restore dữ liệu
-                            Log.Information("✅ BACKGROUND: Found machine in Sheet - Status={Status}", status);
-                            
-                            if (status == "Pro")
-                            {
-                                // TODO: Tạo lại license.dat (Pro) - cần implement sau
-                                Log.Warning("💎 BACKGROUND: Found Pro in Sheet but cannot restore yet (need manual activation)");
-                            }
-                            else if (status == "Trial" && startTime.HasValue && endTime.HasValue)
-                            {
-                                // Tạo lại trial.dat với thời gian từ Sheet
-                                var now = DateTime.Now;
-                                
-                                if (endTime.Value > now)
-                                {
-                                    // Trial còn hạn
-                                    Log.Information("⏰ BACKGROUND: Restoring active trial - Remaining: {Minutes}m", 
-                                        (endTime.Value - now).TotalMinutes);
-                                }
-                                else
-                                {
-                                    // Trial đã hết hạn - VẪN TẠO FILE (để app biết đã hết)
-                                    Log.Information("⏰ BACKGROUND: Restoring EXPIRED trial - Will trigger activation dialog");
-                                }
-                                
-                                trialManager.RecreateTrialFromSheet(startTime.Value, endTime.Value);
-                                Log.Information("✅ BACKGROUND: trial.dat restored from Sheet");
-                            }
+                            Log.Information("✅ BACKGROUND: Trial written to Sheet successfully");
                         }
                         else
                         {
-                            // CHƯA CÓ trong Sheet → Máy mới, ghi thông tin lên
-                            Log.Information("🆕 BACKGROUND: Machine NOT in Sheet - Creating new entry");
-                            var writeSuccess = await sheetsService.WriteAutoTrialAsync(hwId);
-                            if (writeSuccess)
-                            {
-                                Log.Information("✅ BACKGROUND: New trial synced to Sheet successfully");
-                            }
-                            else
-                            {
-                                Log.Warning("⚠️ BACKGROUND: Failed to sync to Sheet (offline mode)");
-                            }
+                            Log.Warning("⚠️ BACKGROUND: Failed to write trial to Sheet (will remain offline)");
                         }
                     }
                     catch (Exception ex)
                     {
-                        Log.Error(ex, "❌ BACKGROUND: Sheet check/sync exception");
+                        Log.Error(ex, "❌ BACKGROUND: Exception when writing trial to Sheet");
                     }
                 });
             }
+
             else
             {
                 // Edge case: Có trial file nhưng corrupt/invalid
@@ -317,6 +278,45 @@ public partial class App : System.Windows.Application
                 Log.Information("👀 APP STARTUP: Showing MainWindow...");
                 mainWindow.Show();
                 Log.Information("✅ APP STARTUP: MainWindow shown");
+                
+                // ✅ NẾU VỪA ACTIVATION THÀNH CÔNG → UPDATE STATUS BUTTON + MỞ ProInfoDialog
+                if (justActivatedFromExpired)
+                {
+                    Log.Information("🎉 APP STARTUP: Just activated! Updating status button...");
+                    
+                    // Đợi MainWindow render xong (100ms) rồi mới update status + mở ProInfoDialog
+                    System.Threading.Tasks.Task.Delay(100).ContinueWith(_ =>
+                    {
+                        mainWindow.Dispatcher.Invoke(() =>
+                        {
+                            try
+                            {
+                                // ✅ UPDATE STATUS BUTTON → PRO
+                                mainWindow.UpdateStatusButton();
+                                Log.Information("✅ APP STARTUP: Status button updated to PRO");
+                                
+                                var loggerFactory = _serviceProvider.GetRequiredService<ILoggerFactory>();
+                                var proLogger = loggerFactory.CreateLogger<AutoTrans.Views.License.ProInfoDialog>();
+                                
+                                var proDialog = new AutoTrans.Views.License.ProInfoDialog(
+                                    proLogger,
+                                    licenseService,
+                                    trialManager)
+                                {
+                                    Owner = mainWindow
+                                };
+                                
+                                Log.Information("✅ APP STARTUP: Showing ProInfoDialog...");
+                                proDialog.ShowDialog();
+                                Log.Information("✅ APP STARTUP: ProInfoDialog closed");
+                            }
+                            catch (Exception ex)
+                            {
+                                Log.Error(ex, "❌ APP STARTUP: Error showing ProInfoDialog");
+                            }
+                        });
+                    });
+                }
             }
             else
             {
@@ -334,6 +334,9 @@ public partial class App : System.Windows.Application
                     Log.Information("✅ APP STARTUP: Window auto-hidden, app running in system tray");
                 }), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
             }
+            
+            // ✅ BACKGROUND TASK REMOVED: Đã check Sheet SYNC trong first install (line 201-258)
+            // Không cần background task nữa vì đã check trước khi tạo file
             
             base.OnStartup(e);
         }

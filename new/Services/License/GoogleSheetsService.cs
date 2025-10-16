@@ -193,9 +193,9 @@ public class GoogleSheetsService
 
     /// <summary>
     /// Check status theo mã máy (hardware ID)
-    /// Returns: (found, status, startTime, endTime, email)
+    /// Returns: (found, status, startTime, endTime, email, key, activatedDate)
     /// </summary>
-    public async Task<(bool found, string? status, DateTime? startTime, DateTime? endTime, string? email)> 
+    public async Task<(bool found, string? status, DateTime? startTime, DateTime? endTime, string? email, string? key, DateTime? activatedDate)>
         CheckStatusByHardwareAsync(string hardwareId)
     {
         try
@@ -203,69 +203,118 @@ public class GoogleSheetsService
             if (!await InitializeAsync())
             {
                 _logger.LogWarning("⚠️ SHEETS: Initialize failed");
-                return (false, null, null, null, null);
+                return (false, null, null, null, null, null, null);
             }
 
             _logger.LogInformation("📤 SHEETS: Sending GET request - SpreadsheetID={SpreadsheetId}", SPREADSHEET_ID);
 
             var range = $"{SHEET_NAME}!A:I";
             var request = _sheetsService!.Spreadsheets.Values.Get(SPREADSHEET_ID, range);
-            var response = await request.ExecuteAsync();
 
-            _logger.LogInformation("✅ SHEETS: GET request SUCCESS");
+            // ✅ DOUBLE-LAYER TIMEOUT để đảm bảo không block mãi mãi
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(REQUEST_TIMEOUT_SECONDS));
+            var startRequestTime = DateTime.Now;
 
-            if (response.Values == null || response.Values.Count < 2)
+            try
             {
-                _logger.LogInformation("📂 SHEETS: Sheet is empty or only has header");
-                return (false, null, null, null, null);
-            }
+                // Layer 1: CancellationToken
+                var requestTask = request.ExecuteAsync(cts.Token);
 
-            _logger.LogInformation("📊 SHEETS: Found {RowCount} rows, searching for HW...", response.Values.Count - 1);
+                // Layer 2: Task.WhenAny với timeout
+                var timeoutTask = Task.Delay(TimeSpan.FromSeconds(REQUEST_TIMEOUT_SECONDS));
+                var completedTask = await Task.WhenAny(requestTask, timeoutTask);
 
-            // Tìm row theo Hardware_ID (column C = index 2)
-            for (int i = 1; i < response.Values.Count; i++) // Skip header
-            {
-                var row = response.Values[i];
-                if (row.Count < 6) continue;
-
-                var existingHardwareId = row[2]?.ToString()?.Trim();
-                
-                if (existingHardwareId == hardwareId)
+                if (completedTask == timeoutTask)
                 {
-                    var startTimeStr = row[0]?.ToString()?.Trim();
-                    var email = row.Count > 1 ? row[1]?.ToString()?.Trim() : "";
-                    var status = row.Count > 5 ? row[5]?.ToString()?.Trim() : "";
-                    var endTimeStr = row.Count > 4 ? row[4]?.ToString()?.Trim() : "";
-
-                    DateTime? startTime = null;
-                    DateTime? endTime = null;
-
-                    if (!string.IsNullOrEmpty(startTimeStr) && DateTime.TryParse(startTimeStr, out var parsedStart))
-                        startTime = parsedStart;
-
-                    if (!string.IsNullOrEmpty(endTimeStr) && DateTime.TryParse(endTimeStr, out var parsedEnd))
-                        endTime = parsedEnd;
-
-                    _logger.LogInformation("✅ SHEETS: FOUND at row {Row} - Status={Status}", i + 1, status);
-
-                    return (true, status, startTime, endTime, email);
+                    // TIMEOUT!
+                    var duration = (DateTime.Now - startRequestTime).TotalSeconds;
+                    _logger.LogError("⏱️ SHEETS: Request TIMEOUT after {Duration}s (Task.WhenAny)", duration);
+                    _logger.LogWarning("⚠️ SHEETS: Returning (found=false) due to timeout");
+                    return (false, null, null, null, null, null, null);
                 }
-            }
 
-            _logger.LogInformation("📂 SHEETS: Hardware NOT FOUND in {RowCount} rows", response.Values.Count - 1);
-            _logger.LogInformation("📤 SHEETS: Returning (found=false)");
-            return (false, null, null, null, null);
+                // Request completed
+                var response = await requestTask;
+                var successDuration = (DateTime.Now - startRequestTime).TotalSeconds;
+                _logger.LogInformation("✅ SHEETS: GET request SUCCESS in {Duration}s", successDuration);
+
+                if (response.Values == null || response.Values.Count < 2)
+                {
+                    _logger.LogInformation("📂 SHEETS: Sheet is empty or only has header");
+                    return (false, null, null, null, null, null, null);
+                }
+
+                _logger.LogInformation("📊 SHEETS: Found {RowCount} rows, searching for HW...", response.Values.Count - 1);
+
+                // Tìm row theo Hardware_ID (column C = index 2)
+                for (int i = 1; i < response.Values.Count; i++) // Skip header
+                {
+                    var row = response.Values[i];
+                    if (row.Count < 6) continue;
+
+                    var existingHardwareId = row[2]?.ToString()?.Trim();
+
+                    if (existingHardwareId == hardwareId)
+                    {
+                        // Sheet columns: A=StartTime, B=Email, C=HardwareID, D=Key, E=EndTime, F=Status, G=ActivatedTime, H=PaymentNote, I=IP
+                        var startTimeStr = row[0]?.ToString()?.Trim();
+                        var email = row.Count > 1 ? row[1]?.ToString()?.Trim() : "";
+                        var key = row.Count > 3 ? row[3]?.ToString()?.Trim() : "";
+                        var endTimeStr = row.Count > 4 ? row[4]?.ToString()?.Trim() : "";
+                        var status = row.Count > 5 ? row[5]?.ToString()?.Trim() : "";
+                        var activatedTimeStr = row.Count > 6 ? row[6]?.ToString()?.Trim() : "";
+
+                        DateTime? startTime = null;
+                        DateTime? endTime = null;
+                        DateTime? activatedDate = null;
+
+                        if (!string.IsNullOrEmpty(startTimeStr) && DateTime.TryParse(startTimeStr, out var parsedStart))
+                            startTime = parsedStart;
+
+                        if (!string.IsNullOrEmpty(endTimeStr) && DateTime.TryParse(endTimeStr, out var parsedEnd))
+                            endTime = parsedEnd;
+
+                        if (!string.IsNullOrEmpty(activatedTimeStr) && DateTime.TryParse(activatedTimeStr, out var parsedActivated))
+                            activatedDate = parsedActivated;
+
+                        _logger.LogInformation("✅ SHEETS: FOUND at row {Row} - Status={Status}, Key={Key}, ActivatedDate={ActivatedDate}",
+                            i + 1, status, key, activatedDate);
+
+                        return (true, status, startTime, endTime, email, key, activatedDate);
+                    }
+                }
+
+                _logger.LogInformation("📂 SHEETS: Hardware NOT FOUND in {RowCount} rows", response.Values.Count - 1);
+                _logger.LogInformation("📤 SHEETS: Returning (found=false)");
+                return (false, null, null, null, null, null, null);
+            }
+            catch (TaskCanceledException tcex)
+            {
+                var duration = (DateTime.Now - startRequestTime).TotalSeconds;
+                _logger.LogError("⏱️ SHEETS: Request TIMEOUT after {Duration}s - TaskCanceledException", duration);
+                _logger.LogError(tcex, "⏱️ SHEETS: TaskCanceledException details");
+                _logger.LogWarning("⚠️ SHEETS: Returning (found=false) due to timeout");
+                return (false, null, null, null, null, null, null);
+            }
+            catch (OperationCanceledException ocex)
+            {
+                var duration = (DateTime.Now - startRequestTime).TotalSeconds;
+                _logger.LogError("⏱️ SHEETS: Request TIMEOUT after {Duration}s - OperationCanceledException", duration);
+                _logger.LogError(ocex, "⏱️ SHEETS: OperationCanceledException details");
+                _logger.LogWarning("⚠️ SHEETS: Returning (found=false) due to timeout");
+                return (false, null, null, null, null, null, null);
+            }
         }
         catch (Google.GoogleApiException gex)
         {
-            _logger.LogError("🚫 SHEETS: Google API Exception - StatusCode={StatusCode}, Message={Message}", 
+            _logger.LogError("🚫 SHEETS: Google API Exception - StatusCode={StatusCode}, Message={Message}",
                 gex.HttpStatusCode, gex.Message);
-            return (false, null, null, null, null);
+            return (false, null, null, null, null, null, null);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ SHEETS: Exception in CheckStatusByHardwareInternalAsync");
-            return (false, null, null, null, null);
+            _logger.LogError(ex, "❌ SHEETS: Exception in CheckStatusByHardwareAsync");
+            return (false, null, null, null, null, null, null);
         }
     }
 
