@@ -21,8 +21,9 @@ public class GoogleSheetsService
     private readonly ILogger<GoogleSheetsService> _logger;
     private SheetsService? _sheetsService;
     
-    private const string SPREADSHEET_ID = "1NajyopZSOp3ShvGC6sDjveHKpywqGJgE-te0pznoU50";
+    private const string SPREADSHEET_ID = "16q3Fj9uB51YLzMuomQxLbC28oVwp7iDjaDIEOsXvn-c";
     private const string SHEET_NAME = "AutoTrans_Licenses";
+    private const int REQUEST_TIMEOUT_SECONDS = 30; // Timeout cho mọi request
     private readonly string _credentialsPath;
 
     public GoogleSheetsService(ILogger<GoogleSheetsService> logger)
@@ -143,8 +144,8 @@ public class GoogleSheetsService
             _logger.LogInformation("📤 SHEETS: Sending append request to Google Sheets...");
             _logger.LogInformation("📤 SHEETS: SpreadsheetID={SpreadsheetId}, Range={Range}", SPREADSHEET_ID, $"{SHEET_NAME}!A:I");
             
-            // Tăng timeout lên 60 giây - OAuth2 + Network có thể chậm
-            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+            // Timeout theo constant
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(REQUEST_TIMEOUT_SECONDS));
             
             try
             {
@@ -191,28 +192,61 @@ public class GoogleSheetsService
     }
 
     /// <summary>
-    /// Check status theo mã máy (hardware ID)
+    /// Check status theo mã máy (hardware ID) với timeout
     /// Returns: (found, status, startTime, endTime, email)
     /// </summary>
     public async Task<(bool found, string? status, DateTime? startTime, DateTime? endTime, string? email)> 
         CheckStatusByHardwareAsync(string hardwareId)
     {
+        _logger.LogInformation("🔍 SHEETS: CheckStatusByHardwareAsync START - HW: {HardwareId}", hardwareId);
+        
+        // Wrap toàn bộ logic trong Task.Run với timeout
+        var checkTask = Task.Run(async () => await CheckStatusByHardwareInternalAsync(hardwareId));
+        
+        if (await Task.WhenAny(checkTask, Task.Delay(TimeSpan.FromSeconds(REQUEST_TIMEOUT_SECONDS))) == checkTask)
+        {
+            // Task completed before timeout
+            var result = await checkTask;
+            _logger.LogInformation("✅ SHEETS: CheckStatusByHardwareAsync COMPLETED - Found={Found}", result.found);
+            return result;
+        }
+        else
+        {
+            // Timeout
+            _logger.LogError("⏱️ SHEETS: CheckStatusByHardwareAsync TIMEOUT after {Timeout}s", REQUEST_TIMEOUT_SECONDS);
+            return (false, null, null, null, null);
+        }
+    }
+
+    /// <summary>
+    /// Internal method để check status (không có timeout wrapper)
+    /// </summary>
+    private async Task<(bool found, string? status, DateTime? startTime, DateTime? endTime, string? email)> 
+        CheckStatusByHardwareInternalAsync(string hardwareId)
+    {
         try
         {
             if (!await InitializeAsync())
+            {
+                _logger.LogWarning("⚠️ SHEETS: Initialize failed");
                 return (false, null, null, null, null);
+            }
 
-            _logger.LogInformation("🔍 SHEETS: Checking status by hardware - HW: {HardwareId}", hardwareId);
+            _logger.LogInformation("📤 SHEETS: Sending GET request - SpreadsheetID={SpreadsheetId}", SPREADSHEET_ID);
 
             var range = $"{SHEET_NAME}!A:I";
             var request = _sheetsService!.Spreadsheets.Values.Get(SPREADSHEET_ID, range);
             var response = await request.ExecuteAsync();
 
+            _logger.LogInformation("✅ SHEETS: GET request SUCCESS");
+
             if (response.Values == null || response.Values.Count < 2)
             {
-                _logger.LogInformation("📂 SHEETS: No data found for hardware");
+                _logger.LogInformation("📂 SHEETS: Sheet is empty or only has header");
                 return (false, null, null, null, null);
             }
+
+            _logger.LogInformation("📊 SHEETS: Found {RowCount} rows, searching for HW...", response.Values.Count - 1);
 
             // Tìm row theo Hardware_ID (column C = index 2)
             for (int i = 1; i < response.Values.Count; i++) // Skip header
@@ -238,19 +272,24 @@ public class GoogleSheetsService
                     if (!string.IsNullOrEmpty(endTimeStr) && DateTime.TryParse(endTimeStr, out var parsedEnd))
                         endTime = parsedEnd;
 
-                    _logger.LogInformation("✅ SHEETS: Found hardware at row {Row} - Status: {Status}, StartTime: {Start}, EndTime: {End}", 
-                        i + 1, status, startTime, endTime);
+                    _logger.LogInformation("✅ SHEETS: FOUND at row {Row} - Status={Status}", i + 1, status);
 
                     return (true, status, startTime, endTime, email);
                 }
             }
 
-            _logger.LogInformation("📂 SHEETS: Hardware not found in sheet");
+            _logger.LogInformation("📂 SHEETS: Hardware NOT FOUND in {RowCount} rows", response.Values.Count - 1);
+            return (false, null, null, null, null);
+        }
+        catch (Google.GoogleApiException gex)
+        {
+            _logger.LogError("🚫 SHEETS: Google API Exception - StatusCode={StatusCode}, Message={Message}", 
+                gex.HttpStatusCode, gex.Message);
             return (false, null, null, null, null);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ SHEETS: Failed to check status by hardware");
+            _logger.LogError(ex, "❌ SHEETS: Exception in CheckStatusByHardwareInternalAsync");
             return (false, null, null, null, null);
         }
     }
