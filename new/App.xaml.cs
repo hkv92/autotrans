@@ -202,26 +202,36 @@ public partial class App : System.Windows.Application
             {
                 Log.Information("🎉 LICENSE: First install - Starting trial");
                 
-                // Get hardware ID
-                var hwId = hardwareService.GetHardwareId();
-                
-                // BƯỚC 1: Ghi trial lên Google Sheets (online)
-                Log.Information("📝 SHEETS: Writing trial to Google Sheets...");
-                var writeSuccess = await sheetsService.WriteAutoTrialAsync(hwId);
-                
-                if (writeSuccess)
-                {
-                    Log.Information("✅ SHEETS: Trial written to Google Sheets successfully");
-                }
-                else
-                {
-                    Log.Warning("⚠️ SHEETS: Failed to write trial to Google Sheets (offline mode)");
-                }
-                
-                // BƯỚC 2: Tạo file .dat local (luôn tạo, dù Sheet có thành công hay không)
+                // BƯỚC 1: Tạo file .dat local TRƯỚC (offline, fast)
                 trialManager.StartTrial();
+                Log.Information("✅ LICENSE: Trial file created locally");
                 
-                Log.Information("✅ LICENSE: Trial started successfully (Sheet={SheetSuccess}, Local=✓)", writeSuccess);
+                // BƯỚC 2: Ghi trial lên Google Sheets (online, slow) - FIRE AND FORGET
+                // Không await để tránh block app startup nếu network slow/timeout
+                var hwId = hardwareService.GetHardwareId();
+                _ = System.Threading.Tasks.Task.Run(async () =>
+                {
+                    try
+                    {
+                        Log.Information("📝 SHEETS: Writing trial to Google Sheets (background)...");
+                        var writeSuccess = await sheetsService.WriteAutoTrialAsync(hwId);
+                        
+                        if (writeSuccess)
+                        {
+                            Log.Information("✅ SHEETS: Trial written to Google Sheets successfully");
+                        }
+                        else
+                        {
+                            Log.Warning("⚠️ SHEETS: Failed to write trial to Google Sheets (offline mode)");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Warning(ex, "⚠️ SHEETS: Exception writing trial to Google Sheets");
+                    }
+                });
+                
+                Log.Information("✅ LICENSE: Trial started successfully (Local=✓, Sheet=background)");
             }
             else
             {
