@@ -14,12 +14,12 @@ test-FastText/
 logs/
 .vs/
 *old/
-
 autoTrans_*.csproj
 
-# Generated build scripts
+# File script
 *.vbs
 run_build_utf8.bat
+
 # Các file được tạo sau khi build
 bin/
 obj/
@@ -35,3 +35,4 @@ apphost.exe
 *.cache
 *.log
 *.tmp
+*.dat

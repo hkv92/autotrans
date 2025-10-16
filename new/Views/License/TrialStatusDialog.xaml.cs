@@ -191,6 +191,9 @@ public partial class TrialStatusDialog : Window
             var (emailExists, hardwareMatch, existingKey, status) = 
                 await _sheetsService.CheckEmailAndHardwareAsync(email, hardwareId);
             
+            _logger.LogInformation("🔍 DIALOG: Check result - EmailExists: {EmailExists}, HardwareMatch: {HardwareMatch}, Status: {Status}", 
+                emailExists, hardwareMatch, status ?? "NULL");
+            
             bool shouldOverwrite = false; // Flag để quyết định ghi đè hay tạo mới
             
             if (emailExists)
@@ -198,8 +201,11 @@ public partial class TrialStatusDialog : Window
                 if (hardwareMatch)
                 {
                     // ✅ TRƯỜNG HỢP 1: Email + Hardware ID MATCH
-                    // Check Status: Pending/Trial = ghi đè, Activated = re-activation
-                    if (status?.Equals("Activated", StringComparison.OrdinalIgnoreCase) == true)
+                    // Check Status: Pending/Trial/Pro = ghi đè hoặc re-activation
+                    _logger.LogInformation("📋 DIALOG: Email + Hardware MATCH - Status: {Status}", status ?? "NULL");
+                    
+                    if (status?.Equals("Pro", StringComparison.OrdinalIgnoreCase) == true ||
+                        status?.Equals("Activated", StringComparison.OrdinalIgnoreCase) == true)
                     {
                         // Status = Activated → Re-activation mode
                         _logger.LogInformation("✅ DIALOG: Email Activated + Hardware MATCH - Re-activation mode");
@@ -222,8 +228,11 @@ public partial class TrialStatusDialog : Window
                 else
                 {
                     // ❌ TRƯỜNG HỢP 2: Email MATCH nhưng Hardware ID KHÁC
-                    // Check Status: Activated = block, Pending/Trial = tạo row mới
-                    if (status?.Equals("Activated", StringComparison.OrdinalIgnoreCase) == true)
+                    _logger.LogInformation("⚠️ DIALOG: Email MATCH but Hardware MISMATCH - Status: {Status}", status ?? "NULL");
+                    
+                    // Check Status: Pro/Activated = block, Pending/Trial = ghi đè
+                    if (status?.Equals("Pro", StringComparison.OrdinalIgnoreCase) == true ||
+                        status?.Equals("Activated", StringComparison.OrdinalIgnoreCase) == true)
                     {
                         // Status = Activated → Block
                         _logger.LogWarning("⚠️ DIALOG: Email Activated + Hardware MISMATCH - Blocking");
@@ -251,6 +260,8 @@ public partial class TrialStatusDialog : Window
             
             _logger.LogInformation("🔑 KEY GENERATED: {Key}, Expiry: {ExpiryTime}", generatedKey, expiryTime);
             
+            _logger.LogInformation("📝 DIALOG: Writing to Sheets - ShouldOverwrite: {ShouldOverwrite}", shouldOverwrite);
+            
             // GHI VÀO GOOGLE SHEETS (ghi đè hoặc tạo mới)
             _ = Task.Run(async () =>
             {
@@ -259,12 +270,14 @@ public partial class TrialStatusDialog : Window
                     if (shouldOverwrite)
                     {
                         // GHI ĐÈ row cũ
+                        _logger.LogInformation("🔄 DIALOG: Calling UpdatePendingActivationRequestAsync - Email: {Email}, Key: {Key}", email, generatedKey);
                         await _sheetsService.UpdatePendingActivationRequestAsync(email, hardwareId, generatedKey, expiryTime);
                         _logger.LogInformation("✅ DIALOG: Overwritten existing request in Sheets");
                     }
                     else
                     {
                         // TẠO ROW MỚI
+                        _logger.LogInformation("🆕 DIALOG: Calling WriteActivationRequestAsync - Email: {Email}, Key: {Key}", email, generatedKey);
                         await _sheetsService.WriteActivationRequestAsync(email, hardwareId, generatedKey, expiryTime);
                         _logger.LogInformation("✅ DIALOG: Created new row in Sheets");
                     }
