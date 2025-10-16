@@ -71,6 +71,41 @@ public class TrialManager
     }
 
     /// <summary>
+    /// Recreate trial file với thời gian từ Google Sheets (recovery)
+    /// </summary>
+    public void RecreateTrialFromSheet(DateTime startDate, DateTime endDate)
+    {
+        try
+        {
+            _logger.LogInformation("🔄 RECOVERY: Recreating trial from Sheet - Start: {Start}, End: {End}", startDate, endDate);
+
+            // Xóa file cũ nếu có (bị tampered)
+            if (File.Exists(_trialFilePath))
+            {
+                File.SetAttributes(_trialFilePath, FileAttributes.Normal);
+                File.Delete(_trialFilePath);
+                _logger.LogInformation("🗑️ RECOVERY: Deleted tampered trial file");
+            }
+
+            var trialData = new TrialData
+            {
+                StartDate = startDate,
+                EndDate = endDate,
+                IsActive = true,
+                CreatedMachineId = Environment.MachineName
+            };
+
+            SaveTrialData(trialData);
+            _logger.LogInformation("✅ RECOVERY: Trial file recreated from Sheet data");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ RECOVERY: Failed to recreate trial from Sheet");
+            throw;
+        }
+    }
+
+    /// <summary>
     /// Check trial còn active không
     /// </summary>
     public bool IsTrialActive()

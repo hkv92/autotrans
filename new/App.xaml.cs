@@ -234,20 +234,20 @@ public partial class App : System.Windows.Application
                 
                 var (found, status, startTime, endTime, email) = await sheetsService.CheckStatusByHardwareAsync(hwId);
                 
-                if (found && status == "Trial" && endTime.HasValue)
+                if (found && status == "Trial" && startTime.HasValue && endTime.HasValue)
                 {
                     // Tìm thấy trial trên Sheet
                     var now = DateTime.Now;
                     if (endTime.Value > now)
                     {
-                        // Trial còn hạn trên Sheet → Khôi phục file .dat
+                        // Trial còn hạn trên Sheet → Khôi phục file .dat với thời gian từ Sheet
                         Log.Information("✅ RECOVERY: Found active trial on Sheet - EndTime: {EndTime}, Remaining: {Minutes}m", 
                             endTime.Value, (endTime.Value - now).TotalMinutes);
                         
-                        // Recreate trial file từ Sheet data
-                        trialManager.StartTrial(); // Tạo lại file .dat với thời gian mới
+                        // Recreate trial file từ Sheet data (GIỮ NGUYÊN thời gian từ Sheet)
+                        trialManager.RecreateTrialFromSheet(startTime.Value, endTime.Value);
                         
-                        Log.Information("✅ RECOVERY: Trial file recovered from Google Sheets");
+                        Log.Information("✅ RECOVERY: Trial file recovered with original times from Sheet");
                     }
                     else
                     {
