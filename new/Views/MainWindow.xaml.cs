@@ -406,6 +406,23 @@ public partial class MainWindow : HandyControl.Controls.Window
                 // Check trial expiry
                 if (_trialManager.HasTrialFile())
                 {
+                    // Đọc file và check signature
+                    var trialData = _trialManager.GetTrialInfo();
+                    
+                    if (trialData == null)
+                    {
+                        // FILE BỊ SỬA/CORRUPT (HMAC signature fail) → Restore từ Sheet
+                        _logger.LogWarning("🚨 TAMPERING: File .dat bị sửa/corrupt - Restoring từ Sheet...");
+                        
+                        // Stop timer để tránh check liên tục
+                        _trialCheckTimer.Stop();
+                        
+                        // Restore từ Sheet (giống logic xóa file)
+                        RestoreFileFromSheet();
+                        return;
+                    }
+                    
+                    // File hợp lệ → Check expiry
                     if (_trialManager.IsTrialExpired())
                     {
                         _logger.LogWarning("⏰ TRIAL CHECK: Trial expired - Showing dialog");
@@ -424,69 +441,14 @@ public partial class MainWindow : HandyControl.Controls.Window
                 }
                 else
                 {
-                    // FILE MẤT TRONG KHI APP ĐANG CHẠY → Restore từ Sheet (CHỈ LẤY DATA)
-                    _logger.LogWarning("🚨 TRIAL CHECK: File .dat bị xóa khi đang chạy - Restoring từ Sheet...");
+                    // FILE MẤT TRONG KHI APP ĐANG CHẠY → Restore từ Sheet
+                    _logger.LogWarning("🚨 FILE MISSING: File .dat bị xóa khi đang chạy - Restoring từ Sheet...");
                     
                     // Stop timer để tránh check liên tục
                     _trialCheckTimer.Stop();
                     
-                    // Restore trong background - CHỈ TẠO FILE, KHÔNG QUYẾT ĐỊNH LOGIC
-                    _ = Task.Run(async () =>
-                    {
-                        try
-                        {
-                            var hwId = _hardwareIdService.GetHardwareId();
-                            var (found, status, startTime, endTime, email) = await _sheetsService.CheckStatusByHardwareAsync(hwId);
-                            
-                            if (found)
-                            {
-                                if (status == "Pro" || status == "Activated")
-                                {
-                                    // TODO: Restore Pro license.dat (hiện tại chưa implement)
-                                    _logger.LogWarning("💎 RESTORE: Found Pro on Sheet - Tạo license.dat chưa implement");
-                                    // Tạm thời restart timer để tiếp tục
-                                    Dispatcher.Invoke(() => _trialCheckTimer.Start());
-                                }
-                                else if (status == "Trial" && startTime.HasValue && endTime.HasValue)
-                                {
-                                    // TẠO LẠI FILE .DAT (BẤT KỂ HẾT HẠN HAY CHƯA)
-                                    _logger.LogInformation("📝 RESTORE: Recreating trial.dat from Sheet - Start={Start}, End={End}", 
-                                        startTime.Value, endTime.Value);
-                                    
-                                    _trialManager.RecreateTrialFromSheet(startTime.Value, endTime.Value);
-                                    
-                                    Dispatcher.Invoke(() =>
-                                    {
-                                        _logger.LogInformation("✅ RESTORE: File .dat restored - Restart timer để local check xử lý");
-                                        UpdateStatusButton();
-                                        _trialCheckTimer.Start(); // Timer sẽ check lại → Local check quyết định hành động
-                                    });
-                                }
-                            }
-                            else
-                            {
-                                // KHÔNG TÌM THẤY → Tạo trial mới (như first install)
-                                _logger.LogWarning("🆕 RESTORE: NOT found on Sheet - Creating new trial");
-                                _trialManager.StartTrial();
-                                
-                                Dispatcher.Invoke(() =>
-                                {
-                                    _logger.LogInformation("✅ RESTORE: New trial created - Restart timer");
-                                    UpdateStatusButton();
-                                    _trialCheckTimer.Start();
-                                });
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            _logger.LogError(ex, "❌ RESTORE: Failed to restore from Sheet");
-                            Dispatcher.Invoke(() =>
-                            {
-                                // Restart timer để tiếp tục check
-                                _trialCheckTimer.Start();
-                            });
-                        }
-                    });
+                    // Restore từ Sheet
+                    RestoreFileFromSheet();
                 }
             }
             catch (Exception ex)
@@ -500,7 +462,73 @@ public partial class MainWindow : HandyControl.Controls.Window
     }
 
     /// <summary>
-    /// Xử lý khi file bị tamper - Fallback sang online check
+    /// Restore file .dat từ Sheet khi bị xóa/sửa/corrupt
+    /// Theo nguyên tắc: Sheet = Data source, Local = Business logic
+    /// </summary>
+    private void RestoreFileFromSheet()
+    {
+        // Restore trong background - CHỈ TẠO FILE, KHÔNG QUYẾT ĐỊNH LOGIC
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                var hwId = _hardwareIdService.GetHardwareId();
+                var (found, status, startTime, endTime, email) = await _sheetsService.CheckStatusByHardwareAsync(hwId);
+                
+                if (found)
+                {
+                    if (status == "Pro" || status == "Activated")
+                    {
+                        // TODO: Restore Pro license.dat (hiện tại chưa implement)
+                        _logger.LogWarning("💎 RESTORE: Found Pro on Sheet - Tạo license.dat chưa implement");
+                        // Tạm thời restart timer để tiếp tục
+                        Dispatcher.Invoke(() => _trialCheckTimer.Start());
+                    }
+                    else if (status == "Trial" && startTime.HasValue && endTime.HasValue)
+                    {
+                        // TẠO LẠI FILE .DAT (BẤT KỂ HẾT HẠN HAY CHƯA)
+                        _logger.LogInformation("📝 RESTORE: Recreating trial.dat from Sheet - Start={Start}, End={End}", 
+                            startTime.Value, endTime.Value);
+                        
+                        _trialManager.RecreateTrialFromSheet(startTime.Value, endTime.Value);
+                        
+                        Dispatcher.Invoke(() =>
+                        {
+                            _logger.LogInformation("✅ RESTORE: File .dat restored - Restart timer để local check xử lý");
+                            UpdateStatusButton();
+                            _trialCheckTimer.Start(); // Timer sẽ check lại → Local check quyết định hành động
+                        });
+                    }
+                }
+                else
+                {
+                    // KHÔNG TÌM THẤY → Tạo trial mới (như first install)
+                    _logger.LogWarning("🆕 RESTORE: NOT found on Sheet - Creating new trial");
+                    _trialManager.StartTrial();
+                    
+                    Dispatcher.Invoke(() =>
+                    {
+                        _logger.LogInformation("✅ RESTORE: New trial created - Restart timer");
+                        UpdateStatusButton();
+                        _trialCheckTimer.Start();
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "❌ RESTORE: Failed to restore from Sheet");
+                Dispatcher.Invoke(() =>
+                {
+                    // Restart timer để tiếp tục check
+                    _trialCheckTimer.Start();
+                });
+            }
+        });
+    }
+
+    /// <summary>
+    /// [DEPRECATED] Xử lý khi file bị tamper - Fallback sang online check
+    /// Thay thế bằng RestoreFileFromSheet() theo nguyên tắc mới
     /// </summary>
     private async Task HandleTamperedFileAsync()
     {
