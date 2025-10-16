@@ -200,38 +200,95 @@ public partial class App : System.Windows.Application
             // 4. First install (không có file trial)
             else if (!trialManager.HasTrialFile())
             {
-                Log.Information("🎉 LICENSE: First install - Starting trial");
+                Log.Information("🎉 LICENSE: First install - Checking Google Sheets first");
                 
-                // BƯỚC 1: Tạo file .dat local TRƯỚC (offline, fast)
-                trialManager.StartTrial();
-                Log.Information("✅ LICENSE: Trial file created locally");
-                
-                // BƯỚC 2: Ghi trial lên Google Sheets (online, slow) - FIRE AND FORGET
-                // Không await để tránh block app startup nếu network slow/timeout
                 var hwId = hardwareService.GetHardwareId();
-                _ = System.Threading.Tasks.Task.Run(async () =>
-                {
-                    try
-                    {
-                        Log.Information("📝 SHEETS: Writing trial to Google Sheets (background)...");
-                        var writeSuccess = await sheetsService.WriteAutoTrialAsync(hwId);
-                        
-                        if (writeSuccess)
-                        {
-                            Log.Information("✅ SHEETS: Trial written to Google Sheets successfully");
-                        }
-                        else
-                        {
-                            Log.Warning("⚠️ SHEETS: Failed to write trial to Google Sheets (offline mode)");
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        Log.Warning(ex, "⚠️ SHEETS: Exception writing trial to Google Sheets");
-                    }
-                });
+                Log.Information("🔍 FIRST INSTALL: Checking if machine exists in Sheet - HW: {HwId}", hwId);
                 
-                Log.Information("✅ LICENSE: Trial started successfully (Local=✓, Sheet=background)");
+                // BƯỚC 1: CHECK Sheet TRƯỚC (tránh duplicate)
+                var (found, status, startTime, endTime, email) = await sheetsService.CheckStatusByHardwareAsync(hwId);
+                
+                if (found && status == "Trial" && startTime.HasValue && endTime.HasValue)
+                {
+                    // Máy này đã có trong Sheet rồi (có thể file .dat bị xóa)
+                    var now = DateTime.Now;
+                    if (endTime.Value > now)
+                    {
+                        Log.Information("✅ FIRST INSTALL: Found existing trial in Sheet - Recovering...");
+                        trialManager.RecreateTrialFromSheet(startTime.Value, endTime.Value);
+                        Log.Information("✅ FIRST INSTALL: Trial recovered from Sheet");
+                    }
+                    else
+                    {
+                        // Trial đã hết hạn trên Sheet
+                        Log.Warning("⏰ FIRST INSTALL: Found expired trial in Sheet - Need activation");
+                        // Fall through to show TrialExpiredDialog below
+                    }
+                }
+                else if (found && status == "Pro")
+                {
+                    // Tìm thấy Pro trên Sheet nhưng file license.dat bị lỗi
+                    Log.Warning("💎 FIRST INSTALL: Found Pro license in Sheet but no local file");
+                    System.Windows.MessageBox.Show(
+                        "Tìm thấy license PRO trên hệ thống.\n\nVui lòng kích hoạt lại bằng email và key.",
+                        "Khôi phục License",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
+                    // Fall through to show TrialExpiredDialog below
+                }
+                
+                // Check nếu cần show TrialExpiredDialog (trial expired hoặc Pro corrupted)
+                if ((found && status == "Trial" && endTime.HasValue && DateTime.Now >= endTime.Value) ||
+                    (found && status == "Pro"))
+                {
+                    // Show TrialExpiredDialog
+                    var loggerFactory = _serviceProvider.GetRequiredService<ILoggerFactory>();
+                    var expiredLogger = loggerFactory.CreateLogger<AutoTrans.Views.License.TrialExpiredDialog>();
+                    
+                    var expiredDialog = new AutoTrans.Views.License.TrialExpiredDialog(
+                        expiredLogger,
+                        hardwareService,
+                        licenseService,
+                        sheetsService,
+                        trialManager);
+                    
+                    if (expiredDialog.ShowDialog() != true || !expiredDialog.ActivatedSuccessfully)
+                    {
+                        Log.Information("❌ LICENSE: User declined activation - Exiting");
+                        Shutdown();
+                        return;
+                    }
+                    
+                    // User activated → Continue
+                    justActivatedFromExpired = true;
+                    if (licenseService.IsActivated())
+                    {
+                        isActivatedPro = true;
+                    }
+                }
+                else
+                {
+                    // KHÔNG tìm thấy trong Sheet → Máy mới thật
+                    Log.Information("🆕 FIRST INSTALL: Machine NOT found in Sheet - Creating new trial");
+                    
+                    // BƯỚC 2: Ghi Sheet TRƯỚC (await để đảm bảo không duplicate)
+                    Log.Information("📝 SHEETS: Writing new trial to Google Sheets...");
+                    var writeSuccess = await sheetsService.WriteAutoTrialAsync(hwId);
+                    
+                    if (writeSuccess)
+                    {
+                        Log.Information("✅ SHEETS: Trial written to Sheet successfully");
+                    }
+                    else
+                    {
+                        Log.Warning("⚠️ SHEETS: Failed to write to Sheet - Continuing with offline mode");
+                    }
+                    
+                    // BƯỚC 3: Tạo file .dat local SAU (dùng cùng timestamp với Sheet)
+                    trialManager.StartTrial();
+                    Log.Information("✅ LICENSE: Trial file created locally");
+                    Log.Information("✅ LICENSE: Trial started successfully (Sheet={SheetSuccess}, Local=✓)", writeSuccess);
+                }
             }
             else
             {

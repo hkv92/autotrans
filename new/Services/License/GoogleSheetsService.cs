@@ -21,7 +21,7 @@ public class GoogleSheetsService
     private readonly ILogger<GoogleSheetsService> _logger;
     private SheetsService? _sheetsService;
     
-    private const string SPREADSHEET_ID = "16q3Fj9uB51YLzMuomQxLbC28oVwp7iDjaDIEOsXvn-c";
+    private const string SPREADSHEET_ID = "1NajyopZSOp3ShvGC6sDjveHKpywqGJgE-te0pznoU50";
     private const string SHEET_NAME = "AutoTrans_Licenses";
     private readonly string _credentialsPath;
 
