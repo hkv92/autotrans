@@ -197,176 +197,73 @@ public partial class App : System.Windows.Application
                 
                 Log.Information("✅ LICENSE: User activated successfully - Continuing to main window");
             }
-            // 4. First install hoặc file .dat bị corrupt - Check Sheet backup
+            // 4. First install - TẠO .DAT OFFLINE ONLY (NO AWAIT SHEET)
             else if (!trialManager.HasTrialFile())
             {
-                Log.Information("🎉 LICENSE: First install - Checking Sheet backup before creating new trial");
+                Log.Information("🎉 LICENSE: First install - Creating trial offline");
                 
+                // Tạo trial.dat ngay lập tức (KHÔNG await Sheet)
+                trialManager.StartTrial();
+                Log.Information("✅ LICENSE: Trial created successfully (offline)");
+                
+                // Background task: Sync với Sheet (fire-and-forget)
                 var hwId = hardwareService.GetHardwareId();
-                Log.Information("🔍 FIRST INSTALL: Hardware ID: {HwId}", hwId);
-                
-                // Check Sheet trước (có timeout, không block lâu)
-                var (found, status, startTime, endTime, email) = await sheetsService.CheckStatusByHardwareAsync(hwId);
-                
-                if (found && status == "Trial" && startTime.HasValue && endTime.HasValue)
+                _ = Task.Run(async () =>
                 {
-                    // Tìm thấy trial trên Sheet (có thể .dat bị xóa)
-                    var now = DateTime.Now;
-                    if (endTime.Value > now)
+                    try
                     {
-                        Log.Information("✅ FIRST INSTALL: Found existing trial on Sheet - Restoring .dat");
-                        Log.Information("📊 SHEET DATA: StartTime={Start}, EndTime={End}, Remaining={Minutes}m", 
-                            startTime.Value, endTime.Value, (endTime.Value - now).TotalMinutes);
+                        await Task.Delay(2000); // Delay 2s để app khởi động xong
+                        Log.Information("📝 BACKGROUND: Syncing trial to Sheet...");
                         
-                        trialManager.RecreateTrialFromSheet(startTime.Value, endTime.Value);
-                        Log.Information("✅ LICENSE: Trial restored from Sheet");
-                    }
-                    else
-                    {
-                        Log.Warning("⏰ FIRST INSTALL: Found expired trial on Sheet - Need activation");
-                        goto ShowExpiredDialog;
-                    }
-                }
-                else if (found && status == "Pro")
-                {
-                    Log.Warning("💎 FIRST INSTALL: Found Pro license on Sheet but no local file");
-                    System.Windows.MessageBox.Show(
-                        "Tìm thấy license PRO trên hệ thống.\n\nVui lòng kích hoạt lại bằng email và key.",
-                        "Khôi phục License",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Warning);
-                    goto ShowExpiredDialog;
-                }
-                else
-                {
-                    // Không tìm thấy trong Sheet → Máy mới thật
-                    Log.Information("🆕 FIRST INSTALL: Machine NOT found on Sheet - Creating new trial");
-                    
-                    // Tạo local .dat trước (instant)
-                    trialManager.StartTrial();
-                    Log.Information("✅ LICENSE: Local trial.dat created");
-                    
-                    // Ghi lên Sheet trong background (fire-and-forget, có log)
-                    _ = Task.Run(async () =>
-                    {
-                        try
+                        // Check xem có trong Sheet chưa
+                        var (found, status, startTime, endTime, email) = await sheetsService.CheckStatusByHardwareAsync(hwId);
+                        
+                        if (!found)
                         {
-                            Log.Information("📝 BACKGROUND: Writing new trial to Sheet...");
+                            // Chưa có → Ghi mới
+                            Log.Information("📝 BACKGROUND: Machine not in Sheet - Writing new entry");
                             var writeSuccess = await sheetsService.WriteAutoTrialAsync(hwId);
                             if (writeSuccess)
                             {
-                                Log.Information("✅ BACKGROUND: Trial written to Sheet successfully");
+                                Log.Information("✅ BACKGROUND: Trial synced to Sheet successfully");
                             }
                             else
                             {
-                                Log.Warning("⚠️ BACKGROUND: Failed to write to Sheet (offline mode)");
+                                Log.Warning("⚠️ BACKGROUND: Failed to sync to Sheet");
                             }
                         }
-                        catch (Exception ex)
+                        else
                         {
-                            Log.Error(ex, "❌ BACKGROUND: Exception writing to Sheet");
+                            Log.Information("📋 BACKGROUND: Machine already in Sheet - Status={Status}", status);
                         }
-                    });
-                    
-                    Log.Information("✅ LICENSE: Trial started successfully (Sheet sync in background)");
-                }
-                
-                goto SkipExpiredDialog;
-                
-                ShowExpiredDialog:
-                {
-                    var loggerFactory = _serviceProvider.GetRequiredService<ILoggerFactory>();
-                    var expiredLogger = loggerFactory.CreateLogger<AutoTrans.Views.License.TrialExpiredDialog>();
-                    
-                    var expiredDialog = new AutoTrans.Views.License.TrialExpiredDialog(
-                        expiredLogger,
-                        hardwareService,
-                        licenseService,
-                        sheetsService,
-                        trialManager);
-                    
-                    if (expiredDialog.ShowDialog() != true || !expiredDialog.ActivatedSuccessfully)
-                    {
-                        Log.Information("❌ LICENSE: User declined activation - Exiting");
-                        Shutdown();
-                        return;
                     }
-                    
-                    justActivatedFromExpired = true;
-                    if (licenseService.IsActivated())
+                    catch (Exception ex)
                     {
-                        isActivatedPro = true;
+                        Log.Error(ex, "❌ BACKGROUND: Sheet sync exception");
                     }
-                }
-                
-                SkipExpiredDialog:
-                ; // Empty statement for label
+                });
             }
             else
             {
                 // Edge case: Có trial file nhưng corrupt/invalid
-                Log.Warning("⚠️ LICENSE: Trial file exists but corrupted - Attempting recovery from Sheet");
+                Log.Warning("⚠️ LICENSE: Trial file exists but corrupted - Showing expired dialog");
                 
-                var hwId = hardwareService.GetHardwareId();
-                Log.Information("🔄 RECOVERY: Hardware ID: {HwId}", hwId);
+                var loggerFactory = _serviceProvider.GetRequiredService<ILoggerFactory>();
+                var expiredLogger = loggerFactory.CreateLogger<AutoTrans.Views.License.TrialExpiredDialog>();
                 
-                var (found, status, startTime, endTime, email) = await sheetsService.CheckStatusByHardwareAsync(hwId);
+                var expiredDialog = new AutoTrans.Views.License.TrialExpiredDialog(
+                    expiredLogger,
+                    hardwareService,
+                    licenseService,
+                    sheetsService,
+                    trialManager);
                 
-                if (found && status == "Trial" && startTime.HasValue && endTime.HasValue)
+                if (expiredDialog.ShowDialog() != true || !expiredDialog.ActivatedSuccessfully)
                 {
-                    var now = DateTime.Now;
-                    if (endTime.Value > now)
-                    {
-                        Log.Information("✅ RECOVERY: Found active trial on Sheet - Recreating .dat");
-                        trialManager.RecreateTrialFromSheet(startTime.Value, endTime.Value);
-                        Log.Information("✅ LICENSE: Trial recovered from Sheet");
-                    }
-                    else
-                    {
-                        Log.Warning("⏰ RECOVERY: Trial expired on Sheet");
-                        goto ShowCorruptedExpiredDialog;
-                    }
+                    Log.Information("❌ LICENSE: User declined activation - Exiting");
+                    Shutdown();
+                    return;
                 }
-                else if (found && status == "Pro")
-                {
-                    Log.Warning("💎 RECOVERY: Found Pro license on Sheet");
-                    System.Windows.MessageBox.Show(
-                        "Tìm thấy license PRO trên hệ thống.\n\nVui lòng kích hoạt lại.",
-                        "Khôi phục License",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Warning);
-                    goto ShowCorruptedExpiredDialog;
-                }
-                else
-                {
-                    Log.Warning("⚠️ RECOVERY: NOT found on Sheet - File may be tampered");
-                    goto ShowCorruptedExpiredDialog;
-                }
-                
-                goto SkipCorruptedDialog;
-                
-                ShowCorruptedExpiredDialog:
-                {
-                    var loggerFactory = _serviceProvider.GetRequiredService<ILoggerFactory>();
-                    var expiredLogger = loggerFactory.CreateLogger<AutoTrans.Views.License.TrialExpiredDialog>();
-                    
-                    var expiredDialog = new AutoTrans.Views.License.TrialExpiredDialog(
-                        expiredLogger,
-                        hardwareService,
-                        licenseService,
-                        sheetsService,
-                        trialManager);
-                    
-                    if (expiredDialog.ShowDialog() != true || !expiredDialog.ActivatedSuccessfully)
-                    {
-                        Log.Information("❌ LICENSE: User declined activation - Exiting");
-                        Shutdown();
-                        return;
-                    }
-                }
-                
-                SkipCorruptedDialog:
-                ; // Empty statement for label
             }
             // === OFFLINE-ONLY LICENSE CHECK - END ===
             
