@@ -15,6 +15,7 @@ public partial class ActivationDialog : Window
     
     private readonly bool _isNewRegistration;
     private readonly string _userEmail;
+    private readonly DispatcherTimer _expiryTimer;
 
     public ActivationDialog(
         string userEmail,
@@ -37,15 +38,38 @@ public partial class ActivationDialog : Window
         // Set email từ dialog trước
         EmailTextBox.Text = userEmail;
 
+        // Timer 10 phút tự động đóng dialog
+        _expiryTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromMinutes(10)
+        };
+        _expiryTimer.Tick += ExpiryTimer_Tick;
+
         Loaded += OnLoaded;
         Closing += OnClosing;
     }
     
     private void OnClosing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
+        // Stop timer
+        _expiryTimer.Stop();
+        
         // Clear activation in progress flag khi dialog đóng
         MainWindow.IsActivationInProgress = false;
         _logger.LogInformation("🔓 ACTIVATION: Dialog closing - Cleared IsActivationInProgress flag");
+    }
+    
+    private void ExpiryTimer_Tick(object? sender, EventArgs e)
+    {
+        // Hết 10 phút → Đóng dialog im lặng, quay lại trang trước
+        _logger.LogWarning("⏰ ACTIVATION: Key expired (10 minutes) - Auto closing dialog");
+        
+        _expiryTimer.Stop();
+        
+        // Đóng dialog với DialogResult = false (không kích hoạt)
+        // Quay lại trang trước (Trial hoặc TrialExpired)
+        DialogResult = false;
+        Close();
     }
     
     private void ShowKeyError(string message)
@@ -83,6 +107,10 @@ public partial class ActivationDialog : Window
             {
                 _logger.LogInformation("🔄 ACTIVATION: Re-activation mode");
             }
+            
+            // Start timer 10 phút
+            _expiryTimer.Start();
+            _logger.LogInformation("⏰ ACTIVATION: Started 10-minute expiry timer");
         }
         catch (Exception ex)
         {
@@ -185,7 +213,8 @@ public partial class ActivationDialog : Window
             
             _logger.LogInformation("✅ ACTIVATION: Google Sheets updated to 'Pro'");
 
-            // Success! - Không show MessageBox, đóng dialog trực tiếp
+            // Success! - Stop timer và đóng dialog
+            _expiryTimer.Stop();
             _logger.LogInformation("🎉 ACTIVATION: Activation successful! Setting DialogResult=true and closing...");
             DialogResult = true;
             _logger.LogInformation("🔍 ACTIVATION: Calling Close()...");
