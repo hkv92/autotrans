@@ -424,13 +424,13 @@ public partial class MainWindow : HandyControl.Controls.Window
                 }
                 else
                 {
-                    // FILE MẤT TRONG KHI APP ĐANG CHẠY → Restore từ Sheet ngay
+                    // FILE MẤT TRONG KHI APP ĐANG CHẠY → Restore từ Sheet (CHỈ LẤY DATA)
                     _logger.LogWarning("🚨 TRIAL CHECK: File .dat bị xóa khi đang chạy - Restoring từ Sheet...");
                     
                     // Stop timer để tránh check liên tục
                     _trialCheckTimer.Stop();
                     
-                    // Restore trong background
+                    // Restore trong background - CHỈ TẠO FILE, KHÔNG QUYẾT ĐỊNH LOGIC
                     _ = Task.Run(async () =>
                     {
                         try
@@ -442,50 +442,38 @@ public partial class MainWindow : HandyControl.Controls.Window
                             {
                                 if (status == "Pro" || status == "Activated")
                                 {
-                                    _logger.LogInformation("💎 RESTORE: Found Pro license on Sheet - Cần kích hoạt lại thủ công");
-                                    
-                                    Dispatcher.Invoke(() =>
-                                    {
-                                        MessageBox.Show("Phát hiện bạn đã kích hoạt Pro.\n\nVui lòng kích hoạt lại bằng email và key.",
-                                            "Khôi phục License Pro",
-                                            MessageBoxButton.OK,
-                                            MessageBoxImage.Information);
-                                        
-                                        // Restart timer
-                                        _trialCheckTimer.Start();
-                                    });
+                                    // TODO: Restore Pro license.dat (hiện tại chưa implement)
+                                    _logger.LogWarning("💎 RESTORE: Found Pro on Sheet - Tạo license.dat chưa implement");
+                                    // Tạm thời restart timer để tiếp tục
+                                    Dispatcher.Invoke(() => _trialCheckTimer.Start());
                                 }
                                 else if (status == "Trial" && startTime.HasValue && endTime.HasValue)
                                 {
-                                    var now = DateTime.Now;
-                                    if (endTime.Value > now)
+                                    // TẠO LẠI FILE .DAT (BẤT KỂ HẾT HẠN HAY CHƯA)
+                                    _logger.LogInformation("📝 RESTORE: Recreating trial.dat from Sheet - Start={Start}, End={End}", 
+                                        startTime.Value, endTime.Value);
+                                    
+                                    _trialManager.RecreateTrialFromSheet(startTime.Value, endTime.Value);
+                                    
+                                    Dispatcher.Invoke(() =>
                                     {
-                                        _logger.LogInformation("✅ RESTORE: Found active trial on Sheet - Restoring .dat");
-                                        _trialManager.RecreateTrialFromSheet(startTime.Value, endTime.Value);
-                                        
-                                        Dispatcher.Invoke(() =>
-                                        {
-                                            _logger.LogInformation("✅ RESTORE: Trial restored successfully");
-                                            UpdateStatusButton();
-                                            _trialCheckTimer.Start();
-                                        });
-                                    }
-                                    else
-                                    {
-                                        _logger.LogWarning("⏰ RESTORE: Trial expired on Sheet");
-                                        Dispatcher.Invoke(() =>
-                                        {
-                                            ShowTrialExpiredDialog();
-                                        });
-                                    }
+                                        _logger.LogInformation("✅ RESTORE: File .dat restored - Restart timer để local check xử lý");
+                                        UpdateStatusButton();
+                                        _trialCheckTimer.Start(); // Timer sẽ check lại → Local check quyết định hành động
+                                    });
                                 }
                             }
                             else
                             {
-                                _logger.LogWarning("⚠️ RESTORE: NOT found on Sheet - Showing expired dialog");
+                                // KHÔNG TÌM THẤY → Tạo trial mới (như first install)
+                                _logger.LogWarning("🆕 RESTORE: NOT found on Sheet - Creating new trial");
+                                _trialManager.StartTrial();
+                                
                                 Dispatcher.Invoke(() =>
                                 {
-                                    ShowTrialExpiredDialog();
+                                    _logger.LogInformation("✅ RESTORE: New trial created - Restart timer");
+                                    UpdateStatusButton();
+                                    _trialCheckTimer.Start();
                                 });
                             }
                         }
