@@ -454,10 +454,10 @@ public class GoogleSheetsService
             if (!await InitializeAsync())
                 return false;
 
-            _logger.LogInformation("🔄 SHEETS: Updating pending request - Email: {Email}, NewKey: {Key}", 
-                email, newKey);
+            _logger.LogInformation("🔄 SHEETS: Updating pending request - HW: {HardwareId}, Email: {Email}, NewKey: {Key}", 
+                hardwareId, email, newKey);
 
-            // Tìm row của email + hardwareId
+            // Tìm row theo Hardware_ID
             var range = $"{SHEET_NAME}!A:N";
             var request = _sheetsService!.Spreadsheets.Values.Get(SPREADSHEET_ID, range);
             var response = await request.ExecuteAsync();
@@ -468,23 +468,26 @@ public class GoogleSheetsService
                 return false;
             }
 
-            // Tìm row matching email ONLY (không check hardware ID vì có thể khác)
+            // TÌM ROW THEO HARDWARE_ID (không phải email!)
             int rowIndex = -1;
             for (int i = 1; i < response.Values.Count; i++)
             {
                 var row = response.Values[i];
-                if (row.Count >= 2 && 
-                    row[1].ToString()?.Trim().Equals(email, StringComparison.OrdinalIgnoreCase) == true)
+                if (row.Count >= 3)
                 {
-                    rowIndex = i + 1; // Sheet rows are 1-based
-                    _logger.LogInformation("🔍 SHEETS: Found email at row {Row}, will overwrite with new hardware", rowIndex);
-                    break;
+                    var existingHardwareId = row[2]?.ToString()?.Trim();
+                    if (existingHardwareId == hardwareId)
+                    {
+                        rowIndex = i + 1; // Sheet rows are 1-based
+                        _logger.LogInformation("✅ SHEETS: Found Hardware_ID at row {Row}, will update with new email + key", rowIndex);
+                        break;
+                    }
                 }
             }
 
             if (rowIndex == -1)
             {
-                _logger.LogWarning("⚠️ SHEETS: Row not found for email: {Email}", email);
+                _logger.LogWarning("⚠️ SHEETS: Row not found for Hardware_ID: {HardwareId}", hardwareId);
                 return false;
             }
 
