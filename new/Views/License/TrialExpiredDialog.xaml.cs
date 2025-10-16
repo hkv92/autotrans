@@ -110,6 +110,9 @@ public partial class TrialExpiredDialog : Window
             var (emailExists, hardwareMatch, existingKey, status) = 
                 await _sheetsService.CheckEmailAndHardwareAsync(email, hardwareId);
             
+            _logger.LogInformation("🔍 TRIAL EXPIRED: Check result - EmailExists: {EmailExists}, HardwareMatch: {HardwareMatch}, Status: {Status}", 
+                emailExists, hardwareMatch, status ?? "NULL");
+            
             bool isNewRegistration = false;
             string keyToUse = existingKey ?? "";
             
