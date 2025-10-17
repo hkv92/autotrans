@@ -11,6 +11,7 @@ set "taskBarPath=C:\Users\hokha\AppData\Roaming\Microsoft\Internet Explorer\Quic
 set "desktopPath=C:\Users\hokha\Máy tính"
 
 echo.
+echo 📌 LƯU Ý: File git*.vbs phải nằm trong thư mục GIT CHÍNH (root)
 echo 🔍 Tim file build*.vbs va git*.vbs trong: %scriptDir%
 echo.
 
