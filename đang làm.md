@@ -1,9 +1,35 @@
 
 
+- thông báo lỗi cần đồng bộ style với các dialog(có header, nút đóng, thông tin,...)
+- đợi 3 giậymỗi lần kế tnối đến sheet, nếu không đc 2 lần sẽ block và hiện dialog thông báo trên
+- giữ nguyên số cứng trong code
+- 
 
 
 
- sai rồi, về trial thì luôn tạo 1 hàng nên không cần bàn đến nữa, trường hợp đăng ký pro:
+
+trước hết cần trao đổi về logic để hoàn thiện trial app theo thứ tự sau:
+1. người dùng cài đặt app lần đầu tiên 
+2. app tự động check local không thấy sau đó check sheet theo mã máy nếu thấy mã máy mới thì cập nhật bảng sheet thông tin mã máy trạng thái trial
+3. tạo file local
+4. nếu app đang sử dụng, nhưng file local bị mất/lỗi do bị sửa đổi thì app ngay lập tức vào sheet để tìm theo mã máy và lấy lại thông tin sau đó tạo file local
+bây giờ trao đổi chi tiết hơn về cách app check sheet để lấy lại thông tin nếu đang trong quá trình sử dụng app không phải quá trình đăng ký
+như vậy app cần check file local theo từng giây, khi dialog trial/hết hạn trial thì app vẫn check liên tục, chỉ khi mở dialog nhập key thì app sẽ không check nữa, tập trung cho đăng ký pro.
+trong trường hợp đợi 3 giây chờ sheet phản hồi nhưng không thấy sheet phản hồi thì ngay lập tức sẽ hiện dialog thông báo App lỗi cập nhật thông tin. Vui lòng liên hệ zalo: 0376838024 và block app như khi trial hết hạn.
+bây giờ cần trao đổi cách app check sheet như thế nào? có các trường hợp sau đây:
+1. mã máy mới tức là app cài lần đầu do đó cập nhật sheet vói trial và tạo local file
+2. mã máy đã tồn tại trong sheet + trial/pro sẽ cập nhật local đúng như thông tin sheet và kích hoạt(trial chư ahết hạn/pro) hoặc block(trial hết hạn) tương ứng
+
+
+và app check khi sử dụng và app check khi khởi động app có khác biệt không? nên tách hay nên gộp?
+theo bạn ý tưởng trial đã toàn diện chưa? cần cải thiện gì không? app đã có những gì rồi? có cần viết lại không?
+về cơ bản app lúc nào cũng ưu tiên check local, chỉ khi file local không tồn tại/có thể bị xóa/bị sửa mới check sheet, nếu check sheet không đc sẽ block ngay lập tức
+
+
+
+
+
+về trial thì luôn tạo 1 hàng nên không cần bàn đến nữa, trường hợp đăng ký pro:
    1. kiểm tra mã máy trùng+trial thì cập nhật
    2. mã máy có+email trùng+pending cập nhật
    3. mã máy có+email khác+pending cập nhật

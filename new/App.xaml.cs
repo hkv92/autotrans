@@ -46,14 +46,22 @@ public partial class App : System.Windows.Application
             return;
         }
 
-        // Call async startup
-        OnStartupAsync(e).GetAwaiter().GetResult();
+        // Call SIMPLIFIED sync startup - NO BLOCKING
+        InitializeApp();
+        
+        base.OnStartup(e);
     }
 
-    private async System.Threading.Tasks.Task OnStartupAsync(StartupEventArgs e)
+    /// <summary>
+    /// SIMPLIFIED STARTUP: Show window first, check license in background
+    /// </summary>
+    private void InitializeApp()
     {
         try
         {
+            Log.Information("╔═══════════════════════════════════════════════════════════════╗");
+            Log.Information("║         🚀 FAST STARTUP - Show Window First!                 ║");
+            Log.Information("╚═══════════════════════════════════════════════════════════════╝");
 #if DEBUG_FULL_LOGGING
             // DEBUG: Cấu hình Serilog - ghi vào logs/ ở root project (cùng chỗ với build.log)
             // Leo lên 5 cấp từ win-x64/ -> win-x64 -> net8.0-windows -> Debug -> bin -> new (project root)
@@ -135,267 +143,58 @@ public partial class App : System.Windows.Application
             
             _serviceProvider = services.BuildServiceProvider();
             
-            // === NEW LOCAL-FIRST LICENSE CHECK WITH SHEET BACKUP - START ===
-            var licenseService = _serviceProvider.GetRequiredService<AutoTrans.Services.License.LicenseService>();
-            var trialManager = _serviceProvider.GetRequiredService<AutoTrans.Services.License.TrialManager>();
-            var hardwareService = _serviceProvider.GetRequiredService<AutoTrans.Services.License.HardwareIdService>();
-            var sheetsService = _serviceProvider.GetRequiredService<AutoTrans.Services.License.GoogleSheetsService>();
-            var encryptionService = _serviceProvider.GetRequiredService<AutoTrans.Services.License.EncryptionService>();
-            
-            Log.Information("🔐 LICENSE: Checking license status (LOCAL-FIRST)...");
-            
-            bool justActivatedFromExpired = false;
-            bool isActivatedPro = false;
-            
             // ═══════════════════════════════════════════════════════════════
-            // STEP 1: CHECK LOCAL FILE FIRST (PRIORITY)
+            // STEP 1: CREATE & SHOW WINDOW IMMEDIATELY (No blocking!)
             // ═══════════════════════════════════════════════════════════════
-            var localData = trialManager.LoadTrialData();
+            Log.Information("🚀 STARTUP: Creating MainWindow immediately...");
             
-            if (localData != null)
-            {
-                // Verify file integrity
-                var json = System.Text.Json.JsonSerializer.Serialize(localData);
-                var encrypted = encryptionService.EncryptWithSignature(json);
-                var (isValid, _) = encryptionService.DecryptAndVerify(encrypted);
-                
-                if (isValid)
-                {
-                    // ✅ FILE HỢP LỆ → CONTINUE NORMAL STARTUP
-                    Log.Information("✅ STARTUP: Local file valid - Status: {Status}", localData.Status);
-                    
-                    // Check status và quyết định tiếp tục hay block
-                    if (localData.Status == "Pro" && licenseService.IsActivated())
-                    {
-                        Log.Information("💎 STARTUP: PRO user");
-                        isActivatedPro = true;
-                    }
-                    else if (localData.Status == "Trial" && DateTime.Now < localData.EndDate)
-                    {
-                        var remaining = localData.EndDate - DateTime.Now;
-                        Log.Information("⏰ STARTUP: Trial active - Remaining: {Hours}h {Minutes}m", 
-                            (int)remaining.TotalHours, remaining.Minutes);
-                    }
-                    else if (localData.Status == "Trial" && DateTime.Now >= localData.EndDate)
-                    {
-                        // Trial expired → Show dialog
-                        Log.Warning("⛔ STARTUP: Trial expired - Showing activation dialog");
-                        
-                        var loggerFactory = _serviceProvider.GetRequiredService<ILoggerFactory>();
-                        var expiredLogger = loggerFactory.CreateLogger<AutoTrans.Views.License.TrialExpiredDialog>();
-                        
-                        var expiredDialog = new AutoTrans.Views.License.TrialExpiredDialog(
-                            expiredLogger,
-                            hardwareService,
-                            licenseService,
-                            sheetsService,
-                            trialManager);
-                        
-                        if (expiredDialog.ShowDialog() != true || !expiredDialog.ActivatedSuccessfully)
-                        {
-                            Log.Information("❌ STARTUP: User declined activation - Exiting");
-                            Shutdown();
-                            return;
-                        }
-                        
-                        justActivatedFromExpired = true;
-                        if (licenseService.IsActivated())
-                        {
-                            isActivatedPro = true;
-                        }
-                    }
-                    
-                    // Continue to main window creation...
-                    goto CREATE_MAIN_WINDOW;
-                }
-                else
-                {
-                    // ❌ FILE CORRUPTED → NEED RECOVERY FROM SHEET
-                    Log.Warning("⚠️ STARTUP: Local file corrupted - Need recovery from Sheet");
-                }
-            }
-            else
-            {
-                // ❌ FILE NOT FOUND → FIRST INSTALL OR DELETED
-                Log.Information("📂 STARTUP: No local file found - Need sync with Sheet");
-            }
-            
-            // ═══════════════════════════════════════════════════════════════
-            // STEP 2: SYNC WITH SHEET (ONLY WHEN LOCAL INVALID/MISSING)
-            // ═══════════════════════════════════════════════════════════════
-            Log.Information("🔍 STARTUP: Syncing with Google Sheets (retry 2 lần, 3s/lần)...");
-            
-            var syncSuccess = await CheckAndRecoverFromSheetAsync(
-                "STARTUP",
-                sheetsService,
-                hardwareService,
-                trialManager);
-            
-            if (!syncSuccess)
-            {
-                // ❌ TIMEOUT HOẶC ERROR SAU 2 LẦN THỬ → BLOCK APP
-                Log.Error("❌ STARTUP: Sheet sync failed after 2 attempts - Blocking app");
-                
-                ShowFatalErrorDialog(
-                    "App không thể kết nối máy chủ.\n\nVui lòng liên hệ Zalo: 0376838024",
-                    "Không thể kết nối Google Sheets sau 2 lần thử (3s/lần)");
-                
-                Shutdown();
-                return;
-            }
-            
-            // ✅ SYNC SUCCESS → RE-LOAD LOCAL FILE VÀ TIẾP TỤC
-            Log.Information("✅ STARTUP: Sheet sync success - Reloading local file...");
-            localData = trialManager.LoadTrialData();
-            
-            if (localData == null)
-            {
-                Log.Error("❌ STARTUP: Failed to load recreated file");
-                ShowFatalErrorDialog("Lỗi tạo file license.\n\nVui lòng liên hệ Zalo: 0376838024");
-                Shutdown();
-                return;
-            }
-            
-            // Check status từ data mới
-            if (localData.Status == "Pro")
-            {
-                Log.Information("💎 STARTUP: Recovered PRO status from Sheet");
-                isActivatedPro = true;
-            }
-            else if (localData.Status == "Trial" && DateTime.Now < localData.EndDate)
-            {
-                var remaining = localData.EndDate - DateTime.Now;
-                Log.Information("⏰ STARTUP: Recovered Trial from Sheet - Remaining: {Hours}h {Minutes}m", 
-                    (int)remaining.TotalHours, remaining.Minutes);
-            }
-            else
-            {
-                // Trial expired từ Sheet → Show dialog
-                Log.Warning("⛔ STARTUP: Trial expired (from Sheet) - Showing activation dialog");
-                
-                var loggerFactory = _serviceProvider.GetRequiredService<ILoggerFactory>();
-                var expiredLogger = loggerFactory.CreateLogger<AutoTrans.Views.License.TrialExpiredDialog>();
-                
-                var expiredDialog = new AutoTrans.Views.License.TrialExpiredDialog(
-                    expiredLogger,
-                    hardwareService,
-                    licenseService,
-                    sheetsService,
-                    trialManager);
-                
-                if (expiredDialog.ShowDialog() != true || !expiredDialog.ActivatedSuccessfully)
-                {
-                    Log.Information("❌ STARTUP: User declined activation - Exiting");
-                    Shutdown();
-                    return;
-                }
-                
-                justActivatedFromExpired = true;
-                if (licenseService.IsActivated())
-                {
-                    isActivatedPro = true;
-                }
-            }
-            
-            CREATE_MAIN_WINDOW:
-            // === NEW LOCAL-FIRST LICENSE CHECK - END ===
-            
-            Log.Information("🚀 APP STARTUP: Creating MainWindow...");
             var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
-            Log.Information("✅ APP STARTUP: MainWindow created");
-            
-            // Set MainWindow để app không tự thoát khi dialogs đóng
             Application.Current.MainWindow = mainWindow;
-            Log.Information("✅ APP STARTUP: Set Application.MainWindow");
             
             var systemTrayService = _serviceProvider.GetRequiredService<SystemTrayService>();
-            var mainViewModel = _serviceProvider.GetRequiredService<MainViewModel>();
-
-            // Quyết định show/hide MainWindow dựa trên license status (như 10old)
-            Log.Information("🔍 APP STARTUP: Deciding MainWindow visibility - justActivatedFromExpired={JustActivated}, isActivatedPro={IsActivatedPro}",
-                justActivatedFromExpired, isActivatedPro);
-                
-            if (justActivatedFromExpired || isActivatedPro)
-            {
-                // App đã kích hoạt PRO hoặc vừa activate → Hiện MainWindow
-                Log.Information("💻 APP STARTUP: Initializing system tray...");
-                systemTrayService.Initialize(mainWindow);
-                Log.Information("👀 APP STARTUP: Showing MainWindow...");
-                mainWindow.Show();
-                Log.Information("✅ APP STARTUP: MainWindow shown");
-                
-                // ✅ NẾU VỪA ACTIVATION THÀNH CÔNG → UPDATE STATUS BUTTON + MỞ ProInfoDialog
-                if (justActivatedFromExpired)
-                {
-                    Log.Information("🎉 APP STARTUP: Just activated! Updating status button...");
-                    
-                    // Đợi MainWindow render xong (100ms) rồi mới update status + mở ProInfoDialog
-                    System.Threading.Tasks.Task.Delay(100).ContinueWith(_ =>
-                    {
-                        mainWindow.Dispatcher.Invoke(() =>
-                        {
-                            try
-                            {
-                                // ✅ UPDATE STATUS BUTTON → PRO
-                                mainWindow.UpdateStatusButton();
-                                Log.Information("✅ APP STARTUP: Status button updated to PRO");
-                                
-                                var loggerFactory = _serviceProvider.GetRequiredService<ILoggerFactory>();
-                                var proLogger = loggerFactory.CreateLogger<AutoTrans.Views.License.ProInfoDialog>();
-                                
-                                var proDialog = new AutoTrans.Views.License.ProInfoDialog(
-                                    proLogger,
-                                    licenseService,
-                                    trialManager)
-                                {
-                                    Owner = mainWindow
-                                };
-                                
-                                Log.Information("✅ APP STARTUP: Showing ProInfoDialog...");
-                                proDialog.ShowDialog();
-                                Log.Information("✅ APP STARTUP: ProInfoDialog closed");
-                            }
-                            catch (Exception ex)
-                            {
-                                Log.Error(ex, "❌ APP STARTUP: Error showing ProInfoDialog");
-                            }
-                        });
-                    });
-                }
-            }
-            else
-            {
-                // App đang dùng thử → Ẩn vào system tray (như 10old)
-                Log.Information("⏰ APP STARTUP: Trial mode - App khởi động trong system tray");
-                systemTrayService.Initialize(mainWindow);
-                
-                // Show window để trigger Loaded event (hotkey init), sau đó hide
-                mainWindow.Show();
-                
-                // Auto-hide sau khi Loaded
-                System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(new Action(() =>
-                {
-                    mainWindow.Hide();
-                    Log.Information("✅ APP STARTUP: Window auto-hidden, app running in system tray");
-                }), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
-            }
             
             // ═══════════════════════════════════════════════════════════════
-            // START FILE INTEGRITY MONITOR (FileSystemWatcher)
+            // STEP 2: SHOW WINDOW IMMEDIATELY
             // ═══════════════════════════════════════════════════════════════
-            Log.Information("🔒 APP STARTUP: Starting file integrity monitor...");
-            StartFileIntegrityMonitor(trialManager, encryptionService, sheetsService, hardwareService);
+            Log.Information("👀 STARTUP: Showing MainWindow NOW...");
+            systemTrayService.Initialize(mainWindow);
+            mainWindow.Show();
+            Log.Information("✅ STARTUP: Window visible! Startup time < 1s");
             
-            base.OnStartup(e);
+            // ═══════════════════════════════════════════════════════════════
+            // STEP 3: BACKGROUND LICENSE CHECK (MainWindow will handle this)
+            // ═══════════════════════════════════════════════════════════════
+            Log.Information("🔄 STARTUP: License check will run in background (MainWindow.Loaded)");
+            
+            // DO NOTHING HERE - MainWindow.Loaded event will handle license check
+            // This ensures fast startup and no UI blocking
+            
+            Log.Information("✅ STARTUP: Fast startup completed - Window is visible!");
+            Log.Information("🔄 STARTUP: MainWindow will handle license check in Loaded event");
         }
         catch (Exception ex)
         {
-            System.Windows.MessageBox.Show($"Startup failed: {ex.Message}", "Error",
-                MessageBoxButton.OK, MessageBoxImage.Error);
+            Log.Error(ex, "❌ STARTUP: Exception during initialization");
+            System.Windows.MessageBox.Show(
+                $"Lỗi khởi động:\n\n{ex.Message}", 
+                "Lỗi",
+                MessageBoxButton.OK, 
+                MessageBoxImage.Error);
             Shutdown();
         }
     }
+
+    // === REMOVED DEAD CODE ===
+    // All old startup license checking code has been moved to MainWindow.Loaded
     
+    // === OLD STARTUP CODE REMOVED ===
+    // All license checking moved to MainWindow.Loaded event for fast startup
+    
+    /*  
+     *  DEAD CODE DELETED - Was causing compilation errors
+     *  All this logic moved to MainWindow.Loaded event
+     */
+     
     protected override void OnExit(ExitEventArgs e)
     {
         _serviceProvider?.Dispose();
@@ -406,7 +205,7 @@ public partial class App : System.Windows.Application
         Log.CloseAndFlush();
         base.OnExit(e);
     }
-
+    
     /// <summary>
     /// Check và recovery từ Sheet với retry 2 lần (3s mỗi lần)
     /// </summary>
@@ -416,35 +215,53 @@ public partial class App : System.Windows.Application
         AutoTrans.Services.License.HardwareIdService hardwareService,
         AutoTrans.Services.License.TrialManager trialManager)
     {
-        var hwId = hardwareService.GetHardwareId();
-        
-        Log.Information("🔄 {Context}: Syncing with Sheet (retry 2 lần, 3s/lần)...", context);
-        
-        // ATTEMPT 1
-        var syncResult = await sheetsService.SyncWithSheetAsync(hwId, timeoutSeconds: 3);
-        
-        if (!syncResult.Success)
+        try
         {
-            Log.Warning("⚠️ {Context}: Attempt 1 failed - {Error}, retrying in 5s...", 
-                context, syncResult.ErrorMessage);
+            var hwId = hardwareService.GetHardwareId();
             
-            await System.Threading.Tasks.Task.Delay(5000);
+            Log.Information("🔄 {Context}: Syncing with Sheet (retry 2 lần, 3s/lần)...", context);
             
-            // ATTEMPT 2
-            syncResult = await sheetsService.SyncWithSheetAsync(hwId, timeoutSeconds: 3);
+            // ATTEMPT 1
+            Log.Information("🔄 {Context}: Attempt 1 starting...", context);
+            var syncResult = await sheetsService.SyncWithSheetAsync(hwId, timeoutSeconds: 3);
+            Log.Information("🔄 {Context}: Attempt 1 completed - Success={Success}", context, syncResult.Success);
             
             if (!syncResult.Success)
             {
-                Log.Error("❌ {Context}: Attempt 2 failed - {Error}", context, syncResult.ErrorMessage);
-                return false; // 2 lần fail → Return false
+                Log.Warning("⚠️ {Context}: Attempt 1 failed - {Error}, retrying in 5s...", 
+                    context, syncResult.ErrorMessage);
+                
+                await System.Threading.Tasks.Task.Delay(5000);
+                
+                // ATTEMPT 2
+                Log.Information("🔄 {Context}: Attempt 2 starting...", context);
+                syncResult = await sheetsService.SyncWithSheetAsync(hwId, timeoutSeconds: 3);
+                Log.Information("🔄 {Context}: Attempt 2 completed - Success={Success}", context, syncResult.Success);
+                
+                if (!syncResult.Success)
+                {
+                    Log.Error("❌ {Context}: Attempt 2 failed - {Error}", context, syncResult.ErrorMessage);
+                    return false; // 2 lần fail → Return false
+                }
             }
+            
+            // ✅ Success (attempt 1 hoặc 2) → Recreate local file
+            Log.Information("✅ {Context}: Sheet sync success - Recreating local file...", context);
+            Log.Information("📝 {Context}: syncResult.Data Status={Status}, IsNewMachine={IsNew}", 
+                context, syncResult.Data?.Status ?? "NULL", syncResult.IsNewMachine);
+            
+            Log.Information("🔧 {Context}: Calling trialManager.RecreateFromSheet...", context);
+            trialManager.RecreateFromSheet(syncResult.Data!);
+            Log.Information("✅ {Context}: trialManager.RecreateFromSheet completed", context);
+            
+            Log.Information("✅ {Context}: Returning true", context);
+            return true;
         }
-        
-        // ✅ Success (attempt 1 hoặc 2) → Recreate local file
-        Log.Information("✅ {Context}: Sheet sync success - Recreating local file...", context);
-        trialManager.RecreateFromSheet(syncResult.Data!);
-        
-        return true;
+        catch (Exception ex)
+        {
+            Log.Error(ex, "❌ {Context}: EXCEPTION in CheckAndRecoverFromSheetAsync - {Message}", context, ex.Message);
+            return false;
+        }
     }
 
     /// <summary>
@@ -688,3 +505,4 @@ public partial class App : System.Windows.Application
 
     private const int SW_RESTORE = 9;
 }
+

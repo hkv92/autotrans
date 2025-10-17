@@ -869,14 +869,40 @@ public class GoogleSheetsService
             using var cts = System.Threading.CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             cts.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));
             
+            _logger.LogInformation("🔧 SHEET SYNC: CancellationToken created, timeout={Timeout}s", timeoutSeconds);
+            
             // ═══════════════════════════════════════════════════════
             // STEP 1: TÌM ROW THEO HARDWARE ID (CỘT C - INDEX 2)
             // ═══════════════════════════════════════════════════════
             var range = $"{SHEET_NAME}!A:I";
             var request = _sheetsService!.Spreadsheets.Values.Get(SPREADSHEET_ID, range);
             
-            _logger.LogDebug("📡 SHEET SYNC: Fetching all rows from Sheet...");
-            var response = await request.ExecuteAsync(cts.Token);
+            _logger.LogInformation("📡 SHEET SYNC: Created GET request, starting ExecuteAsync...");
+            
+            // ✅ DOUBLE-LAYER TIMEOUT: CancellationToken + Task.WhenAny
+            var requestTask = request.ExecuteAsync(cts.Token);
+            _logger.LogInformation("🚀 SHEET SYNC: ExecuteAsync started, creating timeout task...");
+            
+            var timeoutTask = System.Threading.Tasks.Task.Delay(TimeSpan.FromSeconds(timeoutSeconds), cts.Token);
+            _logger.LogInformation("⏰ SHEET SYNC: Waiting for WhenAny (request vs timeout)...");
+            
+            var completedTask = await System.Threading.Tasks.Task.WhenAny(requestTask, timeoutTask);
+            
+            if (completedTask == timeoutTask)
+            {
+                // TIMEOUT!
+                var timeoutDuration = (DateTime.UtcNow - startTime).TotalMilliseconds;
+                _logger.LogError("⏱️ SHEET SYNC: Request TIMEOUT after {Timeout}s (Task.WhenAny)", timeoutSeconds);
+                
+                return new SheetSyncResult 
+                { 
+                    Success = false, 
+                    ErrorMessage = $"Timeout kết nối Google Sheets sau {timeoutSeconds} giây",
+                    DurationMs = timeoutDuration
+                };
+            }
+            
+            var response = await requestTask;
             var values = response.Values ?? new System.Collections.Generic.List<System.Collections.Generic.IList<object>>();
             
             _logger.LogInformation("📊 SHEET SYNC: Got {Count} rows from Sheet", values.Count);
@@ -978,7 +1004,28 @@ public class GoogleSheetsService
                     SpreadsheetsResource.ValuesResource.AppendRequest.ValueInputOptionEnum.USERENTERED;
                 
                 _logger.LogDebug("📝 CASE 1: Writing Trial to Sheet...");
-                var appendResponse = await appendRequest.ExecuteAsync(cts.Token);
+                
+                // ✅ DOUBLE-LAYER TIMEOUT cho Append request
+                var appendTask = appendRequest.ExecuteAsync(cts.Token);
+                var appendTimeoutTask = System.Threading.Tasks.Task.Delay(TimeSpan.FromSeconds(timeoutSeconds), cts.Token);
+                var appendCompletedTask = await System.Threading.Tasks.Task.WhenAny(appendTask, appendTimeoutTask);
+                
+                if (appendCompletedTask == appendTimeoutTask)
+                {
+                    // TIMEOUT!
+                    var timeoutDuration = (DateTime.UtcNow - startTime).TotalMilliseconds;
+                    _logger.LogError("⏱️ CASE 1: Append TIMEOUT after {Timeout}s", timeoutSeconds);
+                    
+                    return new SheetSyncResult 
+                    { 
+                        Success = false, 
+                        ErrorMessage = $"Timeout ghi dữ liệu lên Sheet sau {timeoutSeconds} giây",
+                        DurationMs = timeoutDuration
+                    };
+                }
+                
+                var appendResponse = await appendTask;
+                _logger.LogInformation("✅ CASE 1: Append completed, appendResponse={Response}", appendResponse != null ? "OK" : "NULL");
                 
                 duration = (DateTime.UtcNow - startTime).TotalMilliseconds;
                 _logger.LogInformation(
@@ -986,13 +1033,16 @@ public class GoogleSheetsService
                     duration,
                     trialData.EndDate.ToString("yyyy-MM-dd HH:mm:ss"));
                 
-                return new SheetSyncResult 
+                _logger.LogInformation("🔧 CASE 1: Creating SheetSyncResult object...");
+                var result = new SheetSyncResult 
                 { 
                     Success = true, 
                     IsNewMachine = true,
                     Data = trialData,
                     DurationMs = duration
                 };
+                _logger.LogInformation("🔧 CASE 1: SheetSyncResult created, returning...");
+                return result;
             }
             else
             {

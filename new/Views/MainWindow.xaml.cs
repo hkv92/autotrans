@@ -60,6 +60,7 @@ public partial class MainWindow : HandyControl.Controls.Window
     // _migrationService REMOVED - Offline 100%
     private DispatcherTimer? _signalMonitorTimer;
     private DispatcherTimer? _trialCheckTimer; // Timer check trial hết hạn
+    private int _trialCheckTicks = 0; // Counter for delayed dialog (3s delay)
     private bool _isLicenseValid = true; // Track license state
     private bool _isDialogOpen = false; // Track khi dialog đang mở (để pause check)
     
@@ -386,6 +387,8 @@ public partial class MainWindow : HandyControl.Controls.Window
         {
             try
             {
+                _trialCheckTicks++; // Increment counter for delayed dialog
+                
                 // Skip check nếu dialog đang mở
                 if (_isDialogOpen)
                 {
@@ -425,7 +428,14 @@ public partial class MainWindow : HandyControl.Controls.Window
                     // File hợp lệ → Check expiry
                     if (_trialManager.IsTrialExpired())
                     {
-                        _logger.LogWarning("⏰ TRIAL CHECK: Trial expired - Showing dialog");
+                        // ⏱️ DELAY DIALOG: Chỉ show sau 3s để user nhìn thấy window trước
+                        if (_trialCheckTicks < 3)
+                        {
+                            _logger.LogDebug("⏰ TRIAL CHECK: Trial expired, but delaying dialog ({Ticks}/3s)", _trialCheckTicks);
+                            return; // Skip dialog, wait for 3 ticks (3 seconds)
+                        }
+                        
+                        _logger.LogWarning("⏰ TRIAL CHECK: Trial expired - Showing dialog after 3s delay");
                         
                         // Stop timer trước khi show dialog
                         _trialCheckTimer.Stop();
