@@ -19,6 +19,10 @@ public partial class App : System.Windows.Application
     private static Mutex? _mutex;
     private const string MutexName = "AutoTrans_SingleInstance_Mutex";
     
+    // FileSystemWatcher cho runtime monitoring
+    private FileSystemWatcher? _fileWatcher;
+    private readonly System.Threading.SemaphoreSlim _recoveryLock = new(1, 1);
+    
     protected override void OnStartup(StartupEventArgs e)
     {
         // Single Instance Check
@@ -131,110 +135,143 @@ public partial class App : System.Windows.Application
             
             _serviceProvider = services.BuildServiceProvider();
             
-            // === OFFLINE-ONLY LICENSE CHECK (Restored from 10old) - START ===
+            // === NEW LOCAL-FIRST LICENSE CHECK WITH SHEET BACKUP - START ===
             var licenseService = _serviceProvider.GetRequiredService<AutoTrans.Services.License.LicenseService>();
             var trialManager = _serviceProvider.GetRequiredService<AutoTrans.Services.License.TrialManager>();
             var hardwareService = _serviceProvider.GetRequiredService<AutoTrans.Services.License.HardwareIdService>();
             var sheetsService = _serviceProvider.GetRequiredService<AutoTrans.Services.License.GoogleSheetsService>();
+            var encryptionService = _serviceProvider.GetRequiredService<AutoTrans.Services.License.EncryptionService>();
             
-            Log.Information("🔐 LICENSE: Checking license status (OFFLINE)...");
+            Log.Information("🔐 LICENSE: Checking license status (LOCAL-FIRST)...");
             
             bool justActivatedFromExpired = false;
             bool isActivatedPro = false;
             
-            // 1. Check đã activate chưa (offline, check file local)
-            if (licenseService.IsActivated())
+            // ═══════════════════════════════════════════════════════════════
+            // STEP 1: CHECK LOCAL FILE FIRST (PRIORITY)
+            // ═══════════════════════════════════════════════════════════════
+            var localData = trialManager.LoadTrialData();
+            
+            if (localData != null)
             {
-                Log.Information("✅ LICENSE: App is activated (PRO)");
-                isActivatedPro = true;
-                // Continue normal startup
-            }
-            // 2. Check trial (offline, check file local)
-            else if (trialManager.IsTrialActive())
-            {
-                var remaining = trialManager.GetRemainingTime();
-                Log.Information("⏰ LICENSE: Trial active - Remaining: {Hours}h {Minutes}m", 
-                    (int)remaining.TotalHours, remaining.Minutes);
-                // Continue normal startup với Trial badge
-            }
-            // 3. Trial expired - BLOCKING GATE (High Security)
-            else if (trialManager.IsTrialExpired())
-            {
-                Log.Warning("❌ LICENSE: Trial expired - Showing activation dialog (BLOCKING)");
+                // Verify file integrity
+                var json = System.Text.Json.JsonSerializer.Serialize(localData);
+                var encrypted = encryptionService.EncryptWithSignature(json);
+                var (isValid, _) = encryptionService.DecryptAndVerify(encrypted);
                 
-                // Show TrialExpiredDialog BEFORE MainWindow (blocking)
-                var loggerFactory = _serviceProvider.GetRequiredService<ILoggerFactory>();
-                var expiredLogger = loggerFactory.CreateLogger<AutoTrans.Views.License.TrialExpiredDialog>();
-                
-                var expiredDialog = new AutoTrans.Views.License.TrialExpiredDialog(
-                    expiredLogger,
-                    hardwareService,
-                    licenseService,
-                    sheetsService,
-                    trialManager);
-                
-                var dialogResult = expiredDialog.ShowDialog();
-                Log.Information("🔍 LICENSE: TrialExpiredDialog closed - DialogResult={DialogResult}, ActivatedSuccessfully={Activated}", 
-                    dialogResult, expiredDialog.ActivatedSuccessfully);
-                
-                if (!expiredDialog.ActivatedSuccessfully)
+                if (isValid)
                 {
-                    // User không activate → Thoát app
-                    Log.Information("❌ LICENSE: User declined activation - Exiting");
-                    Shutdown();
-                    return;
-                }
-                
-                // User activated → Continue và set flag
-                justActivatedFromExpired = true;
-                
-                // Re-verify activation
-                if (licenseService.IsActivated())
-                {
-                    Log.Information("✅ LICENSE: Activation verified - License is now active");
-                    isActivatedPro = true;
-                }
-                
-                Log.Information("✅ LICENSE: User activated successfully - Continuing to main window");
-            }
-            // 4. First install - TẠO .DAT OFFLINE ONLY (NO BLOCKING AWAIT)
-            // Fix deadlock: OnStartup runs on UI thread, .Wait() blocks UI thread → deadlock
-            else if (!trialManager.HasTrialFile())
-            {
-                Log.Information("🎉 LICENSE: First install - Creating trial offline");
-
-                // Tạo trial.dat ngay lập tức (KHÔNG await Sheet)
-                trialManager.StartTrial();
-                Log.Information("✅ LICENSE: Trial created successfully (offline)");
-
-                // Background task: GHI LÊN SHEET NGAY LẬP TỨC (không chờ GET)
-                var hwId = hardwareService.GetHardwareId();
-                _ = Task.Run(async () =>
-                {
-                    try
+                    // ✅ FILE HỢP LỆ → CONTINUE NORMAL STARTUP
+                    Log.Information("✅ STARTUP: Local file valid - Status: {Status}", localData.Status);
+                    
+                    // Check status và quyết định tiếp tục hay block
+                    if (localData.Status == "Pro" && licenseService.IsActivated())
                     {
-                        Log.Information("📝 BACKGROUND: Writing trial to Sheet immediately...");
-                        var writeSuccess = await sheetsService.WriteAutoTrialAsync(hwId);
-                        if (writeSuccess)
+                        Log.Information("💎 STARTUP: PRO user");
+                        isActivatedPro = true;
+                    }
+                    else if (localData.Status == "Trial" && DateTime.Now < localData.EndDate)
+                    {
+                        var remaining = localData.EndDate - DateTime.Now;
+                        Log.Information("⏰ STARTUP: Trial active - Remaining: {Hours}h {Minutes}m", 
+                            (int)remaining.TotalHours, remaining.Minutes);
+                    }
+                    else if (localData.Status == "Trial" && DateTime.Now >= localData.EndDate)
+                    {
+                        // Trial expired → Show dialog
+                        Log.Warning("⛔ STARTUP: Trial expired - Showing activation dialog");
+                        
+                        var loggerFactory = _serviceProvider.GetRequiredService<ILoggerFactory>();
+                        var expiredLogger = loggerFactory.CreateLogger<AutoTrans.Views.License.TrialExpiredDialog>();
+                        
+                        var expiredDialog = new AutoTrans.Views.License.TrialExpiredDialog(
+                            expiredLogger,
+                            hardwareService,
+                            licenseService,
+                            sheetsService,
+                            trialManager);
+                        
+                        if (expiredDialog.ShowDialog() != true || !expiredDialog.ActivatedSuccessfully)
                         {
-                            Log.Information("✅ BACKGROUND: Trial written to Sheet successfully");
+                            Log.Information("❌ STARTUP: User declined activation - Exiting");
+                            Shutdown();
+                            return;
                         }
-                        else
+                        
+                        justActivatedFromExpired = true;
+                        if (licenseService.IsActivated())
                         {
-                            Log.Warning("⚠️ BACKGROUND: Failed to write trial to Sheet (will remain offline)");
+                            isActivatedPro = true;
                         }
                     }
-                    catch (Exception ex)
-                    {
-                        Log.Error(ex, "❌ BACKGROUND: Exception when writing trial to Sheet");
-                    }
-                });
+                    
+                    // Continue to main window creation...
+                    goto CREATE_MAIN_WINDOW;
+                }
+                else
+                {
+                    // ❌ FILE CORRUPTED → NEED RECOVERY FROM SHEET
+                    Log.Warning("⚠️ STARTUP: Local file corrupted - Need recovery from Sheet");
+                }
             }
-
             else
             {
-                // Edge case: Có trial file nhưng corrupt/invalid
-                Log.Warning("⚠️ LICENSE: Trial file exists but corrupted - Showing expired dialog");
+                // ❌ FILE NOT FOUND → FIRST INSTALL OR DELETED
+                Log.Information("📂 STARTUP: No local file found - Need sync with Sheet");
+            }
+            
+            // ═══════════════════════════════════════════════════════════════
+            // STEP 2: SYNC WITH SHEET (ONLY WHEN LOCAL INVALID/MISSING)
+            // ═══════════════════════════════════════════════════════════════
+            Log.Information("🔍 STARTUP: Syncing with Google Sheets (retry 2 lần, 3s/lần)...");
+            
+            var syncSuccess = await CheckAndRecoverFromSheetAsync(
+                "STARTUP",
+                sheetsService,
+                hardwareService,
+                trialManager);
+            
+            if (!syncSuccess)
+            {
+                // ❌ TIMEOUT HOẶC ERROR SAU 2 LẦN THỬ → BLOCK APP
+                Log.Error("❌ STARTUP: Sheet sync failed after 2 attempts - Blocking app");
+                
+                ShowFatalErrorDialog(
+                    "App không thể kết nối máy chủ.\n\nVui lòng liên hệ Zalo: 0376838024",
+                    "Không thể kết nối Google Sheets sau 2 lần thử (3s/lần)");
+                
+                Shutdown();
+                return;
+            }
+            
+            // ✅ SYNC SUCCESS → RE-LOAD LOCAL FILE VÀ TIẾP TỤC
+            Log.Information("✅ STARTUP: Sheet sync success - Reloading local file...");
+            localData = trialManager.LoadTrialData();
+            
+            if (localData == null)
+            {
+                Log.Error("❌ STARTUP: Failed to load recreated file");
+                ShowFatalErrorDialog("Lỗi tạo file license.\n\nVui lòng liên hệ Zalo: 0376838024");
+                Shutdown();
+                return;
+            }
+            
+            // Check status từ data mới
+            if (localData.Status == "Pro")
+            {
+                Log.Information("💎 STARTUP: Recovered PRO status from Sheet");
+                isActivatedPro = true;
+            }
+            else if (localData.Status == "Trial" && DateTime.Now < localData.EndDate)
+            {
+                var remaining = localData.EndDate - DateTime.Now;
+                Log.Information("⏰ STARTUP: Recovered Trial from Sheet - Remaining: {Hours}h {Minutes}m", 
+                    (int)remaining.TotalHours, remaining.Minutes);
+            }
+            else
+            {
+                // Trial expired từ Sheet → Show dialog
+                Log.Warning("⛔ STARTUP: Trial expired (from Sheet) - Showing activation dialog");
                 
                 var loggerFactory = _serviceProvider.GetRequiredService<ILoggerFactory>();
                 var expiredLogger = loggerFactory.CreateLogger<AutoTrans.Views.License.TrialExpiredDialog>();
@@ -248,12 +285,20 @@ public partial class App : System.Windows.Application
                 
                 if (expiredDialog.ShowDialog() != true || !expiredDialog.ActivatedSuccessfully)
                 {
-                    Log.Information("❌ LICENSE: User declined activation - Exiting");
+                    Log.Information("❌ STARTUP: User declined activation - Exiting");
                     Shutdown();
                     return;
                 }
+                
+                justActivatedFromExpired = true;
+                if (licenseService.IsActivated())
+                {
+                    isActivatedPro = true;
+                }
             }
-            // === OFFLINE-ONLY LICENSE CHECK - END ===
+            
+            CREATE_MAIN_WINDOW:
+            // === NEW LOCAL-FIRST LICENSE CHECK - END ===
             
             Log.Information("🚀 APP STARTUP: Creating MainWindow...");
             var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
@@ -335,8 +380,11 @@ public partial class App : System.Windows.Application
                 }), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
             }
             
-            // ✅ BACKGROUND TASK REMOVED: Đã check Sheet SYNC trong first install (line 201-258)
-            // Không cần background task nữa vì đã check trước khi tạo file
+            // ═══════════════════════════════════════════════════════════════
+            // START FILE INTEGRITY MONITOR (FileSystemWatcher)
+            // ═══════════════════════════════════════════════════════════════
+            Log.Information("🔒 APP STARTUP: Starting file integrity monitor...");
+            StartFileIntegrityMonitor(trialManager, encryptionService, sheetsService, hardwareService);
             
             base.OnStartup(e);
         }
@@ -351,10 +399,239 @@ public partial class App : System.Windows.Application
     protected override void OnExit(ExitEventArgs e)
     {
         _serviceProvider?.Dispose();
+        _fileWatcher?.Dispose();
+        _recoveryLock?.Dispose();
         _mutex?.ReleaseMutex();
         _mutex?.Dispose();
         Log.CloseAndFlush();
         base.OnExit(e);
+    }
+
+    /// <summary>
+    /// Check và recovery từ Sheet với retry 2 lần (3s mỗi lần)
+    /// </summary>
+    private async System.Threading.Tasks.Task<bool> CheckAndRecoverFromSheetAsync(
+        string context,
+        AutoTrans.Services.License.GoogleSheetsService sheetsService,
+        AutoTrans.Services.License.HardwareIdService hardwareService,
+        AutoTrans.Services.License.TrialManager trialManager)
+    {
+        var hwId = hardwareService.GetHardwareId();
+        
+        Log.Information("🔄 {Context}: Syncing with Sheet (retry 2 lần, 3s/lần)...", context);
+        
+        // ATTEMPT 1
+        var syncResult = await sheetsService.SyncWithSheetAsync(hwId, timeoutSeconds: 3);
+        
+        if (!syncResult.Success)
+        {
+            Log.Warning("⚠️ {Context}: Attempt 1 failed - {Error}, retrying in 5s...", 
+                context, syncResult.ErrorMessage);
+            
+            await System.Threading.Tasks.Task.Delay(5000);
+            
+            // ATTEMPT 2
+            syncResult = await sheetsService.SyncWithSheetAsync(hwId, timeoutSeconds: 3);
+            
+            if (!syncResult.Success)
+            {
+                Log.Error("❌ {Context}: Attempt 2 failed - {Error}", context, syncResult.ErrorMessage);
+                return false; // 2 lần fail → Return false
+            }
+        }
+        
+        // ✅ Success (attempt 1 hoặc 2) → Recreate local file
+        Log.Information("✅ {Context}: Sheet sync success - Recreating local file...", context);
+        trialManager.RecreateFromSheet(syncResult.Data!);
+        
+        return true;
+    }
+
+    /// <summary>
+    /// Show fatal error dialog và block app
+    /// </summary>
+    private void ShowFatalErrorDialog(string errorMessage, string? technicalDetails = null)
+    {
+        try
+        {
+            var loggerFactory = _serviceProvider?.GetRequiredService<ILoggerFactory>();
+            var logger = loggerFactory?.CreateLogger<AutoTrans.Views.License.FatalErrorDialog>();
+            
+            if (logger == null)
+            {
+                System.Windows.MessageBox.Show(errorMessage, "Lỗi nghiêm trọng", 
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            
+            var dialog = new AutoTrans.Views.License.FatalErrorDialog(
+                logger,
+                errorMessage,
+                technicalDetails);
+            
+            dialog.ShowDialog();
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "❌ Failed to show FatalErrorDialog");
+            System.Windows.MessageBox.Show(errorMessage, "Lỗi nghiêm trọng", 
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    /// <summary>
+    /// Start FileSystemWatcher để monitor file license.dat runtime
+    /// </summary>
+    private void StartFileIntegrityMonitor(
+        AutoTrans.Services.License.TrialManager trialManager,
+        AutoTrans.Services.License.EncryptionService encryptionService,
+        AutoTrans.Services.License.GoogleSheetsService sheetsService,
+        AutoTrans.Services.License.HardwareIdService hardwareService)
+    {
+        try
+        {
+            var licenseFilePath = trialManager.GetLicenseFilePath();
+            var directory = Path.GetDirectoryName(licenseFilePath)!;
+            var fileName = Path.GetFileName(licenseFilePath);
+            
+            _fileWatcher = new FileSystemWatcher(directory)
+            {
+                Filter = fileName,
+                NotifyFilter = NotifyFilters.LastWrite 
+                             | NotifyFilters.Size 
+                             | NotifyFilters.FileName 
+                             | NotifyFilters.CreationTime,
+                EnableRaisingEvents = true
+            };
+            
+            // FILE CHANGED EVENT
+            _fileWatcher.Changed += async (s, e) =>
+            {
+                await HandleFileIntegrityCheckAsync(
+                    "FILE CHANGED", 
+                    trialManager, 
+                    encryptionService, 
+                    sheetsService, 
+                    hardwareService);
+            };
+            
+            // FILE DELETED EVENT
+            _fileWatcher.Deleted += async (s, e) =>
+            {
+                Log.Warning("⚠️ FILE MONITOR: License file DELETED!");
+                await HandleFileIntegrityCheckAsync(
+                    "FILE DELETED", 
+                    trialManager, 
+                    encryptionService, 
+                    sheetsService, 
+                    hardwareService);
+            };
+            
+            // FILE RENAMED EVENT
+            _fileWatcher.Renamed += async (s, e) =>
+            {
+                Log.Warning("⚠️ FILE MONITOR: License file RENAMED!");
+                await HandleFileIntegrityCheckAsync(
+                    "FILE RENAMED", 
+                    trialManager, 
+                    encryptionService, 
+                    sheetsService, 
+                    hardwareService);
+            };
+            
+            Log.Information("✅ FILE MONITOR: Started watching {Path}", licenseFilePath);
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "❌ FILE MONITOR: Failed to start");
+        }
+    }
+
+    /// <summary>
+    /// Handle file integrity check khi FileSystemWatcher phát hiện thay đổi
+    /// </summary>
+    private async System.Threading.Tasks.Task HandleFileIntegrityCheckAsync(
+        string reason,
+        AutoTrans.Services.License.TrialManager trialManager,
+        AutoTrans.Services.License.EncryptionService encryptionService,
+        AutoTrans.Services.License.GoogleSheetsService sheetsService,
+        AutoTrans.Services.License.HardwareIdService hardwareService)
+    {
+        // ⏸️ PAUSE nếu đang activation
+        if (Views.MainWindow.IsActivationInProgress)
+        {
+            Log.Debug("⏸️ FILE MONITOR: Paused - Activation in progress");
+            return;
+        }
+        
+        // LOCK để tránh multiple concurrent recovery
+        if (!await _recoveryLock.WaitAsync(0))
+        {
+            Log.Debug("⏸️ FILE MONITOR: Skipped - Recovery already running");
+            return;
+        }
+        
+        try
+        {
+            // Đợi 100ms để file system settle
+            await System.Threading.Tasks.Task.Delay(100);
+            
+            Log.Information("🔍 FILE MONITOR: {Reason} - Checking integrity...", reason);
+            
+            var localData = trialManager.LoadTrialData();
+            
+            if (localData != null)
+            {
+                // Verify signature
+                var json = System.Text.Json.JsonSerializer.Serialize(localData);
+                var encrypted = encryptionService.EncryptWithSignature(json);
+                var (isValid, _) = encryptionService.DecryptAndVerify(encrypted);
+                
+                if (isValid)
+                {
+                    Log.Information("✅ FILE MONITOR: File integrity OK");
+                    return;
+                }
+            }
+            
+            // ❌ FILE CORRUPTED/MISSING → AUTO-RECOVERY
+            Log.Error("❌ FILE MONITOR: File corrupted/missing - Starting recovery...");
+            
+            await Application.Current.Dispatcher.InvokeAsync(async () =>
+            {
+                var success = await CheckAndRecoverFromSheetAsync(
+                    "RUNTIME-RECOVERY",
+                    sheetsService,
+                    hardwareService,
+                    trialManager);
+                
+                if (!success)
+                {
+                    ShowFatalErrorDialog(
+                        "App lỗi cập nhật thông tin.\n\nVui lòng liên hệ Zalo: 0376838024",
+                        "Không thể kết nối Google Sheets sau 2 lần thử (3s/lần)");
+                    
+                    // Disable app
+                    var mainWindow = Application.Current.MainWindow as MainWindow;
+                    if (mainWindow != null)
+                    {
+                        mainWindow.IsEnabled = false;
+                    }
+                }
+                else
+                {
+                    System.Windows.MessageBox.Show(
+                        "✅ Đã khôi phục thông tin license thành công!",
+                        "Khôi phục thành công",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
+                }
+            });
+        }
+        finally
+        {
+            _recoveryLock.Release();
+        }
     }
 
     /// <summary>

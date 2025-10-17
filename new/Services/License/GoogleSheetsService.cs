@@ -838,4 +838,249 @@ public class GoogleSheetsService
         }
     }
 
+    /// <summary>
+    /// SYNC WITH SHEET - Tìm mã máy và lấy/tạo thông tin
+    /// Dùng cho cả startup và runtime recovery
+    /// </summary>
+    public async Task<SheetSyncResult> SyncWithSheetAsync(
+        string hardwareId, 
+        int timeoutSeconds = 3,
+        System.Threading.CancellationToken cancellationToken = default)
+    {
+        var startTime = DateTime.UtcNow;
+        
+        try 
+        {
+            _logger.LogInformation("🔍 SHEET SYNC START: HwID={HwId}, Timeout={Timeout}s", 
+                hardwareId.Substring(0, Math.Min(8, hardwareId.Length)) + "...", 
+                timeoutSeconds);
+            
+            // Initialize service
+            if (!await InitializeAsync())
+            {
+                return new SheetSyncResult 
+                { 
+                    Success = false, 
+                    ErrorMessage = "Không thể khởi tạo Google Sheets service"
+                };
+            }
+
+            // Create timeout token
+            using var cts = System.Threading.CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            cts.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));
+            
+            // ═══════════════════════════════════════════════════════
+            // STEP 1: TÌM ROW THEO HARDWARE ID (CỘT C - INDEX 2)
+            // ═══════════════════════════════════════════════════════
+            var range = $"{SHEET_NAME}!A:I";
+            var request = _sheetsService!.Spreadsheets.Values.Get(SPREADSHEET_ID, range);
+            
+            _logger.LogDebug("📡 SHEET SYNC: Fetching all rows from Sheet...");
+            var response = await request.ExecuteAsync(cts.Token);
+            var values = response.Values ?? new System.Collections.Generic.List<System.Collections.Generic.IList<object>>();
+            
+            _logger.LogInformation("📊 SHEET SYNC: Got {Count} rows from Sheet", values.Count);
+            
+            // Find ALL rows by Hardware ID (cột C - index 2), ưu tiên Pro > Pending > Trial
+            System.Collections.Generic.List<(System.Collections.Generic.IList<object> row, int index)> matchingRows = new();
+            
+            for (int i = 1; i < values.Count; i++) // Start from row 1 (skip header)
+            {
+                var row = values[i];
+                // Column C (index 2) = Hardware_ID
+                if (row.Count > 2 && row[2].ToString() == hardwareId)
+                {
+                    matchingRows.Add((row, i + 1)); // Sheet rows are 1-indexed
+                }
+            }
+            
+            _logger.LogInformation("📊 SHEET SYNC: Found {Count} matching rows for Hardware ID", matchingRows.Count);
+            
+            // Ưu tiên: Pro > Pending > Trial
+            System.Collections.Generic.IList<object>? existingRow = null;
+            int rowIndex = -1;
+            
+            if (matchingRows.Count > 0)
+            {
+                // Priority: Pro > Pending > Trial
+                var proRow = matchingRows.FirstOrDefault(r => r.row.Count > 5 && r.row[5].ToString() == "Pro");
+                var pendingRow = matchingRows.FirstOrDefault(r => r.row.Count > 5 && r.row[5].ToString() == "Pending");
+                var trialRow = matchingRows.FirstOrDefault(r => r.row.Count > 5 && r.row[5].ToString() == "Trial");
+                
+                if (proRow.row != null)
+                {
+                    existingRow = proRow.row;
+                    rowIndex = proRow.index;
+                    _logger.LogInformation("✅ SHEET SYNC: Selected PRO row at index {Index}", rowIndex);
+                }
+                else if (pendingRow.row != null)
+                {
+                    existingRow = pendingRow.row;
+                    rowIndex = pendingRow.index;
+                    _logger.LogInformation("✅ SHEET SYNC: Selected PENDING row at index {Index}", rowIndex);
+                }
+                else if (trialRow.row != null)
+                {
+                    existingRow = trialRow.row;
+                    rowIndex = trialRow.index;
+                    _logger.LogInformation("✅ SHEET SYNC: Selected TRIAL row at index {Index}", rowIndex);
+                }
+            }
+            
+            var duration = (DateTime.UtcNow - startTime).TotalMilliseconds;
+            
+            if (existingRow == null)
+            {
+                // ╔════════════════════════════════════════════════════╗
+                // ║ CASE 1: MÃ MÁY MỚI → TẠO TRIAL TRÊN SHEET         ║
+                // ╚════════════════════════════════════════════════════╝
+                _logger.LogInformation("🆕 CASE 1: New machine - Creating Trial on Sheet...");
+                
+                var now = DateTime.Now;
+                var trialData = new TrialData 
+                {
+                    Status = "Trial",
+                    HardwareId = hardwareId,
+                    StartDate = now,
+                    EndDate = now.AddMinutes(TrialManager.TRIAL_MINUTES),
+                    IsActive = true,
+                    CreatedMachineId = Environment.MachineName,
+                    Email = null,
+                    Key = null,
+                    ActivatedDate = null
+                };
+                
+                // Append new row to Sheet
+                // Columns: A=Timestamp, B=Email, C=Hardware_ID, D=Key, E=Expiry, F=Status, G=Pro_Time, H=Payment_Note, I=IP
+                var appendRange = $"{SHEET_NAME}!A:I";
+                var valueRange = new ValueRange
+                {
+                    Values = new System.Collections.Generic.List<System.Collections.Generic.IList<object>>
+                    {
+                        new System.Collections.Generic.List<object>
+                        {
+                            trialData.StartDate.ToString("yyyy-MM-dd HH:mm:ss"), // A=Timestamp
+                            trialData.Email ?? "", // B=Email (empty for Trial)
+                            trialData.HardwareId, // C=Hardware_ID
+                            trialData.Key ?? "", // D=Key (empty for Trial)
+                            trialData.EndDate.ToString("yyyy-MM-dd HH:mm:ss"), // E=Expiry
+                            trialData.Status, // F=Status ("Trial")
+                            trialData.ActivatedDate?.ToString("yyyy-MM-dd HH:mm:ss") ?? "", // G=Pro_Time
+                            "Auto trial via SyncWithSheetAsync", // H=Payment_Note
+                            GetLocalIPAddress() // I=IP Address
+                        }
+                    }
+                };
+                
+                var appendRequest = _sheetsService.Spreadsheets.Values.Append(
+                    valueRange, SPREADSHEET_ID, appendRange);
+                appendRequest.ValueInputOption = 
+                    SpreadsheetsResource.ValuesResource.AppendRequest.ValueInputOptionEnum.USERENTERED;
+                
+                _logger.LogDebug("📝 CASE 1: Writing Trial to Sheet...");
+                var appendResponse = await appendRequest.ExecuteAsync(cts.Token);
+                
+                duration = (DateTime.UtcNow - startTime).TotalMilliseconds;
+                _logger.LogInformation(
+                    "✅ CASE 1 SUCCESS: Trial created - Duration={Duration}ms, End={EndDate}", 
+                    duration,
+                    trialData.EndDate.ToString("yyyy-MM-dd HH:mm:ss"));
+                
+                return new SheetSyncResult 
+                { 
+                    Success = true, 
+                    IsNewMachine = true,
+                    Data = trialData,
+                    DurationMs = duration
+                };
+            }
+            else
+            {
+                // ╔════════════════════════════════════════════════════╗
+                // ║ CASE 2: MÃ MÁY ĐÃ TỒN TẠI → LẤY THÔNG TIN         ║
+                // ╚════════════════════════════════════════════════════╝
+                _logger.LogInformation("📥 CASE 2: Existing machine at row {Row} - Retrieving info...", 
+                    rowIndex);
+                
+                // Parse row to TrialData
+                // Columns: A=Timestamp(StartDate), B=Email, C=Hardware_ID, D=Key, E=Expiry(EndDate), F=Status, G=Pro_Time(ActivatedDate)
+                var data = new TrialData
+                {
+                    HardwareId = existingRow.Count > 2 ? existingRow[2].ToString() ?? "" : "",
+                    Email = existingRow.Count > 1 && !string.IsNullOrEmpty(existingRow[1].ToString()) 
+                        ? existingRow[1].ToString() 
+                        : null,
+                    Key = existingRow.Count > 3 && !string.IsNullOrEmpty(existingRow[3].ToString()) 
+                        ? existingRow[3].ToString() 
+                        : null,
+                    Status = existingRow.Count > 5 ? existingRow[5].ToString() ?? "Trial" : "Trial",
+                    StartDate = existingRow.Count > 0 && !string.IsNullOrEmpty(existingRow[0].ToString())
+                        ? DateTime.Parse(existingRow[0].ToString()!) 
+                        : DateTime.Now,
+                    EndDate = existingRow.Count > 4 && !string.IsNullOrEmpty(existingRow[4].ToString())
+                        ? DateTime.Parse(existingRow[4].ToString()!) 
+                        : DateTime.Now.AddMinutes(TrialManager.TRIAL_MINUTES),
+                    ActivatedDate = existingRow.Count > 6 && !string.IsNullOrEmpty(existingRow[6].ToString())
+                        ? DateTime.Parse(existingRow[6].ToString()!) 
+                        : null,
+                    IsActive = true,
+                    CreatedMachineId = Environment.MachineName
+                };
+                
+                duration = (DateTime.UtcNow - startTime).TotalMilliseconds;
+                _logger.LogInformation(
+                    "✅ CASE 2 SUCCESS: Retrieved - Status={Status}, End={End}, Email={Email}, Duration={Duration}ms", 
+                    data.Status,
+                    data.EndDate.ToString("yyyy-MM-dd HH:mm:ss"),
+                    data.Email ?? "N/A",
+                    duration);
+                
+                return new SheetSyncResult 
+                { 
+                    Success = true, 
+                    IsNewMachine = false,
+                    Data = data,
+                    DurationMs = duration
+                };
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Timeout
+            var duration = (DateTime.UtcNow - startTime).TotalMilliseconds;
+            _logger.LogError("❌ SHEET SYNC TIMEOUT: Failed after {Timeout}s (actual: {Actual}ms)", 
+                timeoutSeconds, duration);
+            
+            return new SheetSyncResult 
+            { 
+                Success = false, 
+                ErrorMessage = $"Timeout kết nối Google Sheets sau {timeoutSeconds} giây",
+                DurationMs = duration
+            };
+        }
+        catch (Exception ex)
+        {
+            var duration = (DateTime.UtcNow - startTime).TotalMilliseconds;
+            _logger.LogError(ex, "❌ SHEET SYNC ERROR: Failed after {Duration}ms", duration);
+            
+            return new SheetSyncResult 
+            { 
+                Success = false, 
+                ErrorMessage = $"Lỗi kết nối: {ex.Message}",
+                DurationMs = duration
+            };
+        }
+    }
+}
+
+/// <summary>
+/// Kết quả sync với Sheet
+/// </summary>
+public class SheetSyncResult
+{
+    public bool Success { get; set; }
+    public bool IsNewMachine { get; set; }
+    public TrialData? Data { get; set; }
+    public string? ErrorMessage { get; set; }
+    public double DurationMs { get; set; }
 }

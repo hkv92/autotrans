@@ -281,9 +281,9 @@ public class TrialManager
     }
 
     /// <summary>
-    /// Load trial data
+    /// Load trial data (PUBLIC để App.xaml.cs có thể gọi)
     /// </summary>
-    private TrialData? LoadTrialData()
+    public TrialData? LoadTrialData()
     {
         try
         {
@@ -390,6 +390,46 @@ public class TrialManager
         {
             _logger.LogError(ex, "❌ TRIAL: Failed to update to Pro");
         }
+    }
+
+    /// <summary>
+    /// Recreate file từ Sheet data (wrapper cho RecreateTrialFromSheet/RecreateProFromSheet)
+    /// </summary>
+    public void RecreateFromSheet(TrialData data)
+    {
+        try
+        {
+            _logger.LogInformation("🔄 RECREATE: Creating local file from Sheet data - Status: {Status}", data.Status);
+            
+            if (data.Status == "Pro")
+            {
+                // Pro: Cần email, key, activated date
+                RecreateProFromSheet(
+                    data.Email ?? "", 
+                    data.Key ?? "", 
+                    data.ActivatedDate ?? DateTime.Now);
+            }
+            else
+            {
+                // Trial/Pending: Cần start, end date
+                RecreateTrialFromSheet(data.StartDate, data.EndDate);
+            }
+            
+            _logger.LogInformation("✅ RECREATE: Local file created successfully");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ RECREATE: Failed to create local file from Sheet");
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Get license file path (để FileSystemWatcher biết theo dõi file nào)
+    /// </summary>
+    public string GetLicenseFilePath()
+    {
+        return _trialFilePath;
     }
 }
 

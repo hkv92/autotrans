@@ -67,7 +67,7 @@ public partial class MainWindow : HandyControl.Controls.Window
     public bool IsDialogOpen => _isDialogOpen;
     public bool IsLicenseValid => _isLicenseValid;
     
-    // Flag để track khi đang activation (để tránh shutdown trong lúc activate)
+    // Flag để track khi đang activation (để tránh shutdown trong lúc activate + pause file monitor)
     public static bool IsActivationInProgress { get; set; } = false;
 
     public MainWindow(
