@@ -53,9 +53,9 @@ public partial class App : System.Windows.Application
     }
 
     /// <summary>
-    /// SIMPLIFIED STARTUP: Show window first, check license in background
+    /// SIMPLIFIED STARTUP: Using State Machine Pattern
     /// </summary>
-    private void InitializeApp()
+    private async void InitializeApp()
     {
         try
         {
@@ -135,6 +135,10 @@ public partial class App : System.Windows.Application
             services.AddSingleton<AutoTrans.Services.License.GoogleSheetsService>(); // Giữ lại cho activation dialog
             // MigrationService REMOVED - Offline 100%, không cần migration
             
+            // State Management - NEW
+            services.AddSingleton<AutoTrans.Services.License.AppStateManager>();
+            services.AddSingleton<AutoTrans.Services.License.LicenseStateResolver>();
+            
             // ViewModels and Views
             services.AddSingleton<MainViewModel>(); // Singleton để tránh duplicate event subscription
             services.AddTransient<MainWindow>();
@@ -144,33 +148,23 @@ public partial class App : System.Windows.Application
             _serviceProvider = services.BuildServiceProvider();
             
             // ═══════════════════════════════════════════════════════════════
-            // STEP 1: CREATE & SHOW WINDOW IMMEDIATELY (No blocking!)
+            // STATE MACHINE PATTERN - QUYẾT ĐỊNH CHO DÙNG HAY CHẶN APP
             // ═══════════════════════════════════════════════════════════════
-            Log.Information("🚀 STARTUP: Creating MainWindow immediately...");
             
-            var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
-            Application.Current.MainWindow = mainWindow;
+            var stateManager = _serviceProvider.GetRequiredService<AutoTrans.Services.License.AppStateManager>();
+            var resolver = _serviceProvider.GetRequiredService<AutoTrans.Services.License.LicenseStateResolver>();
             
-            var systemTrayService = _serviceProvider.GetRequiredService<SystemTrayService>();
+            // Listen state changes TRƯỚC KHI resolve
+            stateManager.StateChanged += OnAppStateChanged;
             
-            // ═══════════════════════════════════════════════════════════════
-            // STEP 2: SHOW WINDOW IMMEDIATELY
-            // ═══════════════════════════════════════════════════════════════
-            Log.Information("👀 STARTUP: Showing MainWindow NOW...");
-            systemTrayService.Initialize(mainWindow);
-            mainWindow.Show();
-            Log.Information("✅ STARTUP: Window visible! Startup time < 1s");
+            // Resolve initial state (async - có thể mất 3-6 giây nếu cần sync Sheet)
+            Log.Information("🔍 STARTUP: Resolving license state...");
+            var initialState = await resolver.ResolveStateAsync();
             
-            // ═══════════════════════════════════════════════════════════════
-            // STEP 3: BACKGROUND LICENSE CHECK (MainWindow will handle this)
-            // ═══════════════════════════════════════════════════════════════
-            Log.Information("🔄 STARTUP: License check will run in background (MainWindow.Loaded)");
+            // Transition to initial state → Trigger event handlers
+            stateManager.TransitionTo(initialState, "Initial state resolved");
             
-            // DO NOTHING HERE - MainWindow.Loaded event will handle license check
-            // This ensures fast startup and no UI blocking
-            
-            Log.Information("✅ STARTUP: Fast startup completed - Window is visible!");
-            Log.Information("🔄 STARTUP: MainWindow will handle license check in Loaded event");
+            Log.Information("✅ STARTUP: Initialization completed - State={State}", initialState);
         }
         catch (Exception ex)
         {
@@ -182,6 +176,110 @@ public partial class App : System.Windows.Application
                 MessageBoxImage.Error);
             Shutdown();
         }
+    }
+
+    /// <summary>
+    /// Event handler khi AppState thay đổi
+    /// ĐÂY LÀ NƠI DUY NHẤT quyết định Show Window hay Show Dialog
+    /// </summary>
+    private void OnAppStateChanged(object? sender, AutoTrans.Services.License.AppState newState)
+    {
+        Log.Information("🎯 STATE CHANGED HANDLER: Processing state={State}", newState);
+
+        Dispatcher.Invoke(() =>
+        {
+            switch (newState)
+            {
+                case AutoTrans.Services.License.AppState.ALLOWED_PRO:
+                case AutoTrans.Services.License.AppState.ALLOWED_TRIAL:
+                    HandleAllowedState(newState);
+                    break;
+
+                case AutoTrans.Services.License.AppState.BLOCKED_EXPIRED:
+                    HandleBlockedExpired();
+                    break;
+
+                case AutoTrans.Services.License.AppState.BLOCKED_NO_CONNECTION:
+                    HandleBlockedNoConnection();
+                    break;
+
+                case AutoTrans.Services.License.AppState.BLOCKED_ERROR:
+                    HandleBlockedError();
+                    break;
+
+                case AutoTrans.Services.License.AppState.INITIALIZING:
+                    break;
+            }
+        });
+    }
+
+    private void HandleAllowedState(AutoTrans.Services.License.AppState state)
+    {
+        Log.Information("✅ ALLOWED: Creating and showing main window...");
+
+        if (MainWindow == null)
+        {
+            var mainWindow = _serviceProvider!.GetRequiredService<MainWindow>();
+            MainWindow = mainWindow;
+
+            var systemTrayService = _serviceProvider.GetRequiredService<SystemTrayService>();
+            systemTrayService.Initialize(mainWindow);
+        }
+
+        MainWindow.Show();
+        MainWindow.Activate();
+        Log.Information("✅ ALLOWED: Main window visible - State={State}", state);
+    }
+
+    private void HandleBlockedExpired()
+    {
+        Log.Warning("⛔ BLOCKED: Trial expired - Showing activation dialog");
+
+        var loggerFactory = _serviceProvider!.GetRequiredService<ILoggerFactory>();
+        var logger = loggerFactory.CreateLogger<AutoTrans.Views.License.TrialExpiredDialog>();
+        var hardwareService = _serviceProvider.GetRequiredService<AutoTrans.Services.License.HardwareIdService>();
+        var licenseService = _serviceProvider.GetRequiredService<AutoTrans.Services.License.LicenseService>();
+        var sheetsService = _serviceProvider.GetRequiredService<AutoTrans.Services.License.GoogleSheetsService>();
+        var trialManager = _serviceProvider.GetRequiredService<AutoTrans.Services.License.TrialManager>();
+
+        var dialog = new AutoTrans.Views.License.TrialExpiredDialog(
+            logger, hardwareService, licenseService, sheetsService, trialManager);
+
+        var result = dialog.ShowDialog();
+
+        if (result == true && dialog.ActivatedSuccessfully)
+        {
+            Log.Information("✅ BLOCKED: User activated - Transitioning to ALLOWED_PRO");
+            var stateManager = _serviceProvider.GetRequiredService<AutoTrans.Services.License.AppStateManager>();
+            stateManager.TransitionTo(AutoTrans.Services.License.AppState.ALLOWED_PRO, "Activated from dialog");
+        }
+        else
+        {
+            Log.Information("❌ BLOCKED: User declined - Shutting down");
+            Shutdown();
+        }
+    }
+
+    private void HandleBlockedNoConnection()
+    {
+        Log.Error("⛔ BLOCKED: No connection to server");
+        MessageBox.Show(
+            "Không kết nối được máy chủ.\n\nVui lòng kiểm tra kết nối internet và thử lại.",
+            "Lỗi kết nối",
+            MessageBoxButton.OK,
+            MessageBoxImage.Error);
+        Shutdown();
+    }
+
+    private void HandleBlockedError()
+    {
+        Log.Error("⛔ BLOCKED: System error");
+        MessageBox.Show(
+            "Lỗi hệ thống.\n\nVui lòng liên hệ Zalo: 0376838024",
+            "Lỗi nghiêm trọng",
+            MessageBoxButton.OK,
+            MessageBoxImage.Error);
+        Shutdown();
     }
 
     // === REMOVED DEAD CODE ===
