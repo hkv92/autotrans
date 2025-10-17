@@ -52,23 +52,35 @@ if !count!==0 (
     exit /b 1
 )
 
+:menu
 :: Hiển thị danh sách
 echo ✅ Tim thay !count! file:
 echo.
 for /l %%i in (1,1,!count!) do (
     echo   %%i. !vbsFiles[%%i]!
 )
+echo   0. Thoat
 echo.
 
-:: Tạo choice string
-set "choices="
+:: Tạo choice string (thêm 0 để exit)
+set "choices=0"
 for /l %%i in (1,1,!count!) do (
     set "choices=!choices!%%i"
 )
 
 :: Cho user chọn
-choice /c !choices! /n /m "🎯 Chon (1-!count!): "
+choice /c !choices! /n /m "🎯 Chon (0-!count!): "
 set "selected=!errorlevel!"
+
+:: Nếu chọn 0 (errorlevel=1 vì 0 là ký tự đầu), thoát
+if !selected!==1 (
+    echo.
+    echo 👋 Tam biet!
+    exit /b 0
+)
+
+:: Trừ 1 vì errorlevel bắt đầu từ 1, nhưng 0 chiếm vị trí đầu
+set /a "selected=!selected!-1"
 
 :: Lấy file được chọn
 call set "selectedPath=%%fullPath[!selected!]%%"
@@ -91,12 +103,17 @@ powershell -NoProfile -Command "$ws = New-Object -ComObject WScript.Shell; $s = 
 
 if !errorlevel! neq 0 (
     echo ❌ Loi tao shortcut!
-    pause
-    exit /b 1
+    echo.
+    echo ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    echo.
+    goto :menu
 )
 
 echo ✅ Tao thanh cong: !shortcutName!.lnk
 echo 📁 Vi tri: %desktopPath%
 echo.
-pause
-exit /b 0
+echo ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+echo.
+
+:: Quay lại menu để tạo tiếp
+goto :menu
