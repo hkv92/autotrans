@@ -7,7 +7,7 @@ setlocal enabledelayedexpansion
 
 set "scriptDir=%~dp0"
 set "scriptDir=%scriptDir:~0,-1%"
-set "desktopPath=C:\Users\hokha\Máy tính"
+set "desktopPath=C:\Users\hokha\AppData\Roaming\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"
 
 echo.
 echo 🔍 Tim file build*.vbs va git*.vbs trong: %scriptDir%
@@ -110,7 +110,7 @@ if !errorlevel! neq 0 (
 )
 
 echo ✅ Tao thanh cong: !shortcutName!.lnk
-echo 📁 Vi tri: %desktopPath%
+echo 📁 Vi tri: TaskBar
 echo.
 echo ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 echo.
