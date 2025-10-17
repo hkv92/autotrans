@@ -28,7 +28,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$root = (Resolve-Path '%currentDir%').Path;" ^
   "$items = Get-ChildItem -Path $root -Filter 'build*.vbs' -Recurse -File -ErrorAction SilentlyContinue;" ^
   "$result = foreach($f in $items){ $dir = $f.Directory; $skip=$false; while($dir -ne $null -and $dir.FullName.StartsWith($root)){ if(($dir.Attributes -band [IO.FileAttributes]::Hidden) -ne 0){ $skip=$true; break } $dir = $dir.Parent }; if(-not $skip){ $f.FullName } };" ^
-  "$result | Set-Content -Encoding UTF8 '%listFile%';"
+  "$result | Out-File -Encoding ASCII '%listFile%';"
 
 :: Nạp danh sách vào mảng
 for /f "usebackq delims=" %%f in ("%listFile%") do (
