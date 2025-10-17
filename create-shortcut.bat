@@ -14,35 +14,55 @@ echo.
 echo 🔍 Tim file build*.vbs va git*.vbs trong: %scriptDir%
 echo.
 
-:: Tìm file bằng dir command - đơn giản nhất
+:: Tìm file trong 3 vị trí cụ thể (không đệ quy)
 set count=0
 
-:: Tìm build*.vbs
-for /f "delims=" %%f in ('dir /b /s "%scriptDir%\build*.vbs" 2^>nul') do (
+:: Tìm trong ROOT (build*.vbs)
+for /f "delims=" %%f in ('dir /b "%scriptDir%\build*.vbs" 2^>nul') do (
     set /a count+=1
-    set "fullPath[!count!]=%%f"
-    
-    :: Tính relative path
-    set "relPath=%%f"
-    set "relPath=!relPath:%scriptDir%\=!"
-    set "vbsFiles[!count!]=!relPath!"
-    
-    :: Lấy tên file
-    for %%n in ("%%f") do set "vbsNames[!count!]=%%~nxn"
+    set "fullPath[!count!]=%scriptDir%\%%f"
+    set "vbsFiles[!count!]=%%f"
+    set "vbsNames[!count!]=%%f"
 )
 
-:: Tìm git*.vbs
-for /f "delims=" %%f in ('dir /b /s "%scriptDir%\git*.vbs" 2^>nul') do (
+:: Tìm trong ROOT (git*.vbs)
+for /f "delims=" %%f in ('dir /b "%scriptDir%\git*.vbs" 2^>nul') do (
     set /a count+=1
-    set "fullPath[!count!]=%%f"
-    
-    :: Tính relative path
-    set "relPath=%%f"
-    set "relPath=!relPath:%scriptDir%\=!"
-    set "vbsFiles[!count!]=!relPath!"
-    
-    :: Lấy tên file
-    for %%n in ("%%f") do set "vbsNames[!count!]=%%~nxn"
+    set "fullPath[!count!]=%scriptDir%\%%f"
+    set "vbsFiles[!count!]=%%f"
+    set "vbsNames[!count!]=%%f"
+)
+
+:: Tìm trong SCRIPT\ (build*.vbs)
+for /f "delims=" %%f in ('dir /b "%scriptDir%\script\build*.vbs" 2^>nul') do (
+    set /a count+=1
+    set "fullPath[!count!]=%scriptDir%\script\%%f"
+    set "vbsFiles[!count!]=script\%%f"
+    set "vbsNames[!count!]=%%f"
+)
+
+:: Tìm trong SCRIPT\ (git*.vbs)
+for /f "delims=" %%f in ('dir /b "%scriptDir%\script\git*.vbs" 2^>nul') do (
+    set /a count+=1
+    set "fullPath[!count!]=%scriptDir%\script\%%f"
+    set "vbsFiles[!count!]=script\%%f"
+    set "vbsNames[!count!]=%%f"
+)
+
+:: Tìm trong NEW\ (build*.vbs)
+for /f "delims=" %%f in ('dir /b "%scriptDir%\new\build*.vbs" 2^>nul') do (
+    set /a count+=1
+    set "fullPath[!count!]=%scriptDir%\new\%%f"
+    set "vbsFiles[!count!]=new\%%f"
+    set "vbsNames[!count!]=%%f"
+)
+
+:: Tìm trong NEW\ (git*.vbs)
+for /f "delims=" %%f in ('dir /b "%scriptDir%\new\git*.vbs" 2^>nul') do (
+    set /a count+=1
+    set "fullPath[!count!]=%scriptDir%\new\%%f"
+    set "vbsFiles[!count!]=new\%%f"
+    set "vbsNames[!count!]=%%f"
 )
 
 :: Kiểm tra kết quả
