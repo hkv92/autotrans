@@ -1,4 +1,20 @@
 
+
+
+
+
+ sai rồi, về trial thì luôn tạo 1 hàng nên không cần bàn đến nữa, trường hợp đăng ký pro:
+   1. kiểm tra mã máy trùng+trial thì cập nhật
+   2. mã máy có+email trùng+pending cập nhật
+   3. mã máy có+email khác+pending cập nhật
+   4. mã máy có+email trùng+pro thì không làm gì cho nhập lại key, nếu key dúng, kích hoạt pro
+   5. mã máy có+email khác+pro: hiển thị liên hệ như app vẫn có
+   6. mã máy không có: hiển thị liên hệ như app vẫn có
+
+
+
+
+có cách nào gộp 2 trang thành 1 không và có hiển thị ui giống hệt như khi chúng tách nhau? tức là khi hết hạn hiể nthị đúng, khi chư ahết hạn hiển thị đúng,liệu ý tưởng này giúp logic đơn giản hơn hay phức tạp hơn?  
 - luôn commit theo rules.md, 
 app đã hoạt động, 
 bây giờ hãy bắt đầu check khi không phải lúc đăng khí tức là check khi các dialog không mở
