@@ -10,12 +10,28 @@ set "scriptDir=%scriptDir:~0,-1%"
 set "desktopPath=C:\Users\hokha\Máy tính"
 
 echo.
-echo 🔍 Tim file build*.vbs trong: %scriptDir%
+echo 🔍 Tim file build*.vbs va git*.vbs trong: %scriptDir%
 echo.
 
 :: Tìm file bằng dir command - đơn giản nhất
 set count=0
+
+:: Tìm build*.vbs
 for /f "delims=" %%f in ('dir /b /s "%scriptDir%\build*.vbs" 2^>nul') do (
+    set /a count+=1
+    set "fullPath[!count!]=%%f"
+    
+    :: Tính relative path
+    set "relPath=%%f"
+    set "relPath=!relPath:%scriptDir%\=!"
+    set "vbsFiles[!count!]=!relPath!"
+    
+    :: Lấy tên file
+    for %%n in ("%%f") do set "vbsNames[!count!]=%%~nxn"
+)
+
+:: Tìm git*.vbs
+for /f "delims=" %%f in ('dir /b /s "%scriptDir%\git*.vbs" 2^>nul') do (
     set /a count+=1
     set "fullPath[!count!]=%%f"
     
@@ -30,7 +46,7 @@ for /f "delims=" %%f in ('dir /b /s "%scriptDir%\build*.vbs" 2^>nul') do (
 
 :: Kiểm tra kết quả
 if !count!==0 (
-    echo ❌ Khong tim thay file build*.vbs
+    echo ❌ Khong tim thay file build*.vbs va git*.vbs
     echo.
     pause
     exit /b 1
