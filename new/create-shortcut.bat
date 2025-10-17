@@ -14,7 +14,7 @@ setlocal enabledelayedexpansion
 set "currentDir=%~dp0"
 set "currentDir=%currentDir:~0,-1%"
 
-echo 🔍 Tim build.vbs...
+echo 🔍 Tim file build*.vbs...
 echo 📁 %currentDir%
 
 :: Khởi tạo biến đếm và mảng
@@ -22,11 +22,11 @@ set count=0
 set "vbsFiles="
 set "vbsNames="
 
-:: Liệt kê build.vbs bằng PowerShell, BỎ QUA mọi thư mục ẩn trong đường dẫn
+:: Liệt kê build*.vbs bằng PowerShell, BỎ QUA mọi thư mục ẩn trong đường dẫn
 set "listFile=%temp%\build_list_%RANDOM%.txt"
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$root = (Resolve-Path '%currentDir%').Path;" ^
-  "$items = Get-ChildItem -Path $root -Filter 'build.vbs' -Recurse -File -ErrorAction SilentlyContinue;" ^
+  "$items = Get-ChildItem -Path $root -Filter 'build*.vbs' -Recurse -File -ErrorAction SilentlyContinue;" ^
   "$result = foreach($f in $items){ $dir = $f.Directory; $skip=$false; while($dir -ne $null -and $dir.FullName.StartsWith($root)){ if(($dir.Attributes -band [IO.FileAttributes]::Hidden) -ne 0){ $skip=$true; break } $dir = $dir.Parent }; if(-not $skip){ $f.FullName } };" ^
   "$result | Set-Content -Encoding UTF8 '%listFile%';"
 
@@ -42,9 +42,9 @@ for /f "usebackq delims=" %%f in ("%listFile%") do (
 :: Xoá file tạm
 if exist "%listFile%" del /f /q "%listFile%" >nul 2>&1
 
-:: Xử lý theo số lượng file build.vbs tìm được
+:: Xử lý theo số lượng file build*.vbs tìm được
 if !count!==0 (
-    echo ❌ Không tìm thấy build.vbs
+    echo ❌ Không tìm thấy file build*.vbs
     pause >nul
     exit /b 1
 )
