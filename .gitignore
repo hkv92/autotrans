@@ -17,7 +17,6 @@ logs/
 autoTrans_*.csproj
 
 # File script
-*.vbs
 run_build_utf8.bat
 
 # Các file được tạo sau khi build
