@@ -1,256 +1,302 @@
-# 📚 AUTOTRANS - DOCUMENTATION
+# 📚 AutoTrans - Hệ thống Trial/Pro
 
-> **Tài liệu hệ thống cho AutoTrans App**
-
----
-
-## 📋 MỤC LỤC TÀI LIỆU
-
-### 1. 📖 [LICENSE_SYSTEM_OVERVIEW.md](LICENSE_SYSTEM_OVERVIEW.md)
-**Tài liệu toàn cảnh về hệ thống License**
-
-Nội dung chi tiết:
-- ✅ Tổng quan kiến trúc (3 tầng: Presentation, Business Logic, Data/Security)
-- ✅ Luồng hoạt động chính (Startup, Trial, Pro, Deactivation)
-- ✅ Chi tiết các thành phần (TrialManager, LicenseService, GoogleSheetsService, etc.)
-- ✅ Quy trình Trial (First Install, Trial Active, Trial Expired)
-- ✅ Quy trình Pro Activation (New Registration, Re-activation, Pro Active)
-- ✅ Quy trình Deactivation
-- ✅ Security & Anti-Tampering (File Tampering Detection, Machine-Bound Encryption)
-- ✅ Troubleshooting (Common Issues, Debug Logs, Manual Recovery)
-- ✅ Chi tiết các Dialog (TrialExpiredDialog, TrialStatusDialog, ActivationDialog, ProInfoDialog)
-- ✅ Edge Cases & Special Scenarios (Duplicate Rows, Timezone, Race Condition, etc.)
-- ✅ Performance & Optimization
-- ✅ Testing Checklist
-- ✅ Admin Guide (Tạo Trial, Tạo Pro, Re-activate, Transfer License, etc.)
-
-**Đối tượng:** Developer, Admin, QA
-**Độ dài:** ~1360 dòng
-**Mức độ:** Chi tiết, toàn diện
+> **Tài liệu hệ thống License cho AutoTrans App**
 
 ---
 
-### 2. 📊 [LICENSE_FLOW_DIAGRAMS.md](LICENSE_FLOW_DIAGRAMS.md)
-**Sơ đồ trực quan cho các luồng hoạt động**
+## 🎯 TÓM TẮT HỆ THỐNG
 
-Nội dung:
-- ✅ App Startup Flow (Mermaid diagram)
-- ✅ Registration Flow
-- ✅ Activation Flow
-- ✅ Deactivation Flow
-- ✅ File Tampering Detection
-- ✅ Dialog Navigation
-- ✅ Google Sheets Sync
-- ✅ Security Layers
-- ✅ Key Lifecycle
-- ✅ Hardware ID Generation
+### **Trial Mode:**
+- Thời gian: **1 phút** (config trong `TrialManager.TRIAL_MINUTES`)
+- File lưu: `license.dat` (encrypted AES-256 + HMAC)
+- Khi hết hạn: Hiện dialog bắt buộc activate
 
-**Đối tượng:** Developer, Product Manager, Designer
-**Độ dài:** ~300 dòng
-**Mức độ:** Visual, dễ hiểu
+### **Pro Mode:**
+- Lifetime license (vĩnh viễn)
+- Kích hoạt qua email + key từ Google Sheets
+- Hardware ID binding (chống chuyển máy)
 
 ---
 
-### 3. ⚡ [LICENSE_QUICK_REFERENCE.md](LICENSE_QUICK_REFERENCE.md)
-**Tài liệu tham khảo nhanh cho developer**
+## 🏗️ KIẾN TRÚC
 
-Nội dung:
-- ✅ Constants & Config (Trial duration, Key expiry, Timer intervals, etc.)
-- ✅ Key APIs (TrialManager, LicenseService, GoogleSheetsService, HardwareIdService)
-- ✅ Data Models (TrialData, Google Sheets Columns)
-- ✅ Status Transitions (Trial → Pending → Pro)
-- ✅ Security Checklist
-- ✅ Error Handling (Common Errors, Error Messages)
-- ✅ UI States (Badge Display, Dialog Flow)
-- ✅ Debugging Tips
-- ✅ Common Tasks (Thay đổi Trial Duration, Key Expiry, Email Domain, etc.)
-- ✅ Testing Scenarios (8 scenarios với expected results)
-- ✅ Related Files (Core Services, Views, Entry Point, Documentation)
-
-**Đối tượng:** Developer (coding, debugging)
-**Độ dài:** ~300 dòng
-**Mức độ:** Practical, hands-on
-
----
-
-## 🎯 HƯỚNG DẪN SỬ DỤNG TÀI LIỆU
-
-### Nếu bạn là **Developer mới**:
-1. Đọc **LICENSE_FLOW_DIAGRAMS.md** để hiểu tổng quan flow
-2. Đọc **LICENSE_SYSTEM_OVERVIEW.md** phần 1-3 để hiểu kiến trúc
-3. Đọc **LICENSE_QUICK_REFERENCE.md** để biết APIs và cách debug
-
-### Nếu bạn đang **Debug lỗi**:
-1. Đọc **LICENSE_QUICK_REFERENCE.md** phần "Error Handling"
-2. Đọc **LICENSE_SYSTEM_OVERVIEW.md** phần "Troubleshooting"
-3. Check logs tại `new/logs/test.log`
-
-### Nếu bạn đang **Implement tính năng mới**:
-1. Đọc **LICENSE_SYSTEM_OVERVIEW.md** phần "Chi tiết các thành phần"
-2. Đọc **LICENSE_QUICK_REFERENCE.md** phần "Key APIs"
-3. Tham khảo **LICENSE_FLOW_DIAGRAMS.md** để hiểu flow hiện tại
-
-### Nếu bạn là **Admin**:
-1. Đọc **LICENSE_SYSTEM_OVERVIEW.md** phần "Admin Guide"
-2. Đọc **LICENSE_FLOW_DIAGRAMS.md** phần "Google Sheets Sync"
-3. Đọc **LICENSE_SYSTEM_OVERVIEW.md** phần "Edge Cases" để biết các tình huống đặc biệt
-
-### Nếu bạn là **QA/Tester**:
-1. Đọc **LICENSE_QUICK_REFERENCE.md** phần "Testing Scenarios"
-2. Đọc **LICENSE_SYSTEM_OVERVIEW.md** phần "Testing Checklist"
-3. Tham khảo **LICENSE_FLOW_DIAGRAMS.md** để hiểu expected flow
-
----
-
-## 🔍 TÌM KIẾM NHANH
-
-### Tìm hiểu về Trial:
-- **Overview**: LICENSE_SYSTEM_OVERVIEW.md → Phần 4 "Quy trình Trial"
-- **Flow**: LICENSE_FLOW_DIAGRAMS.md → Diagram 1 "App Startup Flow"
-- **API**: LICENSE_QUICK_REFERENCE.md → "TrialManager APIs"
-
-### Tìm hiểu về Pro Activation:
-- **Overview**: LICENSE_SYSTEM_OVERVIEW.md → Phần 5 "Quy trình Pro Activation"
-- **Flow**: LICENSE_FLOW_DIAGRAMS.md → Diagram 3 "Activation Flow"
-- **API**: LICENSE_QUICK_REFERENCE.md → "LicenseService APIs"
-
-### Tìm hiểu về Google Sheets:
-- **Overview**: LICENSE_SYSTEM_OVERVIEW.md → Phần 3.3 "GoogleSheetsService"
-- **Flow**: LICENSE_FLOW_DIAGRAMS.md → Diagram 7 "Google Sheets Sync"
-- **API**: LICENSE_QUICK_REFERENCE.md → "GoogleSheetsService APIs"
-
-### Tìm hiểu về Security:
-- **Overview**: LICENSE_SYSTEM_OVERVIEW.md → Phần 7 "Security & Anti-Tampering"
-- **Flow**: LICENSE_FLOW_DIAGRAMS.md → Diagram 8 "Security Layers"
-- **Checklist**: LICENSE_QUICK_REFERENCE.md → "Security Checklist"
-
-### Tìm hiểu về Dialogs:
-- **Overview**: LICENSE_SYSTEM_OVERVIEW.md → Phần 9 "Chi tiết các Dialog"
-- **Flow**: LICENSE_FLOW_DIAGRAMS.md → Diagram 6 "Dialog Navigation"
-- **UI States**: LICENSE_QUICK_REFERENCE.md → "UI States"
-
----
-
-## 📊 THỐNG KÊ TÀI LIỆU
-
-| File | Dòng | Sections | Diagrams | Code Examples |
-|------|------|----------|----------|---------------|
-| LICENSE_SYSTEM_OVERVIEW.md | ~1360 | 13 | 2 | 20+ |
-| LICENSE_FLOW_DIAGRAMS.md | ~300 | 10 | 10 | 0 |
-| LICENSE_QUICK_REFERENCE.md | ~300 | 9 | 0 | 30+ |
-| **TOTAL** | **~1960** | **32** | **12** | **50+** |
-
----
-
-## 🔄 CẬP NHẬT TÀI LIỆU
-
-### Khi nào cần cập nhật:
-- ✅ Thay đổi logic Trial/Pro
-- ✅ Thêm/sửa/xóa Dialog
-- ✅ Thay đổi Google Sheets structure
-- ✅ Thay đổi Security mechanism
-- ✅ Thêm/sửa API
-- ✅ Fix bug quan trọng
-
-### Quy trình cập nhật:
-1. Sửa code
-2. Update tài liệu tương ứng:
-   - **Overview**: Nếu thay đổi logic/flow
-   - **Diagrams**: Nếu thay đổi flow
-   - **Quick Reference**: Nếu thay đổi API/config
-3. Update version number trong footer
-4. Commit với message: `docs(license): Cập nhật tài liệu - [mô tả thay đổi]`
-
-### Version History:
-- **v1.0** (2025-10-16): Initial documentation
-  - LICENSE_SYSTEM_OVERVIEW.md
-  - LICENSE_FLOW_DIAGRAMS.md
-  - LICENSE_QUICK_REFERENCE.md
-  - README.md
-
----
-
-## 📞 LIÊN HỆ
-
-**Nếu có câu hỏi về tài liệu:**
-- Tạo issue trong project
-- Liên hệ team lead
-- Email: [team email]
-
-**Nếu phát hiện lỗi trong tài liệu:**
-- Tạo PR với fix
-- Hoặc báo trong team chat
-
----
-
-## 📝 TEMPLATE COMMIT MESSAGE
-
-Khi cập nhật tài liệu:
-
+### **LOCAL-FIRST Approach:**
 ```
-docs(license): Cập nhật tài liệu [tên file]
-
-Changes:
-- Thêm phần [section name]
-- Sửa diagram [diagram name]
-- Update API [API name]
-
-Files:
-- new/doc/[file name]
-
-Testing: Đã review lại toàn bộ tài liệu
-
-Co-authored-by: factory-droid[bot] <138933559+factory-droid[bot]@users.noreply.github.com>
+App luôn ưu tiên check file LOCAL trước
+↓
+Nếu file hợp lệ → Continue bình thường ✅
+↓
+Nếu file lỗi/không có → Sync với Google Sheets
+↓
+Tìm Hardware ID trên Sheet:
+  ├─ Chưa có → Tạo Trial mới
+  └─ Đã có → Lấy thông tin (ưu tiên Pro > Pending > Trial)
+↓
+Recreate file local → Continue ✅
+↓
+Nếu timeout (3s × 2 lần) → Block app với FatalErrorDialog ❌
 ```
 
 ---
 
-## 🎓 LEARNING PATH
+## 📂 CẤU TRÚC FILES
 
-### Level 1: Beginner (1-2 ngày)
-1. Đọc README.md (file này)
-2. Đọc LICENSE_FLOW_DIAGRAMS.md (tất cả diagrams)
-3. Đọc LICENSE_SYSTEM_OVERVIEW.md phần 1-2
-4. Chạy app và quan sát flow
+### **Services/License/**
+```
+TrialManager.cs          - Quản lý Trial period, load/save file
+LicenseService.cs        - Generate/verify key, lưu activation  
+GoogleSheetsService.cs   - Sync với Google Sheets (SyncWithSheetAsync)
+EncryptionService.cs     - AES-256 + HMAC encryption
+HardwareIdService.cs     - Generate Hardware ID binding
+```
 
-### Level 2: Intermediate (3-5 ngày)
-1. Đọc LICENSE_SYSTEM_OVERVIEW.md phần 3-6
-2. Đọc LICENSE_QUICK_REFERENCE.md phần APIs
-3. Debug app với breakpoints
-4. Thử các testing scenarios
+### **Views/License/**
+```
+TrialExpiredDialog.xaml     - Dialog khi trial hết hạn (blocking)
+ActivationDialog.xaml       - Dialog nhập key activation
+ProInfoDialog.xaml          - Dialog thông tin Pro sau khi activate
+TrialStatusDialog.xaml      - Dialog xem trạng thái trial/pro
+FatalErrorDialog.xaml       - Dialog lỗi nghiêm trọng (Zalo support)
+```
 
-### Level 3: Advanced (1-2 tuần)
-1. Đọc toàn bộ LICENSE_SYSTEM_OVERVIEW.md
-2. Đọc toàn bộ LICENSE_QUICK_REFERENCE.md
-3. Đọc source code chi tiết
-4. Implement tính năng mới hoặc fix bug
-
----
-
-## 🏆 BEST PRACTICES
-
-### Khi đọc tài liệu:
-- ✅ Đọc theo thứ tự: Diagrams → Overview → Quick Reference
-- ✅ Chạy app song song để verify
-- ✅ Ghi chú những phần quan trọng
-- ✅ Thử các scenarios trong Quick Reference
-
-### Khi viết code:
-- ✅ Tham khảo Quick Reference cho APIs
-- ✅ Follow flow trong Diagrams
-- ✅ Check Security Checklist
-- ✅ Test theo Testing Scenarios
-
-### Khi debug:
-- ✅ Check Error Handling section
-- ✅ Enable debug logs
-- ✅ Tham khảo Troubleshooting section
-- ✅ Verify với Diagrams
+### **App.xaml.cs:**
+- Startup logic: Check local → Sync Sheet → Start FileSystemWatcher
+- `CheckAndRecoverFromSheetAsync()`: Retry 2 lần, timeout 3s/lần
+- `HandleFileIntegrityCheckAsync()`: Auto-recovery khi file bị xóa/sửa
+- `StartFileIntegrityMonitor()`: FileSystemWatcher theo dõi license.dat
 
 ---
 
-**📅 Ngày tạo:** 2025-10-16  
+## 🔄 QUY TRÌNH HOẠT ĐỘNG
+
+### **1. First Install (Lần đầu cài app):**
+```
+App khởi động
+→ Không có file license.dat
+→ Sync với Sheet theo Hardware ID
+→ Sheet chưa có → Tạo Trial mới (1 phút)
+→ Ghi lên Sheet + Tạo file local
+→ App chạy ở Trial mode ⏰
+```
+
+### **2. Trial Active:**
+```
+App khởi động
+→ Load file local
+→ File hợp lệ + Status=Trial + Chưa hết hạn
+→ App chạy bình thường với badge "Trial"
+→ FileSystemWatcher theo dõi file
+```
+
+### **3. Trial Expired:**
+```
+App khởi động
+→ Load file local
+→ File hợp lệ + Status=Trial + Đã hết hạn ⛔
+→ Hiện TrialExpiredDialog (blocking)
+→ User phải activate hoặc thoát app
+```
+
+### **4. Activation (Trial → Pro):**
+```
+User nhập email trong TrialExpiredDialog
+→ Ghi lên Sheet với Status=Pending
+→ Admin tạo key trên Sheet
+→ User nhập key trong ActivationDialog
+→ Verify key (10 phút expiry)
+→ Cập nhật file local → Status=Pro
+→ App chuyển sang Pro mode 💎
+```
+
+### **5. Runtime Auto-Recovery:**
+```
+App đang chạy (Pro mode)
+→ User xóa file license.dat
+→ FileSystemWatcher phát hiện ngay lập tức ⚠️
+→ CheckAndRecoverFromSheetAsync() (retry 2 lần, 3s/lần)
+→ Tìm Hardware ID trên Sheet
+→ Tìm thấy 3 rows: Trial, Pending, Pro
+→ Ưu tiên Pro > Pending > Trial ✅
+→ Parse row Pro (Email, Key, ActivatedDate)
+→ Recreate file local với Status=Pro
+→ Thông báo "✅ Đã khôi phục thông tin license thành công!"
+```
+
+### **6. Timeout/Error:**
+```
+Sync Sheet timeout sau 2 lần thử (3s × 2)
+→ Hiện FatalErrorDialog
+→ "App lỗi cập nhật thông tin"
+→ "Vui lòng liên hệ Zalo: 0376838024"
+→ Disable toàn bộ UI (mainWindow.IsEnabled = false)
+```
+
+---
+
+## 🔐 BẢO MẬT
+
+### **File Encryption:**
+- Algorithm: **AES-256** với random IV
+- Integrity: **HMAC-SHA256** signature
+- Location: `{ProjectRoot}/license.dat`
+
+### **Hardware ID Binding:**
+```csharp
+SHA256(ProcessorId + MotherboardSerial + MachineName + UserName)
+→ Ngăn chuyển license sang máy khác
+```
+
+### **Key Generation:**
+```csharp
+SHA256(email + hardwareId + expiryTime + secretKey)
+→ Key format: KEY-XXXX-XXXX-XXXX-XXXX
+→ Expiry: 10 phút sau khi tạo
+```
+
+---
+
+## 📊 GOOGLE SHEETS STRUCTURE
+
+### **Columns:**
+```
+A = Timestamp       - Thời gian tạo trial
+B = Email           - Email user (Pro/Pending)
+C = Hardware_ID     - Mã máy ← TÌM KIẾM Ở ĐÂY
+D = Key             - Activation key (Pro)
+E = Expiry_Time     - Thời gian hết trial
+F = Status          - "Trial" | "Pending" | "Pro"
+G = Pro_Time        - Thời gian activate Pro
+H = Payment_Note    - Ghi chú thanh toán
+I = IP_Address      - IP khi đăng ký
+```
+
+### **Priority khi tìm Hardware ID:**
+```
+Nếu có nhiều rows cùng Hardware ID:
+1. Tìm row có Status = "Pro" → Ưu tiên 1 ✅
+2. Nếu không có Pro → Tìm "Pending" → Ưu tiên 2
+3. Nếu không có Pending → Tìm "Trial" → Ưu tiên 3
+4. Không tìm thấy → Tạo Trial mới
+```
+
+---
+
+## 🔧 CONFIG & CONSTANTS
+
+### **TrialManager.cs:**
+```csharp
+public const int TRIAL_MINUTES = 1; // Thời gian trial (1 phút)
+```
+
+### **GoogleSheetsService.cs:**
+```csharp
+const string SPREADSHEET_ID = "16q3Fj9uB51YLzMuomQxLbC28oVwp7iDjaDIEOsXvn-c"
+const string SHEET_NAME = "AutoTrans_Licenses"
+const int REQUEST_TIMEOUT_SECONDS = 30
+```
+
+### **App.xaml.cs:**
+```csharp
+// FileSystemWatcher settings
+NotifyFilter = LastWrite | Size | FileName | CreationTime
+
+// Retry settings  
+Timeout: 3s per attempt
+Retry: 2 lần
+Delay between retries: 5s
+```
+
+---
+
+## 🧪 TEST SCENARIOS
+
+### **Scenario 1: First Install**
+```
+1. Xóa file license.dat
+2. Khởi động app
+3. Xem log: "📂 STARTUP: No local file found"
+4. Xem log: "🔍 STARTUP: Syncing with Google Sheets"
+5. Kết quả: Trial 1 phút được tạo ✅
+```
+
+### **Scenario 2: Runtime Recovery (Pro → Pro)**
+```
+1. App đang chạy ở Pro mode
+2. Xóa file license.dat
+3. Xem log: "⚠️ FILE MONITOR: License file DELETED!"
+4. Xem log: "✅ SHEET SYNC: Selected PRO row"
+5. Kết quả: File recreated với Status=Pro ✅
+```
+
+### **Scenario 3: Timeout**
+```
+1. Tắt mạng/tắt WiFi
+2. Xóa file license.dat  
+3. App cố sync Sheet (3s × 2 lần)
+4. Kết quả: FatalErrorDialog hiện Zalo ❌
+```
+
+### **Scenario 4: Trial Expired**
+```
+1. Đợi 1 phút (trial hết hạn)
+2. Restart app
+3. Kết quả: TrialExpiredDialog (blocking) ⛔
+```
+
+---
+
+## 📝 DEBUGGING
+
+### **Log Files:**
+- Location: `{ProjectRoot}/logs/test.log`
+- Format: `[yyyy-MM-dd HH:mm:ss.fff LEVEL] Message`
+
+### **Key Log Messages:**
+```
+🔍 SHEET SYNC START        - Bắt đầu sync Sheet
+📊 SHEET SYNC: Found X rows - Tìm thấy X rows matching Hardware ID
+✅ SHEET SYNC: Selected PRO - Đã chọn row Pro
+🔄 RECREATE: Creating local - Đang tạo file local
+⚠️ FILE MONITOR: DELETED   - File bị xóa
+❌ SHEET SYNC TIMEOUT      - Timeout kết nối
+```
+
+### **Common Issues:**
+
+**Issue 1: File bị recreate nhưng sai Status**
+- **Nguyên nhân:** Tìm nhầm row Trial thay vì Pro
+- **Fix:** Đã sửa trong commit c880751 - Ưu tiên Pro > Pending > Trial
+
+**Issue 2: Timeout khi sync Sheet**
+- **Nguyên nhân:** Mạng chậm hoặc Google Sheets API chậm
+- **Fix:** Tăng timeout hoặc check mạng
+
+**Issue 3: FileSystemWatcher không trigger**
+- **Nguyên nhân:** File ở thư mục khác hoặc permission issue
+- **Check:** Xem log "✅ FILE MONITOR: Started watching {Path}"
+
+---
+
+## 🚀 FUTURE IMPROVEMENTS
+
+### **Phase 3 (Nice-to-have):**
+1. ⏸️ Offline grace period cho Pro (7 ngày không cần mạng)
+2. 📊 Telemetry/analytics cho Sheet sync performance
+3. 🔄 Background sync mỗi 1 giờ để update Sheet info
+4. 📱 Push notification khi license sắp hết hạn
+
+---
+
+## 📞 SUPPORT
+
+**Nếu gặp vấn đề:**
+- Zalo: **0376838024**
+- Check logs: `new/logs/test.log`
+- Check Sheet: [AutoTrans_Licenses](https://docs.google.com/spreadsheets/d/16q3Fj9uB51YLzMuomQxLbC28oVwp7iDjaDIEOsXvn-c/)
+
+---
+
+**📅 Cập nhật:** 2025-10-17  
 **✍️ Tác giả:** AutoTrans Team  
-**📝 Phiên bản:** 1.0  
-**🔄 Cập nhật gần nhất:** 2025-10-16
-
+**📝 Phiên bản:** 2.0 (Local-First + Auto-Recovery)  
+**🔗 Commit:** c880751
