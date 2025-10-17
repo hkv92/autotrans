@@ -250,7 +250,7 @@ Call LogVBSProcess("Working Directory: " & objShell.CurrentDirectory)
 
 If Not bSilentMode Then
     WScript.Echo "========================================"
-    WScript.Echo "CUTV BUILD SCRIPT"
+    WScript.Echo "AUTOTRANS BUILD SCRIPT - FAST MODE"
     WScript.Echo "========================================"
     WScript.Echo ""
 End If
@@ -486,9 +486,9 @@ If objExec.ExitCode <> 0 Then
 End If
 Call LogVBSProcess("BUILD THANH CONG")
 
-' Buoc 8: Kiem tra file executable
+' Buoc 3: Kiem tra file executable
 Dim exePath
-exePath = "bin\Debug\net8.0-windows\autoTrans.exe"
+exePath = "bin\Debug\net8.0-windows\win-x64\autoTrans.exe"
 
 If Not FileExists(exePath) Then
     If Not bSilentMode Then
@@ -622,7 +622,7 @@ If WScript.Arguments.Count > 0 Then
         If objExec.ExitCode <> 0 Then WScript.Quit 1
 
         ' Kiem tra executable
-        Dim silentExePath: silentExePath = "bin\Debug\net8.0-windows\autoTrans.exe"
+        Dim silentExePath: silentExePath = "bin\Debug\net8.0-windows\win-x64\autoTrans.exe"
         Call LogVBSProcess("Kiem tra executable: " & silentExePath)
         If Not objFSO.FileExists(silentExePath) Then
             Call LogVBSProcess("ERROR: Khong tim thay executable - " & silentExePath)
