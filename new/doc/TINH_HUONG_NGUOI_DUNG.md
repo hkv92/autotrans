@@ -7,25 +7,28 @@
 ### **Tình huống 1A: Cài lần đầu + Có mạng (BÌNH THƯỜNG)**
 
 ```
-⏱️ THỜI GIAN: 30-35 giây
+⏱️ THỜI GIAN: 3-5 giây (mạng tốt) hoặc 30-35 giây (mạng chậm)
 
 Bước 1: Bạn cài app lần đầu, máy có internet
 Bước 2: App kiểm tra thông tin trong máy (0.1 giây)
    → Không tìm thấy file thông tin
-Bước 3: App kết nối hệ thống Google Sheets
-   → Lần thử 1: 3 giây
-   → Không tìm thấy mã máy bạn
-Bước 4: App tự động:
-   - Ghi mã máy lên hệ thống (1-2 giây)
+Bước 3: App quét thông tin máy (0.4 giây)
+   → Tạo mã máy (Hardware ID)
+Bước 4: App kết nối hệ thống Google Sheets (1 giây)
+   → Kiểm tra mã máy bạn
+   → Không tìm thấy (lần đầu cài)
+Bước 5: App tự động ghi trial lên Sheet (0.5 giây)
+   - Ghi mã máy lên hệ thống
    - Tạo bản dùng thử 1 phút
-   - Lưu thông tin vào máy bạn
-Bước 5: Cửa sổ app hiện ra
-Bước 6: Dùng được 1 phút
+Bước 6: App tạo file local và hiện cửa sổ (0.7 giây)
+Bước 7: Dùng được 1 phút
 
 📌 File local: Có (vừa tạo)
 📌 Sheet: Có (vừa ghi)
 📌 Trạng thái: Trial - 1 phút
-📌 Tốc độ: Chậm lần đầu (30-35s) vì phải kết nối máy chủ
+📌 Tốc độ: 
+   - Mạng tốt: 3-5s (RẤT NHANH!)
+   - Mạng chậm: 30-35s (do kết nối Sheet lâu)
 ```
 
 ### **Tình huống 1B: Cài lần đầu + Không có mạng (LỖI)**
@@ -158,13 +161,13 @@ Bước 5: Dùng vĩnh viễn, không hỏi lại
 ### **Tình huống 3A: Đăng ký email xin key**
 
 ```
-⏱️ THỜI GIAN: 5-7 giây
+⏱️ THỜI GIAN: 3-5 giây (mạng tốt)
 
 Bước 1: Bạn bấm "Kích hoạt" trong dialog hết hạn
 Bước 2: Dialog nhập email hiện ra
 Bước 3: Nhập email của bạn
 Bước 4: Bấm "Đăng ký"
-Bước 5: App ghi email + mã máy lên Sheet (5-7 giây)
+Bước 5: App ghi email + mã máy lên Sheet (3-5 giây)
 Bước 6: Thông báo thành công:
    "Đã gửi yêu cầu kích hoạt
     Vui lòng liên hệ Zalo: 0376838024
@@ -184,7 +187,7 @@ Bước 7: App đóng (chờ admin tạo key)
 ### **Tình huống 3B: Nhận key và kích hoạt thành công**
 
 ```
-⏱️ THỜI GIAN: 5-7 giây
+⏱️ THỜI GIAN: 3-5 giây (mạng tốt)
 
 Bước 1: Admin gửi key cho bạn qua Zalo (VD: KEY-A1B2-C3D4-E5F6)
 Bước 2: Bạn mở app lại
@@ -194,7 +197,7 @@ Bước 5: Nhập:
    - Email: (email đã đăng ký)
    - Key: KEY-A1B2-C3D4-E5F6
 Bước 6: Bấm "Kích hoạt"
-Bước 7: App kiểm tra key (5-7 giây):
+Bước 7: App kiểm tra key (3-5 giây):
    ✅ Email khớp với hệ thống
    ✅ Key đúng
    ✅ Key chưa hết hạn (< 10 phút)
@@ -214,11 +217,11 @@ Bước 11: Dùng vĩnh viễn
 ### **Tình huống 3C: Key hết hạn (nhập quá 10 phút)**
 
 ```
-⏱️ THỜI GIAN: 5-7 giây (nhưng thất bại)
+⏱️ THỜI GIAN: 3-5 giây (nhưng thất bại)
 
 Bước 1: Admin tạo key cho bạn lúc 10:00
 Bước 2: Bạn bận, đến 10:15 mới nhập (15 phút sau)
-Bước 3: App kiểm tra key (5-7 giây)
+Bước 3: App kiểm tra key (3-5 giây)
 Bước 4: Phát hiện:
    ✅ Email đúng
    ✅ Key đúng
@@ -240,14 +243,14 @@ Bước 8: Quay lại Tình huống 3B
 ### **Tình huống 3D: Nhập sai email khi kích hoạt**
 
 ```
-⏱️ THỜI GIAN: 5-7 giây (nhưng thất bại)
+⏱️ THỜI GIAN: 3-5 giây (nhưng thất bại)
 
 Bước 1: Bạn đăng ký bằng email: abc@gmail.com
 Bước 2: Admin tạo key cho abc@gmail.com
 Bước 3: Bạn nhập:
    - Email: xyz@gmail.com (SAI!)
    - Key: KEY-A1B2-C3D4-E5F6
-Bước 4: App kiểm tra (5-7 giây)
+Bước 4: App kiểm tra (3-5 giây)
 Bước 5: Phát hiện:
    ❌ Email không khớp với key
 Bước 6: Thông báo lỗi:
@@ -267,13 +270,13 @@ Bước 8: Thành công
 ### **Tình huống 4A: File bị xóa (Trial) + Có mạng**
 
 ```
-⏱️ THỜI GIAN: 5-7 giây (khôi phục tự động)
+⏱️ THỜI GIAN: 3-5 giây (khôi phục tự động)
 
 Bước 1: Bạn đang dùng Trial (còn 30 giây)
 Bước 2: Ai đó xóa file thông tin trong máy
 Bước 3: App phát hiện ngay (< 1 giây)
    → FileSystemWatcher theo dõi file 24/7
-Bước 4: App kết nối hệ thống (5-7 giây)
+Bước 4: App kết nối hệ thống (3-5 giây)
 Bước 5: Tìm thấy mã máy bạn trên Sheet
 Bước 6: Tải thông tin về (Trial còn 30 giây)
 Bước 7: Tạo lại file trong máy
@@ -292,12 +295,12 @@ Bước 9: App tiếp tục chạy bình thường
 ### **Tình huống 4B: File bị xóa (Pro) + Có mạng**
 
 ```
-⏱️ THỜI GIAN: 5-7 giây (khôi phục tự động)
+⏱️ THỜI GIAN: 3-5 giây (khôi phục tự động)
 
 Bước 1: Bạn đã là Pro
 Bước 2: File thông tin bị xóa
 Bước 3: App phát hiện ngay (< 1 giây)
-Bước 4: Kết nối hệ thống (5-7 giây)
+Bước 4: Kết nối hệ thống (3-5 giây)
 Bước 5: Tìm thấy:
    - Mã máy bạn
    - Status: "Pro"
@@ -344,14 +347,14 @@ Bước 6: Khi có mạng lại → Tự động khôi phục
 ### **Tình huống 4D: File bị sửa đổi (hack)**
 
 ```
-⏱️ THỜI GIAN: 5-7 giây (phát hiện + khôi phục)
+⏱️ THỜI GIAN: 3-5 giây (phát hiện + khôi phục)
 
 Bước 1: Ai đó cố sửa file để kéo dài Trial
 Bước 2: App đọc file → Phát hiện chữ ký KHÔNG ĐÚNG
    → File dùng mã hóa AES-256 + HMAC signature
    → Sửa 1 byte → Chữ ký sai ngay
 Bước 3: Coi như file hỏng
-Bước 4: Kết nối hệ thống (5-7 giây)
+Bước 4: Kết nối hệ thống (3-5 giây)
 Bước 5: Tải thông tin gốc về
 Bước 6: Tạo lại file ĐÚNG
 Bước 7: Thông báo:
@@ -486,11 +489,12 @@ Bước 7: Cần đăng ký + kích hoạt lại
 | Tình huống | Thời gian | Kết quả |
 |---|---|---|
 | **Mở app (có file hợp lệ)** | < 0.1s | Cửa sổ hiện ngay |
-| **Lần đầu cài (có mạng)** | 30-35s | Tạo Trial 1 phút |
+| **Lần đầu cài (mạng tốt)** | 3-5s | Tạo Trial 1 phút (NHANH!) |
+| **Lần đầu cài (mạng chậm)** | 30-35s | Tạo Trial 1 phút |
 | **Lần đầu cài (không mạng)** | 6s | Dialog lỗi + Đóng app |
-| **Đăng ký email** | 5-7s | Status: Pending |
-| **Kích hoạt key** | 5-7s | Chuyển sang Pro |
-| **Khôi phục file bị xóa** | 5-7s | Tự động recovery |
+| **Đăng ký email** | 3-5s | Status: Pending |
+| **Kích hoạt key** | 3-5s | Chuyển sang Pro |
+| **Khôi phục file bị xóa** | 3-5s | Tự động recovery |
 | **Timeout (không mạng)** | 6s | Thử 2 lần × 3s |
 
 ---
