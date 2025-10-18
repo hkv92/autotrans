@@ -102,17 +102,11 @@ public class LicenseService
                 return false;
             }
 
-            // Check expiry (10 minutes)
-            var currentTime = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var expiryTime = createdTimestamp + (10 * 60);
+            // ❌ BỎ expiry check - KEY không hết hạn
+            // User có thể dùng KEY bất cứ lúc nào (không giới hạn 10 phút)
+            var expiryTime = createdTimestamp + (10 * 60); // Vẫn tính để verify hash (backward compatible)
             
-            if (currentTime > expiryTime)
-            {
-                _logger.LogWarning("⚠️ LICENSE: Key expired - Created: {Created}, Current: {Current}", 
-                    DateTimeOffset.FromUnixTimeSeconds(createdTimestamp),
-                    DateTimeOffset.FromUnixTimeSeconds(currentTime));
-                return false;
-            }
+            _logger.LogInformation("✅ LICENSE: Key does not expire - Can be used anytime");
 
             // Regenerate key để so sánh
             var data = $"{email.ToLower()}|{hardwareId}|{expiryTime}|{_secretKey}";

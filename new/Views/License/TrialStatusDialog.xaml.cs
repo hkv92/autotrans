@@ -253,10 +253,9 @@ public partial class TrialStatusDialog : Window
             
             var generatedKey = _licenseService.GenerateKey(email, hardwareId);
             var keyCreatedTime = DateTime.Now;
-            var keyValidDuration = TimeSpan.FromMinutes(10);
-            var expiryTime = keyCreatedTime.Add(keyValidDuration);
+            var expiryTime = DateTime.MaxValue; // KEY KHÔNG HẾT HẠN
             
-            _logger.LogInformation("🔑 KEY GENERATED: {Key}, Expiry: {ExpiryTime}", generatedKey, expiryTime);
+            _logger.LogInformation("🔑 KEY GENERATED: {Key}, Expiry: Never (MaxValue)", generatedKey);
             
             _logger.LogInformation("📝 DIALOG: Writing to Sheets - ShouldOverwrite: {ShouldOverwrite}", shouldOverwrite);
             

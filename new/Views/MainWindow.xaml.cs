@@ -903,6 +903,9 @@ public partial class MainWindow : HandyControl.Controls.Window
                     // User clicked "Register PRO" - Open activation dialog
                     _logger.LogInformation("📞 LICENSE: Opening Activation dialog (Mode: {Mode})", 
                         trialDialog.IsReactivation ? "Reactivation" : "New");
+                    
+                    // ✅ SET FLAG lại vì TrialStatusDialog đã đóng (Closed event → _isDialogOpen = false)
+                    _isDialogOpen = true;
 
                     // Reuse hardwareService from above
                     var activationLogger = loggerFactory?.CreateLogger<ActivationDialog>();
@@ -917,6 +920,13 @@ public partial class MainWindow : HandyControl.Controls.Window
                         _trialManager)
                     {
                         Owner = this
+                    };
+                    
+                    // ✅ RESET FLAG khi ActivationDialog đóng
+                    activationDialog.Closed += (s, e) =>
+                    {
+                        _isDialogOpen = false;
+                        _logger.LogInformation("✅ DIALOG: ActivationDialog closed - Timer can check expired again");
                     };
 
                     if (activationDialog.ShowDialog() == true)

@@ -40,12 +40,9 @@ public partial class ActivationDialog : Window
         // Set email từ dialog trước
         EmailTextBox.Text = userEmail;
 
-        // Timer 10 phút tự động đóng dialog
-        _expiryTimer = new DispatcherTimer
-        {
-            Interval = TimeSpan.FromMinutes(10)
-        };
-        _expiryTimer.Tick += ExpiryTimer_Tick;
+        // ❌ Bỏ timer 10 phút (KEY không hết hạn)
+        // User có thể nhập key bất cứ lúc nào
+        _expiryTimer = new DispatcherTimer(); // Giữ để không null, nhưng KHÔNG start
 
         Loaded += OnLoaded;
         Closing += OnClosing;
@@ -53,26 +50,13 @@ public partial class ActivationDialog : Window
     
     private void OnClosing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
-        // Stop timer
-        _expiryTimer.Stop();
-        
         // Clear activation in progress flag khi dialog đóng
         MainWindow.IsActivationInProgress = false;
         _logger.LogInformation("🔓 ACTIVATION: Dialog closing - Cleared IsActivationInProgress flag");
     }
     
-    private void ExpiryTimer_Tick(object? sender, EventArgs e)
-    {
-        // Hết 10 phút → Đóng dialog im lặng, quay lại trang trước
-        _logger.LogWarning("⏰ ACTIVATION: Key expired (10 minutes) - Auto closing dialog");
-        
-        _expiryTimer.Stop();
-        
-        // Đóng dialog với DialogResult = false (không kích hoạt)
-        // Quay lại trang trước (Trial hoặc TrialExpired)
-        DialogResult = false;
-        Close();
-    }
+    // ❌ Bỏ timer tick - KEY không hết hạn
+    // private void ExpiryTimer_Tick(object? sender, EventArgs e) { ... }
     
     private void ShowKeyError(string message)
     {
@@ -117,10 +101,8 @@ public partial class ActivationDialog : Window
                 _logger.LogInformation("🔄 Re-activation: User can use existing key");
             }
             
-            // Start timer 10 phút
-            _expiryTimer.Start();
-            _logger.LogInformation("⏰ Started 10-minute expiry timer");
-            _logger.LogInformation("⏳ Waiting for user to enter key and click activate button...");
+            // ❌ KHÔNG start timer - KEY không hết hạn
+            _logger.LogInformation("⏳ Waiting for user to enter key and click activate button (no time limit)...");
         }
         catch (Exception ex)
         {

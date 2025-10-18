@@ -161,10 +161,9 @@ public partial class TrialExpiredDialog : Window
                 // Tạo key mới
                 keyToUse = _licenseService.GenerateKey(email, hardwareId);
                 var keyCreatedTime = DateTime.Now;
-                var keyValidDuration = TimeSpan.FromMinutes(10);
-                var expiryTime = keyCreatedTime.Add(keyValidDuration);
+                var expiryTime = DateTime.MaxValue; // KEY KHÔNG HẾT HẠN
                 
-                _logger.LogInformation("🔑 KEY GENERATED: {Key}, Expiry: {ExpiryTime}", keyToUse, expiryTime);
+                _logger.LogInformation("🔑 KEY GENERATED: {Key}, Expiry: Never (MaxValue)", keyToUse);
                 _logger.LogInformation("🔄 TRIAL EXPIRED: Calling UpdatePendingActivationRequestAsync");
                 
                 // CẬP NHẬT row (theo Hardware_ID)
