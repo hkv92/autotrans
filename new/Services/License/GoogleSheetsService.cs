@@ -392,7 +392,7 @@ public class GoogleSheetsService
                         hardwareId,
                         key,
                         expiryTime.ToString("yyyy-MM-dd HH:mm:ss"),
-                        "Pending", // Status
+                        "Trial", // Status - GIỮ NGUYÊN Trial (không dùng Pending)
                         "", // Activated Time
                         "User requested key", // Payment Note
                         GetLocalIPAddress()
@@ -552,9 +552,9 @@ public class GoogleSheetsService
                         hardwareId, // Hardware ID (C) - keep same
                         newKey, // Key (D) - NEW
                         newExpiryTime.ToString("yyyy-MM-dd HH:mm:ss"), // Expiry Time (E) - NEW
-                        "Pending", // Status (F) - Reset to Pending
+                        "Trial", // Status (F) - GIỮ NGUYÊN Trial (không dùng Pending)
                         "", // Pro Time (G) - Clear
-                        "Re-registration (pending overwrite)", // Payment Note (H)
+                        "Re-registration (overwriting key)", // Payment Note (H)
                         GetLocalIPAddress() // IP Address (I)
                     }
                 }
