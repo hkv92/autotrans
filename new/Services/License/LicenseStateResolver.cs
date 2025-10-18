@@ -130,18 +130,19 @@ public class LicenseStateResolver
                     _logger.LogInformation("📝 RESOLVER: Not found on Sheet, creating new trial...");
                     
                     // BƯỚC 1: Ghi lên Sheet TRƯỚC (để có backup)
+                    // QUAN TRỌNG: PHẢI ghi được Sheet thì mới tạo file local
                     var writeSuccess = await _sheetsService.WriteAutoTrialAsync(hardwareId);
                     
-                    if (writeSuccess)
+                    if (!writeSuccess)
                     {
-                        _logger.LogInformation("✅ RESOLVER: Trial written to Sheet successfully");
-                    }
-                    else
-                    {
-                        _logger.LogWarning("⚠️ RESOLVER: Failed to write to Sheet, but continuing with local file");
+                        // ❌ KHÔNG ghi được Sheet → BLOCK APP
+                        _logger.LogError("❌ RESOLVER: Failed to write to Sheet - BLOCKING app (no local file created)");
+                        return (false, "Không thể ghi thông tin lên hệ thống. Vui lòng kiểm tra kết nối internet.");
                     }
                     
-                    // BƯỚC 2: Tạo file local
+                    _logger.LogInformation("✅ RESOLVER: Trial written to Sheet successfully");
+                    
+                    // BƯỚC 2: Tạo file local (chỉ khi đã ghi Sheet thành công)
                     _trialManager.StartTrial();
                     
                     return (true, "");
