@@ -24,6 +24,127 @@ End If
 ' Change working directory to script folder
 objShell.CurrentDirectory = objFSO.GetParentFolderName(WScript.ScriptFullName)
 
+' ===== ADVANCED KILL PROCESSES FUNCTIONS =====
+
+' Function: Kill process voi kiem tra chi tiet
+Sub KillProcessWithCheck(processName)
+    Dim objShell, objExec, countBefore, countAfter
+    Set objShell = CreateObject("WScript.Shell")
+
+    ' Dem so process truoc khi kill
+    countBefore = CountProcessInstances(processName)
+
+    If countBefore = 0 Then
+        Exit Sub
+    End If
+
+    If Not bSilentMode Then
+        WScript.Echo "[*] Tim thay " & countBefore & " instance cua " & processName
+    End If
+
+    ' Thuc hien kill command
+    On Error Resume Next
+    Set objExec = objShell.Exec("taskkill /f /im " & processName & " >nul 2>&1")
+    Do While objExec.Status = 0
+        WScript.Sleep 50
+    Loop
+    On Error GoTo 0
+
+    ' Delay ngan de process thoat
+    WScript.Sleep 1000
+
+    ' Dem lai so process sau khi kill
+    countAfter = CountProcessInstances(processName)
+
+    If countAfter = 0 Then
+        If Not bSilentMode Then
+            WScript.Echo "[OK] Da tat " & processName
+        End If
+    ElseIf countAfter < countBefore Then
+        If Not bSilentMode Then
+            WScript.Echo "[OK] Da tat " & (countBefore - countAfter) & "/" & countBefore & " instances cua " & processName
+        End If
+    Else
+        If Not bSilentMode Then
+            WScript.Echo "[WARNING] Khong the tat " & processName & " - van con " & countAfter & " instances"
+        End If
+    End If
+End Sub
+
+' Function: Dem so instances cua process
+Function CountProcessInstances(processName)
+    Dim objShell, objExec, output, lines, count, i
+    Set objShell = CreateObject("WScript.Shell")
+
+    On Error Resume Next
+    Set objExec = objShell.Exec("tasklist /fi ""imagename eq " & processName & """ /fo csv")
+    Do While objExec.Status = 0
+        WScript.Sleep 50
+    Loop
+
+    If Err.Number <> 0 Then
+        CountProcessInstances = 0
+        On Error GoTo 0
+        Exit Function
+    End If
+
+    output = objExec.StdOut.ReadAll()
+    On Error GoTo 0
+
+    ' Dem so dong chua processName (tru header)
+    lines = Split(output, vbCrLf)
+    count = 0
+
+    For i = 0 To UBound(lines)
+        If InStr(LCase(lines(i)), LCase(processName)) > 0 And _
+           InStr(LCase(lines(i)), "image name") = 0 Then
+            count = count + 1
+        End If
+    Next
+
+    CountProcessInstances = count
+End Function
+
+' Function: Kiem tra process co dang chay khong
+Function IsProcessRunning(processName)
+    IsProcessRunning = (CountProcessInstances(processName) > 0)
+End Function
+
+' Sub: Kill tat ca processes quan trong
+Sub KillAllProcesses()
+    If Not bSilentMode Then
+        WScript.Echo "[~] Tat tien trinh dang chay..."
+    End If
+
+    ' Kill Script Host processes cu truoc
+    If Not bSilentMode Then
+        WScript.Echo "[*] Don dep Script Host processes cu..."
+    End If
+
+    ' Kill wscript.exe
+    Call KillProcessWithCheck("wscript.exe")
+
+    ' CHI kill cscript.exe trong silent mode - TRANH kill chinh no
+    If bSilentMode Then
+        Call KillProcessWithCheck("cscript.exe")
+    End If
+
+    ' Kill app processes
+    If Not bSilentMode Then
+        WScript.Echo "[*] Tat tien trinh app..."
+    End If
+
+    Call KillProcessWithCheck("autoTrans.exe")
+    Call KillProcessWithCheck("dotnet.exe")
+
+    ' Delay cuoi de dam bao tat ca processes da thoat hoan toan
+    WScript.Sleep 3000
+
+    If Not bSilentMode Then
+        WScript.Echo "[OK] Da tat tat ca tien trinh"
+    End If
+End Sub
+
 ' ========================================
 ' MODE 1: CONSOLE (Double-click)
 ' ========================================
@@ -89,19 +210,8 @@ If Not bSilentMode Then
     WScript.Echo ""
 End If
 
-' Step 1: Kill running processes (simple & fast)
-If Not bSilentMode Then
-    WScript.Echo "[~] Tat tien trinh dang chay..."
-End If
-
-' Kill processes quickly - no logging overhead
-objShell.Run "taskkill /f /im autoTrans.exe >nul 2>&1", 0, True
-objShell.Run "taskkill /f /im dotnet.exe >nul 2>&1", 0, True
-WScript.Sleep 2000
-
-If Not bSilentMode Then
-    WScript.Echo "[OK] Da tat tien trinh"
-End If
+' Step 1: Kill running processes (advanced check)
+Call KillAllProcesses()
 
 ' Step 2: Clean up old files
 If Not bSilentMode Then
@@ -239,10 +349,39 @@ If WScript.Arguments.Count > 0 Then
         ' Set working directory
         objShell.CurrentDirectory = objFSO.GetParentFolderName(WScript.ScriptFullName)
 
-        ' Kill processes
-        objShell.Run "taskkill /f /im autoTrans.exe >nul 2>&1", 0, True
-        objShell.Run "taskkill /f /im dotnet.exe >nul 2>&1", 0, True
-        WScript.Sleep 2000
+        ' Kill processes (advanced check - silent mode)
+        Dim countBefore, countAfter
+        
+        ' Kill wscript.exe
+        countBefore = CountProcessInstances("wscript.exe")
+        If countBefore > 0 Then
+            objShell.Run "taskkill /f /im wscript.exe >nul 2>&1", 0, True
+            WScript.Sleep 1000
+        End If
+        
+        ' Kill cscript.exe
+        countBefore = CountProcessInstances("cscript.exe")
+        If countBefore > 0 Then
+            objShell.Run "taskkill /f /im cscript.exe >nul 2>&1", 0, True
+            WScript.Sleep 1000
+        End If
+        
+        ' Kill autoTrans.exe
+        countBefore = CountProcessInstances("autoTrans.exe")
+        If countBefore > 0 Then
+            objShell.Run "taskkill /f /im autoTrans.exe >nul 2>&1", 0, True
+            WScript.Sleep 1000
+        End If
+        
+        ' Kill dotnet.exe
+        countBefore = CountProcessInstances("dotnet.exe")
+        If countBefore > 0 Then
+            objShell.Run "taskkill /f /im dotnet.exe >nul 2>&1", 0, True
+            WScript.Sleep 1000
+        End If
+        
+        ' Delay cuoi
+        WScript.Sleep 3000
 
         ' Clean up files
         If Not objFSO.FolderExists("logs") Then objFSO.CreateFolder("logs")
