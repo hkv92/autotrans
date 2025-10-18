@@ -121,7 +121,7 @@ public class LicenseStateResolver
 
                 var sheetResult = await Task.Run(async () =>
                 {
-                    return await _sheetsService.CheckStatusByHardwareAsync(hardwareId);
+                    return await _sheetsService.CheckStatusByHardwareAsync(hardwareId, TIMEOUT_SECONDS);
                 }, cts.Token);
 
                 if (!sheetResult.found)
@@ -131,7 +131,7 @@ public class LicenseStateResolver
                     
                     // BƯỚC 1: Ghi lên Sheet TRƯỚC (để có backup)
                     // QUAN TRỌNG: PHẢI ghi được Sheet thì mới tạo file local
-                    var writeSuccess = await _sheetsService.WriteAutoTrialAsync(hardwareId);
+                    var writeSuccess = await _sheetsService.WriteAutoTrialAsync(hardwareId, TIMEOUT_SECONDS);
                     
                     if (!writeSuccess)
                     {

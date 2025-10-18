@@ -95,7 +95,7 @@ public class GoogleSheetsService
     /// <summary>
     /// Ghi thông tin trial tự động khi cài app (không cần email)
     /// </summary>
-    public async Task<bool> WriteAutoTrialAsync(string hardwareId)
+    public async Task<bool> WriteAutoTrialAsync(string hardwareId, int timeoutSeconds = REQUEST_TIMEOUT_SECONDS)
     {
         try
         {
@@ -142,10 +142,10 @@ public class GoogleSheetsService
 
             var startRequestTime = DateTime.Now;
             _logger.LogInformation("📤 SHEETS: Sending append request to Google Sheets...");
-            _logger.LogInformation("📤 SHEETS: SpreadsheetID={SpreadsheetId}, Range={Range}", SPREADSHEET_ID, $"{SHEET_NAME}!A:I");
+            _logger.LogInformation("📤 SHEETS: SpreadsheetID={SpreadsheetId}, Range={Range}, Timeout={Timeout}s", SPREADSHEET_ID, $"{SHEET_NAME}!A:I", timeoutSeconds);
             
-            // Timeout theo constant
-            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(REQUEST_TIMEOUT_SECONDS));
+            // Timeout theo parameter
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSeconds));
             
             try
             {
@@ -196,7 +196,7 @@ public class GoogleSheetsService
     /// Returns: (found, status, startTime, endTime, email, key, activatedDate)
     /// </summary>
     public async Task<(bool found, string? status, DateTime? startTime, DateTime? endTime, string? email, string? key, DateTime? activatedDate)>
-        CheckStatusByHardwareAsync(string hardwareId)
+        CheckStatusByHardwareAsync(string hardwareId, int timeoutSeconds = REQUEST_TIMEOUT_SECONDS)
     {
         try
         {
@@ -206,13 +206,13 @@ public class GoogleSheetsService
                 return (false, null, null, null, null, null, null);
             }
 
-            _logger.LogInformation("📤 SHEETS: Sending GET request - SpreadsheetID={SpreadsheetId}", SPREADSHEET_ID);
+            _logger.LogInformation("📤 SHEETS: Sending GET request - SpreadsheetID={SpreadsheetId}, Timeout={Timeout}s", SPREADSHEET_ID, timeoutSeconds);
 
             var range = $"{SHEET_NAME}!A:I";
             var request = _sheetsService!.Spreadsheets.Values.Get(SPREADSHEET_ID, range);
 
             // ✅ DOUBLE-LAYER TIMEOUT để đảm bảo không block mãi mãi
-            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(REQUEST_TIMEOUT_SECONDS));
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSeconds));
             var startRequestTime = DateTime.Now;
 
             try
@@ -221,7 +221,7 @@ public class GoogleSheetsService
                 var requestTask = request.ExecuteAsync(cts.Token);
 
                 // Layer 2: Task.WhenAny với timeout
-                var timeoutTask = Task.Delay(TimeSpan.FromSeconds(REQUEST_TIMEOUT_SECONDS));
+                var timeoutTask = Task.Delay(TimeSpan.FromSeconds(timeoutSeconds));
                 var completedTask = await Task.WhenAny(requestTask, timeoutTask);
 
                 if (completedTask == timeoutTask)
