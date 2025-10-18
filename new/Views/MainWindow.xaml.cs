@@ -749,6 +749,10 @@ public partial class MainWindow : HandyControl.Controls.Window
                 // User activated thành công → File đã được tạo, set valid
                 _logger.LogInformation("✅ DIALOG: User activated successfully");
                 _isLicenseValid = true;
+                
+                // Update badge và UI sau khi activate thành công
+                UpdateStatusButton();
+                UpdateUIBasedOnLicense();
             }
         }
         catch (Exception ex)
