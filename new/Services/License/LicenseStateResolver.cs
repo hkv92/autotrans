@@ -104,12 +104,12 @@ public class LicenseStateResolver
     }
 
     /// <summary>
-    /// Sync với Google Sheet (retry 2 lần, timeout 3s/lần)
+    /// Sync với Google Sheet (1 lần thử, timeout 2s)
     /// </summary>
     private async Task<(bool Success, string ErrorMessage)> SyncWithSheetAsync(string hardwareId)
     {
-        const int MAX_RETRIES = 2;
-        const int TIMEOUT_SECONDS = 3;
+        const int MAX_RETRIES = 1;
+        const int TIMEOUT_SECONDS = 2;
 
         for (int attempt = 1; attempt <= MAX_RETRIES; attempt++)
         {
