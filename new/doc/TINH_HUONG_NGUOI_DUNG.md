@@ -2,6 +2,252 @@
 
 ---
 
+## ⚙️ **PHẦN 0: APP CHECK GÌ Ở TỪNG THỜI ĐIỂM?**
+
+### **📋 TỔNG QUAN CƠ CHẾ CHECK:**
+
+App có **đồng hồ bấm giờ** (timer) check mỗi giây. Nhưng **CHỈ BẬT** khi dùng **Trial**, **TẮT HẲN** khi đã **Pro**.
+
+---
+
+### **1️⃣ KHI KHỞI ĐỘNG APP (Lần đầu mở)**
+
+```
+App làm gì?
+✅ Check file license.dat có không?
+   → Không có: Lần đầu cài → Tạo Trial + Ghi lên Sheet
+   → Có: Đọc file xem Trial hay Pro
+
+✅ Check chữ ký file đúng không? (HMAC signature)
+   → Sai: File bị hack → Truy cập Sheet → Khôi phục đúng
+   → Đúng: File ok → Dùng
+
+✅ Check kết nối Sheet?
+   → CHỈ khi không có file hoặc file corrupt
+   → Nếu có file hợp lệ → Chạy offline (không cần Sheet)
+
+✅ Nếu Trial → BẬT timer (check mỗi giây)
+✅ Nếu Pro → KHÔNG BẬT timer (không cần check)
+
+Kết quả: Hiện cửa sổ + Hiện nút TRIAL hoặc PRO
+Thời gian: 3-5s (mạng tốt), 2s (timeout không có mạng)
+```
+
+**Giống như:** Bật điện thoại → Check sim có không → Có sóng không → Hiện màn hình chính
+
+---
+
+### **2️⃣ KHI ĐANG DÙNG TRIAL (App đang chạy)**
+
+```
+⏰ Timer ĐANG CHẠY - Check mỗi 1 giây:
+
+✅ Check file có không?
+   → Không có: Khôi phục từ Sheet
+   
+✅ Check chữ ký đúng không?
+   → Sai: File bị hack → Khôi phục từ Sheet
+   
+✅ Check còn bao nhiêu giây?
+   → Update nút: "TRIAL - Còn 0h 0m 45s"
+   
+✅ Check hết hạn chưa?
+   → Chưa: Tiếp tục đếm ngược
+   → Hết hạn (0 giây): Đợi 3 giây → Stop timer → Show dialog hết hạn
+
+Kết quả: Nút cập nhật mỗi giây, đếm ngược liên tục
+```
+
+**Giống như:** Đồng hồ đếm ngược → Cứ mỗi giây tick một tiếng → Hết giờ thì reo chuông
+
+---
+
+### **3️⃣ KHI TRIAL HẾT HẠN (Còn 0 giây)**
+
+```
+⏰ Timer STOP (ngừng check):
+
+✅ Timer phát hiện 0 giây → Đợi 3 giây (chắc chắn)
+✅ STOP timer ngay lập tức
+✅ Đóng dialog chào mừng nếu đang mở
+✅ Show dialog hết hạn: "Đăng ký Pro hoặc Thoát app"
+
+Từ lúc này:
+❌ KHÔNG check file nữa (vì timer đã stop)
+❌ KHÔNG đếm ngược nữa
+❌ KHÔNG khôi phục file nữa
+
+Lý do: 
+- Dialog bắt buộc user chọn: Đăng ký hoặc Thoát
+- Không có trường hợp nào khác
+- Nếu khởi động lại → Code khởi động sẽ xử lý
+```
+
+**Giống như:** Sim hết tiền → Dừng hẳn → Phải nạp hoặc không dùng được
+
+---
+
+### **4️⃣ KHI ĐÃ PRO (Đã mua/kích hoạt)**
+
+```
+⏰ Timer KHÔNG BẬT (không check gì cả):
+
+✅ Khi đăng ký Pro thành công:
+   → App tạo file local mới (ghi đè)
+   → App ghi lên Sheet
+   → STOP timer ngay lập tức
+   → Log: "Timer STOPPED (Pro activated - no need to check)"
+
+✅ Khi khởi động app (đã Pro):
+   → Đọc file → Thấy Pro
+   → KHÔNG BẬT timer
+   → Log: "PRO activated - Timer NOT started"
+
+Từ lúc Pro:
+❌ KHÔNG check file mỗi giây nữa
+❌ KHÔNG check hết hạn (Pro vĩnh viễn)
+❌ KHÔNG đếm ngược
+
+Lý do:
+- User đã MUA → Không cần hack → Không cần check liên tục
+- File có thể bị xóa NHƯNG khởi động lại sẽ khôi phục từ Sheet
+- Tiết kiệm tài nguyên CPU (không check vô ích)
+
+Nếu file bị xóa:
+- App vẫn chạy bình thường (Pro đã load vào bộ nhớ)
+- Lần khởi động sau → Code khởi động khôi phục từ Sheet
+```
+
+**Giống như:** Mua trọn gói vĩnh viễn → Không cần đếm giờ → Không lo hết hạn
+
+---
+
+### **5️⃣ KHI DIALOG TRIAL MỞ (Bấm nút TRIAL)**
+
+```
+⏰ Timer VẪN CHẠY (vì đang Trial):
+
+Dialog hiện:
+- Thông tin Trial: Còn bao nhiêu phút
+- Nút "Đăng ký Pro"
+- Nút "Đóng"
+
+Trong khi dialog mở:
+✅ Timer VẪN check mỗi giây
+✅ Có thể hết hạn đột ngột:
+   → Timer phát hiện → Đóng dialog chào mừng tự động
+   → Show dialog hết hạn
+
+Lý do: Dialog chỉ là cửa sổ thông tin, không ảnh hưởng timer
+```
+
+**Giống như:** Đang xem thông tin sim → Vẫn nghe điện thoại bình thường → Sim có thể hết tiền bất cứ lúc nào
+
+---
+
+### **6️⃣ KHI DIALOG HẾT HẠN MỞ**
+
+```
+⏰ Timer ĐÃ STOP (không check nữa):
+
+Dialog hiện:
+- "Trial hết hạn!"
+- Nút "Đăng ký Pro"
+- Nút "Thoát"
+
+❌ KHÔNG check file nữa (timer đã stop)
+❌ KHÔNG khôi phục file nữa
+❌ KHÔNG đếm ngược nữa
+
+Chỉ chờ user:
+- Đăng ký Pro → Tạo file mới + Ghi Sheet + Chuyển sang Pro (timer vẫn stop)
+- Thoát → Đóng app
+
+Lý do: Dialog này BẮT BUỘC chọn, không có trường hợp khác
+```
+
+**Giống như:** Màn hình "Nạp tiền hoặc thoát" → Không làm gì khác được
+
+---
+
+### **7️⃣ KHI DIALOG PRO MỞ (Bấm nút PRO)**
+
+```
+⏰ Timer ĐÃ STOP (không check):
+
+Dialog hiện:
+- Thông tin Pro: Email đã đăng ký
+- Ngày kích hoạt
+- Nút "Đóng"
+
+❌ KHÔNG check file (timer đã stop khi Pro)
+❌ KHÔNG check hết hạn (Pro vĩnh viễn)
+
+Chỉ hiện thông tin, không làm gì cả
+
+Lý do: Đã Pro → Timer đã stop từ lúc kích hoạt
+```
+
+**Giống như:** Xem thông tin tài khoản trả trước → Không cần làm gì → Đóng lại thôi
+
+---
+
+### **8️⃣ KHI DIALOG LỖI MỞ (Không kết nối được Sheet)**
+
+```
+⏰ Timer ĐÃ STOP hoặc CHƯA BẬT:
+
+Dialog hiện:
+- "Không thể kết nối hệ thống"
+- "Kiểm tra internet"
+- Nút "OK"
+
+UI bị disable (xám toàn bộ)
+❌ Không dùng được gì
+❌ Click OK → Thoát app
+
+Giải pháp:
+- Bật internet
+- Khởi động lại app
+- App sẽ truy cập Sheet → Khôi phục
+
+Lý do: App cần Sheet để verify dữ liệu khi không có file hoặc file corrupt
+```
+
+**Giống như:** Mất sóng hoàn toàn → Không dùng được → Phải tìm chỗ có sóng
+
+---
+
+### **📊 BẢNG TÓM TẮT:**
+
+| Thời điểm | Timer Check? | Check gì? | Tại sao? |
+|---|---|---|---|
+| **Khởi động (Trial)** | ✅ Bật | File, Sheet, Chữ ký | Cần setup + đếm ngược |
+| **Khởi động (Pro)** | ❌ KHÔNG bật | Chỉ load file | Pro không cần đếm |
+| **Đang Trial** | ✅ Mỗi 1s | File, Chữ ký, Thời gian | Đếm ngược đến 0 |
+| **Trial hết hạn** | ❌ Stop | KHÔNG check | Dialog bắt buộc chọn |
+| **Đang Pro** | ❌ KHÔNG chạy | KHÔNG check | Pro vĩnh viễn |
+| **Dialog Trial mở** | ✅ Vẫn chạy | Giống đang Trial | Có thể hết hạn đột ngột |
+| **Dialog hết hạn** | ❌ Stop | KHÔNG check | Chờ user chọn |
+| **Dialog Pro mở** | ❌ KHÔNG chạy | KHÔNG check | Timer đã stop trước đó |
+| **Dialog lỗi** | ❌ Stop/Chưa bật | KHÔNG check | Phải có mạng |
+
+---
+
+### **💡 HIỂU ĐƠN GIẢN:**
+
+**Timer như bảo vệ giữ cửa:**
+- **Trial**: Bảo vệ đứng gác 24/7, cứ mỗi giây check 1 lần xem còn quyền vào không
+- **Pro**: Đã có thẻ vĩnh viễn → Bảo vệ nghỉ về → Không cần canh nữa
+- **Hết hạn**: Bảo vệ ngừng check → Bắt đăng ký thẻ mới hoặc ra về
+
+**Tại sao Pro không check?**
+- Đã mua rồi → Không ai hack (không có lý do)
+- File bị xóa → Lần sau bật app sẽ tải lại từ Sheet
+- Tiết kiệm pin/CPU (không check vô ích)
+
+---
+
 ## 🆕 **PHẦN 1: LẦN ĐẦU CÀI APP**
 
 ### **Tình huống 1A: Cài lần đầu + Có mạng (BÌNH THƯỜNG)**

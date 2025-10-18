@@ -375,10 +375,17 @@ public partial class MainWindow : HandyControl.Controls.Window
     }
 
     /// <summary>
-    /// Start timer check trial expiry (mỗi 5 giây)
+    /// Start timer check trial expiry (CHỈ khi Trial, KHÔNG khi Pro)
     /// </summary>
     private void StartTrialCheckTimer()
     {
+        // ✅ OPTIMIZATION: Nếu đã Pro → KHÔNG cần timer
+        if (_licenseService.IsActivated())
+        {
+            _logger.LogInformation("✅ TRIAL CHECK: PRO activated - Timer NOT started (no need to check)");
+            return;
+        }
+        
         _trialCheckTimer = new DispatcherTimer
         {
             Interval = TimeSpan.FromSeconds(1) // Check mỗi giây để hiển thị real-time
@@ -750,6 +757,10 @@ public partial class MainWindow : HandyControl.Controls.Window
                 _logger.LogInformation("✅ DIALOG: User activated successfully");
                 _isLicenseValid = true;
                 
+                // ✅ STOP timer khi đã Pro (không cần check nữa)
+                _trialCheckTimer?.Stop();
+                _logger.LogInformation("⏸️ TRIAL CHECK: Timer STOPPED (Pro activated - no need to check)");
+                
                 // Update badge và UI sau khi activate thành công
                 UpdateStatusButton();
                 UpdateUIBasedOnLicense();
@@ -902,6 +913,11 @@ public partial class MainWindow : HandyControl.Controls.Window
                     {
                         // Activated successfully - Update badge + UI + Show MainWindow
                         _logger.LogInformation("✅ LICENSE: Activation successful, updating badge + UI");
+                        
+                        // ✅ STOP timer khi đã Pro (không cần check nữa)
+                        _trialCheckTimer?.Stop();
+                        _logger.LogInformation("⏸️ TRIAL CHECK: Timer STOPPED (Pro activated - no need to check)");
+                        
                         UpdateStatusButton();
                         UpdateUIBasedOnLicense(); // Re-enable UI if was disabled
                         
@@ -1206,6 +1222,11 @@ public partial class MainWindow : HandyControl.Controls.Window
                 {
                     // User activated → Re-enable UI
                     _logger?.LogInformation("✅ UI: User activated successfully - Re-enabling UI");
+                    
+                    // ✅ STOP timer khi đã Pro (không cần check nữa)
+                    _trialCheckTimer?.Stop();
+                    _logger?.LogInformation("⏸️ TRIAL CHECK: Timer STOPPED (Pro activated - no need to check)");
+                    
                     UpdateUIBasedOnLicense();
                     UpdateStatusButton();
                 }
