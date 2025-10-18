@@ -188,26 +188,31 @@ public class LicenseStateResolver
     {
         try
         {
-            // ⚠️ QUAN TRỌNG: Xử lý EndDate dựa trên Status
+            // ⚠️ QUAN TRỌNG: Pending = Trial về mặt hoạt động
+            // Chỉ xử lý 2 trạng thái: Trial và Pro
             DateTime calculatedEndDate;
+            string localStatus;
             
-            if (sheetResult.status == "Pending" || sheetResult.status == "Trial")
-            {
-                // Pending/Trial: Dùng TRIAL_MINUTES (1 phút)
-                // Sheet.endTime là expiry của KEY (10 phút), KHÔNG PHẢI trial duration!
-                calculatedEndDate = (sheetResult.startTime ?? DateTime.Now).AddMinutes(TrialManager.TRIAL_MINUTES);
-                _logger.LogInformation("⏰ RESOLVER: Status={Status} - Using TRIAL_MINUTES ({Minutes}m)", 
-                    sheetResult.status, TrialManager.TRIAL_MINUTES);
-            }
-            else
+            if (sheetResult.status == "Pro")
             {
                 // Pro: Dùng endTime từ Sheet (hoặc không quan trọng vì Pro không hết hạn)
                 calculatedEndDate = sheetResult.endTime ?? DateTime.Now.AddMinutes(TrialManager.TRIAL_MINUTES);
+                localStatus = "Pro";
+                _logger.LogInformation("💎 RESOLVER: Status=Pro - Using Sheet endTime");
+            }
+            else
+            {
+                // Trial hoặc Pending → Coi như Trial
+                // Sheet.endTime là expiry của KEY (10 phút), KHÔNG PHẢI trial duration!
+                calculatedEndDate = (sheetResult.startTime ?? DateTime.Now).AddMinutes(TrialManager.TRIAL_MINUTES);
+                localStatus = "Trial"; // Luôn lưu Trial (không lưu Pending vào local)
+                _logger.LogInformation("⏰ RESOLVER: Status={Status} → Local=Trial, Using TRIAL_MINUTES ({Minutes}m)", 
+                    sheetResult.status, TrialManager.TRIAL_MINUTES);
             }
             
             var data = new TrialData
             {
-                Status = sheetResult.status,
+                Status = localStatus, // Trial hoặc Pro (KHÔNG có Pending)
                 StartDate = sheetResult.startTime ?? DateTime.Now,
                 EndDate = calculatedEndDate,
                 Email = sheetResult.email,
@@ -215,7 +220,7 @@ public class LicenseStateResolver
                 ActivatedDate = sheetResult.activatedDate
             };
 
-            _logger.LogInformation("💾 RESOLVER: Recreating local file - Status={Status}, EndDate={EndDate}", 
+            _logger.LogInformation("💾 RESOLVER: Recreating local file - LocalStatus={Status}, EndDate={EndDate}", 
                 data.Status, data.EndDate);
             _trialManager.RecreateFromSheet(data);
             _logger.LogInformation("✅ RESOLVER: Local file recreated successfully");

@@ -171,9 +171,8 @@ public partial class TrialExpiredDialog : Window
                 await _sheetsService.UpdatePendingActivationRequestAsync(email, hardwareId, keyToUse, expiryTime);
                 _logger.LogInformation("✅ TRIAL EXPIRED: Updated existing row");
                 
-                // ✅ CẬP NHẬT FILE LOCAL → Status = Pending
-                _trialManager.UpdateToPending(email);
-                _logger.LogInformation("✅ TRIAL EXPIRED: Updated local file to Pending status");
+                // ❌ KHÔNG update file local (giữ nguyên Trial/hết hạn)
+                _logger.LogInformation("✅ TRIAL EXPIRED: Sheet updated - Local file unchanged (keep Trial status)");
             }
 
             // ✅ ẨN TrialExpiredDialog trước khi mở ActivationDialog
