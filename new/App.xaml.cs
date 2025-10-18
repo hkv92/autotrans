@@ -263,22 +263,38 @@ public partial class App : System.Windows.Application
     private void HandleBlockedNoConnection()
     {
         Log.Error("⛔ BLOCKED: No connection to server");
-        MessageBox.Show(
+
+        var loggerFactory = _serviceProvider!.GetRequiredService<ILoggerFactory>();
+        var logger = loggerFactory.CreateLogger<AutoTrans.Views.License.FatalErrorDialog>();
+
+        var dialog = new AutoTrans.Views.License.FatalErrorDialog(
+            logger,
             "Không kết nối được máy chủ.\n\nVui lòng kiểm tra kết nối internet và thử lại.",
-            "Lỗi kết nối",
-            MessageBoxButton.OK,
-            MessageBoxImage.Error);
+            "Đã thử kết nối 2 lần (3 giây/lần) nhưng đều thất bại.\n\n" +
+            "Vui lòng kiểm tra:\n" +
+            "- Kết nối internet của bạn\n" +
+            "- Firewall có chặn app không\n" +
+            "- Thử lại sau vài phút");
+
+        dialog.ShowDialog();
         Shutdown();
     }
 
     private void HandleBlockedError()
     {
         Log.Error("⛔ BLOCKED: System error");
-        MessageBox.Show(
-            "Lỗi hệ thống.\n\nVui lòng liên hệ Zalo: 0376838024",
-            "Lỗi nghiêm trọng",
-            MessageBoxButton.OK,
-            MessageBoxImage.Error);
+
+        var loggerFactory = _serviceProvider!.GetRequiredService<ILoggerFactory>();
+        var logger = loggerFactory.CreateLogger<AutoTrans.Views.License.FatalErrorDialog>();
+
+        var dialog = new AutoTrans.Views.License.FatalErrorDialog(
+            logger,
+            "Lỗi hệ thống không xác định.\n\nVui lòng liên hệ Zalo: 0376838024",
+            "App gặp lỗi không mong muốn trong quá trình khởi động.\n\n" +
+            "Vui lòng gửi file log cho admin:\n" +
+            "Đường dẫn: new/logs/test.log");
+
+        dialog.ShowDialog();
         Shutdown();
     }
 
