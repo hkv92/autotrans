@@ -63,6 +63,7 @@ public partial class MainWindow : HandyControl.Controls.Window
     private int _trialCheckTicks = 0; // Counter for delayed dialog (3s delay)
     private bool _isLicenseValid = true; // Track license state
     private bool _isDialogOpen = false; // Track khi dialog đang mở (để pause check)
+    private TrialStatusDialog? _openTrialStatusDialog = null; // Track TrialStatusDialog đang mở
     
     // Public properties để ViewModel có thể check
     public bool IsDialogOpen => _isDialogOpen;
@@ -437,6 +438,14 @@ public partial class MainWindow : HandyControl.Controls.Window
                         
                         _logger.LogWarning("⏰ TRIAL CHECK: Trial expired - Showing dialog after 3s delay");
                         
+                        // Đóng TrialStatusDialog nếu đang mở
+                        if (_openTrialStatusDialog != null)
+                        {
+                            _logger.LogInformation("🚪 TRIAL CHECK: Closing TrialStatusDialog because trial expired");
+                            _openTrialStatusDialog.Close();
+                            _openTrialStatusDialog = null;
+                        }
+                        
                         // Stop timer trước khi show dialog
                         _trialCheckTimer.Stop();
                         
@@ -654,6 +663,14 @@ public partial class MainWindow : HandyControl.Controls.Window
     {
         try
         {
+            // Đóng TrialStatusDialog nếu đang mở (vì trial đã hết hạn)
+            if (_openTrialStatusDialog != null)
+            {
+                _logger.LogInformation("🚪 ShowTrialExpiredDialog: Closing TrialStatusDialog because trial expired");
+                _openTrialStatusDialog.Close();
+                _openTrialStatusDialog = null;
+            }
+            
             _isDialogOpen = true; // Set flag để pause timer
 
             _logger.LogInformation("🚨 ONLINE CHECK: Showing TrialExpiredDialog");
@@ -806,8 +823,16 @@ public partial class MainWindow : HandyControl.Controls.Window
                 {
                     Owner = this
                 };
+                
+                // Lưu instance để có thể đóng khi trial expired
+                _openTrialStatusDialog = trialDialog;
 
-                if (trialDialog.ShowDialog() == true && trialDialog.ShouldOpenActivationDialog)
+                bool? dialogResult = trialDialog.ShowDialog();
+                
+                // Clear instance khi dialog đóng
+                _openTrialStatusDialog = null;
+                
+                if (dialogResult == true && trialDialog.ShouldOpenActivationDialog)
                 {
                     // User clicked "Register PRO" - Open activation dialog
                     _logger.LogInformation("📞 LICENSE: Opening Activation dialog (Mode: {Mode})", 
@@ -1103,6 +1128,14 @@ public partial class MainWindow : HandyControl.Controls.Window
             }
 
             _logger?.LogWarning("🔒 UI: Trial expired - Showing TrialExpiredDialog");
+            
+            // Đóng TrialStatusDialog nếu đang mở
+            if (_openTrialStatusDialog != null)
+            {
+                _logger?.LogInformation("🚪 DisableUI: Closing TrialStatusDialog because trial expired");
+                _openTrialStatusDialog.Close();
+                _openTrialStatusDialog = null;
+            }
             
             // Hiện TrialExpiredDialog thay vì thoát app
             var serviceProvider = (Application.Current as App)?._serviceProvider;
