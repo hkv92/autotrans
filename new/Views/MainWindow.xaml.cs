@@ -871,6 +871,9 @@ public partial class MainWindow : HandyControl.Controls.Window
                 
                 // Trial còn active → Show Trial status dialog
                 _logger.LogInformation("⏰ LICENSE: Opening Trial Status dialog");
+                
+                // ✅ SET FLAG để timer KHÔNG check expired trong lúc dialog mở
+                _isDialogOpen = true;
 
                 var trialLogger = loggerFactory?.CreateLogger<TrialStatusDialog>();
                 var googleSheetsService = serviceProvider?.GetRequiredService<GoogleSheetsService>();
@@ -882,6 +885,13 @@ public partial class MainWindow : HandyControl.Controls.Window
                 
                 // Lưu instance để có thể đóng khi trial expired
                 _openTrialStatusDialog = trialDialog;
+                
+                // ✅ RESET FLAG khi dialog đóng
+                trialDialog.Closed += (s, e) =>
+                {
+                    _isDialogOpen = false;
+                    _logger.LogInformation("✅ DIALOG: TrialStatusDialog closed - Timer can check expired again");
+                };
 
                 bool? dialogResult = trialDialog.ShowDialog();
                 
