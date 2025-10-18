@@ -188,17 +188,35 @@ public class LicenseStateResolver
     {
         try
         {
+            // ⚠️ QUAN TRỌNG: Xử lý EndDate dựa trên Status
+            DateTime calculatedEndDate;
+            
+            if (sheetResult.status == "Pending" || sheetResult.status == "Trial")
+            {
+                // Pending/Trial: Dùng TRIAL_MINUTES (1 phút)
+                // Sheet.endTime là expiry của KEY (10 phút), KHÔNG PHẢI trial duration!
+                calculatedEndDate = (sheetResult.startTime ?? DateTime.Now).AddMinutes(TrialManager.TRIAL_MINUTES);
+                _logger.LogInformation("⏰ RESOLVER: Status={Status} - Using TRIAL_MINUTES ({Minutes}m)", 
+                    sheetResult.status, TrialManager.TRIAL_MINUTES);
+            }
+            else
+            {
+                // Pro: Dùng endTime từ Sheet (hoặc không quan trọng vì Pro không hết hạn)
+                calculatedEndDate = sheetResult.endTime ?? DateTime.Now.AddMinutes(TrialManager.TRIAL_MINUTES);
+            }
+            
             var data = new TrialData
             {
                 Status = sheetResult.status,
                 StartDate = sheetResult.startTime ?? DateTime.Now,
-                EndDate = sheetResult.endTime ?? DateTime.Now.AddMinutes(TrialManager.TRIAL_MINUTES),
+                EndDate = calculatedEndDate,
                 Email = sheetResult.email,
                 Key = sheetResult.key,
                 ActivatedDate = sheetResult.activatedDate
             };
 
-            _logger.LogInformation("💾 RESOLVER: Recreating local file - Status={Status}", data.Status);
+            _logger.LogInformation("💾 RESOLVER: Recreating local file - Status={Status}, EndDate={EndDate}", 
+                data.Status, data.EndDate);
             _trialManager.RecreateFromSheet(data);
             _logger.LogInformation("✅ RESOLVER: Local file recreated successfully");
         }
