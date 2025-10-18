@@ -31,16 +31,15 @@ Bước 6: Dùng được 1 phút
 ### **Tình huống 1B: Cài lần đầu + Không có mạng (LỖI)**
 
 ```
-⏱️ THỜI GIAN: 7 giây (thất bại)
+⏱️ THỜI GIAN: 6 giây (thất bại)
 
 Bước 1: Bạn cài app lần đầu, máy KHÔNG có internet
 Bước 2: App kiểm tra thông tin trong máy (0.1 giây)
    → Không tìm thấy file
 Bước 3: App thử kết nối hệ thống:
    → Lần thử 1: 3 giây (timeout)
-   → Delay: 1 giây
    → Lần thử 2: 3 giây (timeout)
-   → TỔNG: 7 giây
+   → TỔNG: 6 giây
 Bước 4: Dialog lỗi hiện ra (ĐẸP, CÓ STYLE):
 
    ┌─────────────────────────────────────┐
@@ -59,8 +58,8 @@ Bước 4: Dialog lỗi hiện ra (ĐẸP, CÓ STYLE):
    │  └───────────────────────────┘     │
    │                                     │
    │  ▼ Chi tiết kỹ thuật               │
-   │    Đã thử kết nối 2 lần            │
-   │    (3 giây/lần) nhưng thất bại     │
+   │    Timeout 3 giây mỗi lần thử      │
+   │    Đã thử 2 lần nhưng thất bại     │
    │                                     │
    │    Vui lòng kiểm tra:              │
    │    - Kết nối internet              │
@@ -78,7 +77,7 @@ Bước 6: App đóng hoàn toàn
 📌 Sheet: KHÔNG có
 📌 Trạng thái: BLOCKED_NO_CONNECTION (Bị chặn - Không có mạng)
 📌 Giải pháp: Bật internet → Mở lại app
-📌 Lưu ý: App THỬ 2 LẦN (không phải 1 lần)
+📌 Lưu ý: 2 lần thử × 3 giây = 6 giây total (NHANH!)
 ```
 
 ---
@@ -320,7 +319,7 @@ Bước 9: Tiếp tục dùng Pro
 ### **Tình huống 4C: File bị xóa + Không có mạng**
 
 ```
-⏱️ THỜI GIAN: 7 giây (thất bại tạm thời)
+⏱️ THỜI GIAN: 6 giây (thất bại tạm thời)
 
 Bước 1: File thông tin bị xóa
 Bước 2: App phát hiện ngay
@@ -405,14 +404,13 @@ Bước 4: Dùng vĩnh viễn (KHÔNG cần mạng)
 ### **Tình huống 5C: Mạng chậm khi đăng ký**
 
 ```
-⏱️ THỜI GIAN: 7 giây (thất bại)
+⏱️ THỜI GIAN: 6 giây (thất bại)
 
 Bước 1: Bạn đăng ký email
 Bước 2: Mạng RẤT chậm
 Bước 3: App thử kết nối:
-   → Lần 1: 3 giây (timeout)
-   → Delay: 1 giây
-   → Lần 2: 3 giây (timeout)
+   → Lần thử 1: 3 giây (timeout)
+   → Lần thử 2: 3 giây (timeout)
 Bước 4: Dialog lỗi hiện ra:
    "Không kết nối được máy chủ
     Vui lòng thử lại"
@@ -489,11 +487,11 @@ Bước 7: Cần đăng ký + kích hoạt lại
 |---|---|---|
 | **Mở app (có file hợp lệ)** | < 0.1s | Cửa sổ hiện ngay |
 | **Lần đầu cài (có mạng)** | 30-35s | Tạo Trial 1 phút |
-| **Lần đầu cài (không mạng)** | 7s | Dialog lỗi + Đóng app |
+| **Lần đầu cài (không mạng)** | 6s | Dialog lỗi + Đóng app |
 | **Đăng ký email** | 5-7s | Status: Pending |
 | **Kích hoạt key** | 5-7s | Chuyển sang Pro |
 | **Khôi phục file bị xóa** | 5-7s | Tự động recovery |
-| **Timeout (không mạng)** | 7s | Thử 2 lần × 3s |
+| **Timeout (không mạng)** | 6s | Thử 2 lần × 3s |
 
 ---
 
@@ -546,10 +544,9 @@ Bước 7: Cần đăng ký + kích hoạt lại
 MAX_RETRIES = 2
 TIMEOUT_SECONDS = 3
 
-Lần 1: 3 giây
-Delay: 1 giây
-Lần 2: 3 giây
-TỔNG: 7 giây
+Lần thử 1: 3 giây
+Lần thử 2: 3 giây (không có delay giữa)
+TỔNG: 6 giây
 ```
 
 ### **Dialog Style:**
