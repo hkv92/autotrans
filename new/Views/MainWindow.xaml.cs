@@ -521,8 +521,49 @@ public partial class MainWindow : HandyControl.Controls.Window
                 }
                 else
                 {
-                    // KHÔNG TÌM THẤY → Tạo trial mới (như first install)
-                    _logger.LogWarning("🆕 RESTORE: NOT found on Sheet - Creating new trial");
+                    // KHÔNG TÌM THẤY → Thử GHI lên Sheet trước (để verify connection)
+                    _logger.LogWarning("🆕 RESTORE: NOT found on Sheet - Attempting to write new trial...");
+                    
+                    // ✅ CRITICAL: PHẢI ghi được Sheet trước khi tạo file local
+                    // Nếu không ghi được → Có thể do mất mạng → KHÔNG tạo file
+                    var writeSuccess = await _sheetsService.WriteAutoTrialAsync(hwId, timeoutSeconds: 2);
+                    
+                    if (!writeSuccess)
+                    {
+                        // ❌ KHÔNG ghi được Sheet → KHÔNG tạo file (có thể mất mạng)
+                        _logger.LogError("❌ RESTORE: Failed to write to Sheet - NOT creating local file (possible network issue)");
+                        
+                        Dispatcher.Invoke(() =>
+                        {
+                            _logger.LogInformation("⚠️ RESTORE: Showing error dialog - Cannot connect to Sheet");
+                            
+                            // Show FatalErrorDialog
+                            var serviceProvider = (Application.Current as App)?._serviceProvider;
+                            if (serviceProvider != null)
+                            {
+                                var loggerFactory = serviceProvider.GetService(typeof(ILoggerFactory)) as ILoggerFactory;
+                                var errorLogger = loggerFactory?.CreateLogger<AutoTrans.Views.License.FatalErrorDialog>();
+                                
+                                var dialog = new AutoTrans.Views.License.FatalErrorDialog(
+                                    errorLogger!,
+                                    "Không thể khôi phục thông tin.\n\nVui lòng kiểm tra kết nối internet.",
+                                    "App không thể ghi thông tin lên hệ thống.\n\n" +
+                                    "Timeout: 2 giây\n\n" +
+                                    "Vui lòng:\n" +
+                                    "- Kiểm tra kết nối internet\n" +
+                                    "- Khởi động lại app");
+                                
+                                dialog.ShowDialog();
+                            }
+                            
+                            // Disable UI
+                            MainContent.IsEnabled = false;
+                        });
+                        return;
+                    }
+                    
+                    // ✅ Ghi Sheet thành công → Tạo file local
+                    _logger.LogInformation("✅ RESTORE: Sheet write success - Creating local trial file");
                     _trialManager.StartTrial();
                     
                     Dispatcher.Invoke(() =>
