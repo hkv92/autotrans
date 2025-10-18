@@ -1,4 +1,17 @@
 
+┌─────────────────────────────────────────┐
+     │ App khởi động                           │
+     ├─────────────────────────────────────────┤
+     │ 1. Check file local (< 10ms)            │
+     │    ├─ Có + Hợp lệ → Quyết định ngay     │
+     │    └─ Không có → Sang bước 2            │
+     │                                         │
+     │ 2. Sync Sheet (async, 3-5s)             │
+     │    ├─ Show dialog "Đang kết nối..."     │
+     │    ├─ Có progress bar                   │
+     │    └─ Timeout 5s → Dialog lỗi           │
+     └─────────────────────────────────────────┘
+
 
 - thông báo lỗi cần đồng bộ style với các dialog(có header, nút đóng, thông tin,...)
 - đợi 3 giậymỗi lần kế tnối đến sheet, nếu không đc 2 lần sẽ block và hiện dialog thông báo trên
