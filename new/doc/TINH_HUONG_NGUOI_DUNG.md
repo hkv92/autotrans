@@ -272,23 +272,26 @@ Bước 8: Thành công
 ⏱️ THỜI GIAN: 3-5 giây (khôi phục tự động)
 
 Bước 1: Bạn đang dùng Trial (còn 30 giây)
-Bước 2: Ai đó xóa file thông tin trong máy
+Bước 2: Ai đó xóa file thông tin trong máy (Cấp 2)
 Bước 3: App phát hiện ngay (< 1 giây)
    → FileSystemWatcher theo dõi file 24/7
-Bước 4: App kết nối hệ thống (3-5 giây)
+Bước 4: App truy cập Sheet (Cấp 1) - 3-5 giây
+   → Sheet là trung tâm dữ liệu
 Bước 5: Tìm thấy mã máy bạn trên Sheet
-Bước 6: Tải thông tin về (Trial còn 30 giây)
-Bước 7: Tạo lại file trong máy
+   → Status: Trial
+   → End time: Còn 30 giây
+Bước 6: Tải thông tin từ Sheet về (Cấp 1 → Cấp 2)
+Bước 7: Tạo lại file local (Cấp 2) từ Sheet (Cấp 1)
 Bước 8: Thông báo:
    "✅ Đã khôi phục thông tin thành công!"
 Bước 9: App tiếp tục chạy bình thường
 
-📌 File local: Bị xóa → Tạo lại TỰ ĐỘNG
-📌 Sheet: Có (đã lưu từ lần đầu)
+📌 Cấp 1 (Sheet): Có - Nguồn dữ liệu CHÍNH
+📌 Cấp 2 (File local): Bị xóa → Tạo lại từ Cấp 1 ✅
 📌 Trạng thái: Vẫn là Trial
 📌 Thời gian còn lại: GIỮ NGUYÊN (30 giây)
-📌 KHÔNG bị mất dữ liệu
-📌 Lưu ý: Khôi phục hoàn toàn tự động, không cần làm gì
+📌 Logic: Cấp 1 là TRUTH → Khôi phục Cấp 2 từ Cấp 1
+📌 Lưu ý: Hoàn toàn tự động, không cần làm gì
 ```
 
 ### **Tình huống 4B: File bị xóa (Pro) + Có mạng**
@@ -318,29 +321,34 @@ Bước 9: Tiếp tục dùng Pro
 📌 Lưu ý: Sheet là backup an toàn
 ```
 
-### **Tình huống 4C: File bị xóa + Không có mạng**
+### **Tình huống 4C: File bị xóa + Không có mạng (BLOCK APP)**
 
 ```
-⏱️ THỜI GIAN: 2 giây (thất bại tạm thời)
+⏱️ THỜI GIAN: 2 giây (thất bại → block)
 
-Bước 1: File thông tin bị xóa
+Bước 1: File thông tin bị xóa (Cấp 2 MẤT)
 Bước 2: App phát hiện ngay
-Bước 3: Thử kết nối hệ thống:
-   → Lần 1: 3 giây (timeout)
-   → Delay: 1 giây
-   → Lần 2: 3 giây (timeout)
-Bước 4: Thông báo:
-   "⚠️ Không thể khôi phục
-    Vui lòng kết nối internet
-    
-    App sẽ tự động khôi phục khi có mạng"
-Bước 5: App tiếp tục chạy (chế độ hạn chế)
-Bước 6: Khi có mạng lại → Tự động khôi phục
+Bước 3: Thử truy cập Sheet (Cấp 1):
+   → Timeout: 2 giây
+   → KHÔNG kết nối được
+Bước 4: KHÔNG THỂ verify dữ liệu từ Cấp 1
+   → Không biết Cấp 1 có gì
+   → Không biết Trial còn hạn không
+   → Không biết Pro hay Trial
+Bước 5: Logic bảo mật: KHÔNG tạo file mới
+   → Vì không thể xác minh từ Cấp 1
+Bước 6: FatalErrorDialog hiện ra:
+   "⚠️ Không thể khôi phục thông tin
+    Vui lòng kết nối internet"
+Bước 7: UI bị disable (xám toàn bộ)
+Bước 8: App bị BLOCK - Không dùng được
 
-📌 File local: Bị xóa, CHƯA tạo lại được
-📌 Sheet: Có nhưng không truy cập được
-📌 Trạng thái: Tạm thời không xác định
-📌 Giải pháp: Bật mạng → App tự khôi phục
+📌 Cấp 1 (Sheet): Có nhưng KHÔNG truy cập được
+📌 Cấp 2 (File local): Bị xóa, KHÔNG tạo lại (vì không verify Cấp 1)
+📌 Trạng thái: BLOCKED - Không thể xác định
+📌 Logic: KHÔNG có Cấp 2 + KHÔNG access Cấp 1 = BLOCK
+📌 Giải pháp: Bật internet → Khởi động lại app → Khôi phục từ Cấp 1
+📌 Lý do: Ngăn hack tạo Trial mới khi offline
 ```
 
 ### **Tình huống 4D: File bị sửa đổi (hack)**
@@ -348,22 +356,25 @@ Bước 6: Khi có mạng lại → Tự động khôi phục
 ```
 ⏱️ THỜI GIAN: 3-5 giây (phát hiện + khôi phục)
 
-Bước 1: Ai đó cố sửa file để kéo dài Trial
+Bước 1: Ai đó cố sửa file để kéo dài Trial (hack Cấp 2)
 Bước 2: App đọc file → Phát hiện chữ ký KHÔNG ĐÚNG
    → File dùng mã hóa AES-256 + HMAC signature
    → Sửa 1 byte → Chữ ký sai ngay
-Bước 3: Coi như file hỏng
-Bước 4: Kết nối hệ thống (3-5 giây)
-Bước 5: Tải thông tin gốc về
-Bước 6: Tạo lại file ĐÚNG
+Bước 3: Coi như Cấp 2 bị corrupt
+Bước 4: Truy cập Cấp 1 (Sheet) - 3-5 giây
+   → Sheet là SOURCE OF TRUTH
+   → Không thể hack được
+Bước 5: Tải thông tin GỐC từ Cấp 1
+Bước 6: Tạo lại Cấp 2 ĐÚNG từ Cấp 1
 Bước 7: Thông báo:
    "⚠️ Phát hiện file bị sửa đổi
-    Đã khôi phục về trạng thái gốc"
+    Đã khôi phục về trạng thái gốc từ hệ thống"
 
-📌 File local: Bị sửa → Tạo lại từ Sheet
-📌 Sheet: Là nguồn gốc ĐÚNG
-📌 Trạng thái: Giữ theo Sheet (không hack được)
-📌 Bảo mật: AES-256 + HMAC = không hack được
+📌 Cấp 1 (Sheet): KHÔNG thể hack (trên Google Cloud)
+📌 Cấp 2 (File local): Bị hack → Khôi phục từ Cấp 1 ✅
+📌 Trạng thái: Giữ theo Cấp 1 (không hack được)
+📌 Bảo mật: Cấp 1 luôn ĐÚNG > Cấp 2
+📌 Logic: Cấp 2 sai → Tin Cấp 1 → Khôi phục
 ```
 
 ---
@@ -567,4 +578,187 @@ App.xaml.cs: Event-driven, phản ứng với state changes
 
 ---
 
-**Bạn có câu hỏi về tình huống nào không?**
+## 🏗️ **KIẾN TRÚC DỮ LIỆU 2 CẤP (QUAN TRỌNG!)**
+
+### **📊 Cấp 1: Google Sheet - TRUNG TÂM DỮ LIỆU**
+
+```
+Vai trò: SOURCE OF TRUTH (Nguồn sự thật duy nhất)
+
+Đặc điểm:
+- Là trung tâm dữ liệu CHÍNH
+- Có quyền cao nhất, ưu tiên số 1
+- Lưu TẤT CẢ thông tin:
+  • Hardware ID (mã máy)
+  • Trial: Start time, End time, Status
+  • Pro: Email, Key, Activated date
+  • Pending: Email đăng ký chờ admin
+- Backup an toàn trên Google Cloud
+- Truy cập qua internet
+- Không bao giờ bị mất (trừ khi admin xóa)
+
+Vị trí: https://docs.google.com/spreadsheets/... (chỉ admin truy cập)
+```
+
+### **💾 Cấp 2: File Local - BẢN SAO CACHE**
+
+```
+Vai trò: CACHE (Bản sao để app chạy nhanh)
+
+Đặc điểm:
+- Là BẢN SAO từ Cấp 1
+- Lưu trữ TẠM THỜI trên máy user
+- Cho phép app chạy OFFLINE (sau khi đã sync)
+- Mã hóa AES-256 + HMAC signature
+- CÓ THỂ bị:
+  • Xóa (user hoặc virus)
+  • Sửa (hack attempt)
+  • Corrupt (lỗi ổ cứng)
+  • Rename/Move
+
+Vị trí: C:\Users\...\autotrans\new\license.dat
+```
+
+---
+
+### **🔄 LOGIC PHỤC HỒI - QUY TẮC VÀNG:**
+
+#### **Rule 1: Cấp 1 luôn ĐÚNG, Cấp 2 có thể SAI**
+
+```
+Nếu Cấp 1 ≠ Cấp 2:
+  → Tin Cấp 1
+  → Khôi phục Cấp 2 từ Cấp 1
+```
+
+#### **Rule 2: Không có Cấp 2 → Truy cập Cấp 1**
+
+```
+Nếu file local bị xóa/corrupt:
+  
+  CÓ MẠNG:
+  1. Truy cập Cấp 1 (Sheet)
+  2. Nếu Cấp 1 có data:
+     → Tải về → Tạo lại Cấp 2 ✅
+     → App tiếp tục chạy
+  3. Nếu Cấp 1 không có data:
+     → Ghi mới lên Cấp 1
+     → Tạo Cấp 2 từ Cấp 1 ✅
+     → App cho dùng Trial mới
+  
+  KHÔNG CÓ MẠNG:
+  1. Thử truy cập Cấp 1 → TIMEOUT (2s)
+  2. KHÔNG thể verify dữ liệu
+  3. ❌ BLOCK APP:
+     → FatalErrorDialog
+     → Disable UI
+     → KHÔNG tạo Cấp 2 (vì không biết Cấp 1 có gì)
+```
+
+#### **Rule 3: Có Cấp 2 hợp lệ → Chạy OFFLINE**
+
+```
+Nếu Cấp 2 tồn tại + chữ ký đúng:
+  → App chạy bình thường
+  → KHÔNG cần kết nối Cấp 1
+  → Dùng được offline (cho đến hết hạn)
+```
+
+---
+
+### **🔐 BẢO MẬT: Tại sao PHẢI có Cấp 1?**
+
+#### **Kịch bản hack bị chặn:**
+
+```
+❌ HACK #1: Tắt mạng → Xóa file → Tạo Trial mới?
+   → App thử ghi lên Sheet → FAIL (no network)
+   → KHÔNG tạo file mới
+   → Dialog lỗi + Block app ✅
+
+❌ HACK #2: Sửa file để kéo dài Trial?
+   → Chữ ký HMAC sai ngay
+   → App coi như corrupt → Truy cập Sheet
+   → Khôi phục đúng từ Sheet ✅
+
+❌ HACK #3: Xóa file → Bật mạng → Cài lại?
+   → Sheet đã có mã máy
+   → App tải data cũ về
+   → Nếu hết hạn → Vẫn hết hạn ✅
+
+✅ CHÍNH ĐÁNG: Mua Pro
+   → Admin ghi vào Sheet
+   → App tải về → Dùng vĩnh viễn ✅
+```
+
+---
+
+### **📊 LƯU ĐỒ QUYẾT ĐỊNH:**
+
+```
+┌─────────────────────────────────────┐
+│   App khởi động / File bị xóa       │
+└──────────────┬──────────────────────┘
+               │
+               ▼
+       ┌───────────────┐
+       │ Có file local? │
+       └───┬───────┬───┘
+           │       │
+          YES     NO
+           │       │
+           ▼       ▼
+    ┌──────────┐  ┌──────────────────┐
+    │ Chữ ký OK│  │ Truy cập Sheet   │
+    └─┬────┬───┘  │ (Cấp 1)          │
+      │    │      └─────┬────────┬───┘
+     YES  NO            │        │
+      │    │           YES      NO
+      ▼    │            │        │
+  ┌───────┐│       ┌────▼────┐  │
+  │CHẠY OK││       │Có data? │  │
+  └───────┘│       └──┬───┬──┘  │
+           │          │   │     │
+           │         YES  NO    │
+           │          │   │     │
+           ▼          ▼   ▼     ▼
+    ┌──────────────┐ │  ┌────────────┐
+    │Truy cập Sheet│ │  │Ghi Sheet?  │
+    │Khôi phục file│ │  └─┬────────┬─┘
+    └──────────────┘ │   YES      NO
+                     │    │        │
+                     ▼    ▼        ▼
+              ┌────────────┐  ┌──────────┐
+              │Tạo Cấp 2   │  │ BLOCK    │
+              │từ Cấp 1    │  │ APP      │
+              └────────────┘  └──────────┘
+```
+
+---
+
+### **💡 HIỂU ĐƠN GIẢN:**
+
+**Giống như ngân hàng:**
+- **Cấp 1 (Sheet)** = Server ngân hàng (giữ tiền thật)
+- **Cấp 2 (File)** = App ngân hàng trên điện thoại (cache)
+
+**Khi mất điện thoại:**
+- Mua điện thoại mới
+- Đăng nhập app ngân hàng
+- → Tải lại dữ liệu từ server ✅
+- → Số dư vẫn đúng
+
+**Nếu không có internet:**
+- Không đăng nhập được
+- Không xem được số dư
+- → PHẢI có mạng để verify ✅
+
+**Tương tự với app:**
+- Xóa file = Mất điện thoại
+- Sheet = Server ngân hàng
+- Có mạng → Tải lại ✅
+- Không mạng → Block ❌
+
+---
+
+**Bạn có câu hỏi về kiến trúc này không?**
