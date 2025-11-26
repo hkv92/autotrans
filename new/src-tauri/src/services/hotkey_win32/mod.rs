@@ -8,11 +8,13 @@
 ///
 /// NOTE: Windows-only module. Non-Windows platforms use tauri-plugin-global-shortcut.
 
-// Type definitions (already implemented)
+// Type definitions (Phase 1 ✅)
 pub mod types;
 
+// Low-level keyboard hook (Phase 2 ✅)
+pub mod hook;
+
 // Will be implemented in next phases:
-// pub mod hook;     // Phase 2: Low-level hook
 // pub mod pattern;  // Phase 4: Pattern matching
 // pub mod manager;  // Phase 3: Smart manager
 
@@ -34,6 +36,9 @@ pub use types::{
     is_function_key,
     is_media_key,
 };
+
+// Re-export hook
+pub use hook::LowLevelKeyboardHook;
 
 // Platform check - Chỉ compile trên Windows
 #[cfg(not(target_os = "windows"))]
@@ -67,5 +72,12 @@ mod tests {
         assert!(is_modifier_key(VK_LCONTROL));
         assert!(is_function_key(VK_F5));
         assert!(is_media_key(VK_VOLUME_MUTE));
+    }
+    
+    #[test]
+    fn test_hook_export() {
+        // Verify hook is accessible
+        let hook = LowLevelKeyboardHook::new();
+        assert!(!hook.is_active());
     }
 }
