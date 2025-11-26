@@ -134,21 +134,51 @@ export function WorkflowOrchestrator() {
     try {
       console.log("═══════════════════════════════════════════");
       console.log("🔄 [REPLACE WORKFLOW] STARTING...");
+      console.log("   Using Windows API auto-copy (like 11old)");
       console.log("═══════════════════════════════════════════");
       debugLog("Workflow", "🔄 Starting REPLACE workflow...");
 
-      // Step 1: Get clipboard text (user must copy BEFORE pressing hotkey)
-      console.log("📋 [REPLACE] Step 1/4: Getting clipboard text...");
-      console.log("   ℹ️  NOTE: You must SELECT + COPY (Ctrl+C) text BEFORE pressing replace hotkey!");
+      // Step 1: AUTO-COPY selected text (like 11old)
+      console.log("╔═══════════════════════════════════════════════════════════════");
+      console.log("║ ✂️  [REPLACE] Step 1/5: Auto-copying selected text");
+      console.log("╚═══════════════════════════════════════════════════════════════");
+      const { invoke } = await import("@tauri-apps/api/core");
       
+      const copyStartTime = performance.now();
+      try {
+        await invoke("simulate_copy");
+        const copyElapsed = performance.now() - copyStartTime;
+        console.log("╔═══════════════════════════════════════════════════════════════");
+        console.log("║ ✅ [REPLACE] Copy command sent successfully");
+        console.log(`║ ⏱️  [REPLACE] invoke() took: ${copyElapsed.toFixed(2)}ms`);
+        console.log("╚═══════════════════════════════════════════════════════════════");
+      } catch (copyError) {
+        console.error("❌ [REPLACE] Copy command failed:", copyError);
+        throw copyError;
+      }
+      
+      // Step 2: Wait for clipboard to update (50ms - backend waits 100ms)
+      console.log("╔═══════════════════════════════════════════════════════════════");
+      console.log("║ ⏳ [REPLACE] Step 2/5: Waiting 50ms for clipboard update");
+      console.log("║    (Backend keybd_event + 100ms wait already done)");
+      console.log("╚═══════════════════════════════════════════════════════════════");
+      const waitStartTime = performance.now();
+      await new Promise(resolve => setTimeout(resolve, 50));
+      const waitElapsed = performance.now() - waitStartTime;
+      console.log(`⏱️  [REPLACE] Wait completed: ${waitElapsed.toFixed(2)}ms`);
+      
+      // Step 3: Get clipboard text (now contains auto-copied text)
+      console.log("╔═══════════════════════════════════════════════════════════════");
+      console.log("║ 📋 [REPLACE] Step 3/5: Getting clipboard text");
+      console.log("╚═══════════════════════════════════════════════════════════════");
+      const clipboardStartTime = performance.now();
       const clipboardText = await getClipboardText();
+      const clipboardElapsed = performance.now() - clipboardStartTime;
+      console.log(`⏱️  [REPLACE] Clipboard read took: ${clipboardElapsed.toFixed(2)}ms`);
       
       if (!clipboardText || !clipboardText.trim()) {
-        console.error("❌ [REPLACE] No text in clipboard!");
-        console.error("   Please follow these steps:");
-        console.error("   1. SELECT text in your editor");
-        console.error("   2. Press Ctrl+C to copy");
-        console.error("   3. Press Ctrl+Shift+O to replace");
+        console.error("❌ [REPLACE] No text in clipboard after auto-copy!");
+        console.error("   Make sure you SELECT text before pressing replace hotkey");
         return;
       }
 
@@ -163,8 +193,8 @@ export function WorkflowOrchestrator() {
         return;
       }
 
-      // Step 2: Translate text
-      console.log("🌐 [REPLACE] Step 2/4: Translating text...");
+      // Step 4: Translate text
+      console.log("🌐 [REPLACE] Step 4/5: Translating text...");
       console.log("   Original:", clipboardText.substring(0, 50));
       console.log("   Languages:", settings.primary_language, "→", settings.secondary_language);
       
@@ -187,8 +217,8 @@ export function WorkflowOrchestrator() {
         duration: translationResult.duration_ms + "ms"
       });
 
-      // Step 3: Set clipboard with translated text
-      console.log("📝 [REPLACE] Step 3/4: Setting clipboard with translation...");
+      // Step 5: Set clipboard with translated text
+      console.log("📝 [REPLACE] Step 5/5: Setting clipboard with translation...");
       const setSuccess = await setClipboardText(translationResult.translated_text);
       
       if (!setSuccess) {
@@ -197,12 +227,14 @@ export function WorkflowOrchestrator() {
       }
       
       console.log("✅ [REPLACE] Clipboard updated with translated text");
-
-      // Step 4: Simulate Ctrl+V to paste (replace selected text)
-      console.log("⌨️  [REPLACE] Step 4/4: Simulating Ctrl+V paste...");
-      console.log("   NOTE: Make sure target editor has focus!");
       
-      const { invoke } = await import("@tauri-apps/api/core");
+      // Wait for clipboard to update before paste (same as 11old: 100ms)
+      console.log("⏳ [REPLACE] Waiting 100ms before paste (11old timing)...");
+      await new Promise(resolve => setTimeout(resolve, 100));
+
+      // Step 6: Simulate Ctrl+V to paste (replace selected text)
+      console.log("⌨️  [REPLACE] Step 6/5: Simulating Ctrl+V paste...");
+      console.log("   NOTE: Make sure target editor has focus!");
       
       try {
         await invoke("simulate_paste");
@@ -215,9 +247,10 @@ export function WorkflowOrchestrator() {
 
       console.log("═══════════════════════════════════════════");
       console.log("✅ [REPLACE WORKFLOW] COMPLETED!");
+      console.log("   Method: Windows API auto-copy (like 11old)");
       console.log("   Original:", clipboardText.substring(0, 40));
       console.log("   Translated:", translationResult.translated_text.substring(0, 40));
-      console.log("   Now press Ctrl+V in your editor to paste!");
+      console.log("   Text should be replaced automatically!");
       console.log("═══════════════════════════════════════════");
       debugLog("Workflow", "✅ REPLACE workflow completed!");
     } catch (error) {
