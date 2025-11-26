@@ -1,0 +1,319 @@
+import { useEffect, useState } from "react";
+import { useSettings } from "@/hooks/useSettings";
+import { useLicense } from "@/hooks/useLicense";
+import { Card } from "./ui/card";
+import { Label } from "./ui/label";
+import { Button } from "./ui/button";
+import { Switch } from "./ui/switch";
+import { Badge } from "./ui/badge";
+import { HotkeyInput } from "./HotkeyInput";
+import { TrialStatusDialog } from "./TrialStatusDialog";
+import { ActivationDialog } from "./ActivationDialog";
+import { ProInfoDialog } from "./ProInfoDialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./ui/select";
+import { Key, CheckCircle2, Clock, ExternalLink } from "lucide-react";
+import type { LicenseState } from "@/types/license";
+import { openPopupWindow } from "@/lib/window";
+
+const LANGUAGES = [
+  { code: "vi", name: "Vietnamese", nativeName: "Tiếng Việt" },
+  { code: "en", name: "English", nativeName: "English" },
+  { code: "ja", name: "Japanese", nativeName: "日本語" },
+  { code: "ko", name: "Korean", nativeName: "한국어" },
+  { code: "zh", name: "Chinese", nativeName: "中文" },
+  { code: "fr", name: "French", nativeName: "Français" },
+  { code: "de", name: "German", nativeName: "Deutsch" },
+  { code: "es", name: "Spanish", nativeName: "Español" },
+  { code: "ru", name: "Russian", nativeName: "Русский" },
+  { code: "th", name: "Thai", nativeName: "ไทย" },
+];
+
+export function SettingsWindow() {
+  const { settings, loading, loadSettings, updateSettings } = useSettings();
+  const { getLicenseState } = useLicense();
+  const [licenseState, setLicenseState] = useState<LicenseState | null>(null);
+  const [trialDialogOpen, setTrialDialogOpen] = useState(false);
+  const [activationDialogOpen, setActivationDialogOpen] = useState(false);
+  const [proInfoDialogOpen, setProInfoDialogOpen] = useState(false);
+
+  useEffect(() => {
+    loadSettings();
+    loadLicenseState();
+  }, [loadSettings]);
+
+  const loadLicenseState = async () => {
+    const state = await getLicenseState();
+    setLicenseState(state);
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <p>Loading settings...</p>
+      </div>
+    );
+  }
+
+  if (!settings) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <p>Failed to load settings</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen p-6 bg-background">
+      <div className="max-w-2xl mx-auto space-y-6">
+        {/* Header */}
+        <div>
+          <h1 className="text-2xl font-bold">AutoTrans Settings</h1>
+          <p className="text-sm text-muted-foreground">
+            Configure your translation preferences and hotkeys
+          </p>
+        </div>
+
+        {/* Language Settings */}
+        <Card className="p-6 space-y-4">
+          <h2 className="text-lg font-semibold">Language Settings</h2>
+          
+          <div className="space-y-2">
+            <Label>Primary Language (Ngôn ngữ 1)</Label>
+            <Select
+              value={settings.primary_language}
+              onValueChange={(value) => updateSettings({ primary_language: value })}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {LANGUAGES.map((lang) => (
+                  <SelectItem key={lang.code} value={lang.code}>
+                    {lang.nativeName} ({lang.name})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">
+              Main language for smart translation routing
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Secondary Language (Ngôn ngữ 2)</Label>
+            <Select
+              value={settings.secondary_language}
+              onValueChange={(value) => updateSettings({ secondary_language: value })}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {LANGUAGES.map((lang) => (
+                  <SelectItem key={lang.code} value={lang.code}>
+                    {lang.nativeName} ({lang.name})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">
+              Secondary language for translation
+            </p>
+          </div>
+        </Card>
+
+        {/* Hotkey Settings */}
+        <Card className="p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold">Hotkey Settings</h2>
+            <Badge variant="outline" className="text-xs">
+              Auto-registered
+            </Badge>
+          </div>
+          
+          <HotkeyInput
+            label="Translate Hotkey (Press to trigger translation from clipboard)"
+            value={settings.translate_shortcut}
+            onChange={(value) => {
+              updateSettings({ translate_shortcut: value });
+              // Note: Hotkey will auto-register after settings update
+              window.location.reload(); // Reload to re-register hotkey
+            }}
+            placeholder="Ctrl + Shift + T"
+          />
+
+          <HotkeyInput
+            label="Replace Hotkey (Translate and replace selected text)"
+            value={settings.replace_shortcut}
+            onChange={(value) => updateSettings({ replace_shortcut: value })}
+            placeholder="Ctrl + Shift + R"
+          />
+          <p className="text-xs text-muted-foreground">
+            Note: Hotkeys will be registered automatically. Restart app if hotkey doesn't work.
+          </p>
+        </Card>
+
+        {/* Popup Settings */}
+        <Card className="p-6 space-y-4">
+          <h2 className="text-lg font-semibold">Popup Settings</h2>
+          
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label>Remember Popup Position</Label>
+              <p className="text-xs text-muted-foreground">
+                Save popup window position between uses
+              </p>
+            </div>
+            <Switch
+              checked={settings.remember_position}
+              onCheckedChange={(checked) => 
+                updateSettings({ remember_position: checked })
+              }
+            />
+          </div>
+
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label>Pinned by Default</Label>
+              <p className="text-xs text-muted-foreground">
+                Keep popup on top of other windows
+              </p>
+            </div>
+            <Switch
+              checked={settings.pinned}
+              onCheckedChange={(checked) => 
+                updateSettings({ pinned: checked })
+              }
+            />
+          </div>
+
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label>Locked by Default</Label>
+              <p className="text-xs text-muted-foreground">
+                Prevent accidental text changes
+              </p>
+            </div>
+            <Switch
+              checked={settings.locked}
+              onCheckedChange={(checked) => 
+                updateSettings({ locked: checked })
+              }
+            />
+          </div>
+        </Card>
+
+        {/* License Info */}
+        <Card className="p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold">License</h2>
+            {licenseState && (
+              <Badge
+                variant={
+                  licenseState === "Pro"
+                    ? "default"
+                    : licenseState === "Trial"
+                    ? "secondary"
+                    : "outline"
+                }
+                className="gap-1"
+              >
+                {licenseState === "Pro" ? (
+                  <>
+                    <CheckCircle2 className="h-3 w-3" />
+                    Pro
+                  </>
+                ) : licenseState === "Trial" ? (
+                  <>
+                    <Clock className="h-3 w-3" />
+                    Trial
+                  </>
+                ) : (
+                  "Pending"
+                )}
+              </Badge>
+            )}
+          </div>
+
+          <div className="flex gap-2">
+            {licenseState === "Pro" ? (
+              <Button
+                onClick={() => setProInfoDialogOpen(true)}
+                className="w-full"
+              >
+                <CheckCircle2 className="mr-2 h-4 w-4" />
+                View License Info
+              </Button>
+            ) : (
+              <>
+                <Button
+                  variant="outline"
+                  onClick={() => setTrialDialogOpen(true)}
+                  className="flex-1"
+                >
+                  <Clock className="mr-2 h-4 w-4" />
+                  Trial Status
+                </Button>
+                <Button
+                  onClick={() => setActivationDialogOpen(true)}
+                  className="flex-1"
+                >
+                  <Key className="mr-2 h-4 w-4" />
+                  Activate
+                </Button>
+              </>
+            )}
+          </div>
+        </Card>
+
+        {/* About */}
+        <Card className="p-6">
+          <div className="text-sm text-muted-foreground space-y-1">
+            <p className="font-semibold text-foreground">AutoTrans v{settings.app_version}</p>
+            <p>Built with Tauri + React + Rust</p>
+            <p>Fast, lightweight, and cross-platform</p>
+          </div>
+        </Card>
+
+        {/* Actions */}
+        <div className="flex gap-2 flex-wrap">
+          <Button onClick={() => loadSettings()}>
+            Reload Settings
+          </Button>
+          <Button variant="outline" onClick={() => window.location.reload()}>
+            Refresh App
+          </Button>
+          <Button variant="outline" onClick={openPopupWindow} className="gap-2">
+            <ExternalLink className="h-4 w-4" />
+            Test Popup
+          </Button>
+        </div>
+      </div>
+
+      {/* License Dialogs */}
+      <TrialStatusDialog
+        open={trialDialogOpen}
+        onOpenChange={setTrialDialogOpen}
+        onActivate={() => {
+          setTrialDialogOpen(false);
+          setActivationDialogOpen(true);
+        }}
+      />
+      <ActivationDialog
+        open={activationDialogOpen}
+        onOpenChange={setActivationDialogOpen}
+        onSuccess={loadLicenseState}
+      />
+      <ProInfoDialog
+        open={proInfoDialogOpen}
+        onOpenChange={setProInfoDialogOpen}
+      />
+    </div>
+  );
+}
