@@ -66,33 +66,51 @@ pub mod keyboard {
     /// Simulate Ctrl+V paste
     /// Works on Windows, macOS, and Linux
     pub fn paste_text() -> Result<(), String> {
-        log::info!("[Keyboard] Simulating Ctrl+V paste...");
+        log::info!("[Keyboard] 🚀 Starting Ctrl+V simulation...");
         
-        // Small delay to ensure clipboard is ready
-        thread::sleep(Duration::from_millis(50));
+        // Longer delay to ensure clipboard is ready and app has focus
+        thread::sleep(Duration::from_millis(150));
         
         let mut enigo = Enigo::new(&Settings::default())
-            .map_err(|e| format!("Failed to initialize Enigo: {}", e))?;
+            .map_err(|e| {
+                log::error!("[Keyboard] ❌ Failed to initialize Enigo: {}", e);
+                format!("Failed to initialize Enigo: {}", e)
+            })?;
         
+        log::info!("[Keyboard] Step 1: Pressing Ctrl key...");
         // Press Ctrl
         enigo.key(Key::Control, Direction::Press)
-            .map_err(|e| format!("Failed to press Ctrl: {}", e))?;
+            .map_err(|e| {
+                log::error!("[Keyboard] ❌ Failed to press Ctrl: {}", e);
+                format!("Failed to press Ctrl: {}", e)
+            })?;
         
-        // Small delay between key presses
-        thread::sleep(Duration::from_millis(10));
+        // Longer delay between key presses for Windows
+        thread::sleep(Duration::from_millis(50));
         
+        log::info!("[Keyboard] Step 2: Pressing V key...");
         // Press and release V
         enigo.key(Key::Unicode('v'), Direction::Click)
-            .map_err(|e| format!("Failed to press V: {}", e))?;
+            .map_err(|e| {
+                log::error!("[Keyboard] ❌ Failed to press V: {}", e);
+                format!("Failed to press V: {}", e)
+            })?;
         
-        // Small delay before releasing Ctrl
-        thread::sleep(Duration::from_millis(10));
+        // Longer delay before releasing Ctrl
+        thread::sleep(Duration::from_millis(50));
         
+        log::info!("[Keyboard] Step 3: Releasing Ctrl key...");
         // Release Ctrl
         enigo.key(Key::Control, Direction::Release)
-            .map_err(|e| format!("Failed to release Ctrl: {}", e))?;
+            .map_err(|e| {
+                log::error!("[Keyboard] ❌ Failed to release Ctrl: {}", e);
+                format!("Failed to release Ctrl: {}", e)
+            })?;
         
-        log::info!("[Keyboard] ✓ Ctrl+V simulated successfully");
+        // Final delay to ensure paste completes
+        thread::sleep(Duration::from_millis(50));
+        
+        log::info!("[Keyboard] ✅ Ctrl+V simulation completed successfully!");
         Ok(())
     }
 
