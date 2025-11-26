@@ -1,19 +1,21 @@
 use tauri::{AppHandle, Emitter};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut};
 use std::sync::{Arc, Mutex};
+use std::collections::HashMap;
 
 pub struct HotkeyManager {
-    current_hotkey: Arc<Mutex<Option<Shortcut>>>,
+    /// Map of shortcut string -> Shortcut for multiple hotkeys
+    registered_hotkeys: Arc<Mutex<HashMap<String, Shortcut>>>,
 }
 
 impl HotkeyManager {
     pub fn new() -> Self {
         Self {
-            current_hotkey: Arc::new(Mutex::new(None)),
+            registered_hotkeys: Arc::new(Mutex::new(HashMap::new())),
         }
     }
 
-    /// Register a global hotkey
+    /// Register a global hotkey (supports multiple hotkeys)
     pub fn register_hotkey(&self, app: &AppHandle, shortcut_str: &str) -> Result<(), String> {
         log::info!("[Hotkey] Registering hotkey: {}", shortcut_str);
         
@@ -25,10 +27,11 @@ impl HotkeyManager {
                 format!("Invalid shortcut format: {}", e)
             })?;
 
-        // Unregister old hotkey if exists
-        if let Some(old_shortcut) = self.current_hotkey.lock().unwrap().take() {
-            log::info!("[Hotkey] Unregistering old hotkey: {}", old_shortcut);
-            let _ = app.global_shortcut().unregister(old_shortcut);
+        // Check if already registered (unregister first to avoid duplicate)
+        let mut hotkeys = self.registered_hotkeys.lock().unwrap();
+        if let Some(old_shortcut) = hotkeys.get(shortcut_str) {
+            log::info!("[Hotkey] Unregistering existing hotkey: {}", shortcut_str);
+            let _ = app.global_shortcut().unregister(old_shortcut.clone());
         }
 
         // Clone app handle for closure
@@ -39,7 +42,7 @@ impl HotkeyManager {
         // Register new hotkey with handler
         app.global_shortcut()
             .on_shortcut(shortcut.clone(), move |_app, _shortcut, _event| {
-                // Emit event to frontend
+                // Emit event to frontend with shortcut string
                 log::info!("[Hotkey] *** HOTKEY PRESSED: {} ***", shortcut_str_clone);
                 println!(">>> Hotkey pressed: {}", shortcut_clone);
                 let _ = app_clone.emit("hotkey-pressed", shortcut_clone.to_string());
@@ -50,34 +53,55 @@ impl HotkeyManager {
             })?;
 
         // Save to state
-        *self.current_hotkey.lock().unwrap() = Some(shortcut.clone());
-        log::info!("[Hotkey] ✓ Hotkey registered successfully: {}", shortcut_str);
+        hotkeys.insert(shortcut_str.to_string(), shortcut.clone());
+        log::info!("[Hotkey] ✓ Hotkey registered successfully: {} (Total: {})", shortcut_str, hotkeys.len());
 
         Ok(())
     }
 
-    /// Unregister current hotkey
+    /// Unregister ALL hotkeys
     pub fn unregister_hotkey(&self, app: &AppHandle) -> Result<(), String> {
-        if let Some(shortcut) = self.current_hotkey.lock().unwrap().take() {
-            app.global_shortcut()
-                .unregister(shortcut)
-                .map_err(|e| format!("Failed to unregister hotkey: {}", e))?;
+        let mut hotkeys = self.registered_hotkeys.lock().unwrap();
+        
+        if hotkeys.is_empty() {
+            log::info!("[Hotkey] No hotkeys to unregister");
+            return Ok(());
         }
+        
+        log::info!("[Hotkey] Unregistering {} hotkey(s)", hotkeys.len());
+        for (key, shortcut) in hotkeys.iter() {
+            log::info!("[Hotkey] Unregistering: {}", key);
+            let _ = app.global_shortcut().unregister(shortcut.clone());
+        }
+        
+        hotkeys.clear();
+        log::info!("[Hotkey] ✓ All hotkeys unregistered");
         Ok(())
     }
 
-    /// Get current hotkey
+    /// Get current hotkey (returns first one for backwards compatibility)
     pub fn get_current_hotkey(&self) -> Option<String> {
-        self.current_hotkey
+        self.registered_hotkeys
             .lock()
             .unwrap()
-            .as_ref()
-            .map(|s| s.to_string())
+            .keys()
+            .next()
+            .cloned()
     }
 
-    /// Check if hotkey is registered
+    /// Get all registered hotkeys
+    pub fn get_all_hotkeys(&self) -> Vec<String> {
+        self.registered_hotkeys
+            .lock()
+            .unwrap()
+            .keys()
+            .cloned()
+            .collect()
+    }
+
+    /// Check if any hotkey is registered
     pub fn is_registered(&self) -> bool {
-        self.current_hotkey.lock().unwrap().is_some()
+        !self.registered_hotkeys.lock().unwrap().is_empty()
     }
 }
 

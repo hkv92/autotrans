@@ -1,23 +1,20 @@
 import { useState, useEffect } from "react";
-import { useTranslation } from "@/hooks/useTranslation";
 import { useClipboard } from "@/hooks/useClipboard";
 import { useSettings } from "@/hooks/useSettings";
 import { TranslationResult } from "@/types/translation";
 import { Button } from "./ui/button";
-import { Card } from "./ui/card";
 import {
   Copy,
   Check,
   X,
-  Loader2,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { listen } from "@tauri-apps/api/event";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 
 export function TranslationPopup() {
   const { settings, loadSettings } = useSettings();
-  const { translateSmart, loading } = useTranslation();
-  const { getClipboardText, setClipboardText } = useClipboard();
+  const { setClipboardText } = useClipboard();
   const { toast } = useToast();
 
   const [result, setResult] = useState<TranslationResult | null>(null);
@@ -30,8 +27,7 @@ export function TranslationPopup() {
     // Notify backend that popup is ready (so it can show window)
     const notifyReady = async () => {
       try {
-        const { getCurrent } = await import("@tauri-apps/api/window");
-        const current = getCurrent();
+        const current = getCurrentWindow();
         
         // Wait a bit for React to fully render
         setTimeout(async () => {
@@ -76,46 +72,8 @@ export function TranslationPopup() {
     }
   }, [settings]);
 
-  const loadFromClipboard = async () => {
-    const text = await getClipboardText();
-    if (text && text.trim()) {
-      performTranslation(text.trim());
-    }
-  };
-
-  const performTranslation = async (text: string) => {
-    console.log("🔄 [Popup] performTranslation called with text:", text.substring(0, 50));
-    
-    if (!settings) {
-      console.error("❌ [Popup] No settings available!");
-      return;
-    }
-
-    await performTranslationWithSettings(text, settings);
-  };
-
-  const performTranslationWithSettings = async (text: string, settingsToUse: any) => {
-    console.log("🌐 [Popup] Calling translateSmart with:", {
-      text: text.substring(0, 50) + "...",
-      primary: settingsToUse.primary_language,
-      secondary: settingsToUse.secondary_language
-    });
-
-    const translationResult = await translateSmart(
-      text,
-      settingsToUse.primary_language,
-      settingsToUse.secondary_language
-    );
-
-    console.log("📥 [Popup] Translation result received:", translationResult);
-
-    if (translationResult) {
-      console.log("✅ [Popup] Setting result to state");
-      setResult(translationResult);
-    } else {
-      console.error("❌ [Popup] Translation result is null/undefined");
-    }
-  };
+  // Translation happens in WorkflowOrchestrator before popup opens
+  // No need for local translation functions - just display the result
 
   const handleCopy = async () => {
     if (result?.translated_text) {
@@ -134,9 +92,7 @@ export function TranslationPopup() {
   const handleClose = () => {
     // Hide window instead of closing to preserve listener
     console.log("[Popup] Hiding window (not closing)...");
-    import("@tauri-apps/api/window").then(({ getCurrent }) => {
-      getCurrent().hide();
-    });
+    getCurrentWindow().hide();
   };
 
   // Don't show anything until result is available (avoid flashing)
@@ -148,21 +104,7 @@ export function TranslationPopup() {
     );
   }
 
-  const getLanguageName = (code: string): string => {
-    const languages: Record<string, string> = {
-      vi: "Vietnamese",
-      en: "English",
-      ja: "Japanese",
-      ko: "Korean",
-      zh: "Chinese",
-      fr: "French",
-      de: "German",
-      es: "Spanish",
-      ru: "Russian",
-      th: "Thai",
-    };
-    return languages[code] || code.toUpperCase();
-  };
+  // Language name mapping removed - not currently needed in simple popup
 
   return (
     <div className="min-h-screen bg-background p-6">

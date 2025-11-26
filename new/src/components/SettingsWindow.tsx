@@ -289,7 +289,21 @@ export function SettingsWindow() {
           <Button variant="outline" onClick={() => window.location.reload()}>
             Refresh App
           </Button>
-          <Button variant="outline" onClick={openPopupWindow} className="gap-2">
+          <Button 
+            variant="outline" 
+            onClick={() => openPopupWindow({
+              original_text: "Hello world",
+              translated_text: "Xin chào thế giới",
+              detected_language: "en",
+              source_language: "en",
+              target_language: "vi",
+              smart_routing: false,
+              is_success: true,
+              error_message: null,
+              duration_ms: 150
+            })} 
+            className="gap-2"
+          >
             <ExternalLink className="h-4 w-4" />
             Test Popup
           </Button>

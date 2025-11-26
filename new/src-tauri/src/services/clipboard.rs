@@ -58,28 +58,68 @@ impl Default for ClipboardService {
     }
 }
 
-#[cfg(target_os = "windows")]
 pub mod keyboard {
-    /// Simulate Ctrl+V paste on Windows
-    /// Note: For full implementation, use enigo or similar crate
-    /// For now, we'll just return Ok and let frontend handle paste
+    use enigo::{Enigo, Key, Keyboard, Settings, Direction};
+    use std::thread;
+    use std::time::Duration;
+
+    /// Simulate Ctrl+V paste
+    /// Works on Windows, macOS, and Linux
     pub fn paste_text() -> Result<(), String> {
+        log::info!("[Keyboard] Simulating Ctrl+V paste...");
+        
+        // Small delay to ensure clipboard is ready
+        thread::sleep(Duration::from_millis(50));
+        
+        let mut enigo = Enigo::new(&Settings::default())
+            .map_err(|e| format!("Failed to initialize Enigo: {}", e))?;
+        
+        // Press Ctrl
+        enigo.key(Key::Control, Direction::Press)
+            .map_err(|e| format!("Failed to press Ctrl: {}", e))?;
+        
+        // Small delay between key presses
+        thread::sleep(Duration::from_millis(10));
+        
+        // Press and release V
+        enigo.key(Key::Unicode('v'), Direction::Click)
+            .map_err(|e| format!("Failed to press V: {}", e))?;
+        
+        // Small delay before releasing Ctrl
+        thread::sleep(Duration::from_millis(10));
+        
+        // Release Ctrl
+        enigo.key(Key::Control, Direction::Release)
+            .map_err(|e| format!("Failed to release Ctrl: {}", e))?;
+        
+        log::info!("[Keyboard] ✓ Ctrl+V simulated successfully");
         Ok(())
     }
 
-    /// Simulate Ctrl+C copy on Windows
+    /// Simulate Ctrl+C copy
+    /// Works on Windows, macOS, and Linux
     pub fn copy_text() -> Result<(), String> {
-        Ok(())
-    }
-}
-
-#[cfg(not(target_os = "windows"))]
-pub mod keyboard {
-    pub fn paste_text() -> Result<(), String> {
-        Ok(())
-    }
-
-    pub fn copy_text() -> Result<(), String> {
+        log::info!("[Keyboard] Simulating Ctrl+C copy...");
+        
+        thread::sleep(Duration::from_millis(50));
+        
+        let mut enigo = Enigo::new(&Settings::default())
+            .map_err(|e| format!("Failed to initialize Enigo: {}", e))?;
+        
+        enigo.key(Key::Control, Direction::Press)
+            .map_err(|e| format!("Failed to press Ctrl: {}", e))?;
+        
+        thread::sleep(Duration::from_millis(10));
+        
+        enigo.key(Key::Unicode('c'), Direction::Click)
+            .map_err(|e| format!("Failed to press C: {}", e))?;
+        
+        thread::sleep(Duration::from_millis(10));
+        
+        enigo.key(Key::Control, Direction::Release)
+            .map_err(|e| format!("Failed to release Ctrl: {}", e))?;
+        
+        log::info!("[Keyboard] ✓ Ctrl+C simulated successfully");
         Ok(())
     }
 }

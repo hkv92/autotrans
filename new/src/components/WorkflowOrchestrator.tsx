@@ -8,12 +8,14 @@ import { debugLog, debugError } from "@/lib/debug";
 
 /**
  * WorkflowOrchestrator - Manages the full translation workflow
- * Hotkey Press → Get Clipboard → Translate → Show Popup
+ * Two workflows:
+ * 1. Translate: Hotkey Press → Get Clipboard → Translate → Show Popup
+ * 2. Replace: Hotkey Press → Get Clipboard → Translate → Set Clipboard → Paste → Show Popup
  */
 export function WorkflowOrchestrator() {
   const { settings } = useSettings();
   const { registerHotkey, unregisterHotkey, listenForHotkey } = useHotkey();
-  const { getClipboardText } = useClipboard();
+  const { getClipboardText, setClipboardText } = useClipboard();
   const { translateSmart } = useTranslation();
   const isInitialized = useRef(false);
   const popupPreloaded = useRef(false);
@@ -39,8 +41,8 @@ export function WorkflowOrchestrator() {
     preloadPopup();
   }, []);
 
-  // Handle hotkey press - full workflow
-  const handleHotkeyPress = useCallback(async () => {
+  // Handle translate hotkey - show popup workflow
+  const handleTranslateHotkey = useCallback(async () => {
     try {
       console.log("🚀 [Workflow] Starting translation workflow...");
       debugLog("Workflow", "🚀 Starting translation workflow...");
@@ -105,7 +107,74 @@ export function WorkflowOrchestrator() {
     }
   }, [getClipboardText, translateSmart, settings]);
 
-  // Initialize hotkey on mount
+  // Handle replace hotkey - auto-paste workflow
+  const handleReplaceHotkey = useCallback(async () => {
+    try {
+      console.log("🔄 [Workflow] Starting REPLACE workflow...");
+      debugLog("Workflow", "🔄 Starting REPLACE workflow...");
+
+      // Step 1: Get clipboard text
+      console.log("📋 [Workflow] Step 1: Getting clipboard text...");
+      const clipboardText = await getClipboardText();
+      
+      if (!clipboardText || !clipboardText.trim()) {
+        console.log("⚠️  [Workflow] No text in clipboard");
+        return;
+      }
+
+      console.log("✓ [Workflow] Clipboard text retrieved:", {
+        length: clipboardText.length,
+        preview: clipboardText.substring(0, 50) + "..."
+      });
+
+      if (!settings) {
+        console.error("❌ [Workflow] No settings available!");
+        return;
+      }
+
+      // Step 2: Translate text
+      console.log("🌐 [Workflow] Step 2: Translating text...");
+      const translationResult = await translateSmart(
+        clipboardText.trim(),
+        settings.primary_language,
+        settings.secondary_language
+      );
+
+      if (!translationResult) {
+        console.error("❌ [Workflow] Translation failed!");
+        return;
+      }
+
+      console.log("✓ [Workflow] Translation completed:", {
+        from: translationResult.source_language,
+        to: translationResult.target_language,
+        result: translationResult.translated_text.substring(0, 50) + "..."
+      });
+
+      // Step 3: Set clipboard with translated text
+      console.log("📝 [Workflow] Step 3: Setting clipboard with translation...");
+      await setClipboardText(translationResult.translated_text);
+      console.log("✓ [Workflow] Clipboard updated with translation");
+
+      // Step 4: Simulate Ctrl+V to paste (replace selected text)
+      console.log("⌨️  [Workflow] Step 4: Simulating Ctrl+V paste...");
+      const { invoke } = await import("@tauri-apps/api/core");
+      await invoke("simulate_paste");
+      console.log("✓ [Workflow] Paste simulated successfully");
+
+      // Step 5: Show popup with result (optional, for confirmation)
+      console.log("🪟 [Workflow] Step 5: Opening popup with result...");
+      await openPopupWindow(translationResult);
+      
+      console.log("✅ [Workflow] REPLACE workflow completed successfully!");
+      debugLog("Workflow", "✅ REPLACE workflow completed!");
+    } catch (error) {
+      console.error("❌ [Workflow] Failed to execute REPLACE workflow:", error);
+      debugError("Workflow", "Failed to execute REPLACE workflow", error);
+    }
+  }, [getClipboardText, setClipboardText, translateSmart, settings]);
+
+  // Initialize both hotkeys on mount
   useEffect(() => {
     console.log("🔧 [Workflow] Initialize effect running", { settings, isInitialized: isInitialized.current });
     if (!settings || isInitialized.current) {
@@ -113,33 +182,49 @@ export function WorkflowOrchestrator() {
       return;
     }
 
-    const initializeHotkey = async () => {
-      console.log("🎹 [Workflow] Initializing hotkey:", settings.translate_shortcut);
-      debugLog("Workflow", "Initializing hotkey", settings.translate_shortcut);
+    const initializeHotkeys = async () => {
+      console.log("🎹 [Workflow] Initializing hotkeys...");
+      debugLog("Workflow", "Initializing hotkeys");
       
-      // First, unregister any existing hotkey to avoid conflicts
-      console.log("🗑️  [Workflow] Unregistering old hotkey first...");
+      // First, unregister any existing hotkeys to avoid conflicts
+      console.log("🗑️  [Workflow] Unregistering old hotkeys first...");
       await unregisterHotkey();
       
       // Register translate hotkey
-      const success = await registerHotkey(settings.translate_shortcut);
+      console.log("🎹 [Workflow] Registering TRANSLATE hotkey:", settings.translate_shortcut);
+      const translateSuccess = await registerHotkey(settings.translate_shortcut);
       
-      if (success) {
-        console.log("✓ [Workflow] Hotkey registered successfully");
-        debugLog("Workflow", "✓ Hotkey registered successfully");
-        isInitialized.current = true;
+      if (translateSuccess) {
+        console.log("✓ [Workflow] Translate hotkey registered successfully");
       } else {
-        console.error("✗ [Workflow] Failed to register hotkey - but continuing anyway");
-        debugError("Workflow", "✗ Failed to register hotkey");
-        // Set initialized anyway to prevent infinite loop
-        isInitialized.current = true;
+        console.error("✗ [Workflow] Failed to register translate hotkey");
       }
+      
+      // Register replace hotkey (if different from translate)
+      if (settings.replace_shortcut && settings.replace_shortcut !== settings.translate_shortcut) {
+        console.log("🎹 [Workflow] Registering REPLACE hotkey:", settings.replace_shortcut);
+        const replaceSuccess = await registerHotkey(settings.replace_shortcut);
+        
+        if (replaceSuccess) {
+          console.log("✓ [Workflow] Replace hotkey registered successfully");
+        } else {
+          console.error("✗ [Workflow] Failed to register replace hotkey");
+        }
+      } else {
+        console.log("⏭️  [Workflow] Replace hotkey same as translate or not set, skipping");
+      }
+      
+      debugLog("Workflow", "✓ Hotkeys registered", {
+        translate: settings.translate_shortcut,
+        replace: settings.replace_shortcut
+      });
+      isInitialized.current = true;
     };
 
-    initializeHotkey();
+    initializeHotkeys();
   }, [settings, registerHotkey, unregisterHotkey]);
 
-  // Listen for hotkey events and trigger workflow
+  // Listen for hotkey events and trigger appropriate workflow
   // Use ref to track if listener is already setup to prevent multiple listeners
   const listenerSetup = useRef(false);
   
@@ -153,17 +238,27 @@ export function WorkflowOrchestrator() {
     let unlistenPromise: Promise<() => void>;
 
     const setupListener = async () => {
-      console.log("🎧 [Workflow] Setting up hotkey listener...");
+      console.log("🎧 [Workflow] Setting up hotkey listener for both workflows...");
       debugLog("Workflow", "Setting up hotkey listener...");
       
       unlistenPromise = listenForHotkey(async (shortcut) => {
         console.log("🔥 [Workflow] Hotkey triggered in frontend!", shortcut);
         debugLog("Workflow", "🔥 Hotkey triggered!", shortcut);
-        await handleHotkeyPress();
+        
+        // Determine which workflow to trigger based on shortcut
+        if (shortcut === settings.replace_shortcut) {
+          console.log("🔄 [Workflow] Triggering REPLACE workflow");
+          await handleReplaceHotkey();
+        } else if (shortcut === settings.translate_shortcut) {
+          console.log("🌐 [Workflow] Triggering TRANSLATE workflow");
+          await handleTranslateHotkey();
+        } else {
+          console.log("⚠️  [Workflow] Unknown hotkey:", shortcut);
+        }
       });
       
       listenerSetup.current = true;
-      console.log("✓ [Workflow] Listener setup complete and marked as active");
+      console.log("✓ [Workflow] Listener setup complete for both workflows");
     };
 
     setupListener();
@@ -176,7 +271,7 @@ export function WorkflowOrchestrator() {
       }
       listenerSetup.current = false;
     };
-  }, [settings, listenForHotkey, handleHotkeyPress]);
+  }, [settings, listenForHotkey, handleTranslateHotkey, handleReplaceHotkey]);
 
   // This component doesn't render anything
   return null;

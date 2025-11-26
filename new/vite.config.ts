@@ -16,12 +16,11 @@ export default defineConfig(async () => ({
     },
   },
 
-  // Multi-page setup for popup window
+  // Single-page setup (popup-simple.html is standalone, not built by Vite)
   build: {
     rollupOptions: {
       input: {
         main: resolve(__dirname, "index.html"),
-        popup: resolve(__dirname, "popup.html"),
       },
     },
   },
