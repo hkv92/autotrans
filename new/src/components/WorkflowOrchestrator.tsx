@@ -174,7 +174,7 @@ export function WorkflowOrchestrator() {
     }
   }, [getClipboardText, setClipboardText, translateSmart, settings]);
 
-  // Initialize both hotkeys on mount
+  // Initialize both hotkeys on mount - ONLY ONCE
   useEffect(() => {
     console.log("🔧 [Workflow] Initialize effect running", { settings, isInitialized: isInitialized.current });
     if (!settings || isInitialized.current) {
@@ -222,16 +222,22 @@ export function WorkflowOrchestrator() {
     };
 
     initializeHotkeys();
-  }, [settings, registerHotkey, unregisterHotkey]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // EMPTY DEPS - only run once on mount
 
   // Listen for hotkey events and trigger appropriate workflow
   // Use ref to track if listener is already setup to prevent multiple listeners
   const listenerSetup = useRef(false);
   
   useEffect(() => {
-    console.log("👂 [Workflow] Listener effect running", { settings, listenerSetup: listenerSetup.current });
-    if (!settings || listenerSetup.current) {
-      console.log("⏭️  [Workflow] Skipping listener setup - already setup or no settings");
+    console.log("👂 [Workflow] Listener effect running", { listenerSetup: listenerSetup.current });
+    if (listenerSetup.current) {
+      console.log("⏭️  [Workflow] Skipping listener setup - already setup");
+      return;
+    }
+    
+    if (!settings) {
+      console.log("⏭️  [Workflow] Waiting for settings...");
       return;
     }
 
@@ -300,7 +306,8 @@ export function WorkflowOrchestrator() {
       }
       listenerSetup.current = false;
     };
-  }, [settings, listenForHotkey, handleTranslateHotkey, handleReplaceHotkey]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // EMPTY DEPS - only run once on mount
 
   // This component doesn't render anything
   return null;
