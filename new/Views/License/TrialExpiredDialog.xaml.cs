@@ -160,14 +160,12 @@ public partial class TrialExpiredDialog : Window
                 
                 // Tạo key mới
                 keyToUse = _licenseService.GenerateKey(email, hardwareId);
-                var keyCreatedTime = DateTime.Now;
-                var expiryTime = DateTime.MaxValue; // KEY KHÔNG HẾT HẠN
                 
-                _logger.LogInformation("🔑 KEY GENERATED: {Key}, Expiry: Never (MaxValue)", keyToUse);
+                _logger.LogInformation("🔑 KEY GENERATED: {Key}, Expiry: Never", keyToUse);
                 _logger.LogInformation("🔄 TRIAL EXPIRED: Calling UpdatePendingActivationRequestAsync");
                 
                 // CẬP NHẬT row (theo Hardware_ID)
-                await _sheetsService.UpdatePendingActivationRequestAsync(email, hardwareId, keyToUse, expiryTime);
+                await _sheetsService.UpdatePendingActivationRequestAsync(email, hardwareId, keyToUse);
                 _logger.LogInformation("✅ TRIAL EXPIRED: Updated existing row");
                 
                 // ❌ KHÔNG update file local (giữ nguyên Trial/hết hạn)

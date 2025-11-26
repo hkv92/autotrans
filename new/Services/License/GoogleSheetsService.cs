@@ -370,8 +370,9 @@ public class GoogleSheetsService
 
     /// <summary>
     /// Ghi activation request (email + key) vào Google Sheets
+    /// KEY không hết hạn - Column E (Expiry_Time) bỏ trống
     /// </summary>
-    public async Task<bool> WriteActivationRequestAsync(string email, string hardwareId, string key, DateTime expiryTime)
+    public async Task<bool> WriteActivationRequestAsync(string email, string hardwareId, string key)
     {
         try
         {
@@ -391,7 +392,7 @@ public class GoogleSheetsService
                         email,
                         hardwareId,
                         key,
-                        expiryTime.ToString("yyyy-MM-dd HH:mm:ss"),
+                        "", // Expiry Time - Bỏ trống (Column E chỉ dùng cho Auto Trial, không dùng cho KEY expiry)
                         "Trial", // Status - GIỮ NGUYÊN Trial (không dùng Pending)
                         "", // Activated Time
                         "User requested key", // Payment Note
@@ -494,9 +495,9 @@ public class GoogleSheetsService
 
     /// <summary>
     /// Ghi đè activation request cũ (email + hardware trùng nhưng chưa kích hoạt)
-    /// Update: Key, Expiry Time, Timestamp, Status = Pending
+    /// Update: Key, Timestamp, Status = Trial (không update Expiry Time)
     /// </summary>
-    public async Task<bool> UpdatePendingActivationRequestAsync(string email, string hardwareId, string newKey, DateTime newExpiryTime)
+    public async Task<bool> UpdatePendingActivationRequestAsync(string email, string hardwareId, string newKey)
     {
         try
         {
@@ -551,7 +552,7 @@ public class GoogleSheetsService
                         email, // Email (B) - keep same
                         hardwareId, // Hardware ID (C) - keep same
                         newKey, // Key (D) - NEW
-                        newExpiryTime.ToString("yyyy-MM-dd HH:mm:ss"), // Expiry Time (E) - NEW
+                        "", // Expiry Time (E) - Bỏ trống (Column E chỉ dùng cho Auto Trial)
                         "Trial", // Status (F) - GIỮ NGUYÊN Trial (không dùng Pending)
                         "", // Pro Time (G) - Clear
                         "Re-registration (overwriting key)", // Payment Note (H)

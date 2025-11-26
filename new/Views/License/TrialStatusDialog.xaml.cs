@@ -252,10 +252,8 @@ public partial class TrialStatusDialog : Window
             _logger.LogInformation("🔑 HARDWARE ID: {HardwareId}", hardwareId);
             
             var generatedKey = _licenseService.GenerateKey(email, hardwareId);
-            var keyCreatedTime = DateTime.Now;
-            var expiryTime = DateTime.MaxValue; // KEY KHÔNG HẾT HẠN
             
-            _logger.LogInformation("🔑 KEY GENERATED: {Key}, Expiry: Never (MaxValue)", generatedKey);
+            _logger.LogInformation("🔑 KEY GENERATED: {Key}, Expiry: Never", generatedKey);
             
             _logger.LogInformation("📝 DIALOG: Writing to Sheets - ShouldOverwrite: {ShouldOverwrite}", shouldOverwrite);
             
@@ -268,7 +266,7 @@ public partial class TrialStatusDialog : Window
                     {
                         // GHI ĐÈ row cũ
                         _logger.LogInformation("🔄 DIALOG: Calling UpdatePendingActivationRequestAsync - Email: {Email}, Key: {Key}", email, generatedKey);
-                        await _sheetsService.UpdatePendingActivationRequestAsync(email, hardwareId, generatedKey, expiryTime);
+                        await _sheetsService.UpdatePendingActivationRequestAsync(email, hardwareId, generatedKey);
                         _logger.LogInformation("✅ DIALOG: Overwritten existing request in Sheets");
                         
                         // ❌ KHÔNG update file local (giữ nguyên Trial)
@@ -278,7 +276,7 @@ public partial class TrialStatusDialog : Window
                     {
                         // TẠO ROW MỚI
                         _logger.LogInformation("🆕 DIALOG: Calling WriteActivationRequestAsync - Email: {Email}, Key: {Key}", email, generatedKey);
-                        await _sheetsService.WriteActivationRequestAsync(email, hardwareId, generatedKey, expiryTime);
+                        await _sheetsService.WriteActivationRequestAsync(email, hardwareId, generatedKey);
                         _logger.LogInformation("✅ DIALOG: Created new row in Sheets");
                         
                         // ❌ KHÔNG update file local (giữ nguyên Trial)
