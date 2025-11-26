@@ -7,6 +7,12 @@ echo.
 
 cd /d "%~dp0"
 
+REM Kill existing process to prevent file lock
+echo Killing existing app process...
+taskkill /F /IM tauri-app.exe >nul 2>&1
+timeout /t 1 /nobreak >nul
+echo.
+
 REM Check if already built
 if exist "src-tauri\target\release\tauri-app.exe" (
     echo [!] Found existing build.
