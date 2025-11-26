@@ -1,6 +1,58 @@
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { TranslationResult } from "@/types/translation";
 
+// Preload popup window on app startup to avoid delay
+export async function preloadPopupWindow() {
+  try {
+    console.log("[Window] Preloading popup window...");
+    const existing = await WebviewWindow.getByLabel("popup");
+    if (existing) {
+      console.log("[Window] Popup already exists");
+      return;
+    }
+
+    const popup = new WebviewWindow("popup", {
+      url: "popup-simple.html",  // Vanilla JS - no React overhead!
+      title: "AutoTrans",
+      width: 500,
+      height: 400,
+      resizable: true,
+      center: true,
+      alwaysOnTop: false,
+      skipTaskbar: false,
+      visible: false,  // Hidden until "popup-ready"
+      decorations: false,  // No native titlebar - use custom!
+      transparent: false,
+    });
+
+    await new Promise((resolve) => {
+      popup.once("tauri://created", () => {
+        console.log("[Window] ✓ Popup preloaded successfully");
+        resolve(true);
+      });
+    });
+
+    // Wait for popup to emit "popup-ready" before considering it ready
+    await new Promise<void>((resolve) => {
+      const unlisten = popup.listen("popup-ready", () => {
+        console.log("[Window] ✓ Popup is ready (React rendered)");
+        unlisten.then(fn => fn());
+        resolve();
+      });
+      
+      // Fallback timeout
+      setTimeout(() => {
+        console.log("[Window] ⚠️  Popup ready timeout, assuming ready");
+        resolve();
+      }, 500);
+    });
+    
+    console.log("[Window] ✓ Popup preload complete");
+  } catch (error) {
+    console.error("[Window] Failed to preload popup:", error);
+  }
+}
+
 export async function openPopupWindow(result: TranslationResult) {
   try {
     console.log("[Window] Opening popup window...");
@@ -9,57 +61,39 @@ export async function openPopupWindow(result: TranslationResult) {
     const existingWindow = await WebviewWindow.getByLabel("popup");
     
     if (existingWindow) {
-      console.log("[Window] Popup window already exists, focusing...");
+      console.log("[Window] Popup window already exists, emitting result...");
       
-      // Emit BEFORE show to ensure listener is ready
-      console.log("[Window] Emitting result to existing window...");
+      // Emit result
       await existingWindow.emit("translation-result", result);
       console.log("[Window] ✓ Result emitted to existing window");
       
-      // Then show and focus
+      // Wait for React to render result, then show
+      await new Promise(resolve => setTimeout(resolve, 50));
+      
+      // Show and focus
       await existingWindow.show();
       await existingWindow.setFocus();
+      console.log("[Window] ✓ Window shown");
       
       return existingWindow;
     }
 
-    // Create new popup window (hidden initially to avoid flash)
-    console.log("[Window] Creating new popup window...");
-    const popup = new WebviewWindow("popup", {
-      url: "popup.html",
-      title: "AutoTrans",
-      width: 500,
-      height: 400,
-      resizable: true,
-      center: true,
-      alwaysOnTop: false,
-      skipTaskbar: false,
-      visible: false,  // Start hidden to avoid flash
-    });
-
-    // Wait for window to be ready
-    await new Promise((resolve) => {
-      popup.once("tauri://created", () => {
-        console.log("[Window] ✓ Popup window created successfully");
-        resolve(true);
-      });
-    });
-
-    // Wait longer for React to mount and listener to be ready
-    // Increased delay to ensure listener is 100% ready (avoid race condition)
-    console.log("[Window] Waiting for React to mount and listener setup...");
-    await new Promise(resolve => setTimeout(resolve, 300));
+    // This shouldn't happen if preload worked, but handle it
+    console.log("[Window] Popup not found, creating new one (slow path)...");
+    await preloadPopupWindow();
     
-    console.log("[Window] Emitting result to new window...");
-    await popup.emit("translation-result", result);
-    console.log("[Window] ✓ Result emitted successfully");
-
-    // Show window after result is sent (avoid flash)
-    await new Promise(resolve => setTimeout(resolve, 50));
-    await popup.show();
-    console.log("[Window] ✓ Window shown");
-
-    return popup;
+    // Now try again
+    const newPopup = await WebviewWindow.getByLabel("popup");
+    if (newPopup) {
+      console.log("[Window] Using newly created popup");
+      await newPopup.emit("translation-result", result);
+      await new Promise(resolve => setTimeout(resolve, 50));
+      await newPopup.show();
+      await newPopup.setFocus();
+      return newPopup;
+    }
+    
+    throw new Error("Failed to create popup window");
   } catch (error) {
     console.error("[Window] ✗ Failed to open popup window:", error);
     throw error;

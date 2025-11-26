@@ -27,6 +27,24 @@ export function TranslationPopup() {
     console.log("🎨 [Popup] TranslationPopup mounted");
     loadSettings();
 
+    // Notify backend that popup is ready (so it can show window)
+    const notifyReady = async () => {
+      try {
+        const { getCurrent } = await import("@tauri-apps/api/window");
+        const current = getCurrent();
+        
+        // Wait a bit for React to fully render
+        setTimeout(async () => {
+          await current.emit("popup-ready");
+          console.log("✓ [Popup] Notified backend that popup is ready");
+        }, 100);
+      } catch (e) {
+        console.error("Failed to notify ready:", e);
+      }
+    };
+    
+    notifyReady();
+
     // Listen for translation result from main window
     console.log("👂 [Popup] Setting up result listener...");
     let unlisten: (() => void) | null = null;
@@ -36,11 +54,6 @@ export function TranslationPopup() {
         console.log("📨 [Popup] *** RECEIVED translation-result ***", event.payload);
         console.log("⚡ [Popup] Displaying result immediately!");
         setResult(event.payload);
-        
-        // Ensure window is visible after result is set
-        setTimeout(() => {
-          console.log("✓ [Popup] Result displayed, window should be visible");
-        }, 10);
       });
       console.log("✓ [Popup] Result listener setup complete");
     };

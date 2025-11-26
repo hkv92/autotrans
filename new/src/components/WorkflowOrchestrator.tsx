@@ -16,8 +16,28 @@ export function WorkflowOrchestrator() {
   const { getClipboardText } = useClipboard();
   const { translateSmart } = useTranslation();
   const isInitialized = useRef(false);
+  const popupPreloaded = useRef(false);
 
   console.log("🔷 WorkflowOrchestrator mounted/re-rendered");
+
+  // Preload popup window on startup to avoid delay on first translation
+  useEffect(() => {
+    if (popupPreloaded.current) return;
+    
+    const preloadPopup = async () => {
+      console.log("🚀 [Workflow] Preloading popup window for instant response...");
+      try {
+        const { preloadPopupWindow } = await import("@/lib/window");
+        await preloadPopupWindow();
+        popupPreloaded.current = true;
+        console.log("✓ [Workflow] Popup preloaded and ready");
+      } catch (e) {
+        console.error("❌ [Workflow] Failed to preload popup:", e);
+      }
+    };
+    
+    preloadPopup();
+  }, []);
 
   // Handle hotkey press - full workflow
   const handleHotkeyPress = useCallback(async () => {

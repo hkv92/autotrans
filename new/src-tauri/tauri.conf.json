@@ -22,13 +22,13 @@
       {
         "label": "popup",
         "title": "AutoTrans",
-        "url": "popup.html",
+        "url": "popup-simple.html",
         "width": 500,
         "height": 400,
         "resizable": true,
         "center": true,
         "visible": false,
-        "decorations": true,
+        "decorations": false,
         "alwaysOnTop": false,
         "skipTaskbar": false
       }
