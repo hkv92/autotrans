@@ -1,0 +1,71 @@
+/// Win32 Hotkey System - Module Exports
+/// 
+/// Architecture học từ 11old:
+/// - types.rs: Type definitions & VK constants
+/// - hook.rs: Low-level keyboard hook (WH_KEYBOARD_LL)
+/// - pattern.rs: Pattern matching & normalization
+/// - manager.rs: Smart session-based hotkey manager
+///
+/// NOTE: Windows-only module. Non-Windows platforms use tauri-plugin-global-shortcut.
+
+// Type definitions (already implemented)
+pub mod types;
+
+// Will be implemented in next phases:
+// pub mod hook;     // Phase 2: Low-level hook
+// pub mod pattern;  // Phase 4: Pattern matching
+// pub mod manager;  // Phase 3: Smart manager
+
+// Re-export common types for convenience
+pub use types::{
+    ShortcutInfo,
+    KeyEvent,
+    // VK constants commonly used
+    VK_LCONTROL, VK_RCONTROL,
+    VK_LSHIFT, VK_RSHIFT,
+    VK_LALT, VK_RALT,
+    VK_LWIN, VK_RWIN,
+    VK_F1, VK_F5, VK_F12,
+    VK_SPACE, VK_RETURN, VK_ESCAPE,
+    VK_VOLUME_MUTE, VK_VOLUME_DOWN, VK_VOLUME_UP,
+    VK_MEDIA_PLAY_PAUSE,
+    // Helper functions
+    is_modifier_key,
+    is_function_key,
+    is_media_key,
+};
+
+// Platform check - Chỉ compile trên Windows
+#[cfg(not(target_os = "windows"))]
+compile_error!("Win32 hotkey module requires Windows. Use tauri-plugin-global-shortcut on other platforms.");
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_module_exports() {
+        // Test basic type creation
+        let info = ShortcutInfo::new("test", "Ctrl+T", "ctrl+t");
+        assert_eq!(info.name, "test");
+
+        let event = KeyEvent::new(VK_F5, true);
+        assert_eq!(event.vk_code, VK_F5);
+    }
+
+    #[test]
+    fn test_vk_constants() {
+        // Verify VK constants are accessible
+        assert_eq!(VK_LCONTROL, 0xA2);
+        assert_eq!(VK_F5, 0x74);
+        assert_eq!(VK_SPACE, 0x20);
+        assert_eq!(VK_VOLUME_MUTE, 173);
+    }
+
+    #[test]
+    fn test_helper_functions() {
+        assert!(is_modifier_key(VK_LCONTROL));
+        assert!(is_function_key(VK_F5));
+        assert!(is_media_key(VK_VOLUME_MUTE));
+    }
+}
