@@ -5,19 +5,14 @@ import { useSettings } from "@/hooks/useSettings";
 import { TranslationResult } from "@/types/translation";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
-import { Badge } from "./ui/badge";
 import {
   Copy,
   Check,
-  Pin,
-  PinOff,
-  Lock,
-  Unlock,
   X,
   Loader2,
-  ArrowRight,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { listen } from "@tauri-apps/api/event";
 
 export function TranslationPopup() {
   const { settings, loadSettings } = useSettings();
@@ -27,18 +22,44 @@ export function TranslationPopup() {
 
   const [result, setResult] = useState<TranslationResult | null>(null);
   const [copied, setCopied] = useState(false);
-  const [pinned, setPinned] = useState(false);
-  const [locked, setLocked] = useState(false);
 
   useEffect(() => {
+    console.log("🎨 [Popup] TranslationPopup mounted");
     loadSettings();
-    loadFromClipboard();
+
+    // Listen for translation result from main window
+    console.log("👂 [Popup] Setting up result listener...");
+    let unlisten: (() => void) | null = null;
+    
+    const setupListener = async () => {
+      unlisten = await listen<TranslationResult>("translation-result", (event) => {
+        console.log("📨 [Popup] *** RECEIVED translation-result ***", event.payload);
+        console.log("⚡ [Popup] Displaying result immediately!");
+        setResult(event.payload);
+        
+        // Ensure window is visible after result is set
+        setTimeout(() => {
+          console.log("✓ [Popup] Result displayed, window should be visible");
+        }, 10);
+      });
+      console.log("✓ [Popup] Result listener setup complete");
+    };
+
+    setupListener();
+
+    // IMPORTANT: Only cleanup when component truly unmounts (window closes)
+    // DO NOT cleanup when popup just hides
+    return () => {
+      console.log("🧹 [Popup] Component unmounting - cleaning up listener");
+      if (unlisten) {
+        unlisten();
+      }
+    };
   }, []);
 
   useEffect(() => {
     if (settings) {
-      setPinned(settings.pinned);
-      setLocked(settings.locked);
+      // Settings loaded
     }
   }, [settings]);
 
@@ -50,16 +71,36 @@ export function TranslationPopup() {
   };
 
   const performTranslation = async (text: string) => {
-    if (!settings) return;
+    console.log("🔄 [Popup] performTranslation called with text:", text.substring(0, 50));
+    
+    if (!settings) {
+      console.error("❌ [Popup] No settings available!");
+      return;
+    }
+
+    await performTranslationWithSettings(text, settings);
+  };
+
+  const performTranslationWithSettings = async (text: string, settingsToUse: any) => {
+    console.log("🌐 [Popup] Calling translateSmart with:", {
+      text: text.substring(0, 50) + "...",
+      primary: settingsToUse.primary_language,
+      secondary: settingsToUse.secondary_language
+    });
 
     const translationResult = await translateSmart(
       text,
-      settings.primary_language,
-      settings.secondary_language
+      settingsToUse.primary_language,
+      settingsToUse.secondary_language
     );
 
+    console.log("📥 [Popup] Translation result received:", translationResult);
+
     if (translationResult) {
+      console.log("✅ [Popup] Setting result to state");
       setResult(translationResult);
+    } else {
+      console.error("❌ [Popup] Translation result is null/undefined");
     }
   };
 
@@ -78,30 +119,18 @@ export function TranslationPopup() {
   };
 
   const handleClose = () => {
-    // In production, this would close the window
-    window.close();
+    // Hide window instead of closing to preserve listener
+    console.log("[Popup] Hiding window (not closing)...");
+    import("@tauri-apps/api/window").then(({ getCurrent }) => {
+      getCurrent().hide();
+    });
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background p-4">
-        <Card className="p-8 flex flex-col items-center gap-4">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <p className="text-sm text-muted-foreground">Translating...</p>
-        </Card>
-      </div>
-    );
-  }
-
+  // Don't show anything until result is available (avoid flashing)
   if (!result) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background p-4">
-        <Card className="p-8 flex flex-col items-center gap-4">
-          <p className="text-sm text-muted-foreground">No translation result</p>
-          <Button onClick={loadFromClipboard} size="sm">
-            Retry
-          </Button>
-        </Card>
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        {/* Empty - waiting for result */}
       </div>
     );
   }
@@ -123,106 +152,40 @@ export function TranslationPopup() {
   };
 
   return (
-    <div className="min-h-screen bg-background p-4">
-      <div className="max-w-2xl mx-auto space-y-4">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Badge variant="secondary" className="gap-1">
-              {getLanguageName(result.source_language)}
-              <ArrowRight className="h-3 w-3" />
-              {getLanguageName(result.target_language)}
-            </Badge>
-            {result.smart_routing && (
-              <Badge variant="outline">Smart</Badge>
+    <div className="min-h-screen bg-background p-6">
+      <div className="max-w-2xl mx-auto">
+        {/* Header - Only Copy and Close buttons */}
+        <div className="flex items-center justify-end gap-2 mb-4">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={handleCopy}
+            className="gap-2"
+          >
+            {copied ? (
+              <>
+                <Check className="h-4 w-4" />
+                Copied
+              </>
+            ) : (
+              <>
+                <Copy className="h-4 w-4" />
+                Copy
+              </>
             )}
-          </div>
-
-          <div className="flex items-center gap-1">
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={() => setPinned(!pinned)}
-              title={pinned ? "Unpin" : "Pin on top"}
-            >
-              {pinned ? (
-                <Pin className="h-4 w-4" />
-              ) : (
-                <PinOff className="h-4 w-4" />
-              )}
-            </Button>
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={() => setLocked(!locked)}
-              title={locked ? "Unlock" : "Lock"}
-            >
-              {locked ? (
-                <Lock className="h-4 w-4" />
-              ) : (
-                <Unlock className="h-4 w-4" />
-              )}
-            </Button>
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={handleClose}
-              title="Close"
-            >
-              <X className="h-4 w-4" />
-            </Button>
-          </div>
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={handleClose}
+          >
+            <X className="h-4 w-4" />
+          </Button>
         </div>
 
-        {/* Original Text */}
-        <Card className="p-4">
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground">
-                Original ({getLanguageName(result.detected_language)})
-              </span>
-            </div>
-            <p className="text-sm">{result.original_text}</p>
-          </div>
-        </Card>
-
-        {/* Translated Text */}
-        <Card className="p-4 border-primary/50">
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-primary">
-                Translation
-              </span>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={handleCopy}
-                disabled={locked}
-                className="gap-2"
-              >
-                {copied ? (
-                  <>
-                    <Check className="h-3 w-3" />
-                    Copied
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3 w-3" />
-                    Copy
-                  </>
-                )}
-              </Button>
-            </div>
-            <p className="text-base font-medium">{result.translated_text}</p>
-          </div>
-        </Card>
-
-        {/* Stats */}
-        <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span>Translation time: {result.duration_ms}ms</span>
-          {result.error_message && (
-            <span className="text-destructive">{result.error_message}</span>
-          )}
+        {/* Translation Result - Simple */}
+        <div className="text-lg leading-relaxed">
+          {result.translated_text}
         </div>
       </div>
     </div>

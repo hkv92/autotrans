@@ -112,17 +112,23 @@ impl TranslationService {
 
     /// Determine target language based on detected language and smart routing
     /// Logic: VI→EN, EN→VI, Other→VI
+    /// Always translate, even if source == target (force translation)
     pub fn determine_target_language(
         &self,
         detected: &str,
         primary: &str,
         secondary: &str,
     ) -> String {
+        // Always translate to secondary if detected is primary
         if detected == primary {
             secondary.to_string()
-        } else if detected == secondary {
+        } 
+        // Always translate to primary if detected is secondary
+        else if detected == secondary {
             primary.to_string()
-        } else {
+        } 
+        // Other languages always go to primary
+        else {
             primary.to_string()
         }
     }
@@ -178,9 +184,18 @@ impl TranslationService {
 
         let smart_routing = format!("{} → {}", detected_language, target_language);
 
-        // Step 3: Translate
-        log::info!("[Translation] Step 3: Translating...");
-        let translated_text = match self.translate(text, &detected_language, &target_language).await
+        // Step 3: Translate (always translate, even if source == target)
+        log::info!("[Translation] Step 3: Translating {} → {}...", detected_language, target_language);
+        
+        // Force translate even if source == target by using 'auto' as source
+        let source_lang = if detected_language == target_language {
+            log::info!("[Translation] Source == Target, using 'auto' to force translation");
+            "auto"
+        } else {
+            &detected_language
+        };
+        
+        let translated_text = match self.translate(text, source_lang, &target_language).await
         {
             Ok(text) => {
                 log::info!("[Translation] ✓ Translation successful ({} chars)", text.len());
