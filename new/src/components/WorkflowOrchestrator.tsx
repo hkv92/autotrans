@@ -237,19 +237,48 @@ export function WorkflowOrchestrator() {
 
     let unlistenPromise: Promise<() => void>;
 
+    // Normalize shortcut format for comparison
+    // Tauri emits: "shift+control+KeyR"
+    // Settings has: "CommandOrControl+Shift+R"
+    const normalizeShortcut = (shortcut: string): string => {
+      return shortcut
+        .toLowerCase()
+        .replace(/commandorcontrol/g, 'control')
+        .replace(/\+/g, '')
+        .replace(/key/g, '')
+        .split('')
+        .sort()
+        .join('');
+    };
+
     const setupListener = async () => {
       console.log("🎧 [Workflow] Setting up hotkey listener for both workflows...");
       debugLog("Workflow", "Setting up hotkey listener...");
+      
+      const normalizedTranslate = normalizeShortcut(settings.translate_shortcut);
+      const normalizedReplace = normalizeShortcut(settings.replace_shortcut);
+      console.log("🔑 [Workflow] Normalized shortcuts:", {
+        translate: { original: settings.translate_shortcut, normalized: normalizedTranslate },
+        replace: { original: settings.replace_shortcut, normalized: normalizedReplace }
+      });
       
       unlistenPromise = listenForHotkey(async (shortcut) => {
         console.log("🔥 [Workflow] Hotkey triggered in frontend!", shortcut);
         debugLog("Workflow", "🔥 Hotkey triggered!", shortcut);
         
-        // Determine which workflow to trigger based on shortcut
-        if (shortcut === settings.replace_shortcut) {
+        const normalizedReceived = normalizeShortcut(shortcut);
+        console.log("🔍 [Workflow] Comparing:", {
+          received: shortcut,
+          normalized: normalizedReceived,
+          translate: normalizedTranslate,
+          replace: normalizedReplace
+        });
+        
+        // Determine which workflow to trigger based on normalized shortcut
+        if (normalizedReceived === normalizedReplace) {
           console.log("🔄 [Workflow] Triggering REPLACE workflow");
           await handleReplaceHotkey();
-        } else if (shortcut === settings.translate_shortcut) {
+        } else if (normalizedReceived === normalizedTranslate) {
           console.log("🌐 [Workflow] Triggering TRANSLATE workflow");
           await handleTranslateHotkey();
         } else {
