@@ -14,9 +14,11 @@ pub mod types;
 // Low-level keyboard hook (Phase 2 ✅)
 pub mod hook;
 
-// Will be implemented in next phases:
-// pub mod pattern;  // Phase 4: Pattern matching
-// pub mod manager;  // Phase 3: Smart manager
+// Smart hotkey manager (Phase 3 ✅)
+pub mod manager;
+
+// Will be implemented in next phase:
+// pub mod pattern;  // Phase 4: Pattern matching & normalization
 
 // Re-export common types for convenience
 pub use types::{
@@ -39,6 +41,9 @@ pub use types::{
 
 // Re-export hook
 pub use hook::LowLevelKeyboardHook;
+
+// Re-export manager
+pub use manager::{SmartHotkeyManager, ManagerStats};
 
 // Platform check - Chỉ compile trên Windows
 #[cfg(not(target_os = "windows"))]
@@ -79,5 +84,15 @@ mod tests {
         // Verify hook is accessible
         let hook = LowLevelKeyboardHook::new();
         assert!(!hook.is_active());
+    }
+    
+    #[test]
+    fn test_manager_export() {
+        // Verify manager is accessible
+        let manager = SmartHotkeyManager::new();
+        assert!(!manager.is_paused());
+        
+        let stats = manager.get_stats();
+        assert_eq!(stats.total_key_events, 0);
     }
 }
