@@ -69,18 +69,18 @@ export function SettingsWindow() {
   }
 
   return (
-    <div className="h-screen p-3 bg-background overflow-auto">
-      <div className="w-[420px] mx-auto space-y-2">
+    <div className="h-screen px-3 pb-3 pt-6 bg-background overflow-auto">
+      <div className="w-[420px] mx-auto space-y-4">
         {/* Language Settings */}
-        <Card className="p-2 space-y-[10px]">
-          <h2 className="text-sm font-semibold mb-0.5">Cài đặt Ngôn ngữ</h2>
-          <div className="flex items-center justify-between gap-4 -mt-1">
+        <Card className="p-4 pt-6 !gap-3 relative">
+          <h2 className="text-sm font-semibold absolute -top-3 left-3 bg-white px-2 z-10">Cài đặt Ngôn ngữ</h2>
+          <div className="flex items-center justify-between gap-4">
             <Label className="min-w-fit text-xs">Ngôn ngữ chính</Label>
             <Select
               value={settings.primary_language}
               onValueChange={(value) => updateSettings({ primary_language: value })}
             >
-              <SelectTrigger size="sm" className="w-[200px] h-[24px] px-2 py-0 text-xs">
+              <SelectTrigger size="sm" className="w-[200px] h-[24px] px-2 !py-0 text-xs">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -93,13 +93,13 @@ export function SettingsWindow() {
             </Select>
           </div>
 
-          <div className="flex items-center justify-between gap-4 -mt-1">
+          <div className="flex items-center justify-between gap-4">
             <Label className="min-w-fit text-xs">Ngôn ngữ phụ</Label>
             <Select
               value={settings.secondary_language}
               onValueChange={(value) => updateSettings({ secondary_language: value })}
             >
-              <SelectTrigger size="sm" className="w-[200px] h-[24px] px-2 py-0 text-xs">
+              <SelectTrigger size="sm" className="w-[200px] h-[24px] px-2 !py-0 text-xs">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -114,10 +114,10 @@ export function SettingsWindow() {
         </Card>
 
         {/* Hotkey Settings */}
-        <Card className="p-2 space-y-[10px]">
-          <h2 className="text-sm font-semibold mb-0.5">Cài đặt Phím tắt</h2>
+        <Card className="p-4 pt-6 !gap-3 relative">
+          <h2 className="text-sm font-semibold absolute -top-3 left-3 bg-white px-2 z-10">Cài đặt Phím tắt</h2>
           {/* Hotkey Mode Select - ALWAYS VISIBLE */}
-          <div className="flex items-center justify-between gap-4 -mt-1">
+          <div className="flex items-center justify-between gap-4">
             <Label className="min-w-fit text-xs">Chế độ phím tắt</Label>
             <Select
               value={settings.use_win32_hotkeys ? "win32" : "plugin"}
@@ -125,7 +125,7 @@ export function SettingsWindow() {
                 updateSettings({ use_win32_hotkeys: value === "win32" });
               }}
             >
-              <SelectTrigger size="sm" className="w-[200px] h-[24px] px-2 py-0 text-xs">
+              <SelectTrigger size="sm" className="w-[200px] h-[24px] px-2 !py-0 text-xs">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -135,7 +135,7 @@ export function SettingsWindow() {
             </Select>
           </div>
           {/* Show different input based on mode */}
-          <div className="space-y-[10px]">
+          <div className="flex flex-col gap-3">
             {settings.use_win32_hotkeys ? (
               <>
                 <HotkeyInputWin32
@@ -179,8 +179,8 @@ export function SettingsWindow() {
         </Card>
 
         {/* License Info */}
-        <Card className="p-2 space-y-[10px]">
-          <div className="flex items-center justify-between mb-0.5">
+        <Card className="p-4 pt-6 !gap-3 relative">
+          <div className="flex items-center justify-between absolute -top-3 left-3 bg-white px-2 z-10">
             <h2 className="text-sm font-semibold">License</h2>
             {licenseState && (
               <Badge

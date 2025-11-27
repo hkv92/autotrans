@@ -121,8 +121,8 @@ export const HotkeyInput = React.memo(function HotkeyInput({
   if (mode === "edit") {
     return (
       <div className="flex items-center justify-between gap-4">
-        {label && <label className="text-sm font-medium min-w-fit">{label}</label>}
-        <div className="flex flex-col gap-1 w-[300px]">
+        {label && <label className="text-xs font-medium min-w-fit">{label}</label>}
+        <div className="flex flex-col gap-1 w-[200px]">
           <div className="flex gap-2">
             <div className={cn(
               "flex-1 rounded-md border px-2 py-0 text-xs h-[24px] flex items-center",
@@ -140,7 +140,7 @@ export const HotkeyInput = React.memo(function HotkeyInput({
               variant="outline"
               onClick={handleSave}
               disabled={!!error || !pendingHotkey}
-              className="h-[24px] w-[24px] p-0"
+              className="h-[24px] w-[24px] p-0 rounded-full"
             >
               <Check className="h-3 w-3" />
             </Button>
@@ -148,7 +148,7 @@ export const HotkeyInput = React.memo(function HotkeyInput({
               size="sm"
               variant="outline"
               onClick={handleCancel}
-              className="h-[24px] w-[24px] p-0"
+              className="h-[24px] w-[24px] p-0 rounded-full"
             >
               <X className="h-3 w-3" />
             </Button>
@@ -162,7 +162,7 @@ export const HotkeyInput = React.memo(function HotkeyInput({
   }
 
   return (
-    <div className="flex items-center justify-between gap-4 -mt-1">
+    <div className="flex items-center justify-between gap-4">
       {label && <label className="text-xs font-medium min-w-fit">{label}</label>}
       <div className="flex gap-2 w-[200px]">
         <div className="flex-1 rounded-md border border-input bg-background px-2 py-0 text-xs font-mono h-[24px] flex items-center">
@@ -172,7 +172,7 @@ export const HotkeyInput = React.memo(function HotkeyInput({
           size="sm"
           variant="outline"
           onClick={handleEdit}
-          className="h-[24px] w-[24px] p-0"
+          className="h-[24px] w-[24px] p-0 rounded-full"
         >
           <Edit2 className="h-3 w-3" />
         </Button>

@@ -179,7 +179,7 @@ export const HotkeyInputWin32 = React.memo(function HotkeyInputWin32({
       <div className="flex items-center justify-between gap-4">
         {label && (
           <div className="flex items-center gap-2 min-w-fit">
-            <label className="text-sm font-medium">{label}</label>
+            <label className="text-xs font-medium">{label}</label>
             <Badge variant="secondary" className="text-xs">Win32</Badge>
           </div>
         )}
@@ -200,7 +200,7 @@ export const HotkeyInputWin32 = React.memo(function HotkeyInputWin32({
             variant="outline"
             onClick={handleSave}
             disabled={!pendingHotkey}
-            className="h-[24px] w-[24px] p-0"
+            className="h-[24px] w-[24px] p-0 rounded-full"
           >
             <Check className="h-3 w-3" />
           </Button>
@@ -208,7 +208,7 @@ export const HotkeyInputWin32 = React.memo(function HotkeyInputWin32({
             size="sm"
             variant="outline"
             onClick={handleCancel}
-            className="h-[24px] w-[24px] p-0"
+            className="h-[24px] w-[24px] p-0 rounded-full"
           >
             <X className="h-3 w-3" />
           </Button>
@@ -218,7 +218,7 @@ export const HotkeyInputWin32 = React.memo(function HotkeyInputWin32({
   }
 
   return (
-    <div className="flex items-center justify-between gap-4 -mt-1">
+    <div className="flex items-center justify-between gap-4">
       {label && (
         <div className="flex items-center gap-2 min-w-fit">
           <label className="text-xs font-medium">{label}</label>
@@ -233,7 +233,7 @@ export const HotkeyInputWin32 = React.memo(function HotkeyInputWin32({
           size="sm"
           variant="outline"
           onClick={handleEdit}
-          className="h-[24px] w-[24px] p-0"
+          className="h-[24px] w-[24px] p-0 rounded-full"
         >
           <Edit2 className="h-3 w-3" />
         </Button>
