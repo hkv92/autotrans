@@ -13,3 +13,8 @@ pub mod hotkey_win32;
 // RECOMMENDED: Built-in message loop thread, production-ready
 #[cfg(target_os = "windows")]
 pub mod hotkey_winhotkeys;
+
+// VK Capture service - Low-level keyboard hook for capturing VK codes
+// Purpose: Capture media keys and special keys that JavaScript KeyboardEvent cannot detect
+#[cfg(target_os = "windows")]
+pub mod vk_capture;

@@ -1,0 +1,173 @@
+========================================= 
+AutoTrans Test Log 
+Start Time: 26/11/2025 19:53:11,14 
+========================================= 
+ 
+[INFO] Starting dev server... 
+ 
+
+> tauri-app@0.1.0 tauri C:\Users\hokha\Desktop\autotrans\new
+> tauri "dev"
+
+     Running BeforeDevCommand (`pnpm dev`)
+
+> tauri-app@0.1.0 dev C:\Users\hokha\Desktop\autotrans\new
+> vite
+
+
+  [32m[1mVITE[22m v7.2.4[39m  [2mready in [0m[1m305[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m1420[22m/[39m
+     Running DevCommand (`cargo  run --no-default-features --color always --`)
+        Info Watching C:\Users\hokha\Desktop\autotrans\new\src-tauri for changes...
+[0m[1m[38;5;11mwarning[0m[0m[1m[38;5;15m: associated function `verify_hardware_id` is never used[0m
+[0m  [0m[0m[1m[38;5;14m--> [0m[0msrc\services\license\hardware_id.rs:52:12[0m
+[0m   [0m[0m[1m[38;5;14m|[0m
+[0m [0m[0m[1m[38;5;14m6[0m[0m [0m[0m[1m[38;5;14m|[0m[0m [0m[0mimpl HardwareIdService {[0m
+[0m   [0m[0m[1m[38;5;14m|[0m[0m [0m[0m[1m[38;5;14m----------------------[0m[0m [0m[0m[1m[38;5;14massociated function in this implementation[0m
+[0m[1m[38;5;14m...[0m
+[0m[1m[38;5;14m52[0m[0m [0m[0m[1m[38;5;14m|[0m[0m [0m[0m    pub fn verify_hardware_id(stored_id: &str) -> bool {[0m
+[0m   [0m[0m[1m[38;5;14m|[0m[0m            [0m[0m[1m[38;5;11m^^^^^^^^^^^^^^^^^^[0m
+[0m   [0m[0m[1m[38;5;14m|[0m
+[0m   [0m[0m[1m[38;5;14m= [0m[0m[1m[38;5;15mnote[0m[0m: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default[0m
+
+[0m[1m[38;5;11mwarning[0m[0m[1m[38;5;15m: methods `recreate_trial_from_sheet`, `recreate_pro_from_sheet`, and `get_license_file_path` are never used[0m
+[0m   [0m[0m[1m[38;5;14m--> [0m[0msrc\services\license\trial.rs:208:12[0m
+[0m    [0m[0m[1m[38;5;14m|[0m
+[0m [0m[0m[1m[38;5;14m62[0m[0m [0m[0m[1m[38;5;14m|[0m[0m [0m[0mimpl TrialManager {[0m
+[0m    [0m[0m[1m[38;5;14m|[0m[0m [0m[0m[1m[38;5;14m-----------------[0m[0m [0m[0m[1m[38;5;14mmethods in this implementation[0m
+[0m[1m[38;5;14m...[0m
+[0m[1m[38;5;14m208[0m[0m [0m[0m[1m[38;5;14m|[0m[0m [0m[0m    pub fn recreate_trial_from_sheet(&self, start: DateTime<Utc>, end: DateTime<Utc>) -> Result<(), String> {[0m
+[0m    [0m[0m[1m[38;5;14m|[0m[0m            [0m[0m[1m[38;5;11m^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[0m[1m[38;5;14m...[0m
+[0m[1m[38;5;14m234[0m[0m [0m[0m[1m[38;5;14m|[0m[0m [0m[0m    pub fn recreate_pro_from_sheet(&self, email: String, key: String, activated: DateTime<Utc>) -> Result<(), String> {[0m
+[0m    [0m[0m[1m[38;5;14m|[0m[0m            [0m[0m[1m[38;5;11m^^^^^^^^^^^^^^^^^^^^^^^[0m
+[0m[1m[38;5;14m...[0m
+[0m[1m[38;5;14m260[0m[0m [0m[0m[1m[38;5;14m|[0m[0m [0m[0m    pub fn get_license_file_path(&self) -> &PathBuf {[0m
+[0m    [0m[0m[1m[38;5;14m|[0m[0m            [0m[0m[1m[38;5;11m^^^^^^^^^^^^^^^^^^^^^[0m
+
+[0m[1m[38;5;11mwarning[0m[0m[1m[38;5;15m: field `timeout_ms` is never read[0m
+[0m  [0m[0m[1m[38;5;14m--> [0m[0msrc\services\translation.rs:25:5[0m
+[0m   [0m[0m[1m[38;5;14m|[0m
+[0m[1m[38;5;14m22[0m[0m [0m[0m[1m[38;5;14m|[0m[0m [0m[0mpub struct TranslationService {[0m
+[0m   [0m[0m[1m[38;5;14m|[0m[0m            [0m[0m[1m[38;5;14m------------------[0m[0m [0m[0m[1m[38;5;14mfield in this struct[0m
+[0m[1m[38;5;14m...[0m
+[0m[1m[38;5;14m25[0m[0m [0m[0m[1m[38;5;14m|[0m[0m [0m[0m    timeout_ms: u64,[0m
+[0m   [0m[0m[1m[38;5;14m|[0m[0m     [0m[0m[1m[38;5;11m^^^^^^^^^^[0m
+
+[1m[93mwarning[0m: `tauri-app` (lib) generated 3 warnings
+[1m[92m    Finished[0m `dev` profile [unoptimized + debuginfo] target(s) in 0.61s
+[1m[92m     Running[0m `target\debug\tauri-app.exe`
+[2025-11-26T12:53:16Z INFO  tauri_app_lib] === AutoTrans Starting ===
+[2025-11-26T12:53:16Z INFO  tauri_app_lib] Version: 0.1.0
+[2025-11-26T12:53:16Z INFO  tauri_app_lib] Built with Tauri + Rust
+Hotkey handler initialized
+[2025-11-26T12:53:18Z INFO  tauri_app_lib::services::clipboard] [Clipboard] Reading clipboard...
+[2025-11-26T12:53:18Z INFO  tauri_app_lib::services::clipboard] [Clipboard] ✓ Read 2325 characters
+[2025-11-26T12:53:18Z INFO  tauri_app_lib::services::clipboard] [Clipboard] Reading clipboard...
+[2025-11-26T12:53:18Z INFO  tauri_app_lib::services::clipboard] [Clipboard] ✓ Read 2325 characters
+[2025-11-26T12:53:19Z INFO  tauri_app_lib::services::hotkey] [Hotkey] Registering hotkey: CommandOrControl+Shift+Y
+[2025-11-26T12:53:19Z INFO  tauri_app_lib::services::hotkey] [Hotkey] ✓ Hotkey registered successfully: CommandOrControl+Shift+Y
+[2025-11-26T12:53:19Z INFO  tauri_app_lib::services::hotkey] [Hotkey] Registering hotkey: CommandOrControl+Shift+Y
+[2025-11-26T12:53:19Z INFO  tauri_app_lib::services::hotkey] [Hotkey] Unregistering old hotkey: shift+control+KeyY
+[2025-11-26T12:53:19Z INFO  tauri_app_lib::services::hotkey] [Hotkey] ✓ Hotkey registered successfully: CommandOrControl+Shift+Y
+[2025-11-26T12:53:24Z WARN  tao::platform_impl::platform::event_loop::runner] NewEvents emitted without explicit RedrawEventsCleared
+[2025-11-26T12:53:24Z WARN  tao::platform_impl::platform::event_loop::runner] RedrawEventsCleared emitted without explicit MainEventsCleared
+>>> Hotkey pressed: shift+control+KeyY
+[2025-11-26T12:53:29Z INFO  tauri_app_lib::services::hotkey] [Hotkey] *** HOTKEY PRESSED: CommandOrControl+Shift+Y ***
+[2025-11-26T12:53:29Z INFO  tauri_app_lib::services::clipboard] [Clipboard] Reading clipboard...
+[2025-11-26T12:53:29Z INFO  tauri_app_lib::services::clipboard] [Clipboard] ✓ Read 2325 characters
+>>> Hotkey pressed: shift+control+KeyY
+[2025-11-26T12:53:29Z INFO  tauri_app_lib::services::hotkey] [Hotkey] *** HOTKEY PRESSED: CommandOrControl+Shift+Y ***
+[2025-11-26T12:53:29Z INFO  tauri_app_lib::services::clipboard] [Clipboard] Reading clipboard...
+[2025-11-26T12:53:29Z INFO  tauri_app_lib::services::clipboard] [Clipboard] ✓ Read 2325 characters
+[2025-11-26T12:53:40Z WARN  tao::platform_impl::platform::event_loop::runner] NewEvents emitted without explicit RedrawEventsCleared
+[2025-11-26T12:53:40Z WARN  tao::platform_impl::platform::event_loop::runner] RedrawEventsCleared emitted without explicit MainEventsCleared
+>>> Hotkey pressed: shift+control+KeyY
+[2025-11-26T12:53:42Z INFO  tauri_app_lib::services::hotkey] [Hotkey] *** HOTKEY PRESSED: CommandOrControl+Shift+Y ***
+[2025-11-26T12:53:42Z INFO  tauri_app_lib::services::clipboard] [Clipboard] Reading clipboard...
+[2025-11-26T12:53:42Z INFO  tauri_app_lib::services::clipboard] [Clipboard] ✓ Read 7907 characters
+>>> Hotkey pressed: shift+control+KeyY
+[2025-11-26T12:53:42Z INFO  tauri_app_lib::services::hotkey] [Hotkey] *** HOTKEY PRESSED: CommandOrControl+Shift+Y ***
+[2025-11-26T12:53:42Z INFO  tauri_app_lib::services::clipboard] [Clipboard] Reading clipboard...
+[2025-11-26T12:53:42Z INFO  tauri_app_lib::services::clipboard] [Clipboard] ✓ Read 7907 characters
+        Info File src-tauri\capabilities\default.json changed. Rebuilding application...
+     Running DevCommand (`cargo  run --no-default-features --color always --`)
+[1m[92m   Compiling[0m tauri-app v0.1.0 (C:\Users\hokha\Desktop\autotrans\new\src-tauri)
+[1m[96m    Building[0m [=======================> ] 504/507: tauri...[1m[96m    Building[0m [=======================> ] 505/507: tauri...                                                            [0m[1m[38;5;11mwarning[0m[0m[1m[38;5;15m: associated function `verify_hardware_id` is never used[0m
+[0m  [0m[0m[1m[38;5;14m--> [0m[0msrc\services\license\hardware_id.rs:52:12[0m
+[0m   [0m[0m[1m[38;5;14m|[0m
+[0m [0m[0m[1m[38;5;14m6[0m[0m [0m[0m[1m[38;5;14m|[0m[0m [0m[0mimpl HardwareIdService {[0m
+[0m   [0m[0m[1m[38;5;14m|[0m[0m [0m[0m[1m[38;5;14m----------------------[0m[0m [0m[0m[1m[38;5;14massociated function in this implementation[0m
+[0m[1m[38;5;14m...[0m
+[0m[1m[38;5;14m52[0m[0m [0m[0m[1m[38;5;14m|[0m[0m [0m[0m    pub fn verify_hardware_id(stored_id: &str) -> bool {[0m
+[0m   [0m[0m[1m[38;5;14m|[0m[0m            [0m[0m[1m[38;5;11m^^^^^^^^^^^^^^^^^^[0m
+[0m   [0m[0m[1m[38;5;14m|[0m
+[0m   [0m[0m[1m[38;5;14m= [0m[0m[1m[38;5;15mnote[0m[0m: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default[0m
+
+[1m[96m    Building[0m [=======================> ] 505/507: tauri...                                                            [0m[1m[38;5;11mwarning[0m[0m[1m[38;5;15m: methods `recreate_trial_from_sheet`, `recreate_pro_from_sheet`, and `get_license_file_path` are never used[0m
+[0m   [0m[0m[1m[38;5;14m--> [0m[0msrc\services\license\trial.rs:208:12[0m
+[0m    [0m[0m[1m[38;5;14m|[0m
+[0m [0m[0m[1m[38;5;14m62[0m[0m [0m[0m[1m[38;5;14m|[0m[0m [0m[0mimpl TrialManager {[0m
+[0m    [0m[0m[1m[38;5;14m|[0m[0m [0m[0m[1m[38;5;14m-----------------[0m[0m [0m[0m[1m[38;5;14mmethods in this implementation[0m
+[0m[1m[38;5;14m...[0m
+[0m[1m[38;5;14m208[0m[0m [0m[0m[1m[38;5;14m|[0m[0m [0m[0m    pub fn recreate_trial_from_sheet(&self, start: DateTime<Utc>, end: DateTime<Utc>) -> Result<(), String> {[0m
+[0m    [0m[0m[1m[38;5;14m|[0m[0m            [0m[0m[1m[38;5;11m^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[0m[1m[38;5;14m...[0m
+[0m[1m[38;5;14m234[0m[0m [0m[0m[1m[38;5;14m|[0m[0m [0m[0m    pub fn recreate_pro_from_sheet(&self, email: String, key: String, activated: DateTime<Utc>) -> Result<(), String> {[0m
+[0m    [0m[0m[1m[38;5;14m|[0m[0m            [0m[0m[1m[38;5;11m^^^^^^^^^^^^^^^^^^^^^^^[0m
+[0m[1m[38;5;14m...[0m
+[0m[1m[38;5;14m260[0m[0m [0m[0m[1m[38;5;14m|[0m[0m [0m[0m    pub fn get_license_file_path(&self) -> &PathBuf {[0m
+[0m    [0m[0m[1m[38;5;14m|[0m[0m            [0m[0m[1m[38;5;11m^^^^^^^^^^^^^^^^^^^^^[0m
+
+[0m[1m[38;5;11mwarning[0m[0m[1m[38;5;15m: field `timeout_ms` is never read[0m
+[0m  [0m[0m[1m[38;5;14m--> [0m[0msrc\services\translation.rs:25:5[0m
+[0m   [0m[0m[1m[38;5;14m|[0m
+[0m[1m[38;5;14m22[0m[0m [0m[0m[1m[38;5;14m|[0m[0m [0m[0mpub struct TranslationService {[0m
+[0m   [0m[0m[1m[38;5;14m|[0m[0m            [0m[0m[1m[38;5;14m------------------[0m[0m [0m[0m[1m[38;5;14mfield in this struct[0m
+[0m[1m[38;5;14m...[0m
+[0m[1m[38;5;14m25[0m[0m [0m[0m[1m[38;5;14m|[0m[0m [0m[0m    timeout_ms: u64,[0m
+[0m   [0m[0m[1m[38;5;14m|[0m[0m     [0m[0m[1m[38;5;11m^^^^^^^^^^[0m
+
+[1m[96m    Building[0m [=======================> ] 505/507: tauri...                                                            [1m[93mwarning[0m: `tauri-app` (lib) generated 3 warnings
+[1m[96m    Building[0m [=======================> ] 506/507: tauri...                                                            [1m[92m    Finished[0m `dev` profile [unoptimized + debuginfo] target(s) in 16.99s
+[1m[92m     Running[0m `target\debug\tauri-app.exe`
+[2025-11-26T12:54:56Z INFO  tauri_app_lib] === AutoTrans Starting ===
+[2025-11-26T12:54:56Z INFO  tauri_app_lib] Version: 0.1.0
+[2025-11-26T12:54:56Z INFO  tauri_app_lib] Built with Tauri + Rust
+Hotkey handler initialized
+[2025-11-26T12:54:57Z INFO  tauri_app_lib::services::clipboard] [Clipboard] Reading clipboard...
+[2025-11-26T12:54:57Z INFO  tauri_app_lib::services::clipboard] [Clipboard] ✓ Read 13453 characters
+[2025-11-26T12:54:57Z INFO  tauri_app_lib::services::clipboard] [Clipboard] Reading clipboard...
+[2025-11-26T12:54:57Z INFO  tauri_app_lib::services::clipboard] [Clipboard] ✓ Read 13453 characters
+[2025-11-26T12:54:57Z INFO  tauri_app_lib::services::hotkey] [Hotkey] Registering hotkey: CommandOrControl+Shift+Y
+[2025-11-26T12:54:57Z INFO  tauri_app_lib::services::hotkey] [Hotkey] Registering hotkey: CommandOrControl+Shift+Y
+[2025-11-26T12:54:57Z INFO  tauri_app_lib::services::hotkey] [Hotkey] ✓ Hotkey registered successfully: CommandOrControl+Shift+Y
+[2025-11-26T12:54:57Z ERROR tauri_app_lib::services::hotkey] [Hotkey] Failed to register: HotKey already registered: HotKey { mods: Modifiers(CONTROL | SHIFT), key: KeyY, id: 34078763 }
+>>> Hotkey pressed: shift+control+KeyY
+[2025-11-26T12:55:19Z INFO  tauri_app_lib::services::hotkey] [Hotkey] *** HOTKEY PRESSED: CommandOrControl+Shift+Y ***
+[2025-11-26T12:55:19Z INFO  tauri_app_lib::services::clipboard] [Clipboard] Reading clipboard...
+[2025-11-26T12:55:19Z INFO  tauri_app_lib::services::clipboard] [Clipboard] ✓ Read 13453 characters
+>>> Hotkey pressed: shift+control+KeyY
+[2025-11-26T12:55:19Z INFO  tauri_app_lib::services::hotkey] [Hotkey] *** HOTKEY PRESSED: CommandOrControl+Shift+Y ***
+[2025-11-26T12:55:19Z INFO  tauri_app_lib::services::clipboard] [Clipboard] Reading clipboard...
+[2025-11-26T12:55:19Z INFO  tauri_app_lib::services::clipboard] [Clipboard] ✓ Read 13453 characters
+>>> Hotkey pressed: shift+control+KeyY
+[2025-11-26T12:55:27Z INFO  tauri_app_lib::services::hotkey] [Hotkey] *** HOTKEY PRESSED: CommandOrControl+Shift+Y ***
+[2025-11-26T12:55:27Z INFO  tauri_app_lib::services::clipboard] [Clipboard] Reading clipboard...
+[2025-11-26T12:55:27Z INFO  tauri_app_lib::services::clipboard] [Clipboard] ✓ Read 32 characters
+>>> Hotkey pressed: shift+control+KeyY
+[2025-11-26T12:55:27Z INFO  tauri_app_lib::services::hotkey] [Hotkey] *** HOTKEY PRESSED: CommandOrControl+Shift+Y ***
+[2025-11-26T12:55:27Z INFO  tauri_app_lib::services::clipboard] [Clipboard] Reading clipboard...
+[2025-11-26T12:55:27Z INFO  tauri_app_lib::services::clipboard] [Clipboard] ✓ Read 32 characters
+[2025-11-26T12:55:27Z INFO  tauri_app_lib::services::clipboard] [Clipboard] Reading clipboard...
+[2025-11-26T12:55:27Z INFO  tauri_app_lib::services::clipboard] [Clipboard] Reading clipboard...
+[2025-11-26T12:55:27Z INFO  tauri_app_lib::services::clipboard] [Clipboard] ✓ Read 32 characters
+[2025-11-26T12:55:27Z INFO  tauri_app_lib::services::clipboard] [Clipboard] ✓ Read 32 characters
+[2025-11-26T12:55:33Z INFO  tauri_app_lib::services::clipboard] [Clipboard] Reading clipboard...
+[2025-11-26T12:55:33Z INFO  tauri_app_lib::services::clipboard] [Clipboard] ✓ Read 32 characters
+[2025-11-26T12:55:33Z INFO  tauri_app_lib::services::translation] [Translation] Step 1: Detecting language...
+[2025-11-26T12:55:33Z INFO  tauri_app_lib::services::translation] [Translation] ✓ Detected language: en
+[2025-11-26T12:55:33Z INFO  tauri_app_lib::services::translation] [Translation] Step 3: Translating...
+[2025-11-26T12:55:34Z INFO  tauri_app_lib::services::translation] [Translation] ✓ Translation successful (46 chars)
+[2025-11-26T12:55:34Z INFO  tauri_app_lib::services::translation] [Translation] ✓ Complete in 1151ms

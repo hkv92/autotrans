@@ -9,6 +9,8 @@ use services::clipboard::ClipboardService;
 #[cfg(target_os = "windows")]
 use services::hotkey_winhotkeys::HotkeyService;
 #[cfg(target_os = "windows")]
+use services::vk_capture::VKCaptureService;
+#[cfg(target_os = "windows")]
 use std::sync::Mutex;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -33,11 +35,19 @@ pub fn run() {
     // Manage Win32 hotkey service (Windows-only) - NEW: Using win-hotkeys crate
     #[cfg(target_os = "windows")]
     {
-        log::info!("🪟 Windows detected - Initializing Win32 hotkey service (win-hotkeys)");
+        log::info!("🪟 Windows detected - Initializing Win32 services");
+        
+        // Win32 hotkey service
         let hotkey_service = HotkeyService::new();
         log::info!("✅ Win32 hotkey service initialized and ready");
         log::info!("   Built-in message loop thread - no manual start needed");
         builder = builder.manage(Mutex::new(hotkey_service));
+        
+        // VK Capture service
+        let vk_capture_service = VKCaptureService::new();
+        log::info!("✅ VK capture service initialized (hook inactive)");
+        log::info!("   Low-level keyboard hook for media/special keys");
+        builder = builder.manage(Mutex::new(vk_capture_service));
     }
     
     builder
@@ -88,6 +98,13 @@ pub fn run() {
             hotkey::is_win32_hotkeys_paused,
             #[cfg(target_os = "windows")]
             hotkey::get_win32_hotkey_stats,
+            // VK Capture (Win32 - Windows only)
+            #[cfg(target_os = "windows")]
+            commands::vk_capture::start_vk_capture,
+            #[cfg(target_os = "windows")]
+            commands::vk_capture::stop_vk_capture,
+            #[cfg(target_os = "windows")]
+            commands::vk_capture::is_vk_capturing,
             // Clipboard
             clipboard::get_clipboard_text,
             clipboard::set_clipboard_text,

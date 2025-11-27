@@ -31,6 +31,10 @@ export function WorkflowOrchestrator() {
   const { translateSmart } = useTranslation();
   const isInitialized = useRef(false);
   const popupPreloaded = useRef(false);
+  const previousShortcuts = useRef<{
+    translate?: string;
+    replace?: string;
+  }>({});
 
   console.log("🔷 WorkflowOrchestrator mounted/re-rendered", {
     useWin32: settings?.use_win32_hotkeys,
@@ -279,20 +283,16 @@ export function WorkflowOrchestrator() {
     }
   }, [getClipboardText, setClipboardText, translateSmart, settings]);
 
-  // Initialize both hotkeys on mount - ONLY ONCE
+  // Initialize hotkeys - Re-runs when settings change to update bindings
   useEffect(() => {
     console.log("🔧 [Workflow] Initialize effect running", { 
       hasSettings: !!settings, 
       isInitialized: isInitialized.current,
       translate: settings?.translate_shortcut,
-      replace: settings?.replace_shortcut
+      replace: settings?.replace_shortcut,
+      win32Translate: settings?.win32_translate_shortcut,
+      win32Replace: settings?.win32_replace_shortcut
     });
-    
-    // Guard: Skip if already initialized OR no settings
-    if (isInitialized.current) {
-      console.log("⏭️  [Workflow] Already initialized, skipping");
-      return;
-    }
     
     if (!settings) {
       console.log("⏭️  [Workflow] No settings yet, waiting...");
@@ -300,38 +300,73 @@ export function WorkflowOrchestrator() {
     }
 
     const useWin32 = settings.use_win32_hotkeys && isWindows;
+    const isFirstInit = !isInitialized.current;
     
     const initializeHotkeys = async () => {
-      console.log("🎹 [Workflow] === INITIALIZING HOTKEYS (ONCE) ===");
-      console.log(`🎹 [Workflow] Mode: ${useWin32 ? '🪟 WIN32' : '🔌 PLUGIN'}`);
-      debugLog("Workflow", "Initializing hotkeys", { mode: useWin32 ? 'Win32' : 'Plugin' });
+      if (isFirstInit) {
+        console.log("🎹 [Workflow] === FIRST INITIALIZATION ===");
+      } else {
+        console.log("🔄 [Workflow] === RE-REGISTERING HOTKEYS (Settings Changed) ===");
+      }
       
-      // Mark as initialized IMMEDIATELY to prevent race condition
+      console.log(`🎹 [Workflow] Mode: ${useWin32 ? '🪟 WIN32' : '🔌 PLUGIN'}`);
+      debugLog("Workflow", isFirstInit ? "First init" : "Re-registering hotkeys", { 
+        mode: useWin32 ? 'Win32' : 'Plugin' 
+      });
+      
+      // Mark as initialized
       isInitialized.current = true;
       
       if (useWin32) {
         // ===== WIN32 MODE =====
-        console.log("🪟 [Win32] Starting Win32 hotkey manager...");
-        const started = await startWin32Hotkeys();
-        if (!started) {
-          console.error("❌ [Win32] Failed to start manager");
-          return;
-        }
-        console.log("✅ [Win32] Manager started");
-        
-        // Register translate hotkey (default: Ctrl+Shift+T)
         const tShortcut = settings.win32_translate_shortcut || settings.translate_shortcut || "Ctrl+Shift+T";
-        console.log("🪟 [Win32] Registering TRANSLATE:", tShortcut);
-        await registerWin32Hotkey("translate", tShortcut);
-        console.log("✅ [Win32] Translate registered");
-        
-        // Register replace hotkey (default: Ctrl+Shift+R)
         const rShortcut = settings.win32_replace_shortcut || settings.replace_shortcut || "Ctrl+Shift+R";
-        if (rShortcut && rShortcut !== tShortcut) {
-          console.log("🪟 [Win32] Registering REPLACE:", rShortcut);
-          await registerWin32Hotkey("replace", rShortcut);
-          console.log("✅ [Win32] Replace registered");
+        
+        const translateChanged = previousShortcuts.current.translate !== tShortcut;
+        const replaceChanged = previousShortcuts.current.replace !== rShortcut;
+        
+        if (isFirstInit) {
+          console.log("🪟 [Win32] Starting Win32 hotkey manager...");
+          const started = await startWin32Hotkeys();
+          if (!started) {
+            console.error("❌ [Win32] Failed to start manager");
+            return;
+          }
+          console.log("✅ [Win32] Manager started");
+          
+          // Register both hotkeys
+          console.log("🪟 [Win32] Registering TRANSLATE:", tShortcut);
+          await registerWin32Hotkey("translate", tShortcut);
+          console.log("✅ [Win32] Translate registered");
+          
+          if (rShortcut && rShortcut !== tShortcut) {
+            console.log("🪟 [Win32] Registering REPLACE:", rShortcut);
+            await registerWin32Hotkey("replace", rShortcut);
+            console.log("✅ [Win32] Replace registered");
+          }
+        } else {
+          // Re-registration: win-hotkeys crate doesn't support this properly
+          // User must restart app for hotkey changes to take effect
+          if (translateChanged || replaceChanged) {
+            console.warn("⚠️  [Win32] Hotkey shortcuts changed, but win-hotkeys doesn't support runtime re-registration");
+            console.warn("    Please RESTART the app for changes to take effect");
+            console.warn("    Old translate:", previousShortcuts.current.translate, "→ New:", tShortcut);
+            console.warn("    Old replace:", previousShortcuts.current.replace, "→ New:", rShortcut);
+            
+            // Show user-friendly notification
+            alert(
+              "⚠️ Thay đổi phím tắt\n\n" +
+              "Phím tắt đã được lưu, nhưng cần KHỞI ĐỘNG LẠI ỨNG DỤNG để áp dụng.\n\n" +
+              `Phím dịch cũ: ${previousShortcuts.current.translate}\n` +
+              `Phím dịch mới: ${tShortcut}\n\n` +
+              "Vui lòng đóng và mở lại ứng dụng."
+            );
+          }
         }
+        
+        // Store current shortcuts
+        previousShortcuts.current.translate = tShortcut;
+        previousShortcuts.current.replace = rShortcut;
         
         console.log("🎉 [Win32] === WIN32 HOTKEYS READY ===");
       } else {
@@ -369,9 +404,9 @@ export function WorkflowOrchestrator() {
 
     initializeHotkeys();
     
-    // Cleanup on unmount
+    // Cleanup on unmount ONLY (not on settings change)
     return () => {
-      console.log("🧹 [Workflow] Unmounting - cleanup hotkeys");
+      console.log("🧹 [Workflow] Component unmounting - cleanup hotkeys");
       if (useWin32) {
         console.log("🧹 [Win32] Stopping Win32 manager");
         stopWin32Hotkeys();
@@ -379,7 +414,7 @@ export function WorkflowOrchestrator() {
         console.log("🧹 [Plugin] Unregistering plugin hotkeys");
         unregisterHotkey();
       }
-      isInitialized.current = false;
+      // DON'T reset isInitialized here - let useEffect logic handle re-init
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
