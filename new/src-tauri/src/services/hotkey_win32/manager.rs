@@ -16,6 +16,7 @@ use std::time::{Duration, Instant};
 
 use super::hook::LowLevelKeyboardHook;
 use super::types::ShortcutInfo;
+use super::pattern;
 
 // ══════════════════════════════════════════════════════════════════
 // SMART HOTKEY MANAGER
@@ -158,8 +159,8 @@ impl SmartHotkeyManager {
     pub fn register(&self, name: &str, shortcut: &str) -> Result<(), String> {
         log::info!("📝 MANAGER: Registering '{}' = '{}'", name, shortcut);
         
-        // Create pattern (will implement in Phase 4)
-        let pattern = shortcut.to_lowercase(); // Temporary - Phase 4 sẽ implement đúng
+        // Create normalized pattern (Phase 4 ✅)
+        let pattern = pattern::create_pattern(shortcut);
         
         let info = ShortcutInfo::new(name, shortcut, &pattern);
         
@@ -334,12 +335,13 @@ impl SmartHotkeyManager {
         );
         
         if is_double_press {
-            // Fire double-press pattern
-            let pattern = format!("double_{}", vk_code); // Temporary - Phase 4 sẽ format đúng
-            log::info!("🔥 DOUBLE PRESS: VK_{} detected", vk_code);
+            // Fire double-press pattern (Phase 4 ✅)
+            let key_name = pattern::vk_to_key_name(vk_code);
+            let double_pattern = format!("double {}", key_name.to_lowercase());
+            log::info!("🔥 DOUBLE PRESS: {} detected (pattern: {})", key_name, double_pattern);
             
             Self::check_matches(
-                &pattern,
+                &double_pattern,
                 registered_shortcuts,
                 on_hotkey_pressed,
                 total_matches,
@@ -516,16 +518,8 @@ impl SmartHotkeyManager {
                 return String::new();
             }
             
-            // Temporary implementation - Phase 4 sẽ implement đúng với pattern.rs
-            // Convert keys to sorted string
-            let mut key_vec: Vec<i32> = keys.iter().copied().collect();
-            key_vec.sort();
-            
-            // Simple pattern: "vk1_vk2_vk3"
-            key_vec.iter()
-                .map(|vk| vk.to_string())
-                .collect::<Vec<_>>()
-                .join("_")
+            // Use pattern::create_pattern_from_keys (Phase 4 ✅)
+            pattern::create_pattern_from_keys(&keys)
         } else {
             String::new()
         }
@@ -544,9 +538,10 @@ impl SmartHotkeyManager {
                     continue;
                 }
                 
-                // Temporary simple match - Phase 4 sẽ implement smart matching
-                if current_pattern == info.pattern {
-                    log::info!("🔥 MATCH: '{}' = '{}' triggered!", name, info.shortcut_text);
+                // Use pattern::is_match for smart matching (Phase 4 ✅)
+                if pattern::is_match(current_pattern, &info.pattern) {
+                    log::info!("🔥 MATCH: '{}' = '{}' triggered! (pattern: {} matched {})", 
+                        name, info.shortcut_text, current_pattern, info.pattern);
                     
                     // Increment counter
                     if let Ok(mut counter) = total_matches.lock() {

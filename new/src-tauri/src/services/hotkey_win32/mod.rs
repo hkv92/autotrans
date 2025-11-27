@@ -17,8 +17,8 @@ pub mod hook;
 // Smart hotkey manager (Phase 3 ✅)
 pub mod manager;
 
-// Will be implemented in next phase:
-// pub mod pattern;  // Phase 4: Pattern matching & normalization
+// Pattern matching & normalization (Phase 4 ✅)
+pub mod pattern;
 
 // Re-export common types for convenience
 pub use types::{
@@ -44,6 +44,17 @@ pub use hook::LowLevelKeyboardHook;
 
 // Re-export manager
 pub use manager::{SmartHotkeyManager, ManagerStats};
+
+// Re-export pattern functions
+pub use pattern::{
+    create_pattern,
+    create_pattern_from_keys,
+    vk_to_key_name,
+    is_match,
+    normalize_pattern,
+    parse_shortcut_parts,
+    format_pattern_display,
+};
 
 // Platform check - Chỉ compile trên Windows
 #[cfg(not(target_os = "windows"))]
