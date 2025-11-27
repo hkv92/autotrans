@@ -1,5 +1,5 @@
 use crate::services::hotkey::HotkeyManager;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, State, Emitter};
 
 // ══════════════════════════════════════════════════════════════════
 // PLUGIN-BASED HOTKEY COMMANDS (Cross-platform)
@@ -37,60 +37,70 @@ pub async fn is_hotkey_registered(manager: State<'_, HotkeyManager>) -> Result<b
 // ══════════════════════════════════════════════════════════════════
 
 #[cfg(target_os = "windows")]
-use crate::services::hotkey_win32::{SmartHotkeyManager, ManagerStats};
+use crate::services::hotkey_winhotkeys::HotkeyService;
 #[cfg(target_os = "windows")]
 use std::sync::Mutex;
 
-/// Start Win32 hotkey manager (install hook)
+/// Start Win32 hotkey service (setup event callback)
 /// 
-/// MUST be called BEFORE registering hotkeys
+/// NOTE: win-hotkeys automatically starts message loop thread, no manual start needed.
+/// This command only sets up the event emission callback.
 #[cfg(target_os = "windows")]
 #[tauri::command]
 pub async fn start_win32_hotkeys(
-    manager: State<'_, Mutex<SmartHotkeyManager>>,
+    app: AppHandle,
+    service: State<'_, Mutex<HotkeyService>>,
 ) -> Result<(), String> {
-    log::info!("🎯 COMMAND: start_win32_hotkeys");
+    log::info!("🎯 COMMAND: start_win32_hotkeys (win-hotkeys implementation)");
     
-    let mut manager = manager.inner().lock().map_err(|e| format!("Failed to lock manager: {}", e))?;
-    manager.start()?;
+    let service = service.inner().lock().map_err(|e| format!("Failed to lock service: {}", e))?;
     
-    log::info!("✅ COMMAND: Win32 hotkey manager started (hook installed)");
+    // Set callback to emit events to frontend
+    let app_clone = app.clone();
+    service.set_callback(move |name| {
+        log::info!("🔥 WIN32: Hotkey '{}' pressed - Emitting event to frontend", name);
+        if let Err(e) = app_clone.emit("win32-hotkey-pressed", name.clone()) {
+            log::error!("❌ WIN32: Failed to emit event: {}", e);
+        }
+    });
+    
+    log::info!("✅ COMMAND: Win32 hotkey service ready (built-in message loop active)");
     Ok(())
 }
 
-/// Stop Win32 hotkey manager (unhook)
+/// Stop Win32 hotkey service (placeholder)
+/// 
+/// NOTE: win-hotkeys message loop continues in background (library design)
 #[cfg(target_os = "windows")]
 #[tauri::command]
 pub async fn stop_win32_hotkeys(
-    manager: State<'_, Mutex<SmartHotkeyManager>>,
+    _service: State<'_, Mutex<HotkeyService>>,
 ) -> Result<(), String> {
     log::info!("🎯 COMMAND: stop_win32_hotkeys");
+    log::info!("   Note: win-hotkeys message loop continues in background");
     
-    let mut manager = manager.inner().lock().map_err(|e| format!("Failed to lock manager: {}", e))?;
-    manager.stop()?;
-    
-    log::info!("✅ COMMAND: Win32 hotkey manager stopped (hook removed)");
+    log::info!("✅ COMMAND: Win32 hotkeys will unregister on service drop");
     Ok(())
 }
 
-/// Register Win32 hotkey với SmartHotkeyManager
+/// Register Win32 hotkey với win-hotkeys
 /// 
 /// Supports:
 /// - Single keys: "F5", "Space", "A"
-/// - Combinations: "Ctrl+T", "Shift+F5"
-/// - Double-press: "Double Space", "Double F5"
-/// - Special keys: "Phím 173", "Phím 174" (media keys)
+/// - Combinations: "Ctrl+T", "Shift+F5", "Ctrl+Shift+P"
+/// 
+/// Note: Double-press & media keys not yet implemented
 #[cfg(target_os = "windows")]
 #[tauri::command]
 pub async fn register_win32_hotkey(
-    manager: State<'_, Mutex<SmartHotkeyManager>>,
+    service: State<'_, Mutex<HotkeyService>>,
     name: String,
     shortcut: String,
 ) -> Result<(), String> {
     log::info!("🎯 COMMAND: register_win32_hotkey('{}', '{}')", name, shortcut);
     
-    let manager = manager.inner().lock().map_err(|e| format!("Failed to lock manager: {}", e))?;
-    manager.register(&name, &shortcut)?;
+    let service = service.inner().lock().map_err(|e| format!("Failed to lock service: {}", e))?;
+    service.register(&name, &shortcut)?;
     
     log::info!("✅ COMMAND: Win32 hotkey '{}' registered", name);
     Ok(())
@@ -100,66 +110,57 @@ pub async fn register_win32_hotkey(
 #[cfg(target_os = "windows")]
 #[tauri::command]
 pub async fn unregister_win32_hotkey(
-    manager: State<'_, Mutex<SmartHotkeyManager>>,
+    service: State<'_, Mutex<HotkeyService>>,
     name: String,
 ) -> Result<(), String> {
     log::info!("🎯 COMMAND: unregister_win32_hotkey('{}')", name);
     
-    let manager = manager.inner().lock().map_err(|e| format!("Failed to lock manager: {}", e))?;
-    manager.unregister(&name)?;
+    let service = service.inner().lock().map_err(|e| format!("Failed to lock service: {}", e))?;
+    service.unregister(&name)?;
     
     log::info!("✅ COMMAND: Win32 hotkey '{}' unregistered", name);
     Ok(())
 }
 
-/// Pause Win32 hotkey matching
+/// Pause Win32 hotkey matching (not supported)
 #[cfg(target_os = "windows")]
 #[tauri::command]
 pub async fn pause_win32_hotkeys(
-    manager: State<'_, Mutex<SmartHotkeyManager>>,
+    _service: State<'_, Mutex<HotkeyService>>,
 ) -> Result<(), String> {
-    log::info!("🎯 COMMAND: pause_win32_hotkeys");
-    
-    let manager = manager.inner().lock().map_err(|e| format!("Failed to lock manager: {}", e))?;
-    manager.pause();
-    
-    log::info!("✅ COMMAND: Win32 hotkeys paused");
+    log::warn!("⚠️  COMMAND: pause_win32_hotkeys - Not supported in win-hotkeys");
     Ok(())
 }
 
-/// Resume Win32 hotkey matching
+/// Resume Win32 hotkey matching (not supported)
 #[cfg(target_os = "windows")]
 #[tauri::command]
 pub async fn resume_win32_hotkeys(
-    manager: State<'_, Mutex<SmartHotkeyManager>>,
+    _service: State<'_, Mutex<HotkeyService>>,
 ) -> Result<(), String> {
-    log::info!("🎯 COMMAND: resume_win32_hotkeys");
-    
-    let manager = manager.inner().lock().map_err(|e| format!("Failed to lock manager: {}", e))?;
-    manager.resume();
-    
-    log::info!("✅ COMMAND: Win32 hotkeys resumed");
+    log::warn!("⚠️  COMMAND: resume_win32_hotkeys - Not supported in win-hotkeys");
     Ok(())
 }
 
-/// Check if Win32 hotkeys are paused
+/// Check if Win32 hotkeys are paused (always false)
 #[cfg(target_os = "windows")]
 #[tauri::command]
 pub async fn is_win32_hotkeys_paused(
-    manager: State<'_, Mutex<SmartHotkeyManager>>,
+    _service: State<'_, Mutex<HotkeyService>>,
 ) -> Result<bool, String> {
-    let manager = manager.inner().lock().map_err(|e| format!("Failed to lock manager: {}", e))?;
-    Ok(manager.is_paused())
+    Ok(false) // win-hotkeys doesn't support pause
 }
 
-/// Get Win32 hotkey statistics
+/// Get Win32 hotkey statistics (placeholder)
 #[cfg(target_os = "windows")]
 #[tauri::command]
 pub async fn get_win32_hotkey_stats(
-    manager: State<'_, Mutex<SmartHotkeyManager>>,
-) -> Result<ManagerStats, String> {
-    let manager = manager.inner().lock().map_err(|e| format!("Failed to lock manager: {}", e))?;
-    Ok(manager.get_stats())
+    _service: State<'_, Mutex<HotkeyService>>,
+) -> Result<serde_json::Value, String> {
+    Ok(serde_json::json!({
+        "message": "Stats not available in win-hotkeys implementation",
+        "note": "Hotkeys registered but no detailed stats provided"
+    }))
 }
 
 // ══════════════════════════════════════════════════════════════════

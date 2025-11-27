@@ -12,7 +12,7 @@ export async function preloadPopupWindow() {
     }
 
     const popup = new WebviewWindow("popup", {
-      url: "popup-simple.html",  // Vanilla JS - no React overhead!
+      url: "/popup",  // Use built popup route (Vite build artifact)
       title: "AutoTrans",
       width: 500,
       height: 400,
@@ -78,22 +78,40 @@ export async function openPopupWindow(result: TranslationResult) {
       return existingWindow;
     }
 
-    // This shouldn't happen if preload worked, but handle it
+    // This shouldn't happen if preload worked, but create new popup
     console.log("[Window] Popup not found, creating new one (slow path)...");
-    await preloadPopupWindow();
     
-    // Now try again
-    const newPopup = await WebviewWindow.getByLabel("popup");
-    if (newPopup) {
-      console.log("[Window] Using newly created popup");
-      await newPopup.emit("translation-result", result);
-      await new Promise(resolve => setTimeout(resolve, 50));
-      await newPopup.show();
-      await newPopup.setFocus();
-      return newPopup;
-    }
+    const newPopup = new WebviewWindow("popup", {
+      url: "/popup",
+      title: "AutoTrans",
+      width: 500,
+      height: 400,
+      resizable: true,
+      center: true,
+      alwaysOnTop: false,
+      skipTaskbar: false,
+      visible: true,
+      decorations: false,
+      transparent: false,
+    });
     
-    throw new Error("Failed to create popup window");
+    await new Promise((resolve) => {
+      newPopup.once("tauri://created", () => {
+        console.log("[Window] ✓ New popup created");
+        resolve(true);
+      });
+    });
+    
+    // Wait for popup ready
+    await new Promise(resolve => setTimeout(resolve, 200));
+    
+    // Emit result
+    await newPopup.emit("translation-result", result);
+    await new Promise(resolve => setTimeout(resolve, 50));
+    await newPopup.show();
+    await newPopup.setFocus();
+    
+    return newPopup;
   } catch (error) {
     console.error("[Window] ✗ Failed to open popup window:", error);
     throw error;

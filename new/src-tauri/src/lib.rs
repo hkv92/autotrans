@@ -5,9 +5,9 @@ use commands::{settings, license, translation, hotkey, clipboard};
 use services::hotkey::{HotkeyManager, setup_hotkey_handler};
 use services::clipboard::ClipboardService;
 
-// Win32 hotkey manager (Windows-only)
+// Win32 hotkey manager (Windows-only) - NEW: Using win-hotkeys crate
 #[cfg(target_os = "windows")]
-use services::hotkey_win32::SmartHotkeyManager;
+use services::hotkey_winhotkeys::HotkeyService;
 #[cfg(target_os = "windows")]
 use std::sync::Mutex;
 
@@ -30,14 +30,14 @@ pub fn run() {
         .manage(HotkeyManager::new())
         .manage(ClipboardService::new().expect("Failed to initialize clipboard"));
     
-    // Manage Win32 hotkey manager (Windows-only)
+    // Manage Win32 hotkey service (Windows-only) - NEW: Using win-hotkeys crate
     #[cfg(target_os = "windows")]
     {
-        log::info!("🪟 Windows detected - Initializing Win32 hotkey manager");
-        let win32_manager = SmartHotkeyManager::new();
-        log::info!("✅ Win32 hotkey manager initialized (not started yet)");
-        log::info!("   Call start_win32_hotkeys() from frontend to activate");
-        builder = builder.manage(Mutex::new(win32_manager));
+        log::info!("🪟 Windows detected - Initializing Win32 hotkey service (win-hotkeys)");
+        let hotkey_service = HotkeyService::new();
+        log::info!("✅ Win32 hotkey service initialized and ready");
+        log::info!("   Built-in message loop thread - no manual start needed");
+        builder = builder.manage(Mutex::new(hotkey_service));
     }
     
     builder

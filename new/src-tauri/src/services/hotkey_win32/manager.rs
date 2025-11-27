@@ -535,29 +535,55 @@ impl SmartHotkeyManager {
         if let Ok(shortcuts) = registered_shortcuts.lock() {
             for (name, info) in shortcuts.iter() {
                 if !info.is_enabled {
+                    log::debug!("⏭️  MATCH: Skipping disabled shortcut '{}'", name);
                     continue;
                 }
                 
+                // Performance monitoring
+                let match_start = std::time::Instant::now();
+                
                 // Use pattern::is_match for smart matching (Phase 4 ✅)
                 if pattern::is_match(current_pattern, &info.pattern) {
-                    log::info!("🔥 MATCH: '{}' = '{}' triggered! (pattern: {} matched {})", 
-                        name, info.shortcut_text, current_pattern, info.pattern);
+                    let match_duration = match_start.elapsed();
+                    
+                    log::info!(
+                        "🔥 MATCH: '{}' = '{}' triggered! (current: '{}' matched registered: '{}', duration: {:?})", 
+                        name, info.shortcut_text, current_pattern, info.pattern, match_duration
+                    );
+                    
+                    // Performance warning if slow
+                    if match_duration.as_millis() > 1 {
+                        log::warn!("⚠️  MATCH: Slow pattern match detected ({:?})", match_duration);
+                    }
                     
                     // Increment counter
                     if let Ok(mut counter) = total_matches.lock() {
                         *counter += 1;
                     }
                     
-                    // Fire callback
+                    // Fire callback with error handling
                     if let Ok(callback) = on_hotkey_pressed.lock() {
                         if let Some(ref cb) = *callback {
-                            cb(name.clone());
+                            // Catch panics to prevent crash
+                            let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                cb(name.clone());
+                            }));
+                            
+                            if let Err(e) = result {
+                                log::error!("❌ MATCH: Callback panicked for '{}': {:?}", name, e);
+                            }
+                        } else {
+                            log::warn!("⚠️  MATCH: No callback registered for '{}'", name);
                         }
+                    } else {
+                        log::error!("❌ MATCH: Failed to acquire callback lock for '{}'", name);
                     }
                     
                     break; // Stop after first match
                 }
             }
+        } else {
+            log::error!("❌ MATCH: Failed to acquire shortcuts lock");
         }
     }
 }

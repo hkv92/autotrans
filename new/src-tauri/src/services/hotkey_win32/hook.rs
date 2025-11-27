@@ -11,9 +11,11 @@ use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::UI::WindowsAndMessaging::{
     CallNextHookEx, SetWindowsHookExW, UnhookWindowsHookEx, 
     KBDLLHOOKSTRUCT, HHOOK, WINDOWS_HOOK_ID,
+    GetMessageW, TranslateMessage, DispatchMessageW, PostThreadMessageW,
+    WM_QUIT, MSG,
 };
-use std::sync::{Arc, Mutex, MutexGuard};
-use std::mem;
+use std::sync::{Arc, Mutex};
+use std::thread;
 
 use super::types::{WH_KEYBOARD_LL, WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN, WM_SYSKEYUP};
 
@@ -186,6 +188,13 @@ unsafe extern "system" fn hook_callback_proc(
     wparam: WPARAM,
     lparam: LPARAM,
 ) -> LRESULT {
+    // CRITICAL: Log entry để verify hook được gọi (chỉ log 10 lần đầu)
+    static mut HOOK_CALL_COUNT: u32 = 0;
+    HOOK_CALL_COUNT += 1;
+    if HOOK_CALL_COUNT <= 10 {
+        log::info!("🔗 HOOK_CALLBACK: Called #{}, ncode={}", HOOK_CALL_COUNT, ncode);
+    }
+    
     // Only process if nCode >= 0 (HC_ACTION)
     if ncode >= 0 {
         // Extract keyboard info từ lparam
@@ -196,13 +205,25 @@ unsafe extern "system" fn hook_callback_proc(
         let is_key_down = wparam.0 == WM_KEYDOWN as usize || 
                          wparam.0 == WM_SYSKEYDOWN as usize;
         
+        // Log key events (10 lần đầu)
+        if HOOK_CALL_COUNT <= 10 {
+            log::info!("🔗 HOOK_CALLBACK: VK={}, down={}", vk_code, is_key_down);
+        }
+        
         // Call Rust callback (thread-safe)
         if let Some(ref callback) = GLOBAL_CALLBACK {
             if let Ok(cb) = callback.lock() {
                 cb(vk_code, is_key_down);
             } else {
-                // Callback lock failed - log error (nếu có logger)
-                // NOTE: Không thể log trong hook callback vì có thể deadlock
+                // Callback lock failed
+                if HOOK_CALL_COUNT <= 3 {
+                    log::error!("❌ HOOK_CALLBACK: Failed to lock callback!");
+                }
+            }
+        } else {
+            // No callback registered
+            if HOOK_CALL_COUNT <= 3 {
+                log::error!("❌ HOOK_CALLBACK: GLOBAL_CALLBACK is None!");
             }
         }
     }

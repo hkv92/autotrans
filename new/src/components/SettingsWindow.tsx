@@ -4,7 +4,6 @@ import { useLicense } from "@/hooks/useLicense";
 import { Card } from "./ui/card";
 import { Label } from "./ui/label";
 import { Button } from "./ui/button";
-import { Switch } from "./ui/switch";
 import { Badge } from "./ui/badge";
 import { HotkeyInput } from "./HotkeyInput";
 import { HotkeyInputWin32 } from "./HotkeyInputWin32";
@@ -138,31 +137,35 @@ export function SettingsWindow() {
             </Badge>
           </div>
 
-          {/* Win32 Toggle (Windows-only) */}
-          {typeof navigator !== 'undefined' && navigator.platform.toLowerCase().includes('win') && (
-            <div className="flex items-center justify-between p-3 bg-muted/50 rounded-md">
-              <div className="space-y-0.5">
-                <Label className="font-semibold">Use Win32 Hotkey System</Label>
-                <p className="text-xs text-muted-foreground">
-                  Enable advanced hotkey support (single keys, double-press, media keys)
-                </p>
-              </div>
-              <Switch
-                checked={settings.use_win32_hotkeys ?? false}
-                onCheckedChange={(checked) => {
-                  updateSettings({ use_win32_hotkeys: checked });
-                  window.location.reload(); // Reload to switch systems
-                }}
-              />
-            </div>
-          )}
+          {/* Hotkey Mode Select - ALWAYS VISIBLE */}
+          <div className="space-y-2">
+            <Label>Hotkey Mode</Label>
+            <Select
+              value={settings.use_win32_hotkeys ? "win32" : "plugin"}
+              onValueChange={(value) => {
+                updateSettings({ use_win32_hotkeys: value === "win32" });
+                window.location.reload();
+              }}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="plugin">🔌 Plugin Mode</SelectItem>
+                <SelectItem value="win32">🪟 Win32 Mode</SelectItem>
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">
+              Plugin: Ctrl+T, Ctrl+Shift+P | Win32: F5, Double Space, Phím 173
+            </p>
+          </div>
           
           {/* Show different input based on mode */}
           {settings.use_win32_hotkeys ? (
             <>
               <HotkeyInputWin32
                 label="Translate Hotkey (Supports: F5, Ctrl+T, Double Space, etc.)"
-                value={settings.win32_translate_shortcut || settings.translate_shortcut}
+                value={(settings.win32_translate_shortcut || settings.translate_shortcut || "F5").replace(/CommandOrControl/gi, "Ctrl")}
                 onChange={(value) => {
                   updateSettings({ win32_translate_shortcut: value });
                   window.location.reload(); // Reload to re-register
@@ -172,7 +175,7 @@ export function SettingsWindow() {
 
               <HotkeyInputWin32
                 label="Replace Hotkey (Translate and replace selected text)"
-                value={settings.win32_replace_shortcut || settings.replace_shortcut}
+                value={(settings.win32_replace_shortcut || settings.replace_shortcut || "Shift+F5").replace(/CommandOrControl/gi, "Ctrl")}
                 onChange={(value) => {
                   updateSettings({ win32_replace_shortcut: value });
                   window.location.reload();
@@ -180,9 +183,9 @@ export function SettingsWindow() {
                 placeholder="Shift+F5"
               />
 
-              <div className="p-3 bg-blue-500/10 border border-blue-500/20 rounded-md">
-                <p className="text-xs text-blue-600 dark:text-blue-400">
-                  <strong>Win32 Mode:</strong> Full control! Try single keys (F5, Space), 
+              <div className="p-3 bg-blue-500/10 border-2 border-blue-500/30 rounded-md">
+                <p className="text-sm text-blue-700 dark:text-blue-300 font-medium">
+                  <strong className="font-bold">🪟 Win32 Mode Active:</strong> Full control! Try single keys (F5, Space), 
                   combinations (Ctrl+T), or double-press (Double Space).
                 </p>
               </div>
@@ -209,10 +212,12 @@ export function SettingsWindow() {
                 placeholder="Ctrl + Shift + R"
               />
 
-              <p className="text-xs text-muted-foreground">
-                Note: Plugin mode requires modifier keys (Ctrl/Shift/Alt + letter). 
-                Enable Win32 mode for more options.
-              </p>
+              <div className="p-3 bg-amber-500/10 border-2 border-amber-500/30 rounded-md">
+                <p className="text-sm text-amber-700 dark:text-amber-300 font-medium">
+                  <strong className="font-bold">🔌 Plugin Mode:</strong> Requires modifier keys (Ctrl/Shift/Alt + letter). 
+                  Enable Win32 mode above for single keys, double-press, and media keys.
+                </p>
+              </div>
             </>
           )}
         </Card>
@@ -221,49 +226,67 @@ export function SettingsWindow() {
         <Card className="p-6 space-y-4">
           <h2 className="text-lg font-semibold">Popup Settings</h2>
           
-          <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
-              <Label>Remember Popup Position</Label>
-              <p className="text-xs text-muted-foreground">
-                Save popup window position between uses
-              </p>
-            </div>
-            <Switch
-              checked={settings.remember_position}
-              onCheckedChange={(checked) => 
-                updateSettings({ remember_position: checked })
+          <div className="space-y-2">
+            <Label>Remember Popup Position</Label>
+            <Select
+              value={settings.remember_position ? "yes" : "no"}
+              onValueChange={(value) => 
+                updateSettings({ remember_position: value === "yes" })
               }
-            />
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="yes">Yes - Save position</SelectItem>
+                <SelectItem value="no">No - Reset each time</SelectItem>
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">
+              Save popup window position between uses
+            </p>
           </div>
 
-          <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
-              <Label>Pinned by Default</Label>
-              <p className="text-xs text-muted-foreground">
-                Keep popup on top of other windows
-              </p>
-            </div>
-            <Switch
-              checked={settings.pinned}
-              onCheckedChange={(checked) => 
-                updateSettings({ pinned: checked })
+          <div className="space-y-2">
+            <Label>Pinned by Default</Label>
+            <Select
+              value={settings.pinned ? "yes" : "no"}
+              onValueChange={(value) => 
+                updateSettings({ pinned: value === "yes" })
               }
-            />
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="yes">Yes - Stay on top</SelectItem>
+                <SelectItem value="no">No - Normal window</SelectItem>
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">
+              Keep popup on top of other windows
+            </p>
           </div>
 
-          <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
-              <Label>Locked by Default</Label>
-              <p className="text-xs text-muted-foreground">
-                Prevent accidental text changes
-              </p>
-            </div>
-            <Switch
-              checked={settings.locked}
-              onCheckedChange={(checked) => 
-                updateSettings({ locked: checked })
+          <div className="space-y-2">
+            <Label>Locked by Default</Label>
+            <Select
+              value={settings.locked ? "yes" : "no"}
+              onValueChange={(value) => 
+                updateSettings({ locked: value === "yes" })
               }
-            />
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="yes">Yes - Locked</SelectItem>
+                <SelectItem value="no">No - Editable</SelectItem>
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">
+              Prevent accidental text changes
+            </p>
           </div>
         </Card>
 
