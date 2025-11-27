@@ -48,8 +48,17 @@ export const HotkeyInput = React.memo(function HotkeyInput({
       if (!["Control", "Shift", "Alt", "Meta"].includes(e.key)) {
         const key = e.key.toUpperCase();
         
-        // Only allow letters A-Z
-        if (key.length === 1 && /[A-Z]/.test(key)) {
+        // Function keys (F1-F12)
+        if (/^F([1-9]|1[0-2])$/.test(e.key)) {
+          newKeys.add(e.key);
+        }
+        // Special keys
+        else if ([" ", "Space", "Enter", "Tab", "Delete", "Backspace"].includes(e.key)) {
+          const keyName = e.key === " " ? "Space" : e.key;
+          newKeys.add(keyName);
+        }
+        // Letters A-Z
+        else if (key.length === 1 && /[A-Z]/.test(key)) {
           newKeys.add(key);
         }
       }
@@ -72,9 +81,12 @@ export const HotkeyInput = React.memo(function HotkeyInput({
       const shortcut = parts.join("+");
       setPendingHotkey(shortcut);
       
-      // Validate
-      if (parts.length < 2) {
-        setError("Must include at least one modifier key");
+      // Validate - Allow single keys if they're function keys or special keys
+      const isFunctionKey = /^F([1-9]|1[0-2])$/.test(shortcut);
+      const isSpecialKey = ["Space", "Enter", "Tab", "Delete", "Backspace"].includes(shortcut);
+      
+      if (parts.length < 2 && !isFunctionKey && !isSpecialKey) {
+        setError("Letters need modifier keys (or use F1-F12, Space, etc.)");
       } else {
         setError("");
       }
