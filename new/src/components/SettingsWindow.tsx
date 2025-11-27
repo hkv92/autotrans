@@ -7,6 +7,7 @@ import { Button } from "./ui/button";
 import { Switch } from "./ui/switch";
 import { Badge } from "./ui/badge";
 import { HotkeyInput } from "./HotkeyInput";
+import { HotkeyInputWin32 } from "./HotkeyInputWin32";
 import { TrialStatusDialog } from "./TrialStatusDialog";
 import { ActivationDialog } from "./ActivationDialog";
 import { ProInfoDialog } from "./ProInfoDialog";
@@ -136,27 +137,84 @@ export function SettingsWindow() {
               Auto-registered
             </Badge>
           </div>
-          
-          <HotkeyInput
-            label="Translate Hotkey (Press to trigger translation from clipboard)"
-            value={settings.translate_shortcut}
-            onChange={(value) => {
-              updateSettings({ translate_shortcut: value });
-              // Note: Hotkey will auto-register after settings update
-              window.location.reload(); // Reload to re-register hotkey
-            }}
-            placeholder="Ctrl + Shift + T"
-          />
 
-          <HotkeyInput
-            label="Replace Hotkey (Translate and replace selected text)"
-            value={settings.replace_shortcut}
-            onChange={(value) => updateSettings({ replace_shortcut: value })}
-            placeholder="Ctrl + Shift + R"
-          />
-          <p className="text-xs text-muted-foreground">
-            Note: Hotkeys will be registered automatically. Restart app if hotkey doesn't work.
-          </p>
+          {/* Win32 Toggle (Windows-only) */}
+          {typeof navigator !== 'undefined' && navigator.platform.toLowerCase().includes('win') && (
+            <div className="flex items-center justify-between p-3 bg-muted/50 rounded-md">
+              <div className="space-y-0.5">
+                <Label className="font-semibold">Use Win32 Hotkey System</Label>
+                <p className="text-xs text-muted-foreground">
+                  Enable advanced hotkey support (single keys, double-press, media keys)
+                </p>
+              </div>
+              <Switch
+                checked={settings.use_win32_hotkeys ?? false}
+                onCheckedChange={(checked) => {
+                  updateSettings({ use_win32_hotkeys: checked });
+                  window.location.reload(); // Reload to switch systems
+                }}
+              />
+            </div>
+          )}
+          
+          {/* Show different input based on mode */}
+          {settings.use_win32_hotkeys ? (
+            <>
+              <HotkeyInputWin32
+                label="Translate Hotkey (Supports: F5, Ctrl+T, Double Space, etc.)"
+                value={settings.win32_translate_shortcut || settings.translate_shortcut}
+                onChange={(value) => {
+                  updateSettings({ win32_translate_shortcut: value });
+                  window.location.reload(); // Reload to re-register
+                }}
+                placeholder="F5"
+              />
+
+              <HotkeyInputWin32
+                label="Replace Hotkey (Translate and replace selected text)"
+                value={settings.win32_replace_shortcut || settings.replace_shortcut}
+                onChange={(value) => {
+                  updateSettings({ win32_replace_shortcut: value });
+                  window.location.reload();
+                }}
+                placeholder="Shift+F5"
+              />
+
+              <div className="p-3 bg-blue-500/10 border border-blue-500/20 rounded-md">
+                <p className="text-xs text-blue-600 dark:text-blue-400">
+                  <strong>Win32 Mode:</strong> Full control! Try single keys (F5, Space), 
+                  combinations (Ctrl+T), or double-press (Double Space).
+                </p>
+              </div>
+            </>
+          ) : (
+            <>
+              <HotkeyInput
+                label="Translate Hotkey (Press to trigger translation from clipboard)"
+                value={settings.translate_shortcut}
+                onChange={(value) => {
+                  updateSettings({ translate_shortcut: value });
+                  window.location.reload(); // Reload to re-register hotkey
+                }}
+                placeholder="Ctrl + Shift + T"
+              />
+
+              <HotkeyInput
+                label="Replace Hotkey (Translate and replace selected text)"
+                value={settings.replace_shortcut}
+                onChange={(value) => {
+                  updateSettings({ replace_shortcut: value });
+                  window.location.reload();
+                }}
+                placeholder="Ctrl + Shift + R"
+              />
+
+              <p className="text-xs text-muted-foreground">
+                Note: Plugin mode requires modifier keys (Ctrl/Shift/Alt + letter). 
+                Enable Win32 mode for more options.
+              </p>
+            </>
+          )}
         </Card>
 
         {/* Popup Settings */}

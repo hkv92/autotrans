@@ -13,4 +13,9 @@ export interface Settings {
   google_translate_endpoint: string;
   request_timeout_ms: number;
   app_version: string;
+  
+  // Win32 hotkey settings (Windows-only)
+  use_win32_hotkeys?: boolean;
+  win32_translate_shortcut?: string;
+  win32_replace_shortcut?: string;
 }

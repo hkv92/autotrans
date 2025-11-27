@@ -6,9 +6,17 @@ pub struct Settings {
     pub primary_language: String,
     pub secondary_language: String,
     
-    // Hotkeys
+    // Hotkeys (Plugin-based)
     pub translate_shortcut: String,
     pub replace_shortcut: String,
+    
+    // Win32 Hotkeys (Windows-only, optional)
+    #[serde(default)]
+    pub use_win32_hotkeys: Option<bool>,
+    #[serde(default)]
+    pub win32_translate_shortcut: Option<String>,
+    #[serde(default)]
+    pub win32_replace_shortcut: Option<String>,
     
     // Popup behavior
     pub auto_close_seconds: u32,
@@ -38,6 +46,9 @@ impl Default for Settings {
             secondary_language: "en".to_string(),
             translate_shortcut: "CommandOrControl+Shift+T".to_string(),
             replace_shortcut: "CommandOrControl+Shift+R".to_string(),
+            use_win32_hotkeys: Some(false),
+            win32_translate_shortcut: Some("F5".to_string()),
+            win32_replace_shortcut: Some("Shift+F5".to_string()),
             auto_close_seconds: 0,
             remember_position: false,
             popup_left: -1.0,  // -1 means center

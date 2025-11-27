@@ -1,6 +1,7 @@
 import { useEffect, useRef, useCallback } from "react";
 import { useSettings } from "@/hooks/useSettings";
 import { useHotkey } from "@/hooks/useHotkey";
+import { useWin32Hotkey } from "@/hooks/useWin32Hotkey";
 import { useClipboard } from "@/hooks/useClipboard";
 import { useTranslation } from "@/hooks/useTranslation";
 import { openPopupWindow } from "@/lib/window";
@@ -8,6 +9,10 @@ import { debugLog, debugError } from "@/lib/debug";
 
 /**
  * WorkflowOrchestrator - Manages the full translation workflow
+ * Supports TWO hotkey systems:
+ * - Plugin-based (cross-platform, limited)
+ * - Win32 (Windows-only, full control)
+ * 
  * Two workflows:
  * 1. Translate: Hotkey Press → Get Clipboard → Translate → Show Popup
  * 2. Replace: Hotkey Press → Get Clipboard → Translate → Set Clipboard → Paste → Show Popup
@@ -15,12 +20,22 @@ import { debugLog, debugError } from "@/lib/debug";
 export function WorkflowOrchestrator() {
   const { settings } = useSettings();
   const { registerHotkey, unregisterHotkey, listenForHotkey } = useHotkey();
+  const { 
+    isWindows,
+    startWin32Hotkeys, 
+    stopWin32Hotkeys,
+    registerWin32Hotkey, 
+    listenForWin32Hotkey 
+  } = useWin32Hotkey();
   const { getClipboardText, setClipboardText } = useClipboard();
   const { translateSmart } = useTranslation();
   const isInitialized = useRef(false);
   const popupPreloaded = useRef(false);
 
-  console.log("🔷 WorkflowOrchestrator mounted/re-rendered");
+  console.log("🔷 WorkflowOrchestrator mounted/re-rendered", {
+    useWin32: settings?.use_win32_hotkeys,
+    isWindows
+  });
 
   // Add refs to prevent duplicate workflow execution
   const isTranslating = useRef(false);
@@ -284,58 +299,94 @@ export function WorkflowOrchestrator() {
       return;
     }
 
+    const useWin32 = settings.use_win32_hotkeys && isWindows;
+    
     const initializeHotkeys = async () => {
       console.log("🎹 [Workflow] === INITIALIZING HOTKEYS (ONCE) ===");
-      debugLog("Workflow", "Initializing hotkeys");
+      console.log(`🎹 [Workflow] Mode: ${useWin32 ? '🪟 WIN32' : '🔌 PLUGIN'}`);
+      debugLog("Workflow", "Initializing hotkeys", { mode: useWin32 ? 'Win32' : 'Plugin' });
       
       // Mark as initialized IMMEDIATELY to prevent race condition
       isInitialized.current = true;
       
-      // First, unregister any existing hotkeys to avoid conflicts
-      console.log("🗑️  [Workflow] Step 1: Unregistering old hotkeys...");
-      await unregisterHotkey();
-      
-      // Register translate hotkey
-      console.log("🎹 [Workflow] Step 2: Registering TRANSLATE hotkey:", settings.translate_shortcut);
-      const translateSuccess = await registerHotkey(settings.translate_shortcut);
-      
-      if (translateSuccess) {
-        console.log("✅ [Workflow] Translate hotkey registered:", settings.translate_shortcut);
-      } else {
-        console.error("❌ [Workflow] Failed to register translate hotkey");
-      }
-      
-      // Register replace hotkey (if different from translate)
-      if (settings.replace_shortcut && settings.replace_shortcut !== settings.translate_shortcut) {
-        console.log("🎹 [Workflow] Step 3: Registering REPLACE hotkey:", settings.replace_shortcut);
-        const replaceSuccess = await registerHotkey(settings.replace_shortcut);
-        
-        if (replaceSuccess) {
-          console.log("✅ [Workflow] Replace hotkey registered:", settings.replace_shortcut);
-        } else {
-          console.error("❌ [Workflow] Failed to register replace hotkey");
+      if (useWin32) {
+        // ===== WIN32 MODE =====
+        console.log("🪟 [Win32] Starting Win32 hotkey manager...");
+        const started = await startWin32Hotkeys();
+        if (!started) {
+          console.error("❌ [Win32] Failed to start manager");
+          return;
         }
+        console.log("✅ [Win32] Manager started");
+        
+        // Register translate hotkey
+        const tShortcut = settings.win32_translate_shortcut || settings.translate_shortcut;
+        console.log("🪟 [Win32] Registering TRANSLATE:", tShortcut);
+        await registerWin32Hotkey("translate", tShortcut);
+        console.log("✅ [Win32] Translate registered");
+        
+        // Register replace hotkey
+        const rShortcut = settings.win32_replace_shortcut || settings.replace_shortcut;
+        if (rShortcut && rShortcut !== tShortcut) {
+          console.log("🪟 [Win32] Registering REPLACE:", rShortcut);
+          await registerWin32Hotkey("replace", rShortcut);
+          console.log("✅ [Win32] Replace registered");
+        }
+        
+        console.log("🎉 [Win32] === WIN32 HOTKEYS READY ===");
       } else {
-        console.log("⏭️  [Workflow] Step 3: Skipping replace hotkey (same as translate or not set)");
+        // ===== PLUGIN MODE =====
+        console.log("🔌 [Plugin] Unregistering old hotkeys...");
+        await unregisterHotkey();
+        
+        // Register translate hotkey
+        console.log("🔌 [Plugin] Registering TRANSLATE:", settings.translate_shortcut);
+        const translateSuccess = await registerHotkey(settings.translate_shortcut);
+        
+        if (translateSuccess) {
+          console.log("✅ [Plugin] Translate hotkey registered");
+        } else {
+          console.error("❌ [Plugin] Failed to register translate hotkey");
+        }
+        
+        // Register replace hotkey (if different from translate)
+        if (settings.replace_shortcut && settings.replace_shortcut !== settings.translate_shortcut) {
+          console.log("🔌 [Plugin] Registering REPLACE:", settings.replace_shortcut);
+          const replaceSuccess = await registerHotkey(settings.replace_shortcut);
+          
+          if (replaceSuccess) {
+            console.log("✅ [Plugin] Replace hotkey registered");
+          } else {
+            console.error("❌ [Plugin] Failed to register replace hotkey");
+          }
+        }
+        
+        console.log("🎉 [Plugin] === PLUGIN HOTKEYS READY ===");
       }
-      
-      console.log("🎉 [Workflow] === HOTKEYS INITIALIZATION COMPLETE ===");
-      debugLog("Workflow", "✓ Hotkeys registered", {
-        translate: settings.translate_shortcut,
-        replace: settings.replace_shortcut
-      });
     };
 
     initializeHotkeys();
     
     // Cleanup on unmount
     return () => {
-      console.log("🧹 [Workflow] Unmounting - unregistering hotkeys");
-      unregisterHotkey();
+      console.log("🧹 [Workflow] Unmounting - cleanup hotkeys");
+      if (useWin32) {
+        console.log("🧹 [Win32] Stopping Win32 manager");
+        stopWin32Hotkeys();
+      } else {
+        console.log("🧹 [Plugin] Unregistering plugin hotkeys");
+        unregisterHotkey();
+      }
       isInitialized.current = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [settings?.translate_shortcut, settings?.replace_shortcut]); // Re-run if hotkeys change
+  }, [
+    settings?.use_win32_hotkeys,
+    settings?.translate_shortcut, 
+    settings?.replace_shortcut,
+    settings?.win32_translate_shortcut,
+    settings?.win32_replace_shortcut
+  ]); // Re-run if hotkeys change
 
   // Listen for hotkey events and trigger appropriate workflow
   // Use ref to track if listener is already setup to prevent multiple listeners
@@ -360,10 +411,9 @@ export function WorkflowOrchestrator() {
     }
 
     let unlistenPromise: Promise<() => void>;
+    const useWin32 = settings.use_win32_hotkeys && isWindows;
 
-    // Normalize shortcut format for comparison
-    // Tauri emits: "shift+control+KeyR"
-    // Settings has: "CommandOrControl+Shift+R"
+    // Normalize shortcut format for comparison (Plugin mode only)
     const normalizeShortcut = (shortcut: string): string => {
       return shortcut
         .toLowerCase()
@@ -377,41 +427,71 @@ export function WorkflowOrchestrator() {
 
     const setupListener = async () => {
       console.log("🎧 [Workflow] === SETTING UP HOTKEY LISTENER ===");
-      debugLog("Workflow", "Setting up hotkey listener...");
+      console.log(`🎧 [Workflow] Mode: ${useWin32 ? '🪟 WIN32' : '🔌 PLUGIN'}`);
+      debugLog("Workflow", "Setting up hotkey listener", { mode: useWin32 ? 'Win32' : 'Plugin' });
       
-      const normalizedTranslate = normalizeShortcut(settings.translate_shortcut);
-      const normalizedReplace = normalizeShortcut(settings.replace_shortcut);
-      console.log("🔑 [Workflow] Normalized shortcuts:", {
-        translate: { original: settings.translate_shortcut, normalized: normalizedTranslate },
-        replace: { original: settings.replace_shortcut, normalized: normalizedReplace }
-      });
-      
-      unlistenPromise = listenForHotkey(async (shortcut) => {
-        console.log("🔥 [Workflow] ═══ HOTKEY EVENT RECEIVED ═══");
-        console.log("🔥 [Workflow] Received:", shortcut);
-        debugLog("Workflow", "🔥 Hotkey triggered!", shortcut);
+      if (useWin32) {
+        // ===== WIN32 LISTENER =====
+        console.log("🪟 [Win32] Listening for Win32 hotkey events...");
         
-        const normalizedReceived = normalizeShortcut(shortcut);
-        console.log("🔍 [Workflow] Comparing:", {
-          received: shortcut,
-          normalized: normalizedReceived,
-          translate: normalizedTranslate,
-          replace: normalizedReplace,
-          matchTranslate: normalizedReceived === normalizedTranslate,
-          matchReplace: normalizedReceived === normalizedReplace
+        unlistenPromise = listenForWin32Hotkey(async (name) => {
+          console.log("🔥 [Win32] ═══ HOTKEY PRESSED ═══");
+          console.log("🔥 [Win32] Name:", name);
+          debugLog("Workflow", "🔥 Win32 hotkey triggered!", name);
+          
+          // Win32 events come with name ("translate" or "replace")
+          if (name === "replace") {
+            console.log("🔄 [Win32] ✅ REPLACE - Triggering workflow");
+            await handleReplaceHotkey();
+          } else if (name === "translate") {
+            console.log("🌐 [Win32] ✅ TRANSLATE - Triggering workflow");
+            await handleTranslateHotkey();
+          } else {
+            console.log("⚠️  [Win32] ❌ UNKNOWN name:", name);
+          }
         });
         
-        // Determine which workflow to trigger based on normalized shortcut
-        if (normalizedReceived === normalizedReplace) {
-          console.log("🔄 [Workflow] ✅ MATCH REPLACE - Triggering REPLACE workflow");
-          await handleReplaceHotkey();
-        } else if (normalizedReceived === normalizedTranslate) {
-          console.log("🌐 [Workflow] ✅ MATCH TRANSLATE - Triggering TRANSLATE workflow");
-          await handleTranslateHotkey();
-        } else {
-          console.log("⚠️  [Workflow] ❌ NO MATCH - Unknown hotkey:", shortcut);
-        }
-      });
+        console.log("✅ [Win32] Listener ready");
+      } else {
+        // ===== PLUGIN LISTENER =====
+        console.log("🔌 [Plugin] Listening for plugin hotkey events...");
+        
+        const normalizedTranslate = normalizeShortcut(settings.translate_shortcut);
+        const normalizedReplace = normalizeShortcut(settings.replace_shortcut);
+        console.log("🔑 [Plugin] Normalized shortcuts:", {
+          translate: { original: settings.translate_shortcut, normalized: normalizedTranslate },
+          replace: { original: settings.replace_shortcut, normalized: normalizedReplace }
+        });
+        
+        unlistenPromise = listenForHotkey(async (shortcut) => {
+          console.log("🔥 [Plugin] ═══ HOTKEY EVENT RECEIVED ═══");
+          console.log("🔥 [Plugin] Received:", shortcut);
+          debugLog("Workflow", "🔥 Plugin hotkey triggered!", shortcut);
+          
+          const normalizedReceived = normalizeShortcut(shortcut);
+          console.log("🔍 [Plugin] Comparing:", {
+            received: shortcut,
+            normalized: normalizedReceived,
+            translate: normalizedTranslate,
+            replace: normalizedReplace,
+            matchTranslate: normalizedReceived === normalizedTranslate,
+            matchReplace: normalizedReceived === normalizedReplace
+          });
+          
+          // Determine which workflow to trigger based on normalized shortcut
+          if (normalizedReceived === normalizedReplace) {
+            console.log("🔄 [Plugin] ✅ MATCH REPLACE - Triggering workflow");
+            await handleReplaceHotkey();
+          } else if (normalizedReceived === normalizedTranslate) {
+            console.log("🌐 [Plugin] ✅ MATCH TRANSLATE - Triggering workflow");
+            await handleTranslateHotkey();
+          } else {
+            console.log("⚠️  [Plugin] ❌ NO MATCH - Unknown hotkey:", shortcut);
+          }
+        });
+        
+        console.log("✅ [Plugin] Listener ready");
+      }
       
       listenerSetup.current = true;
       console.log("✅ [Workflow] === LISTENER SETUP COMPLETE ===");
@@ -428,7 +508,11 @@ export function WorkflowOrchestrator() {
       listenerSetup.current = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [settings?.translate_shortcut, settings?.replace_shortcut]); // Re-run when settings or shortcuts change
+  }, [
+    settings?.use_win32_hotkeys,
+    settings?.translate_shortcut, 
+    settings?.replace_shortcut
+  ]); // Re-run when mode or shortcuts change
 
   // This component doesn't render anything
   return null;
