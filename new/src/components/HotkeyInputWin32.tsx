@@ -176,11 +176,16 @@ export const HotkeyInputWin32 = React.memo(function HotkeyInputWin32({
 
   if (mode === "edit") {
     return (
-      <div className="space-y-2">
-        {label && <label className="text-sm font-medium">{label}</label>}
-        <div className="flex gap-2">
+      <div className="flex items-center justify-between gap-4">
+        {label && (
+          <div className="flex items-center gap-2 min-w-fit">
+            <label className="text-sm font-medium">{label}</label>
+            <Badge variant="secondary" className="text-xs">Win32</Badge>
+          </div>
+        )}
+        <div className="flex gap-2 w-[200px]">
           <div className={cn(
-            "flex-1 rounded-md border px-3 py-2 text-sm",
+            "flex-1 rounded-md border px-2 py-0 text-xs h-[24px] flex items-center",
             "bg-muted/50 font-mono",
             "border-input"
           )}>
@@ -195,48 +200,42 @@ export const HotkeyInputWin32 = React.memo(function HotkeyInputWin32({
             variant="outline"
             onClick={handleSave}
             disabled={!pendingHotkey}
+            className="h-[24px] w-[24px] p-0"
           >
-            <Check className="h-4 w-4" />
+            <Check className="h-3 w-3" />
           </Button>
           <Button
             size="sm"
             variant="outline"
             onClick={handleCancel}
+            className="h-[24px] w-[24px] p-0"
           >
-            <X className="h-4 w-4" />
+            <X className="h-3 w-3" />
           </Button>
-        </div>
-        <div className="flex items-start gap-2 text-xs text-muted-foreground">
-          <Info className="h-3 w-3 mt-0.5 flex-shrink-0" />
-          <div className="space-y-1">
-            <p>Press Escape to cancel</p>
-            <p>Supports: Single keys (F5, Space), Combinations (Ctrl+T), Double-press (press same key twice)</p>
-          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-2">
+    <div className="flex items-center justify-between gap-4 -mt-1">
       {label && (
-        <div className="flex items-center gap-2">
-          <label className="text-sm font-medium">{label}</label>
-          <Badge variant="secondary" className="text-xs">
-            Win32
-          </Badge>
+        <div className="flex items-center gap-2 min-w-fit">
+          <label className="text-xs font-medium">{label}</label>
+          <Badge variant="secondary" className="text-xs">Win32</Badge>
         </div>
       )}
-      <div className="flex gap-2">
-        <div className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm font-mono">
+      <div className="flex gap-2 w-[200px]">
+        <div className="flex-1 rounded-md border border-input bg-background px-2 py-0 text-xs font-mono h-[24px] flex items-center">
           {displayValue}
         </div>
         <Button
           size="sm"
           variant="outline"
           onClick={handleEdit}
+          className="h-[24px] w-[24px] p-0"
         >
-          <Edit2 className="h-4 w-4" />
+          <Edit2 className="h-3 w-3" />
         </Button>
       </div>
     </div>

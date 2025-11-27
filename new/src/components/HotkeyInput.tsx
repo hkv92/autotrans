@@ -37,7 +37,7 @@ export const HotkeyInput = React.memo(function HotkeyInput({
       const newKeys = new Set(keys);
 
       // Add modifier keys
-      if (e.ctrlKey || e.metaKey) newKeys.add("CommandOrControl");
+      if (e.ctrlKey || e.metaKey) newKeys.add("Ctrl");
       if (e.shiftKey) newKeys.add("Shift");
       if (e.altKey) newKeys.add("Alt");
 
@@ -55,13 +55,13 @@ export const HotkeyInput = React.memo(function HotkeyInput({
 
       // Build shortcut string
       const parts: string[] = [];
-      if (newKeys.has("CommandOrControl")) parts.push("CommandOrControl");
+      if (newKeys.has("Ctrl")) parts.push("Ctrl");
       if (newKeys.has("Shift")) parts.push("Shift");
       if (newKeys.has("Alt")) parts.push("Alt");
       
       // Add the letter key
       for (const key of newKeys) {
-        if (!["CommandOrControl", "Shift", "Alt"].includes(key)) {
+        if (!["Ctrl", "Shift", "Alt"].includes(key)) {
           parts.push(key);
         }
       }
@@ -116,65 +116,65 @@ export const HotkeyInput = React.memo(function HotkeyInput({
 
   // Format display value
   const displayValue = value || placeholder;
-  const formattedValue = displayValue
-    .replace(/CommandOrControl/g, "Ctrl")
-    .replace(/\+/g, " + ");
+  const formattedValue = displayValue.replace(/\+/g, " + ");
 
   if (mode === "edit") {
     return (
-      <div className="space-y-2">
-        {label && <label className="text-sm font-medium">{label}</label>}
-        <div className="flex gap-2">
-          <div className={cn(
-            "flex-1 rounded-md border px-3 py-2 text-sm",
-            "bg-muted/50 font-mono",
-            error ? "border-destructive" : "border-input"
-          )}>
-            {pendingHotkey ? (
-              pendingHotkey.replace(/CommandOrControl/g, "Ctrl").replace(/\+/g, " + ")
-            ) : (
-              <span className="text-muted-foreground">{placeholder}</span>
-            )}
+      <div className="flex items-center justify-between gap-4">
+        {label && <label className="text-sm font-medium min-w-fit">{label}</label>}
+        <div className="flex flex-col gap-1 w-[300px]">
+          <div className="flex gap-2">
+            <div className={cn(
+              "flex-1 rounded-md border px-2 py-0 text-xs h-[24px] flex items-center",
+              "bg-muted/50 font-mono",
+              error ? "border-destructive" : "border-input"
+            )}>
+              {pendingHotkey ? (
+                pendingHotkey.replace(/\+/g, " + ")
+              ) : (
+                <span className="text-muted-foreground">{placeholder}</span>
+              )}
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleSave}
+              disabled={!!error || !pendingHotkey}
+              className="h-[24px] w-[24px] p-0"
+            >
+              <Check className="h-3 w-3" />
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleCancel}
+              className="h-[24px] w-[24px] p-0"
+            >
+              <X className="h-3 w-3" />
+            </Button>
           </div>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={handleSave}
-            disabled={!!error || !pendingHotkey}
-          >
-            <Check className="h-4 w-4" />
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={handleCancel}
-          >
-            <X className="h-4 w-4" />
-          </Button>
+          {error && (
+            <p className="text-xs text-destructive">{error}</p>
+          )}
         </div>
-        {error && (
-          <p className="text-xs text-destructive">{error}</p>
-        )}
-        <p className="text-xs text-muted-foreground">
-          Press Escape to cancel. Must include at least one modifier key (Ctrl, Shift, Alt).
-        </p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-2">
-      {label && <label className="text-sm font-medium">{label}</label>}
-      <div className="flex gap-2">
-        <div className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm font-mono">
+    <div className="flex items-center justify-between gap-4 -mt-1">
+      {label && <label className="text-xs font-medium min-w-fit">{label}</label>}
+      <div className="flex gap-2 w-[200px]">
+        <div className="flex-1 rounded-md border border-input bg-background px-2 py-0 text-xs font-mono h-[24px] flex items-center">
           {formattedValue}
         </div>
         <Button
           size="sm"
           variant="outline"
           onClick={handleEdit}
+          className="h-[24px] w-[24px] p-0"
         >
-          <Edit2 className="h-4 w-4" />
+          <Edit2 className="h-3 w-3" />
         </Button>
       </div>
     </div>

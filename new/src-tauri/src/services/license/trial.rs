@@ -63,11 +63,12 @@ impl TrialManager {
     pub fn new() -> Result<Self, String> {
         let encryption = EncryptionService::default();
         
-        // Get app data directory
-        let app_data = dirs::data_local_dir()
+        // Get app data directory (Roaming - same as Tauri store)
+        let app_data = dirs::config_dir()
             .ok_or("Failed to get app data directory")?;
         
-        let data_dir = app_data.join("AutoTrans");
+        // Use Tauri bundle identifier for consistency
+        let data_dir = app_data.join("com.hokha.autotrans");
         if !data_dir.exists() {
             fs::create_dir_all(&data_dir)
                 .map_err(|e| format!("Failed to create data directory: {}", e))?;

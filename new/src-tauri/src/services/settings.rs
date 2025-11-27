@@ -44,18 +44,18 @@ impl Default for Settings {
         Self {
             primary_language: "vi".to_string(),
             secondary_language: "en".to_string(),
-            translate_shortcut: "CommandOrControl+Shift+T".to_string(),
-            replace_shortcut: "CommandOrControl+Shift+R".to_string(),
+            translate_shortcut: "Ctrl+Shift+T".to_string(),
+            replace_shortcut: "Ctrl+Shift+R".to_string(),
             use_win32_hotkeys: Some(false),
             win32_translate_shortcut: Some("F5".to_string()),
             win32_replace_shortcut: Some("Shift+F5".to_string()),
             auto_close_seconds: 0,
-            remember_position: false,
+            remember_position: true,  // Always remember position (hardcoded)
             popup_left: -1.0,  // -1 means center
             popup_top: -1.0,   // -1 means center
             popup_width: 400.0,
-            pinned: true,
-            locked: true,
+            pinned: false,  // Not pinned by default (hardcoded)
+            locked: true,   // Always locked by default (hardcoded)
             google_translate_endpoint: "https://translate.googleapis.com/translate_a/single".to_string(),
             request_timeout_ms: 30000,
             app_version: "0.1.0".to_string(),
