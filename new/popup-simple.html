@@ -243,6 +243,7 @@
   <script type="module">
     import { listen } from '@tauri-apps/api/event';
     import { WebviewWindow } from '@tauri-apps/api/webviewWindow';
+    import { invoke } from '@tauri-apps/api/core';
 
     const resultEl = document.getElementById('result-text');
     const copyBtn = document.getElementById('copy-btn');
@@ -254,8 +255,62 @@
     const currentWindow = WebviewWindow.getCurrent();
 
     let currentResult = null;
-    let isLocked = false;
+    let isLocked = true; // Default: LOCKED
     let isPinned = false;
+
+    // Load settings
+    async function loadSettings() {
+      try {
+        const settings = await invoke('get_settings');
+        isLocked = settings.locked !== undefined ? settings.locked : true;
+        isPinned = settings.pinned !== undefined ? settings.pinned : false;
+        
+        // Apply loaded state
+        updateLockUI();
+        updatePinUI();
+        await currentWindow.setAlwaysOnTop(isPinned);
+      } catch (e) {
+        console.error('Failed to load settings:', e);
+      }
+    }
+
+    // Save settings
+    async function saveSettings(updates) {
+      try {
+        await invoke('update_settings', { updates });
+      } catch (e) {
+        console.error('Failed to save settings:', e);
+      }
+    }
+
+    // Update lock UI
+    function updateLockUI() {
+      if (isLocked) {
+        resultEl.classList.add('locked');
+        resultEl.setAttribute('readonly', 'true');
+        dragOverlay.classList.add('active');
+        lockBtn.innerHTML = '<i data-lucide="lock" stroke="#F44336" stroke-width="2"></i>';
+      } else {
+        resultEl.classList.remove('locked');
+        resultEl.removeAttribute('readonly');
+        dragOverlay.classList.remove('active');
+        lockBtn.innerHTML = '<i data-lucide="unlock" stroke="#FF9800" stroke-width="2"></i>';
+      }
+      lucide.createIcons();
+    }
+
+    // Update pin UI
+    function updatePinUI() {
+      if (isPinned) {
+        pinBtn.innerHTML = '<i data-lucide="pin" stroke="#F44336" stroke-width="2"></i>';
+      } else {
+        pinBtn.innerHTML = '<i data-lucide="pin-off" stroke="#2196F3" stroke-width="2"></i>';
+      }
+      lucide.createIcons();
+    }
+
+    // Init settings
+    loadSettings();
 
     // Listen for translation result
     await listen('translation-result', (event) => {
@@ -293,26 +348,10 @@
     });
 
     // Lock button - prevent text selection & enable drag from content
-    lockBtn.addEventListener('click', () => {
+    lockBtn.addEventListener('click', async () => {
       isLocked = !isLocked;
-      
-      if (isLocked) {
-        resultEl.classList.add('locked');
-        resultEl.setAttribute('readonly', 'true');
-        // Show drag overlay - enable manual drag
-        dragOverlay.classList.add('active');
-        // Replace with locked icon (RED when locked)
-        lockBtn.innerHTML = '<i data-lucide="lock" stroke="#F44336" stroke-width="2"></i>';
-        lucide.createIcons();
-      } else {
-        resultEl.classList.remove('locked');
-        resultEl.removeAttribute('readonly');
-        // Hide drag overlay
-        dragOverlay.classList.remove('active');
-        // Replace with unlocked icon (orange - default)
-        lockBtn.innerHTML = '<i data-lucide="unlock" stroke="#FF9800" stroke-width="2"></i>';
-        lucide.createIcons();
-      }
+      updateLockUI();
+      await saveSettings({ locked: isLocked });
     });
 
     // Manual drag handler for overlay (when locked)
@@ -327,18 +366,8 @@
     pinBtn.addEventListener('click', async () => {
       isPinned = !isPinned;
       await currentWindow.setAlwaysOnTop(isPinned);
-      
-      // Replace pin icon:
-      // isPinned = true (PIN-ON mode) → pin icon (no slash) RED
-      // isPinned = false (PIN-OFF mode) → pin-off icon (with slash) BLUE
-      if (isPinned) {
-        // PIN-ON mode (đang pin, always on top) - pin icon RED
-        pinBtn.innerHTML = '<i data-lucide="pin" stroke="#F44336" stroke-width="2"></i>';
-      } else {
-        // PIN-OFF mode (không pin) - pin-off icon (slash) BLUE
-        pinBtn.innerHTML = '<i data-lucide="pin-off" stroke="#2196F3" stroke-width="2"></i>';
-      }
-      lucide.createIcons();
+      updatePinUI();
+      await saveSettings({ pinned: isPinned });
     });
 
     // Close button
