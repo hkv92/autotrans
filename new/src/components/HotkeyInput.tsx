@@ -2,6 +2,7 @@ import { Check, Edit2, X } from "lucide-react";
 import React, { useCallback, useEffect, useState } from "react";
 import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
+import { useHotkey } from "@/hooks/useHotkey";
 
 interface HotkeyInputProps {
   value: string;
@@ -16,10 +17,12 @@ export const HotkeyInput = React.memo(function HotkeyInput({
   placeholder = "Press keys...",
   label
 }: HotkeyInputProps) {
+  const { unregisterHotkey, registerHotkey } = useHotkey();
   const [mode, setMode] = useState<"display" | "edit">("display");
   const [keys, setKeys] = useState<Set<string>>(new Set());
   const [pendingHotkey, setPendingHotkey] = useState("");
   const [error, setError] = useState<string>("");
+  const [hotkeyName, setHotkeyName] = useState<string>(""); // Track hotkey name để unregister
 
   useEffect(() => {
     if (mode !== "edit") return;
@@ -91,28 +94,52 @@ export const HotkeyInput = React.memo(function HotkeyInput({
     };
   }, [mode, keys]);
 
-  const handleEdit = useCallback(() => {
+  const handleEdit = useCallback(async () => {
+    // Unregister hotkey tạm thời để tránh trigger khi đang edit
+    if (value && label) {
+      try {
+        await unregisterHotkey(label);
+        setHotkeyName(label);
+        console.log(`🛑 Unregistered '${label}' for editing`);
+      } catch (error) {
+        console.error("Failed to unregister hotkey:", error);
+      }
+    }
+    
     setMode("edit");
     setKeys(new Set());
     setPendingHotkey("");
     setError("");
-  }, []);
+  }, [value, label, unregisterHotkey]);
 
-  const handleSave = useCallback(() => {
+  const handleSave = useCallback(async () => {
     if (error || !pendingHotkey) {
       return;
     }
 
     onChange(pendingHotkey);
     setMode("display");
+    
+    // Re-register hotkey với shortcut mới (sẽ được handle bởi parent component)
+    // Parent sẽ call registerHotkey, không cần làm gì ở đây
   }, [error, pendingHotkey, onChange]);
 
-  const handleCancel = useCallback(() => {
+  const handleCancel = useCallback(async () => {
     setMode("display");
     setKeys(new Set());
     setPendingHotkey("");
     setError("");
-  }, []);
+    
+    // Re-register hotkey cũ nếu có
+    if (hotkeyName && value) {
+      try {
+        await registerHotkey(hotkeyName, value);
+        console.log(`▶️  Re-registered '${hotkeyName}' = '${value}'`);
+      } catch (error) {
+        console.error("Failed to re-register hotkey:", error);
+      }
+    }
+  }, [hotkeyName, value, registerHotkey]);
 
   // Format display value
   const displayValue = value || placeholder;

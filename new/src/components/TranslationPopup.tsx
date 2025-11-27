@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useClipboard } from "@/hooks/useClipboard";
 import { useSettings } from "@/hooks/useSettings";
 import { TranslationResult } from "@/types/translation";
@@ -19,6 +19,7 @@ export function TranslationPopup() {
 
   const [result, setResult] = useState<TranslationResult | null>(null);
   const [copied, setCopied] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     console.log("🎨 [Popup] TranslationPopup mounted");
@@ -72,6 +73,32 @@ export function TranslationPopup() {
     }
   }, [settings]);
 
+  // Auto-resize window based on content height (max 600px)
+  useEffect(() => {
+    if (!result || !contentRef.current) return;
+
+    const resizeWindow = async () => {
+      try {
+        const contentHeight = contentRef.current!.scrollHeight;
+        const windowWidth = 500; // Keep width fixed
+        const minHeight = 40;
+        const maxHeight = 600;
+        
+        // Calculate desired height (content + padding)
+        const desiredHeight = Math.min(Math.max(contentHeight + 100, minHeight), maxHeight);
+        
+        const currentWindow = getCurrentWindow();
+        await currentWindow.setSize({ width: windowWidth, height: desiredHeight });
+        console.log(`[Popup] Resized window to ${windowWidth}x${desiredHeight} (content: ${contentHeight}px)`);
+      } catch (error) {
+        console.error("[Popup] Failed to resize window:", error);
+      }
+    };
+
+    // Wait a bit for content to render
+    setTimeout(resizeWindow, 100);
+  }, [result]);
+
   // Translation happens in WorkflowOrchestrator before popup opens
   // No need for local translation functions - just display the result
 
@@ -107,10 +134,10 @@ export function TranslationPopup() {
   // Language name mapping removed - not currently needed in simple popup
 
   return (
-    <div className="min-h-screen bg-background p-6">
-      <div className="max-w-2xl mx-auto">
+    <div className="h-screen bg-background p-6 overflow-hidden flex flex-col">
+      <div className="max-w-2xl mx-auto w-full flex flex-col flex-1 min-h-0">
         {/* Header - Only Copy and Close buttons */}
-        <div className="flex items-center justify-end gap-2 mb-4">
+        <div className="flex items-center justify-end gap-2 mb-4 flex-shrink-0">
           <Button
             size="sm"
             variant="outline"
@@ -138,8 +165,11 @@ export function TranslationPopup() {
           </Button>
         </div>
 
-        {/* Translation Result - Simple */}
-        <div className="text-lg leading-relaxed">
+        {/* Translation Result - With scroll if needed */}
+        <div 
+          ref={contentRef}
+          className="text-lg leading-relaxed overflow-y-auto flex-1"
+        >
           {result.translated_text}
         </div>
       </div>

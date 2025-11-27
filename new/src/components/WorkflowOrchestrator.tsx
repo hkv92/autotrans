@@ -319,14 +319,14 @@ export function WorkflowOrchestrator() {
         }
         console.log("✅ [Win32] Manager started");
         
-        // Register translate hotkey
-        const tShortcut = settings.win32_translate_shortcut || settings.translate_shortcut;
+        // Register translate hotkey (default: Ctrl+Shift+T)
+        const tShortcut = settings.win32_translate_shortcut || settings.translate_shortcut || "Ctrl+Shift+T";
         console.log("🪟 [Win32] Registering TRANSLATE:", tShortcut);
         await registerWin32Hotkey("translate", tShortcut);
         console.log("✅ [Win32] Translate registered");
         
-        // Register replace hotkey
-        const rShortcut = settings.win32_replace_shortcut || settings.replace_shortcut;
+        // Register replace hotkey (default: Ctrl+Shift+R)
+        const rShortcut = settings.win32_replace_shortcut || settings.replace_shortcut || "Ctrl+Shift+R";
         if (rShortcut && rShortcut !== tShortcut) {
           console.log("🪟 [Win32] Registering REPLACE:", rShortcut);
           await registerWin32Hotkey("replace", rShortcut);
@@ -339,9 +339,10 @@ export function WorkflowOrchestrator() {
         console.log("🔌 [Plugin] Unregistering old hotkeys...");
         await unregisterHotkey();
         
-        // Register translate hotkey
-        console.log("🔌 [Plugin] Registering TRANSLATE:", settings.translate_shortcut);
-        const translateSuccess = await registerHotkey(settings.translate_shortcut);
+        // Register translate hotkey (default: Ctrl+Shift+T)
+        const translateShortcut = settings.translate_shortcut || "Ctrl+Shift+T";
+        console.log("🔌 [Plugin] Registering TRANSLATE:", translateShortcut);
+        const translateSuccess = await registerHotkey(translateShortcut);
         
         if (translateSuccess) {
           console.log("✅ [Plugin] Translate hotkey registered");
@@ -349,10 +350,11 @@ export function WorkflowOrchestrator() {
           console.error("❌ [Plugin] Failed to register translate hotkey");
         }
         
-        // Register replace hotkey (if different from translate)
-        if (settings.replace_shortcut && settings.replace_shortcut !== settings.translate_shortcut) {
-          console.log("🔌 [Plugin] Registering REPLACE:", settings.replace_shortcut);
-          const replaceSuccess = await registerHotkey(settings.replace_shortcut);
+        // Register replace hotkey (default: Ctrl+Shift+R, if different from translate)
+        const replaceShortcut = settings.replace_shortcut || "Ctrl+Shift+R";
+        if (replaceShortcut && replaceShortcut !== translateShortcut) {
+          console.log("🔌 [Plugin] Registering REPLACE:", replaceShortcut);
+          const replaceSuccess = await registerHotkey(replaceShortcut);
           
           if (replaceSuccess) {
             console.log("✅ [Plugin] Replace hotkey registered");

@@ -129,8 +129,8 @@ export function SettingsWindow() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="plugin">🔌 Chế độ Plugin</SelectItem>
-                <SelectItem value="win32">🪟 Chế độ Win32</SelectItem>
+                <SelectItem value="plugin">Chế độ Plugin</SelectItem>
+                <SelectItem value="win32">Chế độ Win32</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -140,38 +140,38 @@ export function SettingsWindow() {
               <>
                 <HotkeyInputWin32
                   label="Phím dịch"
-                  value={settings.win32_translate_shortcut || settings.translate_shortcut || "F5"}
+                  value={settings.win32_translate_shortcut || settings.translate_shortcut || "Ctrl+Shift+T"}
                   onChange={(value) => {
                     updateSettings({ win32_translate_shortcut: value });
                   }}
-                  placeholder="F5"
+                  placeholder="Ctrl+Shift+T"
                 />
                 <HotkeyInputWin32
                   label="Phím thay thế"
-                  value={settings.win32_replace_shortcut || settings.replace_shortcut || "Shift+F5"}
+                  value={settings.win32_replace_shortcut || settings.replace_shortcut || "Ctrl+Shift+R"}
                   onChange={(value) => {
                     updateSettings({ win32_replace_shortcut: value });
                   }}
-                  placeholder="Shift+F5"
+                  placeholder="Ctrl+Shift+R"
                 />
               </>
             ) : (
               <>
                 <HotkeyInput
                   label="Phím dịch"
-                  value={settings.translate_shortcut}
+                  value={settings.translate_shortcut || "Ctrl+Shift+T"}
                   onChange={(value) => {
                     updateSettings({ translate_shortcut: value });
                   }}
-                  placeholder="Ctrl + Shift + T"
+                  placeholder="Ctrl+Shift+T"
                 />
                 <HotkeyInput
                   label="Phím thay thế"
-                  value={settings.replace_shortcut}
+                  value={settings.replace_shortcut || "Ctrl+Shift+R"}
                   onChange={(value) => {
                     updateSettings({ replace_shortcut: value });
                   }}
-                  placeholder="Ctrl + Shift + R"
+                  placeholder="Ctrl+Shift+R"
                 />
               </>
             )}

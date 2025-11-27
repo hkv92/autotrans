@@ -2,7 +2,7 @@ import { Check, Edit2, X, Info } from "lucide-react";
 import React, { useCallback, useEffect, useState } from "react";
 import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
-import { Badge } from "./ui/badge";
+import { invoke } from "@tauri-apps/api/core";
 
 interface HotkeyInputWin32Props {
   value: string;
@@ -146,7 +146,15 @@ export const HotkeyInputWin32 = React.memo(function HotkeyInputWin32({
     return key;
   };
 
-  const handleEdit = useCallback(() => {
+  const handleEdit = useCallback(async () => {
+    // Pause hotkeys để tránh trigger khi đang edit
+    try {
+      await invoke("pause_win32_hotkeys");
+      console.log("🛑 Paused Win32 hotkeys for editing");
+    } catch (error) {
+      console.error("Failed to pause hotkeys:", error);
+    }
+    
     setMode("edit");
     setKeys(new Set());
     setPendingHotkey("");
@@ -154,21 +162,37 @@ export const HotkeyInputWin32 = React.memo(function HotkeyInputWin32({
     setLastKeyTime(0);
   }, []);
 
-  const handleSave = useCallback(() => {
+  const handleSave = useCallback(async () => {
     if (!pendingHotkey) {
       return;
     }
 
     onChange(pendingHotkey);
     setMode("display");
+    
+    // Resume hotkeys sau khi save
+    try {
+      await invoke("resume_win32_hotkeys");
+      console.log("▶️  Resumed Win32 hotkeys");
+    } catch (error) {
+      console.error("Failed to resume hotkeys:", error);
+    }
   }, [pendingHotkey, onChange]);
 
-  const handleCancel = useCallback(() => {
+  const handleCancel = useCallback(async () => {
     setMode("display");
     setKeys(new Set());
     setPendingHotkey("");
     setLastKey("");
     setLastKeyTime(0);
+    
+    // Resume hotkeys sau khi cancel
+    try {
+      await invoke("resume_win32_hotkeys");
+      console.log("▶️  Resumed Win32 hotkeys");
+    } catch (error) {
+      console.error("Failed to resume hotkeys:", error);
+    }
   }, []);
 
   // Format display value
@@ -178,10 +202,7 @@ export const HotkeyInputWin32 = React.memo(function HotkeyInputWin32({
     return (
       <div className="flex items-center justify-between gap-4">
         {label && (
-          <div className="flex items-center gap-2 min-w-fit">
-            <label className="text-xs font-medium">{label}</label>
-            <Badge variant="secondary" className="text-xs">Win32</Badge>
-          </div>
+          <label className="text-xs font-medium min-w-fit">{label}</label>
         )}
         <div className="flex gap-2 w-[200px]">
           <div className={cn(
@@ -220,10 +241,7 @@ export const HotkeyInputWin32 = React.memo(function HotkeyInputWin32({
   return (
     <div className="flex items-center justify-between gap-4">
       {label && (
-        <div className="flex items-center gap-2 min-w-fit">
-          <label className="text-xs font-medium">{label}</label>
-          <Badge variant="secondary" className="text-xs">Win32</Badge>
-        </div>
+        <label className="text-xs font-medium min-w-fit">{label}</label>
       )}
       <div className="flex gap-2 w-[200px]">
         <div className="flex-1 rounded-md border border-input bg-background px-2 py-0 text-xs font-mono h-[24px] flex items-center">
