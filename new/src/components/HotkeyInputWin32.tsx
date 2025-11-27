@@ -1,4 +1,4 @@
-import { Check, Edit2, X, Info } from "lucide-react";
+import { Check, Edit2, X } from "lucide-react";
 import React, { useCallback, useEffect, useState, useRef } from "react";
 import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";

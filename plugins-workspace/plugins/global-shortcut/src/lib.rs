@@ -336,8 +336,9 @@ fn parse_single_key(input: &str) -> Result<Shortcut> {
         _ if input.to_lowercase().starts_with("phím ") => {
             let vk_str = input[5..].trim();
             if let Ok(vk_code) = vk_str.parse::<u32>() {
-                return vk_to_code(vk_code)
-                    .ok_or_else(|| Error::GlobalHotkey(format!("Unknown VK code: {}", vk_code)));
+                let code = vk_to_code(vk_code)
+                    .ok_or_else(|| Error::GlobalHotkey(format!("Unknown VK code: {}", vk_code)))?;
+                return Ok(Shortcut::new(None, code));
             } else {
                 return Err(Error::GlobalHotkey(format!("Invalid VK format: {}", input)));
             }

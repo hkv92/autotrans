@@ -26,24 +26,55 @@ export type ShortcutHandler = (event: ShortcutEvent) => void
  * If the shortcut is already taken by another application, the handler will not be triggered.
  * Make sure the shortcut is as unique as possible while still taking user experience into consideration.
  *
+ * Supported formats:
+ * - Combinations: "Ctrl+T", "Alt+F5", "CommandOrControl+Shift+C"
+ * - Single keys: "F5", "Space", "Delete", "A"
+ * - Media keys: "AudioVolumeUp", "MediaPlayPause", "AudioVolumeMute"
+ * - VK codes: "Phím 173", "Phím 174" (Vietnamese format for special keys)
+ *
  * @example
  * ```typescript
  * import { register } from '@tauri-apps/plugin-global-shortcut';
  *
- * // register a single hotkey
+ * // Register a combination hotkey
  * await register('CommandOrControl+Shift+C', (event) => {
  *   if (event.state === "Pressed") {
- *       console.log('Shortcut triggered');
+ *       console.log('Combination shortcut triggered');
  *   }
  * });
  *
- * // or register multiple hotkeys at once
- * await register(['CommandOrControl+Shift+C', 'Alt+A'], (event) => {
+ * // Register a single key
+ * await register('F5', (event) => {
+ *   if (event.state === "Pressed") {
+ *       console.log('F5 pressed');
+ *   }
+ * });
+ *
+ * // Register a media key
+ * await register('AudioVolumeUp', (event) => {
+ *   if (event.state === "Pressed") {
+ *       console.log('Volume Up pressed');
+ *   }
+ * });
+ *
+ * // Register a VK code (Vietnamese format)
+ * await register('Phím 173', (event) => {
+ *   if (event.state === "Pressed") {
+ *       console.log('Volume Mute (VK 173) pressed');
+ *   }
+ * });
+ *
+ * // Register multiple hotkeys at once
+ * await register(['CommandOrControl+Shift+C', 'F5', 'AudioVolumeUp'], (event) => {
  *   console.log(`Shortcut ${event.shortcut} triggered`);
  * });
  * ```
  *
- * @param shortcut Shortcut definition, modifiers and key separated by "+" e.g. CmdOrControl+Q
+ * @param shortcut Shortcut definition. Can be:
+ *   - Combination: modifiers and key separated by "+" (e.g., "Ctrl+T")
+ *   - Single key: just the key name (e.g., "F5", "Space")
+ *   - Media key: media key name (e.g., "AudioVolumeUp")
+ *   - VK code: "Phím XXX" format (e.g., "Phím 173")
  * @param handler Shortcut handler callback - takes the triggered shortcut as argument
  *
  * @since 2.0.0

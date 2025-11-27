@@ -38,14 +38,15 @@ impl HotkeyManager {
         let app_clone = app.clone();
         let shortcut_clone = shortcut.clone();
         let shortcut_str_clone = shortcut_str.to_string();
+        let shortcut_str_emit = shortcut_str.to_string(); // For emit
 
         // Register new hotkey with handler
         app.global_shortcut()
             .on_shortcut(shortcut.clone(), move |_app, _shortcut, _event| {
-                // Emit event to frontend with shortcut string
+                // Emit event to frontend with ORIGINAL shortcut string (not normalized)
                 log::info!("[Hotkey] *** HOTKEY PRESSED: {} ***", shortcut_str_clone);
                 println!(">>> Hotkey pressed: {}", shortcut_clone);
-                let _ = app_clone.emit("hotkey-pressed", shortcut_clone.to_string());
+                let _ = app_clone.emit("hotkey-pressed", shortcut_str_emit.clone());
             })
             .map_err(|e| {
                 log::error!("[Hotkey] Failed to register: {}", e);

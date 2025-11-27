@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Test Custom Hotkeys - Simple</title>
+    <style>
+        body { 
+            font-family: Arial; 
+            padding: 20px; 
+            background: #f0f0f0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        button {
+            padding: 12px 20px;
+            margin: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            background: #0066cc;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+        button:hover { background: #0052a3; }
+        .log {
+            margin-top: 20px;
+            padding: 15px;
+            background: #1e1e1e;
+            color: #00ff00;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .log-entry { margin: 4px 0; }
+        .success { color: #00ff00; }
+        .error { color: #ff4444; }
+        .info { color: #ffaa00; }
+        h1 { color: #333; }
+        h2 { color: #0066cc; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test Custom Hotkeys Plugin</h1>
+        <p><strong>Instructions:</strong> Click button → Press corresponding key(s) → Check log</p>
+
+        <h2>1️⃣ Single Keys (NEW!)</h2>
+        <button onclick="testHotkey('F5')">Test F5</button>
+        <button onclick="testHotkey('Space')">Test Space</button>
+        <button onclick="testHotkey('Delete')">Test Delete</button>
+
+        <h2>2️⃣ Media Keys (NEW!)</h2>
+        <button onclick="testHotkey('AudioVolumeUp')">Volume Up</button>
+        <button onclick="testHotkey('AudioVolumeDown')">Volume Down</button>
+        <button onclick="testHotkey('AudioVolumeMute')">Volume Mute</button>
+
+        <h2>3️⃣ VK Codes (11old format)</h2>
+        <button onclick="testHotkey('Phím 173')">Phím 173 (Mute)</button>
+        <button onclick="testHotkey('Phím 174')">Phím 174 (Down)</button>
+        <button onclick="testHotkey('Phím 175')">Phím 175 (Up)</button>
+
+        <h2>4️⃣ Combinations (Backward compatibility)</h2>
+        <button onclick="testHotkey('Ctrl+T')">Ctrl+T</button>
+        <button onclick="testHotkey('Alt+F5')">Alt+F5</button>
+
+        <div class="log" id="log">
+            <div class="info">Waiting for test...</div>
+        </div>
+    </div>
+
+    <script>
+        const log = document.getElementById('log');
+        let currentHotkey = null;
+
+        function addLog(msg, type = 'info') {
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            const time = new Date().toLocaleTimeString();
+            entry.textContent = `[${time}] ${msg}`;
+            log.insertBefore(entry, log.firstChild);
+        }
+
+        async function testHotkey(shortcut) {
+            try {
+                // Check if __TAURI__ is available
+                if (typeof window.__TAURI__ === 'undefined') {
+                    addLog('❌ ERROR: Not running in Tauri app! Open this file via Tauri.', 'error');
+                    return;
+                }
+
+                const { invoke } = window.__TAURI__.core;
+                const { Channel } = window.__TAURI__.core;
+
+                // Unregister previous
+                if (currentHotkey) {
+                    await invoke('plugin:global-shortcut|unregister', { 
+                        shortcuts: [currentHotkey] 
+                    });
+                    addLog(`Unregistered: ${currentHotkey}`, 'info');
+                }
+
+                // Create event handler
+                const channel = new Channel();
+                channel.onmessage = (event) => {
+                    if (event.state === 'Pressed') {
+                        addLog(`✅ SUCCESS: "${shortcut}" PRESSED!`, 'success');
+                        // Auto unregister after success
+                        setTimeout(() => {
+                            invoke('plugin:global-shortcut|unregister', { 
+                                shortcuts: [shortcut] 
+                            }).then(() => {
+                                addLog(`Auto-unregistered: ${shortcut}`, 'info');
+                                currentHotkey = null;
+                            });
+                        }, 100);
+                    }
+                };
+
+                // Register
+                addLog(`Registering: "${shortcut}"...`, 'info');
+                await invoke('plugin:global-shortcut|register', {
+                    shortcuts: [shortcut],
+                    handler: channel
+                });
+                
+                currentHotkey = shortcut;
+                addLog(`✓ Registered: "${shortcut}" - Now press the key!`, 'success');
+            } catch (error) {
+                addLog(`❌ ERROR: ${error}`, 'error');
+                console.error(error);
+            }
+        }
+
+        // Init message
+        if (typeof window.__TAURI__ !== 'undefined') {
+            addLog('✅ Tauri detected! Ready to test.', 'success');
+        } else {
+            addLog('⚠️ Not in Tauri app. Please run via: pnpm run dev', 'error');
+        }
+    </script>
+</body>
+</html>

@@ -17,9 +17,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "./ui/select";
-import { Key, CheckCircle2, Clock, ExternalLink } from "lucide-react";
+import { Key, CheckCircle2, Clock } from "lucide-react";
 import type { LicenseState } from "@/types/license";
-import { openPopupWindow } from "@/lib/window";
 
 const LANGUAGES = [
   { code: "vi", name: "Vietnamese", nativeName: "Tiếng Việt" },

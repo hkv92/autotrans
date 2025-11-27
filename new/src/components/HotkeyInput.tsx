@@ -98,7 +98,7 @@ export const HotkeyInput = React.memo(function HotkeyInput({
     // Unregister hotkey tạm thời để tránh trigger khi đang edit
     if (value && label) {
       try {
-        await unregisterHotkey(label);
+        await unregisterHotkey();
         setHotkeyName(label);
         console.log(`🛑 Unregistered '${label}' for editing`);
       } catch (error) {
@@ -133,7 +133,7 @@ export const HotkeyInput = React.memo(function HotkeyInput({
     // Re-register hotkey cũ nếu có
     if (hotkeyName && value) {
       try {
-        await registerHotkey(hotkeyName, value);
+        await registerHotkey(value);
         console.log(`▶️  Re-registered '${hotkeyName}' = '${value}'`);
       } catch (error) {
         console.error("Failed to re-register hotkey:", error);

@@ -88,7 +88,8 @@ export function TranslationPopup() {
         const desiredHeight = Math.min(Math.max(contentHeight + 100, minHeight), maxHeight);
         
         const currentWindow = getCurrentWindow();
-        await currentWindow.setSize({ width: windowWidth, height: desiredHeight });
+        const { LogicalSize } = await import("@tauri-apps/api/dpi");
+        await currentWindow.setSize(new LogicalSize(windowWidth, desiredHeight));
         console.log(`[Popup] Resized window to ${windowWidth}x${desiredHeight} (content: ${contentHeight}px)`);
       } catch (error) {
         console.error("[Popup] Failed to resize window:", error);
