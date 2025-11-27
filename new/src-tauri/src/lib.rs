@@ -5,6 +5,12 @@ use commands::{settings, license, translation, hotkey, clipboard};
 use services::hotkey::{HotkeyManager, setup_hotkey_handler};
 use services::clipboard::ClipboardService;
 
+// Win32 hotkey manager (Windows-only)
+#[cfg(target_os = "windows")]
+use services::hotkey_win32::SmartHotkeyManager;
+#[cfg(target_os = "windows")]
+use std::sync::Mutex;
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // Initialize logger
@@ -16,22 +22,36 @@ pub fn run() {
     log::info!("Version: 0.1.0");
     log::info!("Built with Tauri + Rust");
     
-    tauri::Builder::default()
+    let mut builder = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .manage(HotkeyManager::new())
+        .manage(ClipboardService::new().expect("Failed to initialize clipboard"));
+    
+    // Manage Win32 hotkey manager (Windows-only)
+    #[cfg(target_os = "windows")]
+    {
+        log::info!("🪟 Windows detected - Initializing Win32 hotkey manager");
+        let win32_manager = SmartHotkeyManager::new();
+        log::info!("✅ Win32 hotkey manager initialized (not started yet)");
+        log::info!("   Call start_win32_hotkeys() from frontend to activate");
+        builder = builder.manage(Mutex::new(win32_manager));
+    }
+    
+    builder
         .setup(|app| {
-            // Setup hotkey event handler
+            // Setup hotkey event handler (plugin-based)
             setup_hotkey_handler(&app.handle());
             Ok(())
         })
-        .manage(HotkeyManager::new())
-        .manage(ClipboardService::new().expect("Failed to initialize clipboard"))
         .invoke_handler(tauri::generate_handler![
+            // Settings
             settings::get_settings,
             settings::save_settings,
             settings::reset_settings,
+            // License
             license::start_trial,
             license::get_trial_info,
             license::check_trial_active,
@@ -42,13 +62,33 @@ pub fn run() {
             license::get_hardware_info,
             license::get_hardware_id,
             license::has_trial_file,
+            // Translation
             translation::translate_text,
             translation::detect_language,
             translation::translate_smart,
+            // Hotkey (plugin-based)
             hotkey::register_hotkey,
             hotkey::unregister_hotkey,
             hotkey::get_current_hotkey,
             hotkey::is_hotkey_registered,
+            // Hotkey (Win32 - Windows only)
+            #[cfg(target_os = "windows")]
+            hotkey::start_win32_hotkeys,
+            #[cfg(target_os = "windows")]
+            hotkey::stop_win32_hotkeys,
+            #[cfg(target_os = "windows")]
+            hotkey::register_win32_hotkey,
+            #[cfg(target_os = "windows")]
+            hotkey::unregister_win32_hotkey,
+            #[cfg(target_os = "windows")]
+            hotkey::pause_win32_hotkeys,
+            #[cfg(target_os = "windows")]
+            hotkey::resume_win32_hotkeys,
+            #[cfg(target_os = "windows")]
+            hotkey::is_win32_hotkeys_paused,
+            #[cfg(target_os = "windows")]
+            hotkey::get_win32_hotkey_stats,
+            // Clipboard
             clipboard::get_clipboard_text,
             clipboard::set_clipboard_text,
             clipboard::clear_clipboard,

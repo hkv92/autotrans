@@ -568,6 +568,13 @@ impl Default for SmartHotkeyManager {
     }
 }
 
+// SAFETY: SmartHotkeyManager is Send despite containing HHOOK because:
+// 1. Hook operations are synchronized with Arc<Mutex<>>
+// 2. Hook handle is only accessed from proper Windows threads
+// 3. All state is protected by Mutex
+unsafe impl Send for SmartHotkeyManager {}
+unsafe impl Sync for SmartHotkeyManager {}
+
 impl Drop for SmartHotkeyManager {
     fn drop(&mut self) {
         log::info!("🧠 MANAGER: Dropping manager, stopping hook...");
@@ -589,7 +596,7 @@ impl Drop for SmartHotkeyManager {
 // ══════════════════════════════════════════════════════════════════
 
 /// Manager statistics
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize)]
 pub struct ManagerStats {
     pub total_key_events: u64,
     pub total_matches: u64,
