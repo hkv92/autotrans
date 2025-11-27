@@ -260,6 +260,17 @@ impl HotkeyService {
     fn parse_vkey(key_name: &str) -> Result<VKey, String> {
         let lower = key_name.to_lowercase();
         
+        // Parse "Phím XXX" format (học từ 11old) - Media keys & special VK codes
+        if lower.starts_with("phím ") {
+            let vk_str = &lower[5..].trim(); // Remove "phím "
+            if let Ok(vk_code) = vk_str.parse::<u16>() {
+                log::info!("🔑 PARSE: 'Phím {}' → VK code {}", vk_code, vk_code);
+                return Ok(VKey::from_vk_code(vk_code));
+            } else {
+                return Err(format!("Invalid VK code format: {}", key_name));
+            }
+        }
+        
         // Function keys
         if lower.starts_with('f') && lower.len() <= 3 {
             if let Ok(num) = lower[1..].parse::<u8>() {
@@ -306,6 +317,16 @@ impl HotkeyService {
             "tab" => Ok(VKey::Tab),
             "backspace" => Ok(VKey::Back),
             "delete" | "del" => Ok(VKey::Delete),
+            
+            // Media keys (common names - học từ 11old)
+            "volumemute" | "volume_mute" => Ok(VKey::from_vk_code(173)), // VK_VOLUME_MUTE
+            "volumedown" | "volume_down" => Ok(VKey::from_vk_code(174)), // VK_VOLUME_DOWN
+            "volumeup" | "volume_up" => Ok(VKey::from_vk_code(175)),     // VK_VOLUME_UP
+            "medianext" | "media_next" => Ok(VKey::from_vk_code(176)),   // VK_MEDIA_NEXT_TRACK
+            "mediaprev" | "media_prev" => Ok(VKey::from_vk_code(177)),   // VK_MEDIA_PREV_TRACK
+            "mediastop" | "media_stop" => Ok(VKey::from_vk_code(178)),   // VK_MEDIA_STOP
+            "mediaplay" | "media_play" => Ok(VKey::from_vk_code(179)),   // VK_MEDIA_PLAY_PAUSE
+            
             _ => Err(format!("Unknown key: {}", key_name)),
         }
     }
