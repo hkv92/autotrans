@@ -30,7 +30,6 @@ export function WorkflowOrchestrator() {
   const { getClipboardText, setClipboardText } = useClipboard();
   const { translateSmart } = useTranslation();
   const isInitialized = useRef(false);
-  const popupPreloaded = useRef(false);
   const previousShortcuts = useRef<{
     translate?: string;
     replace?: string;
@@ -44,25 +43,6 @@ export function WorkflowOrchestrator() {
   // Add refs to prevent duplicate workflow execution
   const isTranslating = useRef(false);
   const isReplacing = useRef(false);
-
-  // Preload popup window on startup to avoid delay on first translation
-  useEffect(() => {
-    if (popupPreloaded.current) return;
-    
-    const preloadPopup = async () => {
-      console.log("🚀 [Workflow] Preloading popup window for instant response...");
-      try {
-        const { preloadPopupWindow } = await import("@/lib/window");
-        await preloadPopupWindow();
-        popupPreloaded.current = true;
-        console.log("✓ [Workflow] Popup preloaded and ready");
-      } catch (e) {
-        console.error("❌ [Workflow] Failed to preload popup:", e);
-      }
-    };
-    
-    preloadPopup();
-  }, []);
 
   // Handle translate hotkey - show popup workflow
   const handleTranslateHotkey = useCallback(async () => {
