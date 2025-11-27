@@ -2,6 +2,17 @@
 
 
 
+
+- vẫn còn nền đen nháy khi mở popup
+
+
+
+
+
+
+
+
+
 - dùng số đt việt nam thay vì email, bảng sheet tôi đã thay cột email thành phone, cần nhập đúng định dạng sđt việt nam, trao đổi thêm về nhập sđt đúng, bỏ text Chỉ nhận email và hotmail
 
 
