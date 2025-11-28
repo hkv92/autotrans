@@ -445,6 +445,14 @@
         logger.info('Settings synced', { autoCloseSeconds, isLocked, isPinned });
       });
 
+      // Listen for window show event - emit ready signal
+      logger.debug('Setting up window show listener');
+      await listen('tauri://window-show', async () => {
+        logger.debug('Window shown, emitting popup-ready signal');
+        await currentWindow.emit('popup-ready');
+        logger.debug('Popup ready signal sent');
+      });
+      
       // Listen for window hide event to reset UI for next time
       logger.debug('Setting up window hide listener');
       await listen('tauri://window-hide', () => {
@@ -579,6 +587,11 @@
       });
 
         logger.info('Popup initialization complete');
+        
+        // Emit popup-ready signal to main window
+        logger.debug('Emitting popup-ready signal');
+        await currentWindow.emit('popup-ready');
+        logger.info('Popup ready to receive translation events');
       }
 
     // Start initialization when DOM is ready
