@@ -96,6 +96,7 @@ body::after {
 
 .popup-btn:active {
   transform: translateY(0);
+  transition: none;
 }
 
 .popup-btn svg {
