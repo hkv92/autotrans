@@ -4,6 +4,7 @@ mod services;
 use commands::{settings, license, translation, hotkey, clipboard, autostart};
 use services::hotkey::{HotkeyManager, setup_hotkey_handler};
 use services::clipboard::ClipboardService;
+use tauri::{Manager, menu::{Menu, MenuItem}, tray::{TrayIconBuilder, TrayIconEvent}};
 
 // Win32 hotkey manager (Windows-only) - NEW: Using win-hotkeys crate
 #[cfg(target_os = "windows")]
@@ -58,6 +59,46 @@ pub fn run() {
         .setup(|app| {
             // Setup hotkey event handler (plugin-based)
             setup_hotkey_handler(&app.handle());
+            
+            // Setup system tray
+            let quit_item = MenuItem::with_id(app, "quit", "Thoát", true, None::<&str>)?;
+            let menu = Menu::with_items(app, &[&quit_item])?;
+            
+            let _tray = TrayIconBuilder::new()
+                .icon(app.default_window_icon().unwrap().clone())
+                .menu(&menu)
+                .on_menu_event(|app, event| {
+                    if event.id() == "quit" {
+                        log::info!("🚪 Quit from tray menu");
+                        app.exit(0);
+                    }
+                })
+                .on_tray_icon_event(|tray, event| {
+                    if let TrayIconEvent::Click { button, .. } = event {
+                        if button == tauri::tray::MouseButton::Left {
+                            let app = tray.app_handle();
+                            if let Some(window) = app.get_webview_window("main") {
+                                let _ = window.show();
+                                let _ = window.set_focus();
+                                log::info!("👁️ Main window shown from tray");
+                            }
+                        }
+                    }
+                })
+                .build(app)?;
+            
+            // Prevent window close, hide instead
+            if let Some(window) = app.get_webview_window("main") {
+                let window_clone = window.clone();
+                window.on_window_event(move |event| {
+                    if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                        api.prevent_close();
+                        let _ = window_clone.hide();
+                        log::info!("🙈 Main window hidden (not closed)");
+                    }
+                });
+            }
+            
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

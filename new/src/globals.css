@@ -121,6 +121,16 @@ html, body {
     background-color: #0078d4 !important;
     color: white !important;
   }
+  
+  /* TitleBar window buttons - manual hover control (fix Chromium hover bug) */
+  .window-btn.js-hover {
+    background-color: rgb(243 244 246); /* gray-100 */
+  }
+  
+  .window-btn-close.js-hover {
+    background-color: #E81123 !important;
+    color: white;
+  }
 }
 
 /* Windows transparency fix for pill window */

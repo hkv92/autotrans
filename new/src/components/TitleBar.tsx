@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useLicense } from "@/hooks/useLicense";
 import type { LicenseState } from "@/types/license";
@@ -12,9 +12,37 @@ export function TitleBar({ title = "AutoTrans", onBadgeClick }: TitleBarProps) {
   const [licenseState, setLicenseState] = useState<LicenseState | null>(null);
   const { getLicenseState } = useLicense();
   const appWindow = getCurrentWindow();
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     loadLicenseState();
+  }, []);
+
+  // Manual hover control (same fix as popup)
+  useEffect(() => {
+    if (!containerRef.current) return;
+    
+    const buttons = containerRef.current.querySelectorAll('.window-btn');
+    
+    const handleMouseEnter = (e: Event) => {
+      (e.target as HTMLElement).classList.add('js-hover');
+    };
+    
+    const handleMouseLeave = (e: Event) => {
+      (e.target as HTMLElement).classList.remove('js-hover');
+    };
+    
+    buttons.forEach(button => {
+      button.addEventListener('mouseenter', handleMouseEnter);
+      button.addEventListener('mouseleave', handleMouseLeave);
+    });
+    
+    return () => {
+      buttons.forEach(button => {
+        button.removeEventListener('mouseenter', handleMouseEnter);
+        button.removeEventListener('mouseleave', handleMouseLeave);
+      });
+    };
   }, []);
 
   const loadLicenseState = async () => {
@@ -39,6 +67,13 @@ export function TitleBar({ title = "AutoTrans", onBadgeClick }: TitleBarProps) {
   };
 
   const handleClose = () => {
+    // Clear all hover classes before window hides
+    if (containerRef.current) {
+      const buttons = containerRef.current.querySelectorAll('.window-btn');
+      buttons.forEach(button => {
+        button.classList.remove('js-hover');
+      });
+    }
     appWindow.close();
   };
 
@@ -51,7 +86,7 @@ export function TitleBar({ title = "AutoTrans", onBadgeClick }: TitleBarProps) {
   };
 
   return (
-    <div className="flex flex-col bg-white select-none">
+    <div ref={containerRef} className="flex flex-col bg-white select-none">
       {/* Titlebar content */}
       <div className="flex items-center justify-between h-8">
         {/* Left: Draggable area with Title + Badge */}
@@ -80,7 +115,7 @@ export function TitleBar({ title = "AutoTrans", onBadgeClick }: TitleBarProps) {
         <div className="flex">
           <button
             onClick={handleMinimize}
-            className="w-12 h-8 flex items-center justify-center hover:bg-gray-100 transition-colors"
+            className="window-btn w-12 h-8 flex items-center justify-center transition-colors"
             title="Minimize"
           >
             <svg width="10" height="1" viewBox="0 0 10 1">
@@ -90,7 +125,7 @@ export function TitleBar({ title = "AutoTrans", onBadgeClick }: TitleBarProps) {
           
           <button
             onClick={handleMaximize}
-            className="w-12 h-8 flex items-center justify-center hover:bg-gray-100 transition-colors"
+            className="window-btn w-12 h-8 flex items-center justify-center transition-colors"
             title="Maximize"
           >
             <svg width="10" height="10" viewBox="0 0 10 10">
@@ -100,7 +135,7 @@ export function TitleBar({ title = "AutoTrans", onBadgeClick }: TitleBarProps) {
           
           <button
             onClick={handleClose}
-            className="w-12 h-8 flex items-center justify-center hover:bg-red-500 hover:text-white transition-colors"
+            className="window-btn window-btn-close w-12 h-8 flex items-center justify-center transition-colors"
             title="Close"
           >
             <svg width="10" height="10" viewBox="0 0 10 10">
