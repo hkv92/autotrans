@@ -22,18 +22,23 @@ export function useTranslationListener() {
   const currentWindow = getCurrentWebviewWindow();
   
   useEffect(() => {
+    const mountTimestamp = Date.now();
+    console.log(`🎣 [POPUP-TIMING ${mountTimestamp}] useTranslationListener MOUNTED`);
     logger.debug("Setting up translation-result listener");
     
     // Listen for translation results
     const unlistenTranslation = listen<TranslationResult>("translation-result", (event) => {
       eventCounterRef.current++;
+      const timestamp = Date.now();
       const endTimer = logger.time(`Translation result #${eventCounterRef.current}`);
       
       logger.group("Translation Result", () => {
-        logger.debug("Payload received", {
+        logger.debug(`[POPUP-TIMING ${timestamp}] Payload received`, {
           text: event.payload.translated_text?.substring(0, 50),
           from: event.payload.source_language,
           to: event.payload.target_language,
+          currentResultText: result?.translated_text?.substring(0, 50),
+          lastTextRef: lastTextRef.current?.substring(0, 50)
         });
       });
       
@@ -45,43 +50,56 @@ export function useTranslationListener() {
       
       // Skip duplicates
       if (event.payload.translated_text === lastTextRef.current) {
-        logger.warn("Duplicate result detected, skipping");
+        logger.warn(`[POPUP-TIMING ${Date.now()}] Duplicate result detected, skipping`);
         return;
       }
       
       // Update state
+      const timestamp2 = Date.now();
+      logger.debug(`[POPUP-TIMING ${timestamp2}] Updating state: result + isVisible=true`);
       lastTextRef.current = event.payload.translated_text;
       setResult(event.payload);
       setIsVisible(true);
       
-      logger.info("Translation updated and visible");
+      const timestamp3 = Date.now();
+      logger.info(`[POPUP-TIMING ${timestamp3}] Translation updated and visible (setState took ${timestamp3 - timestamp2}ms)`);
       endTimer();
     });
     
     // Listen for window hide events
     const unlistenHide = listen("tauri://window-hide", () => {
-      logger.debug("Window hidden, resetting state");
+      const timestamp = Date.now();
+      logger.debug(`[POPUP-TIMING ${timestamp}] Window hidden, resetting state`);
+      logger.debug(`[POPUP-TIMING ${timestamp}] BEFORE reset - result:`, result?.translated_text?.substring(0, 50));
       
       // Reset state
       setResult(null);
       setIsVisible(false);
       lastTextRef.current = "";
       
-      logger.debug("Reset complete");
+      const timestamp2 = Date.now();
+      logger.debug(`[POPUP-TIMING ${timestamp2}] Reset complete (took ${timestamp2 - timestamp}ms)`);
     });
     
     // Listen for window show events - emit ready signal
     const unlistenShow = listen("tauri://window-show", async () => {
-      logger.debug("Window shown, emitting popup-ready signal");
+      const timestamp = Date.now();
+      logger.debug(`[POPUP-TIMING ${timestamp}] Window shown, emitting popup-ready signal`);
+      logger.debug(`[POPUP-TIMING ${timestamp}] CURRENT state - result:`, result?.translated_text?.substring(0, 50), "isVisible:", isVisible);
       await currentWindow.emit("popup-ready");
-      logger.debug("Popup ready signal sent");
+      const timestamp2 = Date.now();
+      logger.debug(`[POPUP-TIMING ${timestamp2}] Popup ready signal sent (took ${timestamp2 - timestamp}ms)`);
     });
     
     logger.info("Translation listener setup complete");
     
     // Emit initial ready signal
+    const readyTimestamp = Date.now();
+    console.log(`🚀 [POPUP-TIMING ${readyTimestamp}] Emitting INITIAL popup-ready signal`);
     logger.debug("Emitting initial popup-ready signal");
     currentWindow.emit("popup-ready");
+    const readyTimestamp2 = Date.now();
+    console.log(`🚀 [POPUP-TIMING ${readyTimestamp2}] Initial popup-ready emitted (took ${readyTimestamp2 - readyTimestamp}ms)`);
     logger.info("Popup ready to receive translation events");
     
     // Cleanup

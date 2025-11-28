@@ -3,7 +3,7 @@
  * Replaces 600+ lines of vanilla JS with clean React hooks
  */
 
-import { useRef, useEffect, useState } from "react";
+import { useRef, useEffect, useState, useMemo, useCallback } from "react";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { usePopupState } from "./hooks/usePopupState";
 import { useAutoCloseTimer } from "./hooks/useAutoCloseTimer";
@@ -35,8 +35,8 @@ export function PopupApp() {
   const targetLang = (result?.target_language || "vi").toLowerCase();
   const langText = `${sourceLang} → ${targetLang}`;
   
-  // Handlers
-  const handleCopy = async () => {
+  // Handlers (memoized to prevent re-renders)
+  const handleCopy = useCallback(async () => {
     console.log("🔵 Copy button clicked!");
     console.log("🔍 showCopySuccess BEFORE:", showCopySuccess);
     logger.debug("Copy button clicked");
@@ -65,9 +65,9 @@ export function PopupApp() {
       console.error("❌ Copy failed:", error);
       logger.error("Copy failed", error);
     }
-  };
+  }, [result]);
   
-  const handleLock = async () => {
+  const handleLock = useCallback(async () => {
     console.log("🔵 Lock button clicked! Current:", isLocked, "→ New:", !isLocked);
     logger.debug(`Lock button clicked: ${isLocked} → ${!isLocked}`);
     
@@ -79,9 +79,9 @@ export function PopupApp() {
       console.error("❌ Lock toggle failed:", error);
       logger.error("Lock toggle failed", error);
     }
-  };
+  }, [isLocked, updateSetting]);
   
-  const handlePin = async () => {
+  const handlePin = useCallback(async () => {
     console.log("🔵 Pin button clicked! Current:", isPinned, "→ New:", !isPinned);
     logger.debug(`Pin button clicked: ${isPinned} → ${!isPinned}`);
     
@@ -93,9 +93,9 @@ export function PopupApp() {
       console.error("❌ Pin toggle failed:", error);
       logger.error("Pin toggle failed", error);
     }
-  };
+  }, [isPinned, updateSetting]);
   
-  const handleClose = async () => {
+  const handleClose = useCallback(async () => {
     console.log("🔵 Close button clicked!");
     logger.debug("Close button clicked");
     
@@ -106,9 +106,9 @@ export function PopupApp() {
       console.error("❌ Hide failed:", error);
       logger.error("Hide failed", error);
     }
-  };
+  }, [currentWindow]);
   
-  const handleDragStart = async (e: React.MouseEvent) => {
+  const handleDragStart = useCallback(async (e: React.MouseEvent) => {
     console.log("🔵 Drag started");
     e.preventDefault();
     
@@ -118,10 +118,11 @@ export function PopupApp() {
     } catch (error) {
       console.error("❌ Start dragging failed:", error);
     }
-  };
+  }, [currentWindow]);
   
   // Debug render
-  console.log("🎨 RENDER - showCopySuccess:", showCopySuccess);
+  const renderTimestamp = Date.now();
+  console.log(`🎨 [POPUP-TIMING ${renderTimestamp}] RENDER - result:`, result?.translated_text?.substring(0, 50), "isVisible:", isVisible, "showCopySuccess:", showCopySuccess);
   
   return (
     <div

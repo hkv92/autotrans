@@ -60,35 +60,49 @@ export async function openPopupWindow(result: TranslationResult) {
     
     logger.debug("Popup window found");
     
-    // Check if popup is currently visible
-    const isVisible = await popup.isVisible();
-    logger.debug("Popup visibility", { isVisible });
+    // ✅ CRITICAL FIX: ALWAYS hide popup first to force state reset
+    // Don't trust isVisible() - always hide to ensure clean state
+    const timestamp1 = Date.now();
+    logger.debug(`[TIMING ${timestamp1}] Force hiding popup to reset state`);
+    console.log(`🔄 [MAIN-TIMING ${timestamp1}] FORCE HIDE popup`);
     
-    // If popup is already visible, hide it first to clear old content
-    if (isVisible) {
-      logger.debug("Popup already visible, hiding first");
-      await popup.hide();
-      // Wait for hide event to trigger reset
-      await new Promise(resolve => setTimeout(resolve, TIMING.POPUP_RESET_DELAY));
-      logger.debug("Hide reset complete");
-    }
+    await popup.hide();
+    const timestamp2 = Date.now();
+    logger.debug(`[TIMING ${timestamp2}] Hide called, waiting ${TIMING.POPUP_RESET_DELAY}ms for reset`);
+    console.log(`⏳ [MAIN-TIMING ${timestamp2}] Wait ${TIMING.POPUP_RESET_DELAY}ms for state reset`);
     
-    // Show popup first (initially hidden with opacity: 0)
-    logger.debug("Showing popup window");
-    await popup.show();
+    // Wait for hide event to trigger state reset in popup
+    await new Promise(resolve => setTimeout(resolve, TIMING.POPUP_RESET_DELAY));
+    const timestamp3 = Date.now();
+    logger.debug(`[TIMING ${timestamp3}] Reset complete (took ${timestamp3 - timestamp2}ms)`);
+    console.log(`✅ [MAIN-TIMING ${timestamp3}] State should be reset now`);
     
-    // Wait for popup ready signal (or timeout)
-    logger.debug("Waiting for popup-ready signal");
-    await waitForPopupReady(popup);
-    
-    // NOW emit result (popup is ready to receive)
-    logger.debug("Emitting translation result to ready popup");
+    // ✅ CRITICAL FIX: Emit data FIRST while popup is hidden
+    // This prevents showing old/blank content before new data arrives
+    const timestamp4 = Date.now();
+    logger.debug(`[TIMING ${timestamp4}] Emitting translation result to HIDDEN popup`);
+    console.log(`🚀 [MAIN-TIMING ${timestamp4}] Emit data BEFORE show`);
     const emitSuccess = await safeEmit(popup, "translation-result", result);
+    const timestamp5 = Date.now();
+    logger.debug(`[TIMING ${timestamp5}] Emit completed (took ${timestamp5 - timestamp4}ms)`);
     
     if (!emitSuccess) {
       logger.error("Failed to emit translation result, popup may not display correctly");
       // Continue anyway - popup might still work
     }
+    
+    // Small delay for event processing (50ms)
+    await new Promise(resolve => setTimeout(resolve, 50));
+    const timestamp6 = Date.now();
+    logger.debug(`[TIMING ${timestamp6}] Event processing delay complete`);
+    
+    // NOW show popup (already has new data!)
+    const timestamp7 = Date.now();
+    logger.debug(`[TIMING ${timestamp7}] Showing popup window WITH DATA`);
+    console.log(`🚀 [MAIN-TIMING ${timestamp7}] Show popup (data already sent)`);
+    await popup.show();
+    const timestamp8 = Date.now();
+    logger.debug(`[TIMING ${timestamp8}] Show completed (took ${timestamp8 - timestamp7}ms)`);
     
     await popup.setFocus();
     
