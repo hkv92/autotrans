@@ -16,7 +16,7 @@ export default defineConfig(async () => ({
     },
   },
 
-  // Single-page setup (popup-simple.html is standalone, not built by Vite)
+  // Multi-page setup: main app (React) + popup (vanilla HTML from public/)
   build: {
     rollupOptions: {
       input: {

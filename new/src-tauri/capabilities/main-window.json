@@ -1,0 +1,16 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main-window",
+  "description": "Permissions for main settings window",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:window:default",
+    "core:event:allow-listen",
+    "core:event:allow-emit",
+    "global-shortcut:default",
+    "store:default",
+    "opener:allow-open-url",
+    "shell:allow-open"
+  ]
+}

@@ -12,7 +12,7 @@ dist
 dist-ssr
 *.local
 
-# Rust build artifacts
+# Rust build artifacts (KEEP Cargo.lock for deterministic builds)
 src-tauri/target
 src-tauri/target-check
 target-temp
