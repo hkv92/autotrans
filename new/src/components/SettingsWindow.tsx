@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { invoke } from "@tauri-apps/api/core";
+import { enable, disable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { useSettings } from "@/hooks/useSettings";
 import { useLicense } from "@/hooks/useLicense";
 import { TitleBar } from "./TitleBar";
@@ -58,7 +58,7 @@ export function SettingsWindow() {
       autostartSynced.current = true;
       
       try {
-        const registryEnabled = await invoke<boolean>("is_autostart_enabled");
+        const registryEnabled = await isEnabled();
         const settingsEnabled = settings.autostart;
         
         console.log("🔄 Syncing autostart: settings=", settingsEnabled, "registry=", registryEnabled);
@@ -66,10 +66,10 @@ export function SettingsWindow() {
         // If mismatch, sync registry to match settings
         if (settingsEnabled && !registryEnabled) {
           console.log("✅ Settings autostart=true but registry=false, enabling...");
-          await invoke("enable_autostart");
+          await enable();
         } else if (!settingsEnabled && registryEnabled) {
           console.log("❌ Settings autostart=false but registry=true, disabling...");
-          await invoke("disable_autostart");
+          await disable();
         } else {
           console.log("✓ Autostart already in sync");
         }
@@ -126,9 +126,9 @@ export function SettingsWindow() {
               const enabled = checked === true;
               try {
                 if (enabled) {
-                  await invoke("enable_autostart");
+                  await enable();
                 } else {
-                  await invoke("disable_autostart");
+                  await disable();
                 }
                 updateSettings({ autostart: enabled });
               } catch (error) {

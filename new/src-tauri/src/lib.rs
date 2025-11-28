@@ -1,7 +1,7 @@
 mod commands;
 mod services;
 
-use commands::{settings, license, translation, hotkey, clipboard, autostart};
+use commands::{settings, license, translation, hotkey, clipboard};
 use services::hotkey::{HotkeyManager, setup_hotkey_handler};
 use services::clipboard::ClipboardService;
 use tauri::{Manager, menu::{Menu, MenuItem}, tray::{TrayIconBuilder, TrayIconEvent}};
@@ -117,10 +117,6 @@ pub fn run() {
             settings::get_settings,
             settings::save_settings,
             settings::reset_settings,
-            // Autostart
-            autostart::enable_autostart,
-            autostart::disable_autostart,
-            autostart::is_autostart_enabled,
             // License
             license::start_trial,
             license::get_trial_info,
