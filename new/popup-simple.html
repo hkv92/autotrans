@@ -259,30 +259,6 @@
     let isLocked = true; // Default: LOCKED
     let isPinned = false;
 
-    // Auto-resize window based on content height
-    async function resizeWindowToContent() {
-      try {
-        // Measure content scrollHeight
-        const scrollHeight = resultEl.scrollHeight;
-        
-        // Simple overhead: Titlebar (22) + margins (5) + border (2) = 29px
-        const overhead = 29;
-        const minHeight = 120;
-        const maxHeight = 600;
-        
-        const desiredHeight = Math.min(
-          Math.max(scrollHeight + overhead, minHeight),
-          maxHeight
-        );
-        
-        console.log(`📏 [Popup] Content: ${scrollHeight}px → Window: ${desiredHeight}px`);
-        
-        await currentWindow.setSize(new LogicalSize(500, desiredHeight));
-      } catch (error) {
-        console.error('❌ [Popup] Resize failed:', error);
-      }
-    }
-
     // Load settings
     async function loadSettings() {
       try {
@@ -342,9 +318,6 @@
       console.log('📨 [Popup] Received result');
       currentResult = event.payload;
       
-      // Reset window to min size FIRST (prevents size memory)
-      await currentWindow.setSize(new LogicalSize(500, 120));
-      
       // Update UI immediately (no React render!)
       resultEl.value = currentResult.translated_text;
       resultEl.classList.remove('loading');
@@ -355,8 +328,7 @@
       const tgtLang = capitalize(currentResult.target_language) || 'Vi';
       langInfo.textContent = `${srcLang} → ${tgtLang}`;
       
-      // Auto-resize window to fit content (after DOM updates)
-      setTimeout(() => resizeWindowToContent(), 100);
+      console.log('✅ [Popup] UI updated successfully');
     });
 
     // Copy button - Web Clipboard API (fastest!)
