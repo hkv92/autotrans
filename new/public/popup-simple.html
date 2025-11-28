@@ -277,9 +277,47 @@
     let autoCloseTimer = null;
     let autoCloseSeconds = 0;
 
+    // Mini logger for popup (production mode disables debug/info logs)
+    const IS_DEV = true; // Set to false in production
+    const logger = {
+      debug: (msg, data) => {
+        if (!IS_DEV) return;
+        console.log(`🔍 [DEBUG] ${msg}`, data !== undefined ? data : '');
+      },
+      info: (msg, data) => {
+        if (!IS_DEV) return;
+        console.log(`ℹ️  [INFO] ${msg}`, data !== undefined ? data : '');
+      },
+      warn: (msg, data) => {
+        if (!IS_DEV) return;
+        console.warn(`⚠️  [WARN] ${msg}`, data !== undefined ? data : '');
+      },
+      error: (msg, err) => {
+        // Always log errors
+        console.error(`❌ [ERROR] ${msg}`, err !== undefined ? err : '');
+      },
+      group: (title, fn) => {
+        if (!IS_DEV) return fn();
+        console.group(`📦 ${title}`);
+        try {
+          fn();
+        } finally {
+          console.groupEnd();
+        }
+      },
+      time: (label) => {
+        if (!IS_DEV) return () => {};
+        const start = Date.now();
+        return () => {
+          const duration = Date.now() - start;
+          logger.debug(`⏱️  ${label} took ${duration}ms`);
+        };
+      }
+    };
+
     // Main initialization function (async)
     async function initPopup() {
-      console.log('🚀 [Popup] Initializing popup window...');
+      logger.info('Initializing popup window');
 
       // Load settings
       async function loadSettings() {
@@ -294,9 +332,9 @@
         updatePinUI();
         await currentWindow.setAlwaysOnTop(isPinned);
         
-        console.log('✓ [Popup] Settings loaded - autoCloseSeconds:', autoCloseSeconds);
+        logger.debug('Settings loaded', { autoCloseSeconds });
       } catch (e) {
-        console.error('Failed to load settings:', e);
+        logger.error('Failed to load settings', e);
       }
       }
 
@@ -305,7 +343,7 @@
       try {
         await invoke('update_settings', { updates });
       } catch (e) {
-        console.error('Failed to save settings:', e);
+        logger.error('Failed to save settings', e);
       }
       }
 
@@ -337,55 +375,35 @@
       function startAutoCloseTimer() {
         stopAutoCloseTimer(); // Clear any existing timer
         
-        console.log('═══════════════════════════════════════════');
-        console.log('⏰ [Popup] START AUTO-CLOSE TIMER');
-        console.log('═══════════════════════════════════════════');
-        console.log(`   autoCloseSeconds: ${autoCloseSeconds}`);
-        console.log(`   Will hide popup after: ${autoCloseSeconds * 1000}ms`);
-        
         if (autoCloseSeconds > 0) {
-          const startTime = Date.now();
-          console.log(`✅ [Popup] Timer STARTED at ${startTime}`);
+          logger.group('Timer: Starting', () => {
+            logger.debug('Auto-close timer', { seconds: autoCloseSeconds });
+          });
           
           autoCloseTimer = setTimeout(() => {
-            const elapsed = Date.now() - startTime;
-            console.log('═══════════════════════════════════════════');
-            console.log('⏰ [Popup] TIMER EXPIRED - HIDING POPUP');
-            console.log('═══════════════════════════════════════════');
-            console.log(`   Expected: ${autoCloseSeconds * 1000}ms`);
-            console.log(`   Actual: ${elapsed}ms`);
-            console.log(`   Calling currentWindow.hide()...`);
+            logger.debug('Timer expired, hiding popup');
             currentWindow.hide();
           }, autoCloseSeconds * 1000);
-          
-          console.log(`   Timer ID: ${autoCloseTimer}`);
-          console.log('═══════════════════════════════════════════');
         } else {
-          console.log('⏰ [Popup] Auto-close DISABLED (0 seconds)');
-          console.log('═══════════════════════════════════════════');
+          logger.debug('Auto-close disabled (0 seconds)');
         }
       }
       
       function stopAutoCloseTimer() {
         if (autoCloseTimer) {
-          console.log('═══════════════════════════════════════════');
-          console.log('⏹️ [Popup] STOP AUTO-CLOSE TIMER');
-          console.log('═══════════════════════════════════════════');
-          console.log(`   Timer ID: ${autoCloseTimer}`);
+          logger.debug('Stopping auto-close timer');
           clearTimeout(autoCloseTimer);
           autoCloseTimer = null;
-          console.log('   ✅ Timer cleared');
-          console.log('═══════════════════════════════════════════');
         }
       }
       
       function pauseAutoCloseTimer() {
-        console.log('⏸️ [Popup] PAUSE timer (user hover)');
+        logger.debug('Timer paused (mouse hover)');
         stopAutoCloseTimer();
       }
       
       function resumeAutoCloseTimer() {
-        console.log('▶️ [Popup] RESUME timer (mouse leave) - restarting...');
+        logger.debug('Timer resumed (mouse leave)');
         startAutoCloseTimer();
       }
       
@@ -398,9 +416,9 @@
       loadSettings();
 
       // Listen for window hide event to reset UI for next time
-      console.log('👂 [Popup] Setting up window hide listener...');
+      logger.debug('Setting up window hide listener');
       await listen('tauri://window-hide', () => {
-        console.log('🙈 [Popup] Window hidden - resetting for next time');
+        logger.debug('Window hidden, resetting state');
         
         // Stop auto-close timer
         stopAutoCloseTimer();
@@ -415,66 +433,49 @@
         const container = document.getElementById('container');
         container.classList.remove('visible');
         
-        console.log('✓ [Popup] Reset complete (textarea empty, popup hidden)');
+        logger.debug('Reset complete');
       });
       
 
 
       // Listen for translation result
-      console.log('👂 [Popup] Setting up translation-result listener...');
+      logger.debug('Setting up translation-result listener');
       let eventCounter = 0;
       await listen('translation-result', async (event) => {
       // Reload settings to get latest autoCloseSeconds value
       await loadSettings();
       eventCounter++;
-      const eventStartTime = Date.now();
-      console.log('═══════════════════════════════════════════');
-      console.log(`📨 [Popup] RECEIVED TRANSLATION-RESULT EVENT #${eventCounter}`);
-      console.log('═══════════════════════════════════════════');
-      console.log('Event:', event);
-      console.log('Payload:', event.payload);
-      console.log('Payload type:', typeof event.payload);
-      console.log('Payload keys:', event.payload ? Object.keys(event.payload) : 'null');
-      console.log('Current textarea value BEFORE update:', resultEl.value);
-      console.log('Current langInfo BEFORE update:', langInfo.textContent);
+      const endTimer = logger.time(`Translation result #${eventCounter}`);
       
       currentResult = event.payload;
-      console.log('currentResult assigned:', currentResult);
+      
+      logger.group('Translation Result', () => {
+        logger.debug('Payload received', {
+          text: currentResult.translated_text?.substring(0, 50),
+          from: currentResult.source_language,
+          to: currentResult.target_language
+        });
+      });
       
       // Check if payload has expected structure
       if (!currentResult || !currentResult.translated_text) {
-        console.error('❌ [Popup] Invalid payload structure!');
-        console.error('Expected: { translated_text, source_language, target_language }');
-        console.error('Got:', currentResult);
+        logger.error('Invalid payload structure', currentResult);
         return;
       }
       
       // Skip if this is a duplicate result
       if (currentResult.translated_text === lastTranslatedText) {
-        console.warn('⚠️  [Popup] Duplicate result detected, skipping update');
-        console.warn('   Already showing:', lastTranslatedText);
+        logger.warn('Duplicate result detected, skipping');
         return;
       }
-      
-      console.log('✓ [Popup] Valid payload structure');
-      console.log('   Translated text:', currentResult.translated_text);
-      console.log('   Source lang:', currentResult.source_language);
-      console.log('   Target lang:', currentResult.target_language);
       
       // Update last result tracker
       lastTranslatedText = currentResult.translated_text;
       
       // Update UI immediately (no React render!)
-      console.log('🎨 [Popup] Updating UI NOW...');
-      console.log('   resultEl:', resultEl);
-      console.log('   resultEl.value BEFORE:', resultEl.value);
-      console.log('   Will set to:', currentResult.translated_text);
+      logger.debug('Updating UI with translation');
       
-      const uiUpdateStart = Date.now();
       resultEl.value = currentResult.translated_text;
-      console.log(`   ✓ Textarea updated (took ${Date.now() - uiUpdateStart}ms)`);
-      console.log('   resultEl.value AFTER:', resultEl.value);
-      console.log('   Textarea should NOW show:', currentResult.translated_text);
       
       // Update language info (capitalize first letter only)
       const capitalize = (str) => str ? str.charAt(0).toUpperCase() + str.slice(1).toLowerCase() : '';
@@ -482,34 +483,19 @@
       const tgtLang = capitalize(currentResult.target_language) || 'Vi';
       const langText = `${srcLang} → ${tgtLang}`;
       
-      console.log('🌐 [Popup] Updating language info...');
-      console.log('   langInfo.textContent BEFORE:', langInfo.textContent);
-      console.log('   Will set to:', langText);
-      
       langInfo.textContent = langText;
-      console.log('   langInfo.textContent AFTER:', langInfo.textContent);
-      
-      const totalTime = Date.now() - eventStartTime;
-      console.log('═══════════════════════════════════════════');
-      console.log(`✅ [Popup] UI UPDATED SUCCESSFULLY! (took ${totalTime}ms)`);
-      console.log('   Final state:');
-      console.log('   - Textarea:', resultEl.value);
-      console.log('   - Language:', langInfo.textContent);
-      console.log('═══════════════════════════════════════════');
       
       // Show popup with fade-in animation IMMEDIATELY
-      console.log('✨ [Popup] Fading in popup...');
       const container = document.getElementById('container');
       container.classList.add('visible');
-      console.log('✓ [Popup] Popup visible with result!');
+      logger.info('Popup updated and visible');
       
       // Start auto-close timer (if enabled)
-      console.log('═══════════════════════════════════════════');
-      console.log('🕐 [Popup] Calling startAutoCloseTimer()...');
-      console.log(`   Current autoCloseSeconds value: ${autoCloseSeconds}`);
       startAutoCloseTimer();
+      
+      endTimer();
       });
-      console.log('✓ [Popup] Listener setup complete');
+      logger.info('Translation listener setup complete');
 
       // Copy button - Web Clipboard API (fastest!)
       copyBtn.addEventListener('click', async () => {
@@ -523,7 +509,7 @@
             copyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4CAF50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
           }, 1000);
         } catch (err) {
-          console.error('Copy failed:', err);
+          logger.error('Copy failed', err);
         }
         }
       });
@@ -563,10 +549,7 @@
         }
       });
 
-        console.log('═══════════════════════════════════════════');
-        console.log('✅ [Popup] INITIALIZATION COMPLETE');
-        console.log('   Listener active, waiting for translation events...');
-        console.log('═══════════════════════════════════════════');
+        logger.info('Popup initialization complete');
       }
 
     // Start initialization when DOM is ready

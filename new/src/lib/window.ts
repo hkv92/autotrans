@@ -1,97 +1,62 @@
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { TranslationResult } from "@/types/translation";
+import { logger } from "./logger";
 
 export async function openPopupWindow(result: TranslationResult) {
-  const startTime = Date.now();
-  const logTiming = (step: string) => {
-    const elapsed = Date.now() - startTime;
-    console.log(`⏱️  [${elapsed}ms] ${step}`);
-  };
+  const endTimer = logger.time("Open popup window");
   
   try {
-    console.log("═══════════════════════════════════════════");
-    console.log("🪟 [Window] OPENING POPUP WINDOW");
-    console.log("═══════════════════════════════════════════");
-    console.log("Translation result to send:", result);
-    console.log("  - translated_text:", result.translated_text);
-    console.log("  - source_language:", result.source_language);
-    console.log("  - target_language:", result.target_language);
-    console.log("  - duration_ms:", result.duration_ms);
-    logTiming("Start openPopupWindow");
+    logger.group("Window: Opening Popup", () => {
+      logger.debug("Translation result", {
+        text: result.translated_text.substring(0, 50) + "...",
+        from: result.source_language,
+        to: result.target_language,
+        duration: result.duration_ms
+      });
+    });
     
     // Get popup window (pre-defined in tauri.conf.json)
-    console.log("🔍 [Window] Getting popup by label 'popup'...");
+    logger.debug("Getting popup by label 'popup'");
     const popup = await WebviewWindow.getByLabel("popup");
     
     if (!popup) {
-      console.error("═══════════════════════════════════════════");
-      console.error("❌ [Window] POPUP WINDOW NOT FOUND!");
-      console.error("═══════════════════════════════════════════");
+      logger.error("Popup window not found!");
       return;
     }
     
-    console.log("✓ [Window] Popup window found:", popup);
-    logTiming("Got popup window");
+    logger.debug("Popup window found");
     
     // Check if popup is currently visible
     const isVisible = await popup.isVisible();
-    console.log("📊 [Window] Popup visibility status:", isVisible);
-    logTiming("Checked visibility");
+    logger.debug("Popup visibility", { isVisible });
     
     // If popup is already visible, hide it first to clear old content
     if (isVisible) {
-      console.log("🔄 [Window] Popup already visible, hiding first...");
+      logger.debug("Popup already visible, hiding first");
       await popup.hide();
-      logTiming("Popup hidden");
-      console.log("✓ [Window] Popup hidden");
       // Wait for hide event to trigger reset
-      console.log("⏳ [Window] Waiting 50ms for hide event to trigger reset...");
       await new Promise(resolve => setTimeout(resolve, 50));
-      logTiming("Hide reset wait complete");
+      logger.debug("Hide reset complete");
     }
     
     // EMIT RESULT FIRST (while popup is hidden!)
-    console.log("═══════════════════════════════════════════");
-    console.log("📤 [Window] EMITTING RESULT TO HIDDEN POPUP");
-    console.log("═══════════════════════════════════════════");
-    console.log("Event name: 'translation-result'");
-    console.log("Payload:", result);
-    console.log("  - translated_text:", result.translated_text);
-    
-    const emitStart = Date.now();
+    logger.debug("Emitting result to hidden popup");
     await popup.emit("translation-result", result);
-    logTiming("Event emitted to hidden popup");
-    console.log(`✓ [Window] emit() took ${Date.now() - emitStart}ms`);
     
     // Small delay for popup to process event
     await new Promise(resolve => setTimeout(resolve, 50));
-    logTiming("Event processing delay");
     
     // NOW show popup (already has result!)
-    console.log("═══════════════════════════════════════════");
-    console.log("👁️  [Window] SHOWING POPUP WITH RESULT");
-    console.log("═══════════════════════════════════════════");
-    
-    const showStart = Date.now();
+    logger.debug("Showing popup with result");
     await popup.show();
-    logTiming("popup.show() completed");
-    console.log(`✓ [Window] popup.show() took ${Date.now() - showStart}ms`);
-    
     await popup.setFocus();
-    logTiming("popup.setFocus() completed");
     
-    console.log("═══════════════════════════════════════════");
-    console.log("✅ [Window] COMPLETE - Popup should now show result");
-    console.log(`   Total time: ${Date.now() - startTime}ms`);
-    console.log("═══════════════════════════════════════════");
+    endTimer();
+    logger.info("Popup opened successfully");
     
     return popup;
   } catch (error) {
-    console.error("═══════════════════════════════════════════");
-    console.error("❌ [Window] FAILED TO OPEN POPUP!");
-    console.error("═══════════════════════════════════════════");
-    console.error("Error:", error);
-    console.error("Stack:", error instanceof Error ? error.stack : "N/A");
+    logger.error("Failed to open popup window", error);
     throw error;
   }
 }

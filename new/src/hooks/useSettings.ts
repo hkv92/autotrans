@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { invoke } from "@tauri-apps/api/core";
 import type { Settings } from "../types/settings";
+import { logger } from "@/lib/logger";
 
 interface SettingsStore {
   settings: Settings | null;
@@ -14,7 +15,7 @@ interface SettingsStore {
 }
 
 // Debounce timer for auto-save
-let saveTimer: NodeJS.Timeout | null = null;
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
 
 export const useSettings = create<SettingsStore>((set, get) => ({
   settings: null,
@@ -26,9 +27,9 @@ export const useSettings = create<SettingsStore>((set, get) => ({
     try {
       const settings = await invoke<Settings>("get_settings");
       set({ settings, loading: false });
-      console.log("[Settings] Loaded settings:", settings);
+      logger.debug("Settings loaded", settings);
     } catch (error) {
-      console.error("Failed to load settings:", error);
+      logger.error("Failed to load settings", error);
       set({ error: String(error), loading: false });
     }
   },
@@ -43,26 +44,26 @@ export const useSettings = create<SettingsStore>((set, get) => ({
     
     // Update state immediately for UI responsiveness
     set({ settings: newSettings });
-    console.log("[Settings] State updated (UI):", updates);
+    logger.debug("Settings state updated", updates);
     
     // Debounce auto-save to backend (500ms)
     if (saveTimer) {
       clearTimeout(saveTimer);
-      console.log("[Settings] Cleared previous save timer");
+      logger.debug("Cleared previous save timer");
     }
     
     saveTimer = setTimeout(async () => {
       try {
-        console.log("[Settings] Auto-saving to backend...", newSettings);
+        logger.debug("Auto-saving settings to backend");
         await invoke("save_settings", { settings: newSettings });
-        console.log("[Settings] ✅ Auto-save complete");
+        logger.info("Settings saved successfully");
       } catch (error) {
-        console.error("[Settings] ❌ Auto-save failed:", error);
+        logger.error("Failed to save settings", error);
         set({ error: String(error) });
       }
     }, 500);
     
-    console.log("[Settings] Save timer started (500ms)");
+    logger.debug("Save timer started (500ms)");
   },
 
   resetSettings: async () => {
@@ -70,9 +71,9 @@ export const useSettings = create<SettingsStore>((set, get) => ({
     try {
       const settings = await invoke<Settings>("reset_settings");
       set({ settings, loading: false });
-      console.log("[Settings] Settings reset to defaults");
+      logger.info("Settings reset to defaults");
     } catch (error) {
-      console.error("Failed to reset settings:", error);
+      logger.error("Failed to reset settings", error);
       set({ error: String(error), loading: false });
     }
   },
