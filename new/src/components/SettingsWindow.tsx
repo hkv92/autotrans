@@ -122,7 +122,7 @@ export function SettingsWindow() {
             }}
             className="h-[16px] w-[16px]"
           />
-          <Label className="text-xs">Khởi động cùng Windows</Label>
+          <Label className="text-xs">Khởi động</Label>
         </div>
 
         {/* 2 cột: Labels | Controls */}

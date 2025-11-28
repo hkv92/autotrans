@@ -63,7 +63,7 @@ impl Default for Settings {
             google_translate_endpoint: "https://translate.googleapis.com/translate_a/single".to_string(),
             request_timeout_ms: 30000,
             app_version: "0.1.0".to_string(),
-            autostart: false,
+            autostart: true,
         }
     }
 }
