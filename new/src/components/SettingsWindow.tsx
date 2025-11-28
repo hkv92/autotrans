@@ -5,6 +5,7 @@ import { Card } from "./ui/card";
 import { Label } from "./ui/label";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
+import { Input } from "./ui/input";
 import { HotkeyInput } from "./HotkeyInput";
 import { HotkeyInputWin32 } from "./HotkeyInputWin32";
 import { TrialStatusDialog } from "./TrialStatusDialog";
@@ -174,6 +175,29 @@ export function SettingsWindow() {
                 />
               </>
             )}
+          </div>
+        </Card>
+
+        {/* Popup Settings */}
+        <Card className="p-4 pt-6 !gap-3 relative">
+          <h2 className="text-sm font-semibold absolute -top-3 left-3 bg-white px-2 z-10">Cài đặt Popup</h2>
+          
+          <div className="flex items-center justify-between gap-4">
+            <Label className="min-w-fit text-xs">Tự động đóng (giây)</Label>
+            <Input
+              type="number"
+              min="0"
+              max="999"
+              value={settings.auto_close_seconds}
+              onChange={(e) => {
+                const value = parseInt(e.target.value) || 0;
+                const clampedValue = Math.max(0, Math.min(999, value));
+                console.log(`[Settings] Auto-close changed: ${clampedValue} seconds`);
+                updateSettings({ auto_close_seconds: clampedValue });
+              }}
+              className="w-[200px] h-[24px] px-2 text-xs"
+              placeholder="0"
+            />
           </div>
         </Card>
 

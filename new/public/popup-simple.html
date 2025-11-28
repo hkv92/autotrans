@@ -272,6 +272,10 @@
     let isLocked = true; // Default: LOCKED
     let isPinned = false;
     let lastTranslatedText = ''; // Track last result to avoid duplicates
+    
+    // Auto-close timer
+    let autoCloseTimer = null;
+    let autoCloseSeconds = 0;
 
     // Main initialization function (async)
     async function initPopup() {
@@ -283,11 +287,14 @@
         const settings = await invoke('get_settings');
         isLocked = settings.locked !== undefined ? settings.locked : true;
         isPinned = settings.pinned !== undefined ? settings.pinned : false;
+        autoCloseSeconds = settings.auto_close_seconds !== undefined ? settings.auto_close_seconds : 0;
         
         // Apply loaded state
         updateLockUI();
         updatePinUI();
         await currentWindow.setAlwaysOnTop(isPinned);
+        
+        console.log('✓ [Popup] Settings loaded - autoCloseSeconds:', autoCloseSeconds);
       } catch (e) {
         console.error('Failed to load settings:', e);
       }
@@ -326,6 +333,67 @@
       }
       }
 
+      // Auto-close timer functions
+      function startAutoCloseTimer() {
+        stopAutoCloseTimer(); // Clear any existing timer
+        
+        console.log('═══════════════════════════════════════════');
+        console.log('⏰ [Popup] START AUTO-CLOSE TIMER');
+        console.log('═══════════════════════════════════════════');
+        console.log(`   autoCloseSeconds: ${autoCloseSeconds}`);
+        console.log(`   Will hide popup after: ${autoCloseSeconds * 1000}ms`);
+        
+        if (autoCloseSeconds > 0) {
+          const startTime = Date.now();
+          console.log(`✅ [Popup] Timer STARTED at ${startTime}`);
+          
+          autoCloseTimer = setTimeout(() => {
+            const elapsed = Date.now() - startTime;
+            console.log('═══════════════════════════════════════════');
+            console.log('⏰ [Popup] TIMER EXPIRED - HIDING POPUP');
+            console.log('═══════════════════════════════════════════');
+            console.log(`   Expected: ${autoCloseSeconds * 1000}ms`);
+            console.log(`   Actual: ${elapsed}ms`);
+            console.log(`   Calling currentWindow.hide()...`);
+            currentWindow.hide();
+          }, autoCloseSeconds * 1000);
+          
+          console.log(`   Timer ID: ${autoCloseTimer}`);
+          console.log('═══════════════════════════════════════════');
+        } else {
+          console.log('⏰ [Popup] Auto-close DISABLED (0 seconds)');
+          console.log('═══════════════════════════════════════════');
+        }
+      }
+      
+      function stopAutoCloseTimer() {
+        if (autoCloseTimer) {
+          console.log('═══════════════════════════════════════════');
+          console.log('⏹️ [Popup] STOP AUTO-CLOSE TIMER');
+          console.log('═══════════════════════════════════════════');
+          console.log(`   Timer ID: ${autoCloseTimer}`);
+          clearTimeout(autoCloseTimer);
+          autoCloseTimer = null;
+          console.log('   ✅ Timer cleared');
+          console.log('═══════════════════════════════════════════');
+        }
+      }
+      
+      function pauseAutoCloseTimer() {
+        console.log('⏸️ [Popup] PAUSE timer (user hover)');
+        stopAutoCloseTimer();
+      }
+      
+      function resumeAutoCloseTimer() {
+        console.log('▶️ [Popup] RESUME timer (mouse leave) - restarting...');
+        startAutoCloseTimer();
+      }
+      
+      // Add mouse hover handlers for timer control
+      const container = document.getElementById('container');
+      container.addEventListener('mouseenter', pauseAutoCloseTimer);
+      container.addEventListener('mouseleave', resumeAutoCloseTimer);
+      
       // Init settings
       loadSettings();
 
@@ -333,6 +401,10 @@
       console.log('👂 [Popup] Setting up window hide listener...');
       await listen('tauri://window-hide', () => {
         console.log('🙈 [Popup] Window hidden - resetting for next time');
+        
+        // Stop auto-close timer
+        stopAutoCloseTimer();
+        
         // Reset IMMEDIATELY when hidden (no delay!)
         resultEl.value = ''; // Clear textarea
         langInfo.textContent = 'Auto → Vi';
@@ -352,6 +424,8 @@
       console.log('👂 [Popup] Setting up translation-result listener...');
       let eventCounter = 0;
       await listen('translation-result', async (event) => {
+      // Reload settings to get latest autoCloseSeconds value
+      await loadSettings();
       eventCounter++;
       const eventStartTime = Date.now();
       console.log('═══════════════════════════════════════════');
@@ -428,6 +502,12 @@
       const container = document.getElementById('container');
       container.classList.add('visible');
       console.log('✓ [Popup] Popup visible with result!');
+      
+      // Start auto-close timer (if enabled)
+      console.log('═══════════════════════════════════════════');
+      console.log('🕐 [Popup] Calling startAutoCloseTimer()...');
+      console.log(`   Current autoCloseSeconds value: ${autoCloseSeconds}`);
+      startAutoCloseTimer();
       });
       console.log('✓ [Popup] Listener setup complete');
 
