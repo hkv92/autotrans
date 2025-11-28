@@ -48,8 +48,8 @@ impl Default for Settings {
         Self {
             primary_language: "vi".to_string(),
             secondary_language: "en".to_string(),
-            translate_shortcut: "Ctrl+Shift+T".to_string(),
-            replace_shortcut: "Ctrl+Shift+R".to_string(),
+            translate_shortcut: "Ctrl+Space".to_string(),
+            replace_shortcut: "Shift+Space".to_string(),
             use_win32_hotkeys: Some(false),
             win32_translate_shortcut: Some("F5".to_string()),
             win32_replace_shortcut: Some("Shift+F5".to_string()),

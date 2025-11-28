@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { useSettings } from "@/hooks/useSettings";
 import { useLicense } from "@/hooks/useLicense";
@@ -40,6 +40,7 @@ export function SettingsWindow() {
   const [trialDialogOpen, setTrialDialogOpen] = useState(false);
   const [activationDialogOpen, setActivationDialogOpen] = useState(false);
   const [proInfoDialogOpen, setProInfoDialogOpen] = useState(false);
+  const autostartSynced = useRef(false);
 
   useEffect(() => {
     loadSettings();
@@ -50,23 +51,37 @@ export function SettingsWindow() {
     await getLicenseState();
   };
 
-  // Sync autostart state on mount
+  // Sync autostart state ONCE on mount - enable if settings says true but registry is false
   useEffect(() => {
     const syncAutostartState = async () => {
+      if (!settings || autostartSynced.current) return;
+      autostartSynced.current = true;
+      
       try {
-        const enabled = await invoke<boolean>("is_autostart_enabled");
-        if (settings && settings.autostart !== enabled) {
-          updateSettings({ autostart: enabled });
+        const registryEnabled = await invoke<boolean>("is_autostart_enabled");
+        const settingsEnabled = settings.autostart;
+        
+        console.log("🔄 Syncing autostart: settings=", settingsEnabled, "registry=", registryEnabled);
+        
+        // If mismatch, sync registry to match settings
+        if (settingsEnabled && !registryEnabled) {
+          console.log("✅ Settings autostart=true but registry=false, enabling...");
+          await invoke("enable_autostart");
+        } else if (!settingsEnabled && registryEnabled) {
+          console.log("❌ Settings autostart=false but registry=true, disabling...");
+          await invoke("disable_autostart");
+        } else {
+          console.log("✓ Autostart already in sync");
         }
       } catch (error) {
-        console.error("Failed to check autostart state:", error);
+        console.error("Failed to sync autostart state:", error);
       }
     };
     
     if (settings) {
       syncAutostartState();
     }
-  }, [settings?.autostart]);
+  }, [settings]);
 
   if (loading) {
     return (
@@ -193,38 +208,38 @@ export function SettingsWindow() {
             <>
               <HotkeyInputWin32
                 label="Phím dịch"
-                value={settings.win32_translate_shortcut || settings.translate_shortcut || "Ctrl+Shift+T"}
+                value={settings.win32_translate_shortcut || settings.translate_shortcut || "Ctrl+Space"}
                 onChange={(value) => {
                   updateSettings({ win32_translate_shortcut: value });
                 }}
-                placeholder="Ctrl+Shift+T"
+                placeholder="Ctrl+Space"
               />
               <HotkeyInputWin32
                 label="Phím thay thế"
-                value={settings.win32_replace_shortcut || settings.replace_shortcut || "Ctrl+Shift+R"}
+                value={settings.win32_replace_shortcut || settings.replace_shortcut || "Shift+Space"}
                 onChange={(value) => {
                   updateSettings({ win32_replace_shortcut: value });
                 }}
-                placeholder="Ctrl+Shift+R"
+                placeholder="Shift+Space"
               />
             </>
           ) : (
             <>
               <HotkeyInput
                 label="Phím dịch"
-                value={settings.translate_shortcut || "Ctrl+Shift+T"}
+                value={settings.translate_shortcut || "Ctrl+Space"}
                 onChange={(value) => {
                   updateSettings({ translate_shortcut: value });
                 }}
-                placeholder="Ctrl+Shift+T"
+                placeholder="Ctrl+Space"
               />
               <HotkeyInput
                 label="Phím thay thế"
-                value={settings.replace_shortcut || "Ctrl+Shift+R"}
+                value={settings.replace_shortcut || "Shift+Space"}
                 onChange={(value) => {
                   updateSettings({ replace_shortcut: value });
                 }}
-                placeholder="Ctrl+Shift+R"
+                placeholder="Shift+Space"
               />
             </>
           )}
