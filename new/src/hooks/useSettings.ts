@@ -1,8 +1,8 @@
 import { create } from "zustand";
-import { invoke } from "@tauri-apps/api/core";
 import type { Settings } from "../types/settings";
 import { logger } from "@/lib/logger";
-import { TIMING } from "@/lib/constants";
+import { TIMING, DEFAULT_SETTINGS } from "@/lib/constants";
+import { safeInvoke } from "@/lib/error-handler";
 
 interface SettingsStore {
   settings: Settings | null;
@@ -25,14 +25,16 @@ export const useSettings = create<SettingsStore>((set, get) => ({
 
   loadSettings: async () => {
     set({ loading: true, error: null });
-    try {
-      const settings = await invoke<Settings>("get_settings");
-      set({ settings, loading: false });
-      logger.debug("Settings loaded", settings);
-    } catch (error) {
-      logger.error("Failed to load settings", error);
-      set({ error: String(error), loading: false });
-    }
+    
+    // Use safeInvoke with DEFAULT_SETTINGS fallback
+    const settings = await safeInvoke<Settings>(
+      "get_settings",
+      undefined,
+      DEFAULT_SETTINGS as Settings
+    );
+    
+    set({ settings, loading: false });
+    logger.debug("Settings loaded", settings);
   },
 
   updateSettings: async (updates: Partial<Settings>) => {
@@ -54,13 +56,18 @@ export const useSettings = create<SettingsStore>((set, get) => ({
     }
     
     saveTimer = setTimeout(async () => {
-      try {
-        logger.debug("Auto-saving settings to backend");
-        await invoke("save_settings", { settings: newSettings });
+      logger.debug("Auto-saving settings to backend");
+      
+      // Use safeInvoke - will log error but not throw
+      const success = await safeInvoke<void>("save_settings", { settings: newSettings }, undefined)
+        .then(() => true)
+        .catch(() => false);
+      
+      if (success) {
         logger.info("Settings saved successfully");
-      } catch (error) {
-        logger.error("Failed to save settings", error);
-        set({ error: String(error) });
+      } else {
+        logger.error("Failed to save settings, will retry on next change");
+        set({ error: "Failed to save settings" });
       }
     }, TIMING.SETTINGS_SAVE_DEBOUNCE);
     
@@ -69,13 +76,15 @@ export const useSettings = create<SettingsStore>((set, get) => ({
 
   resetSettings: async () => {
     set({ loading: true, error: null });
-    try {
-      const settings = await invoke<Settings>("reset_settings");
-      set({ settings, loading: false });
-      logger.info("Settings reset to defaults");
-    } catch (error) {
-      logger.error("Failed to reset settings", error);
-      set({ error: String(error), loading: false });
-    }
+    
+    // Use safeInvoke with DEFAULT_SETTINGS fallback
+    const settings = await safeInvoke<Settings>(
+      "reset_settings",
+      undefined,
+      DEFAULT_SETTINGS as Settings
+    );
+    
+    set({ settings, loading: false });
+    logger.info("Settings reset to defaults");
   },
 }));

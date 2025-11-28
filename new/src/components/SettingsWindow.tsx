@@ -13,6 +13,7 @@ import { ActivationDialog } from "./ActivationDialog";
 import { ProInfoDialog } from "./ProInfoDialog";
 import { POPUP } from "@/lib/constants";
 import { logger } from "@/lib/logger";
+import { clamp, parseIntSafe } from "@/lib/error-handler";
 import {
   Select,
   SelectContent,
@@ -192,10 +193,11 @@ export function SettingsWindow() {
               max={POPUP.MAX_AUTO_CLOSE_SECONDS}
               value={settings.auto_close_seconds}
               onChange={(e) => {
-                const value = parseInt(e.target.value) || 0;
-                const clampedValue = Math.max(
+                const value = parseIntSafe(e.target.value, 0);
+                const clampedValue = clamp(
+                  value,
                   POPUP.MIN_AUTO_CLOSE_SECONDS, 
-                  Math.min(POPUP.MAX_AUTO_CLOSE_SECONDS, value)
+                  POPUP.MAX_AUTO_CLOSE_SECONDS
                 );
                 logger.debug("Auto-close setting changed", { seconds: clampedValue });
                 updateSettings({ auto_close_seconds: clampedValue });

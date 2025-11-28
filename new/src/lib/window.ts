@@ -3,6 +3,7 @@ import { listen } from "@tauri-apps/api/event";
 import { TranslationResult } from "@/types/translation";
 import { logger } from "./logger";
 import { TIMING } from "./constants";
+import { safeEmit } from "./error-handler";
 
 /**
  * Wait for popup to emit 'popup-ready' event
@@ -82,7 +83,12 @@ export async function openPopupWindow(result: TranslationResult) {
     
     // NOW emit result (popup is ready to receive)
     logger.debug("Emitting translation result to ready popup");
-    await popup.emit("translation-result", result);
+    const emitSuccess = await safeEmit(popup, "translation-result", result);
+    
+    if (!emitSuccess) {
+      logger.error("Failed to emit translation result, popup may not display correctly");
+      // Continue anyway - popup might still work
+    }
     
     await popup.setFocus();
     
