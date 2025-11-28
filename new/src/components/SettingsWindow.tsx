@@ -228,27 +228,28 @@ export function SettingsWindow() {
             className="h-[24px] px-2 text-xs w-full"
             placeholder="0"
           />
-          
+        </div>
+
+        {/* Autostart Setting */}
+        <div className="grid grid-cols-[1fr_auto] gap-x-2 items-center mt-2">
           <Label className="text-xs">Khởi động cùng Windows</Label>
-          <div className="flex items-center">
-            <Checkbox
-              checked={settings.autostart}
-              onCheckedChange={async (checked: boolean | "indeterminate") => {
-                const enabled = checked === true;
-                try {
-                  if (enabled) {
-                    await invoke("enable_autostart");
-                  } else {
-                    await invoke("disable_autostart");
-                  }
-                  updateSettings({ autostart: enabled });
-                } catch (error) {
-                  console.error("Failed to update autostart:", error);
+          <Checkbox
+            checked={settings.autostart}
+            onCheckedChange={async (checked: boolean | "indeterminate") => {
+              const enabled = checked === true;
+              try {
+                if (enabled) {
+                  await invoke("enable_autostart");
+                } else {
+                  await invoke("disable_autostart");
                 }
-              }}
-              className="h-[16px] w-[16px]"
-            />
-          </div>
+                updateSettings({ autostart: enabled });
+              } catch (error) {
+                console.error("Failed to update autostart:", error);
+              }
+            }}
+            className="h-[16px] w-[16px]"
+          />
         </div>
 
       </div>
