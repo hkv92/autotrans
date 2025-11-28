@@ -1,5 +1,5 @@
 import { useEffect, useRef, useCallback, useState } from "react";
-import { useSettings } from "@/hooks/useSettings";
+import { useSettings } from "@/contexts/SettingsContext";
 import { useHotkey } from "@/hooks/useHotkey";
 import { useWin32Hotkey } from "@/hooks/useWin32Hotkey";
 import { useClipboard } from "@/hooks/useClipboard";

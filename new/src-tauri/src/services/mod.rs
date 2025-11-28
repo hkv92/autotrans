@@ -3,6 +3,9 @@ pub mod license;
 pub mod translation;
 pub mod hotkey;
 pub mod clipboard;
+pub mod window_manager;
+pub mod simple_cache;
+pub mod logger;
 
 // Win32 hotkey system - OLD implementation (manual Win32 API)
 // DEPRECATED: Has message loop issue, callback not called

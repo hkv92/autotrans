@@ -4,6 +4,7 @@ mod services;
 use commands::{settings, license, translation, hotkey, clipboard};
 use services::hotkey::{HotkeyManager, setup_hotkey_handler};
 use services::clipboard::ClipboardService;
+use services::window_manager::WindowManager;
 use tauri::{Manager, menu::{Menu, MenuItem}, tray::{TrayIconBuilder, TrayIconEvent}};
 
 // Win32 hotkey manager (Windows-only) - NEW: Using win-hotkeys crate
@@ -68,6 +69,11 @@ pub fn run() {
     
     builder
         .setup(|app| {
+            // Initialize Window Manager
+            let window_manager = WindowManager::new(app.handle().clone());
+            app.manage(window_manager);
+            log::info!("✅ Window Manager initialized");
+            
             // Setup hotkey event handler (plugin-based)
             setup_hotkey_handler(&app.handle());
             

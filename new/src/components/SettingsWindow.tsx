@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { enable, disable, isEnabled } from "@tauri-apps/plugin-autostart";
-import { useSettings } from "@/hooks/useSettings";
+import { useSettings } from "@/contexts/SettingsContext";
 import { useLicense } from "@/hooks/useLicense";
 import { TitleBar } from "./TitleBar";
 import { Label } from "./ui/label";
@@ -35,7 +35,7 @@ const LANGUAGES = [
 ];
 
 export function SettingsWindow() {
-  const { settings, loading, loadSettings, updateSettings } = useSettings();
+  const { settings, isLoading, updateSettings } = useSettings();
   const { getLicenseState } = useLicense();
   const [trialDialogOpen, setTrialDialogOpen] = useState(false);
   const [activationDialogOpen, setActivationDialogOpen] = useState(false);
@@ -43,9 +43,8 @@ export function SettingsWindow() {
   const autostartSynced = useRef(false);
 
   useEffect(() => {
-    loadSettings();
     loadLicenseState();
-  }, [loadSettings]);
+  }, []); // Settings auto-loaded by context
 
   const loadLicenseState = async () => {
     await getLicenseState();
@@ -83,7 +82,7 @@ export function SettingsWindow() {
     }
   }, [settings]);
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <p>Loading settings...</p>
