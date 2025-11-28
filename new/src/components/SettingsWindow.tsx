@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
 import { useSettings } from "@/hooks/useSettings";
 import { useLicense } from "@/hooks/useLicense";
 import { TitleBar } from "./TitleBar";
 import { Label } from "./ui/label";
 import { Input } from "./ui/input";
+import { Checkbox } from "./ui/checkbox";
 import { HotkeyInput } from "./HotkeyInput";
 import { HotkeyInputWin32 } from "./HotkeyInputWin32";
 import { TrialStatusDialog } from "./TrialStatusDialog";
@@ -47,6 +49,24 @@ export function SettingsWindow() {
   const loadLicenseState = async () => {
     await getLicenseState();
   };
+
+  // Sync autostart state on mount
+  useEffect(() => {
+    const syncAutostartState = async () => {
+      try {
+        const enabled = await invoke<boolean>("is_autostart_enabled");
+        if (settings && settings.autostart !== enabled) {
+          updateSettings({ autostart: enabled });
+        }
+      } catch (error) {
+        console.error("Failed to check autostart state:", error);
+      }
+    };
+    
+    if (settings) {
+      syncAutostartState();
+    }
+  }, [settings?.autostart]);
 
   if (loading) {
     return (
@@ -208,6 +228,27 @@ export function SettingsWindow() {
             className="h-[24px] px-2 text-xs w-full"
             placeholder="0"
           />
+          
+          <Label className="text-xs">Khởi động cùng Windows</Label>
+          <div className="flex items-center">
+            <Checkbox
+              checked={settings.autostart}
+              onCheckedChange={async (checked: boolean | "indeterminate") => {
+                const enabled = checked === true;
+                try {
+                  if (enabled) {
+                    await invoke("enable_autostart");
+                  } else {
+                    await invoke("disable_autostart");
+                  }
+                  updateSettings({ autostart: enabled });
+                } catch (error) {
+                  console.error("Failed to update autostart:", error);
+                }
+              }}
+              className="h-[16px] w-[16px]"
+            />
+          </div>
         </div>
 
       </div>

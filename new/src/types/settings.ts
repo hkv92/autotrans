@@ -13,6 +13,7 @@ export interface Settings {
   google_translate_endpoint: string;
   request_timeout_ms: number;
   app_version: string;
+  autostart: boolean;
   
   // Win32 hotkey settings (Windows-only)
   use_win32_hotkeys?: boolean;

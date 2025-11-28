@@ -1,7 +1,7 @@
 mod commands;
 mod services;
 
-use commands::{settings, license, translation, hotkey, clipboard};
+use commands::{settings, license, translation, hotkey, clipboard, autostart};
 use services::hotkey::{HotkeyManager, setup_hotkey_handler};
 use services::clipboard::ClipboardService;
 
@@ -29,6 +29,10 @@ pub fn run() {
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            Some(vec!["--minimized"]),
+        ))
         .manage(HotkeyManager::new())
         .manage(ClipboardService::new().expect("Failed to initialize clipboard"));
     
@@ -61,6 +65,10 @@ pub fn run() {
             settings::get_settings,
             settings::save_settings,
             settings::reset_settings,
+            // Autostart
+            autostart::enable_autostart,
+            autostart::disable_autostart,
+            autostart::is_autostart_enabled,
             // License
             license::start_trial,
             license::get_trial_info,
