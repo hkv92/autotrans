@@ -11,6 +11,8 @@ import { HotkeyInputWin32 } from "./HotkeyInputWin32";
 import { TrialStatusDialog } from "./TrialStatusDialog";
 import { ActivationDialog } from "./ActivationDialog";
 import { ProInfoDialog } from "./ProInfoDialog";
+import { POPUP } from "@/lib/constants";
+import { logger } from "@/lib/logger";
 import {
   Select,
   SelectContent,
@@ -186,13 +188,16 @@ export function SettingsWindow() {
             <Label className="min-w-fit text-xs">Tự động đóng (giây)</Label>
             <Input
               type="number"
-              min="0"
-              max="999"
+              min={POPUP.MIN_AUTO_CLOSE_SECONDS}
+              max={POPUP.MAX_AUTO_CLOSE_SECONDS}
               value={settings.auto_close_seconds}
               onChange={(e) => {
                 const value = parseInt(e.target.value) || 0;
-                const clampedValue = Math.max(0, Math.min(999, value));
-                console.log(`[Settings] Auto-close changed: ${clampedValue} seconds`);
+                const clampedValue = Math.max(
+                  POPUP.MIN_AUTO_CLOSE_SECONDS, 
+                  Math.min(POPUP.MAX_AUTO_CLOSE_SECONDS, value)
+                );
+                logger.debug("Auto-close setting changed", { seconds: clampedValue });
                 updateSettings({ auto_close_seconds: clampedValue });
               }}
               className="w-[200px] h-[24px] px-2 text-xs"

@@ -1,6 +1,7 @@
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { TranslationResult } from "@/types/translation";
 import { logger } from "./logger";
+import { TIMING } from "./constants";
 
 export async function openPopupWindow(result: TranslationResult) {
   const endTimer = logger.time("Open popup window");
@@ -35,7 +36,7 @@ export async function openPopupWindow(result: TranslationResult) {
       logger.debug("Popup already visible, hiding first");
       await popup.hide();
       // Wait for hide event to trigger reset
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await new Promise(resolve => setTimeout(resolve, TIMING.POPUP_RESET_DELAY));
       logger.debug("Hide reset complete");
     }
     
@@ -44,7 +45,7 @@ export async function openPopupWindow(result: TranslationResult) {
     await popup.emit("translation-result", result);
     
     // Small delay for popup to process event
-    await new Promise(resolve => setTimeout(resolve, 50));
+    await new Promise(resolve => setTimeout(resolve, TIMING.POPUP_INIT_DELAY));
     
     // NOW show popup (already has result!)
     logger.debug("Showing popup with result");

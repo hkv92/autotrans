@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { invoke } from "@tauri-apps/api/core";
 import type { Settings } from "../types/settings";
 import { logger } from "@/lib/logger";
+import { TIMING } from "@/lib/constants";
 
 interface SettingsStore {
   settings: Settings | null;
@@ -61,9 +62,9 @@ export const useSettings = create<SettingsStore>((set, get) => ({
         logger.error("Failed to save settings", error);
         set({ error: String(error) });
       }
-    }, 500);
+    }, TIMING.SETTINGS_SAVE_DEBOUNCE);
     
-    logger.debug("Save timer started (500ms)");
+    logger.debug(`Save timer started (${TIMING.SETTINGS_SAVE_DEBOUNCE}ms)`);
   },
 
   resetSettings: async () => {
