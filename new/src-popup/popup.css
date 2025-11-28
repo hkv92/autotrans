@@ -44,7 +44,7 @@ body::after {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 15px;
+  padding: 0 5px 0 15px;
   user-select: none;
 }
 
@@ -132,19 +132,23 @@ body::after {
 }
 
 .popup-btn.copy:hover {
-  background: rgba(76, 175, 80, 0.15);
+  background: rgba(0, 0, 0, 0.08);
 }
 
 .popup-btn.lock:hover {
-  background: rgba(255, 152, 0, 0.15);
+  background: rgba(0, 0, 0, 0.08);
 }
 
 .popup-btn.pin:hover {
-  background: rgba(33, 150, 243, 0.15);
+  background: rgba(0, 0, 0, 0.08);
 }
 
 .popup-btn.close:hover {
-  background: rgba(244, 67, 54, 0.15);
+  background: #E81123;
+}
+
+.popup-btn.close:hover svg {
+  stroke: #FFFFFF;
 }
 
 .popup-content {

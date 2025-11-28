@@ -3,7 +3,7 @@
  * Replaces 600+ lines of vanilla JS with clean React hooks
  */
 
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { usePopupState } from "./hooks/usePopupState";
 import { useAutoCloseTimer } from "./hooks/useAutoCloseTimer";
@@ -18,6 +18,9 @@ export function PopupApp() {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const currentWindow = getCurrentWebviewWindow();
   
+  // Copy feedback state
+  const [showCopySuccess, setShowCopySuccess] = useState(false);
+  
   // Auto-scroll to top when result changes
   useEffect(() => {
     if (textareaRef.current && result) {
@@ -25,19 +28,17 @@ export function PopupApp() {
     }
   }, [result]);
   
-  // Format language display
-  const capitalize = (str: string) => 
-    str ? str.charAt(0).toUpperCase() + str.slice(1).toLowerCase() : "";
-  
+  // Format language display - lowercase
   const sourceLang = result?.source_language === "auto" 
-    ? "Auto" 
-    : capitalize(result?.source_language || "");
-  const targetLang = capitalize(result?.target_language || "Vi");
+    ? "auto" 
+    : (result?.source_language || "").toLowerCase();
+  const targetLang = (result?.target_language || "vi").toLowerCase();
   const langText = `${sourceLang} → ${targetLang}`;
   
   // Handlers
   const handleCopy = async () => {
     console.log("🔵 Copy button clicked!");
+    console.log("🔍 showCopySuccess BEFORE:", showCopySuccess);
     logger.debug("Copy button clicked");
     
     if (!result) {
@@ -49,7 +50,17 @@ export function PopupApp() {
       await navigator.clipboard.writeText(result.translated_text);
       console.log("✅ Text copied to clipboard:", result.translated_text.substring(0, 50));
       logger.debug("Text copied to clipboard");
-      // TODO: Show check icon feedback
+      
+      // Show checkmark feedback
+      console.log("🔄 Setting showCopySuccess to TRUE");
+      setShowCopySuccess(true);
+      console.log("🔍 showCopySuccess AFTER setState:", showCopySuccess);
+      
+      // Reset after 2 seconds
+      setTimeout(() => {
+        console.log("⏰ 2 seconds passed, resetting to FALSE");
+        setShowCopySuccess(false);
+      }, 2000);
     } catch (error) {
       console.error("❌ Copy failed:", error);
       logger.error("Copy failed", error);
@@ -109,6 +120,9 @@ export function PopupApp() {
     }
   };
   
+  // Debug render
+  console.log("🎨 RENDER - showCopySuccess:", showCopySuccess);
+  
   return (
     <div
       ref={containerRef}
@@ -132,10 +146,16 @@ export function PopupApp() {
             onClick={handleCopy}
             data-tooltip="Copy toàn bộ văn bản"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="#4CAF50" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-            </svg>
+            {showCopySuccess ? (
+              <svg viewBox="0 0 24 24" fill="none" stroke="#E81123" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" fill="none" stroke="#000000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+            )}
           </button>
           
           {/* Lock Button */}
@@ -145,12 +165,12 @@ export function PopupApp() {
             data-tooltip="Khóa để tránh chọn nhầm text"
           >
             {isLocked ? (
-              <svg viewBox="0 0 24 24" fill="none" stroke="#F44336" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#E81123" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                 <path d="M7 11V7a5 5 0 0 1 10 0v4" />
               </svg>
             ) : (
-              <svg viewBox="0 0 24 24" fill="none" stroke="#FF9800" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#000000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                 <path d="M7 11V7a5 5 0 0 1 9.9-1" />
               </svg>
@@ -163,7 +183,7 @@ export function PopupApp() {
             onClick={handlePin}
             data-tooltip="Giữ popup luôn hiển thị trên cùng"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke={isPinned ? "#F44336" : "#2196F3"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg viewBox="0 0 24 24" fill="none" stroke={isPinned ? "#E81123" : "#000000"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <line x1="12" y1="17" x2="12" y2="22" />
               <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z" />
             </svg>
@@ -175,7 +195,7 @@ export function PopupApp() {
             onClick={handleClose}
             data-tooltip="Đóng"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="#F44336" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#000000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <line x1="18" y1="6" x2="6" y2="18" />
               <line x1="6" y1="6" x2="18" y2="18" />
             </svg>

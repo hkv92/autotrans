@@ -136,6 +136,6 @@ export const DEFAULT_SETTINGS = {
   secondary_language: 'en',
   auto_close_seconds: 0,
   locked: true,
-  pinned: false,
+  pinned: true,
   use_win32_hotkeys: false,
 } as const;
