@@ -8,7 +8,7 @@
   <title>AutoTrans</title>
   
   <!-- Lucide Icons (Local) -->
-  <script src="/lucide.min.js"></script>
+  <script src="./lucide.min.js"></script>
   
   <style>
     * {
@@ -385,14 +385,21 @@
       }
     });
 
-    // Initialize Lucide icons
-    lucide.createIcons();
+    // Initialize Lucide icons after DOM and scripts ready
+    setTimeout(() => {
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+        console.log('✓ [Popup] Lucide icons initialized');
+      } else {
+        console.error('✗ [Popup] Lucide not loaded!');
+      }
+    }, 100);
 
     // Notify ready
     setTimeout(async () => {
       await currentWindow.emit('popup-ready');
       console.log('✓ [Popup] Ready (vanilla JS with Lucide icons!)');
-    }, 50);
+    }, 150);
   </script>
 </body>
 </html>
