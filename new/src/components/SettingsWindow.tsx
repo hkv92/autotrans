@@ -103,8 +103,30 @@ export function SettingsWindow() {
       {/* Content */}
       <div className="flex-1 flex items-center justify-center overflow-auto">
       <div className="w-fit">
+        {/* Autostart Setting */}
+        <div className="flex items-center gap-2">
+          <Checkbox
+            checked={settings.autostart}
+            onCheckedChange={async (checked: boolean | "indeterminate") => {
+              const enabled = checked === true;
+              try {
+                if (enabled) {
+                  await invoke("enable_autostart");
+                } else {
+                  await invoke("disable_autostart");
+                }
+                updateSettings({ autostart: enabled });
+              } catch (error) {
+                console.error("Failed to update autostart:", error);
+              }
+            }}
+            className="h-[16px] w-[16px]"
+          />
+          <Label className="text-xs">Khởi động cùng Windows</Label>
+        </div>
+
         {/* 2 cột: Labels | Controls */}
-        <div className="grid grid-cols-[130px_180px] gap-x-2 gap-y-2 items-center">
+        <div className="grid grid-cols-[130px_180px] gap-x-2 gap-y-2 items-center mt-2">
           
           {/* Language Settings */}
           <Label className="text-xs">Ngôn ngữ chính</Label>
@@ -227,28 +249,6 @@ export function SettingsWindow() {
             }}
             className="h-[24px] px-2 text-xs w-full"
             placeholder="0"
-          />
-        </div>
-
-        {/* Autostart Setting */}
-        <div className="grid grid-cols-[1fr_auto] gap-x-2 items-center mt-2">
-          <Label className="text-xs">Khởi động cùng Windows</Label>
-          <Checkbox
-            checked={settings.autostart}
-            onCheckedChange={async (checked: boolean | "indeterminate") => {
-              const enabled = checked === true;
-              try {
-                if (enabled) {
-                  await invoke("enable_autostart");
-                } else {
-                  await invoke("disable_autostart");
-                }
-                updateSettings({ autostart: enabled });
-              } catch (error) {
-                console.error("Failed to update autostart:", error);
-              }
-            }}
-            className="h-[16px] w-[16px]"
           />
         </div>
 
