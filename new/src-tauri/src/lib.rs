@@ -72,6 +72,7 @@ pub fn run() {
             license::get_hardware_info,
             license::get_hardware_id,
             license::has_trial_file,
+            license::get_license_state,
             // Translation
             translation::translate_text,
             translation::detect_language,

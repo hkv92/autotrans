@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { useSettings } from "@/hooks/useSettings";
 import { useLicense } from "@/hooks/useLicense";
+import { TitleBar } from "./TitleBar";
 import { Card } from "./ui/card";
 import { Label } from "./ui/label";
 import { Button } from "./ui/button";
-import { Badge } from "./ui/badge";
 import { Input } from "./ui/input";
 import { HotkeyInput } from "./HotkeyInput";
 import { HotkeyInputWin32 } from "./HotkeyInputWin32";
@@ -71,8 +71,21 @@ export function SettingsWindow() {
     );
   }
 
+  const handleBadgeClick = (state: LicenseState) => {
+    if (state === "Pro") {
+      setProInfoDialogOpen(true);
+    } else {
+      setTrialDialogOpen(true);
+    }
+  };
+
   return (
-    <div className="h-screen px-3 pb-3 pt-6 bg-background overflow-auto">
+    <div className="h-screen flex flex-col bg-background">
+      {/* Custom TitleBar */}
+      <TitleBar title="autoTrans" onBadgeClick={handleBadgeClick} />
+      
+      {/* Content */}
+      <div className="flex-1 px-3 pb-3 pt-6 overflow-auto">
       <div className="w-[420px] mx-auto space-y-4">
         {/* Language Settings */}
         <Card className="p-4 pt-6 !gap-3 relative">
@@ -205,37 +218,9 @@ export function SettingsWindow() {
           </div>
         </Card>
 
-        {/* License Info */}
+        {/* License Actions */}
         <Card className="p-4 pt-6 !gap-3 relative">
-          <div className="flex items-center justify-between absolute -top-3 left-3 bg-white px-2 z-10">
-            <h2 className="text-sm font-semibold">License</h2>
-            {licenseState && (
-              <Badge
-                variant={
-                  licenseState === "Pro"
-                    ? "default"
-                    : licenseState === "Trial"
-                    ? "secondary"
-                    : "outline"
-                }
-                className="gap-1"
-              >
-                {licenseState === "Pro" ? (
-                  <>
-                    <CheckCircle2 className="h-3 w-3" />
-                    Pro
-                  </>
-                ) : licenseState === "Trial" ? (
-                  <>
-                    <Clock className="h-3 w-3" />
-                    Trial
-                  </>
-                ) : (
-                  "Pending"
-                )}
-              </Badge>
-            )}
-          </div>
+          <h2 className="text-sm font-semibold absolute -top-3 left-3 bg-white px-2 z-10">License</h2>
 
           <div className="flex gap-2">
             {licenseState === "Pro" ? (
@@ -267,6 +252,7 @@ export function SettingsWindow() {
             )}
           </div>
         </Card>
+      </div>
       </div>
 
       {/* License Dialogs */}

@@ -1,5 +1,5 @@
 use crate::services::license::{
-    TrialManager, TrialData, HardwareIdService, HardwareInfo
+    TrialManager, TrialData, TrialStatus, HardwareIdService, HardwareInfo
 };
 
 #[tauri::command]
@@ -59,4 +59,11 @@ pub async fn get_hardware_id() -> Result<String, String> {
 pub async fn has_trial_file() -> Result<bool, String> {
     let manager = TrialManager::new()?;
     Ok(manager.has_trial_file())
+}
+
+#[tauri::command]
+pub async fn get_license_state() -> Result<TrialStatus, String> {
+    let manager = TrialManager::new()?;
+    let trial_data = manager.get_trial_info()?;
+    Ok(trial_data.status)
 }

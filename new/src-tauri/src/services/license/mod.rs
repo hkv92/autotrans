@@ -4,4 +4,4 @@ pub mod trial;
 
 pub use hardware_id::{HardwareIdService, HardwareInfo};
 pub use encryption::EncryptionService;
-pub use trial::{TrialManager, TrialData};
+pub use trial::{TrialManager, TrialData, TrialStatus};
