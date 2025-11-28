@@ -117,11 +117,13 @@ export function PopupApp() {
       onMouseLeave={resume}
     >
       {/* Titlebar */}
-      <div 
-        className="popup-titlebar" 
-        onMouseDown={handleDragStart}
-      >
-        <div className="popup-lang-info">{langText}</div>
+      <div className="popup-titlebar">
+        <div 
+          className="popup-lang-info"
+          onMouseDown={handleDragStart}
+        >
+          {langText}
+        </div>
         
         <div className="popup-buttons">
           {/* Copy Button */}
