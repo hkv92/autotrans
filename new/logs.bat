@@ -42,9 +42,11 @@ set RUST_BACKTRACE=full
 echo [%date% %time%] Starting AutoTrans... > app.log
 echo. >> app.log
 
-"%APP_PATH%" 2>&1 | tee -a app.log
+"%APP_PATH%" > app.log 2>&1
 
 echo.
 echo =========================================
 echo Logs saved to: app.log
+echo.
+type app.log
 pause

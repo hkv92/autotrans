@@ -26,7 +26,31 @@ if exist "src-tauri\target\release\tauri-app.exe" (
 
 :BUILD
 echo.
-echo [1/1] Building production release...
+echo [1/2] Validating frontend build...
+echo -----------------------------------------
+if not exist "dist\index.html" (
+    echo [WARN] Frontend not built, building now...
+    call pnpm build
+    if errorlevel 1 (
+        echo [ERROR] Frontend build failed!
+        pause
+        exit /b 1
+    )
+)
+if not exist "dist\popup-simple.html" (
+    echo [ERROR] popup-simple.html missing!
+    pause
+    exit /b 1
+)
+if not exist "dist\lucide.min.js" (
+    echo [ERROR] lucide.min.js missing!
+    pause
+    exit /b 1
+)
+echo [OK] All assets present
+echo.
+
+echo [2/2] Building production release...
 echo -----------------------------------------
 echo This may take 5-10 minutes first time.
 echo.
