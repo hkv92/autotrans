@@ -23,7 +23,7 @@
       {
         "label": "popup",
         "title": "AutoTrans",
-        "url": "popup-simple.html",
+        "url": "popup.html",
         "width": 500,
         "height": 400,
         "resizable": true,
