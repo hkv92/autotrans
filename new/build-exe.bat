@@ -28,7 +28,7 @@ echo.
 echo [2/3] Building Tauri app with installer...
 echo -----------------------------------------
 echo This may take 5-10 minutes first time.
-echo Creating .exe installer and .msi...
+echo Creating NSIS .exe installer...
 echo.
 call pnpm tauri build
 if errorlevel 1 (
@@ -44,20 +44,16 @@ echo.
 echo [3/3] Locating installer files...
 echo -----------------------------------------
 if exist "src-tauri\target\release\bundle\nsis\*.exe" (
-    echo [OK] Found .exe installer:
+    echo [OK] Found NSIS installer:
     dir /b "src-tauri\target\release\bundle\nsis\*.exe"
+    echo.
+    echo Location: %~dp0src-tauri\target\release\bundle\nsis\
+) else (
+    echo [ERROR] Installer not found!
 )
-if exist "src-tauri\target\release\bundle\msi\*.msi" (
-    echo [OK] Found .msi installer:
-    dir /b "src-tauri\target\release\bundle\msi\*.msi"
-)
-echo.
-echo Installers location:
-echo %~dp0src-tauri\target\release\bundle\
 echo.
 echo =========================================
-echo Build complete! You can now distribute:
-echo - NSIS installer: bundle\nsis\*.exe
-echo - MSI installer: bundle\msi\*.msi
+echo Build complete! Installer ready at:
+echo bundle\nsis\*.exe
 echo =========================================
 pause
