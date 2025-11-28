@@ -37,34 +37,76 @@ export function PopupApp() {
   
   // Handlers
   const handleCopy = async () => {
-    if (!result) return;
+    console.log("🔵 Copy button clicked!");
+    logger.debug("Copy button clicked");
+    
+    if (!result) {
+      console.log("❌ No result to copy");
+      return;
+    }
     
     try {
       await navigator.clipboard.writeText(result.translated_text);
+      console.log("✅ Text copied to clipboard:", result.translated_text.substring(0, 50));
       logger.debug("Text copied to clipboard");
       // TODO: Show check icon feedback
     } catch (error) {
+      console.error("❌ Copy failed:", error);
       logger.error("Copy failed", error);
     }
   };
   
   const handleLock = async () => {
-    await updateSetting({ locked: !isLocked });
-    logger.debug(`Lock toggled: ${!isLocked}`);
+    console.log("🔵 Lock button clicked! Current:", isLocked, "→ New:", !isLocked);
+    logger.debug(`Lock button clicked: ${isLocked} → ${!isLocked}`);
+    
+    try {
+      await updateSetting({ locked: !isLocked });
+      console.log("✅ Lock toggled successfully");
+      logger.debug(`Lock toggled: ${!isLocked}`);
+    } catch (error) {
+      console.error("❌ Lock toggle failed:", error);
+      logger.error("Lock toggle failed", error);
+    }
   };
   
   const handlePin = async () => {
-    await updateSetting({ pinned: !isPinned });
-    logger.debug(`Pin toggled: ${!isPinned}`);
+    console.log("🔵 Pin button clicked! Current:", isPinned, "→ New:", !isPinned);
+    logger.debug(`Pin button clicked: ${isPinned} → ${!isPinned}`);
+    
+    try {
+      await updateSetting({ pinned: !isPinned });
+      console.log("✅ Pin toggled successfully");
+      logger.debug(`Pin toggled: ${!isPinned}`);
+    } catch (error) {
+      console.error("❌ Pin toggle failed:", error);
+      logger.error("Pin toggle failed", error);
+    }
   };
   
   const handleClose = async () => {
-    await currentWindow.hide();
+    console.log("🔵 Close button clicked!");
+    logger.debug("Close button clicked");
+    
+    try {
+      await currentWindow.hide();
+      console.log("✅ Window hidden");
+    } catch (error) {
+      console.error("❌ Hide failed:", error);
+      logger.error("Hide failed", error);
+    }
   };
   
   const handleDragStart = async (e: React.MouseEvent) => {
+    console.log("🔵 Drag started");
     e.preventDefault();
-    await currentWindow.startDragging();
+    
+    try {
+      await currentWindow.startDragging();
+      console.log("✅ Dragging started");
+    } catch (error) {
+      console.error("❌ Start dragging failed:", error);
+    }
   };
   
   return (

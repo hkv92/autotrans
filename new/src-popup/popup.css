@@ -42,6 +42,7 @@ html, body, #root {
   padding: 0 15px;
   cursor: move;
   user-select: none;
+  -webkit-app-region: drag;
 }
 
 .popup-lang-info {
@@ -54,6 +55,9 @@ html, body, #root {
 .popup-buttons {
   display: flex;
   gap: 2px;
+  -webkit-app-region: no-drag;
+  z-index: 100;
+  position: relative;
 }
 
 .popup-btn {
@@ -69,6 +73,8 @@ html, body, #root {
   justify-content: center;
   transition: all 0.1s ease;
   position: relative;
+  -webkit-app-region: no-drag;
+  pointer-events: auto;
 }
 
 .popup-btn:hover {
