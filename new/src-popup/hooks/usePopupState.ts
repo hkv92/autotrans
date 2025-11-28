@@ -3,7 +3,7 @@
  */
 
 import { useState, useEffect } from "react";
-import { getCurrentWindow } from "@tauri-apps/api/webviewWindow";
+import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { logger } from "../../src/lib/logger";
@@ -12,7 +12,7 @@ import type { Settings } from "../../src/types/settings";
 
 export function usePopupState() {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS as Settings);
-  const currentWindow = getCurrentWindow();
+  const currentWindow = getCurrentWebviewWindow();
   
   // Load initial settings
   useEffect(() => {

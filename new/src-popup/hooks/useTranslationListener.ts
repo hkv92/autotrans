@@ -3,7 +3,7 @@
  */
 
 import { useState, useEffect, useRef } from "react";
-import { getCurrentWindow } from "@tauri-apps/api/webviewWindow";
+import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { listen } from "@tauri-apps/api/event";
 import { logger } from "../../src/lib/logger";
 
@@ -19,7 +19,7 @@ export function useTranslationListener() {
   const [isVisible, setIsVisible] = useState(false);
   const lastTextRef = useRef<string>("");
   const eventCounterRef = useRef(0);
-  const currentWindow = getCurrentWindow();
+  const currentWindow = getCurrentWebviewWindow();
   
   useEffect(() => {
     logger.debug("Setting up translation-result listener");

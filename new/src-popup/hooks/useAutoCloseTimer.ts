@@ -3,7 +3,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { getCurrentWindow } from "@tauri-apps/api/webviewWindow";
+import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { logger } from "../../src/lib/logger";
 
 interface TranslationResult {
@@ -19,7 +19,7 @@ export function useAutoCloseTimer(
 ) {
   const [isPaused, setIsPaused] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const currentWindow = getCurrentWindow();
+  const currentWindow = getCurrentWebviewWindow();
   
   // Clear timer helper
   const clearTimer = () => {

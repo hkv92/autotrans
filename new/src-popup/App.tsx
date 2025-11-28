@@ -4,7 +4,7 @@
  */
 
 import { useRef, useEffect } from "react";
-import { getCurrentWindow } from "@tauri-apps/api/webviewWindow";
+import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { usePopupState } from "./hooks/usePopupState";
 import { useAutoCloseTimer } from "./hooks/useAutoCloseTimer";
 import { useTranslationListener } from "./hooks/useTranslationListener";
@@ -16,7 +16,7 @@ export function PopupApp() {
   const { pause, resume } = useAutoCloseTimer(result, autoCloseSeconds);
   const containerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const currentWindow = getCurrentWindow();
+  const currentWindow = getCurrentWebviewWindow();
   
   // Auto-scroll to top when result changes
   useEffect(() => {
