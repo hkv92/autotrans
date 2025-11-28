@@ -19,7 +19,9 @@
         "height": 280,
         "resizable": false,
         "center": true,
-        "decorations": false
+        "decorations": false,
+        "visible": false,
+        "skipTaskbar": false
       },
       {
         "label": "popup",

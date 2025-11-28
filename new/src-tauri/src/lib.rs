@@ -116,6 +116,22 @@ pub fn run() {
                 });
             }
             
+            // Smart window visibility: Check if started with --minimized flag
+            let args: Vec<String> = std::env::args().collect();
+            let is_minimized = args.iter().any(|arg| arg == "--minimized");
+            
+            if let Some(window) = app.get_webview_window("main") {
+                if is_minimized {
+                    // Started from autostart → Keep hidden
+                    log::info!("🙈 Started with --minimized flag (autostart), keeping window hidden");
+                } else {
+                    // Started manually → Show window
+                    window.show().map_err(|e| format!("Failed to show window: {}", e))?;
+                    window.set_focus().map_err(|e| format!("Failed to focus window: {}", e))?;
+                    log::info!("👁️  Started normally, showing main window");
+                }
+            }
+            
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
