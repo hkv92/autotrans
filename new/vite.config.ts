@@ -16,11 +16,12 @@ export default defineConfig(async () => ({
     },
   },
 
-  // Multi-page setup: main app (React) + popup (vanilla HTML from public/)
+  // Multi-page setup: main app (React) + popup (React)
   build: {
     rollupOptions: {
       input: {
         main: resolve(__dirname, "index.html"),
+        popup: resolve(__dirname, "popup.html"),
       },
     },
   },
