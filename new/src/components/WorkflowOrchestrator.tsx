@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useRef, useCallback, useState } from "react";
 import { useSettings } from "@/hooks/useSettings";
 import { useHotkey } from "@/hooks/useHotkey";
 import { useWin32Hotkey } from "@/hooks/useWin32Hotkey";
@@ -18,7 +18,7 @@ import { debugLog, debugError } from "@/lib/debug";
  * 2. Replace: Hotkey Press → Get Clipboard → Translate → Set Clipboard → Paste → Show Popup
  */
 export function WorkflowOrchestrator() {
-  const { settings } = useSettings();
+  const { settings, updateSettings } = useSettings();
   const { registerHotkey, unregisterHotkey, listenForHotkey } = useHotkey();
   const { 
     isWindows,
@@ -34,10 +34,14 @@ export function WorkflowOrchestrator() {
     translate?: string;
     replace?: string;
   }>({});
+  const [detectedMode, setDetectedMode] = useState<'plugin' | 'win32' | null>(null);
+  const [autoDetectComplete, setAutoDetectComplete] = useState(false);
 
   console.log("🔷 WorkflowOrchestrator mounted/re-rendered", {
     useWin32: settings?.use_win32_hotkeys,
-    isWindows
+    isWindows,
+    detectedMode,
+    autoDetectComplete
   });
 
   // Add refs to prevent duplicate workflow execution
@@ -279,12 +283,57 @@ export function WorkflowOrchestrator() {
       return;
     }
 
-    const useWin32 = settings.use_win32_hotkeys && isWindows;
     const isFirstInit = !isInitialized.current;
+    const useWin32 = settings.use_win32_hotkeys && isWindows;
     
     const initializeHotkeys = async () => {
       if (isFirstInit) {
         console.log("🎹 [Workflow] === FIRST INITIALIZATION ===");
+        
+        // AUTO-DETECT MODE on first init (only if not already detected)
+        if (!autoDetectComplete && isWindows) {
+          console.log("🔍 [Auto-Detect] Starting hotkey mode detection...");
+          
+          // Try Plugin mode first (recommended)
+          console.log("🔌 [Auto-Detect] Trying Plugin mode...");
+          const testShortcut = "Ctrl+Shift+T";
+          const pluginSuccess = await registerHotkey(testShortcut);
+          
+          if (pluginSuccess) {
+            console.log("✅ [Auto-Detect] Plugin mode works!");
+            setDetectedMode('plugin');
+            setAutoDetectComplete(true);
+            
+            // Save detected mode to settings (if different)
+            if (settings.use_win32_hotkeys !== false) {
+              await updateSettings({ use_win32_hotkeys: false });
+              console.log("💾 [Auto-Detect] Saved plugin mode to settings");
+            }
+            
+            // Continue with plugin mode init below
+          } else {
+            console.warn("⚠️  [Auto-Detect] Plugin mode failed, trying Win32...");
+            
+            // Fallback to Win32 mode
+            const win32Started = await startWin32Hotkeys();
+            if (win32Started) {
+              const win32Success = await registerWin32Hotkey("translate", testShortcut);
+              if (win32Success) {
+                console.log("✅ [Auto-Detect] Win32 mode works!");
+                setDetectedMode('win32');
+                setAutoDetectComplete(true);
+                
+                // Save detected mode to settings
+                if (settings.use_win32_hotkeys !== true) {
+                  await updateSettings({ use_win32_hotkeys: true });
+                  console.log("💾 [Auto-Detect] Saved win32 mode to settings");
+                }
+              } else {
+                console.error("❌ [Auto-Detect] Win32 mode also failed!");
+              }
+            }
+          }
+        }
       } else {
         console.log("🔄 [Workflow] === RE-REGISTERING HOTKEYS (Settings Changed) ===");
       }

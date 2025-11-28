@@ -119,23 +119,20 @@ export function SettingsWindow() {
         {/* Hotkey Settings */}
         <Card className="p-4 pt-6 !gap-3 relative">
           <h2 className="text-sm font-semibold absolute -top-3 left-3 bg-white px-2 z-10">Cài đặt Phím tắt</h2>
-          {/* Hotkey Mode Select - ALWAYS VISIBLE */}
+          {/* Hotkey Mode Info - Auto-detected, Read-only */}
           <div className="flex items-center justify-between gap-4">
             <Label className="min-w-fit text-xs">Chế độ phím tắt</Label>
-            <Select
-              value={settings.use_win32_hotkeys ? "win32" : "plugin"}
-              onValueChange={(value) => {
-                updateSettings({ use_win32_hotkeys: value === "win32" });
-              }}
-            >
-              <SelectTrigger size="sm" className="w-[200px] h-[24px] px-2 !py-0 text-xs">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="plugin">Chế độ Plugin</SelectItem>
-                <SelectItem value="win32">Chế độ Win32</SelectItem>
-              </SelectContent>
-            </Select>
+            <div className="flex items-center gap-2 text-xs">
+              {settings.use_win32_hotkeys ? (
+                <>
+                  <span className="text-muted-foreground">🪟 Win32 (Tự động)</span>
+                </>
+              ) : (
+                <>
+                  <span className="text-muted-foreground">🔌 Plugin (Tự động)</span>
+                </>
+              )}
+            </div>
           </div>
           {/* Show different input based on mode */}
           <div className="flex flex-col gap-3">
