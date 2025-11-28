@@ -90,7 +90,8 @@ body::after {
   border: none;
 }
 
-.popup-btn:hover {
+/* Remove CSS :hover - control via JavaScript class instead */
+.popup-btn.js-hover {
   transform: translateY(-2px);
 }
 
@@ -128,27 +129,27 @@ body::after {
   transition: opacity 0.2s;
 }
 
-.popup-btn:hover::after {
+.popup-btn.js-hover::after {
   opacity: 1;
 }
 
-.popup-btn.copy:hover {
+.popup-btn.copy.js-hover {
   background: rgba(0, 0, 0, 0.08);
 }
 
-.popup-btn.lock:hover {
+.popup-btn.lock.js-hover {
   background: rgba(0, 0, 0, 0.08);
 }
 
-.popup-btn.pin:hover {
+.popup-btn.pin.js-hover {
   background: rgba(0, 0, 0, 0.08);
 }
 
-.popup-btn.close:hover {
+.popup-btn.close.js-hover {
   background: #E81123;
 }
 
-.popup-btn.close:hover svg {
+.popup-btn.close.js-hover svg {
   stroke: #FFFFFF;
 }
 

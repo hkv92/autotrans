@@ -1,6 +1,17 @@
 /**
  * PopupApp - Main React popup window component
+ * 
  * Replaces 600+ lines of vanilla JS with clean React hooks
+ * 
+ * STATE MANAGEMENT:
+ * - Translation data: useTranslationListener (auto-reset on hide)
+ * - Settings (lock/pin/timer): usePopupState (persisted)
+ * - Local UI state (showCopySuccess): reset manually on hide
+ * 
+ * PERFORMANCE OPTIMIZATIONS:
+ * - useCallback for all handlers (prevents re-renders)
+ * - StrictMode disabled (prevents double mount in dev)
+ * - Event listener cleanup on unmount
  */
 
 import { useRef, useEffect, useState, useMemo, useCallback } from "react";
@@ -21,6 +32,47 @@ export function PopupApp() {
   // Copy feedback state
   const [showCopySuccess, setShowCopySuccess] = useState(false);
   
+  // Reset all local state when popup hides
+  useEffect(() => {
+    const unlisten = currentWindow.listen("tauri://window-hide", () => {
+      setShowCopySuccess(false);
+      logger.debug("Local state reset on hide");
+    });
+    
+    return () => {
+      unlisten.then((fn) => fn());
+    };
+  }, [currentWindow]);
+  
+  // ✅ FINAL FIX: Manual hover control via JavaScript (bypass Chromium :hover bug)
+  useEffect(() => {
+    if (!containerRef.current) return;
+    
+    const buttons = containerRef.current.querySelectorAll('.popup-btn');
+    
+    const handleMouseEnter = (e: Event) => {
+      (e.target as HTMLElement).classList.add('js-hover');
+    };
+    
+    const handleMouseLeave = (e: Event) => {
+      (e.target as HTMLElement).classList.remove('js-hover');
+    };
+    
+    // Add hover listeners to all buttons
+    buttons.forEach(button => {
+      button.addEventListener('mouseenter', handleMouseEnter);
+      button.addEventListener('mouseleave', handleMouseLeave);
+    });
+    
+    // Cleanup
+    return () => {
+      buttons.forEach(button => {
+        button.removeEventListener('mouseenter', handleMouseEnter);
+        button.removeEventListener('mouseleave', handleMouseLeave);
+      });
+    };
+  }, []);
+  
   // Auto-scroll to top when result changes
   useEffect(() => {
     if (textareaRef.current && result) {
@@ -37,92 +89,76 @@ export function PopupApp() {
   
   // Handlers (memoized to prevent re-renders)
   const handleCopy = useCallback(async () => {
-    console.log("🔵 Copy button clicked!");
-    console.log("🔍 showCopySuccess BEFORE:", showCopySuccess);
     logger.debug("Copy button clicked");
     
-    if (!result) {
-      console.log("❌ No result to copy");
-      return;
-    }
+    if (!result) return;
     
     try {
       await navigator.clipboard.writeText(result.translated_text);
-      console.log("✅ Text copied to clipboard:", result.translated_text.substring(0, 50));
       logger.debug("Text copied to clipboard");
       
       // Show checkmark feedback
-      console.log("🔄 Setting showCopySuccess to TRUE");
       setShowCopySuccess(true);
-      console.log("🔍 showCopySuccess AFTER setState:", showCopySuccess);
       
       // Reset after 2 seconds
       setTimeout(() => {
-        console.log("⏰ 2 seconds passed, resetting to FALSE");
         setShowCopySuccess(false);
       }, 2000);
     } catch (error) {
-      console.error("❌ Copy failed:", error);
       logger.error("Copy failed", error);
     }
   }, [result]);
   
   const handleLock = useCallback(async () => {
-    console.log("🔵 Lock button clicked! Current:", isLocked, "→ New:", !isLocked);
     logger.debug(`Lock button clicked: ${isLocked} → ${!isLocked}`);
     
     try {
       await updateSetting({ locked: !isLocked });
-      console.log("✅ Lock toggled successfully");
       logger.debug(`Lock toggled: ${!isLocked}`);
     } catch (error) {
-      console.error("❌ Lock toggle failed:", error);
       logger.error("Lock toggle failed", error);
     }
   }, [isLocked, updateSetting]);
   
   const handlePin = useCallback(async () => {
-    console.log("🔵 Pin button clicked! Current:", isPinned, "→ New:", !isPinned);
     logger.debug(`Pin button clicked: ${isPinned} → ${!isPinned}`);
     
     try {
       await updateSetting({ pinned: !isPinned });
-      console.log("✅ Pin toggled successfully");
       logger.debug(`Pin toggled: ${!isPinned}`);
     } catch (error) {
-      console.error("❌ Pin toggle failed:", error);
       logger.error("Pin toggle failed", error);
     }
   }, [isPinned, updateSetting]);
   
   const handleClose = useCallback(async () => {
-    console.log("🔵 Close button clicked!");
     logger.debug("Close button clicked");
+    
+    // ✅ CRITICAL: Clear ALL hover classes BEFORE hiding window
+    // Because mouseleave event won't fire when window is hidden
+    if (containerRef.current) {
+      const buttons = containerRef.current.querySelectorAll('.popup-btn');
+      buttons.forEach(button => {
+        button.classList.remove('js-hover');
+      });
+    }
     
     try {
       await currentWindow.hide();
-      console.log("✅ Window hidden");
     } catch (error) {
-      console.error("❌ Hide failed:", error);
       logger.error("Hide failed", error);
     }
   }, [currentWindow]);
   
   const handleDragStart = useCallback(async (e: React.MouseEvent) => {
-    console.log("🔵 Drag started");
     e.preventDefault();
     
     try {
       await currentWindow.startDragging();
-      console.log("✅ Dragging started");
     } catch (error) {
-      console.error("❌ Start dragging failed:", error);
+      logger.error("Dragging failed", error);
     }
   }, [currentWindow]);
-  
-  // Debug render
-  const renderTimestamp = Date.now();
-  console.log(`🎨 [POPUP-TIMING ${renderTimestamp}] RENDER - result:`, result?.translated_text?.substring(0, 50), "isVisible:", isVisible, "showCopySuccess:", showCopySuccess);
   
   return (
     <div

@@ -1,5 +1,16 @@
 /**
  * useTranslationListener - Listens for translation results
+ * 
+ * KEY BEHAVIORS:
+ * - Listens for 'translation-result' events from main window
+ * - Automatically resets state when window hides (tauri://window-hide)
+ * - Prevents duplicate results (compares with lastTextRef)
+ * - Emits 'popup-ready' signal on mount and window show
+ * 
+ * STATE RESET ON HIDE:
+ * - result → null
+ * - isVisible → false
+ * - lastTextRef → ""
  */
 
 import { useState, useEffect, useRef } from "react";
