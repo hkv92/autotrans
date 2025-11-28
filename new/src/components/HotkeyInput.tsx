@@ -145,48 +145,46 @@ export const HotkeyInput = React.memo(function HotkeyInput({
 
   if (mode === "edit") {
     return (
-      <div className="flex items-center justify-between gap-4">
-        {label && <label className="text-xs font-medium min-w-fit">{label}</label>}
-        <div className="flex flex-col gap-1 w-[200px]">
-          <div className="flex gap-2">
-            <div className={cn(
-              "flex-1 rounded-md border px-2 py-0 text-xs h-[24px] flex items-center",
-              "bg-muted/50 font-mono",
-              error ? "border-destructive" : "border-input"
-            )}>
-              {pendingHotkey ? (
-                pendingHotkey.replace(/\+/g, " + ")
-              ) : (
-                <span className="text-muted-foreground">{placeholder}</span>
-              )}
-            </div>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={handleSave}
-              disabled={!!error || !pendingHotkey}
-              className="h-[24px] w-[24px] p-0 rounded-full"
-            >
-              <Check className="h-3 w-3" />
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={handleCancel}
-              className="h-[24px] w-[24px] p-0 rounded-full"
-            >
-              <X className="h-3 w-3" />
-            </Button>
+      <div className="grid grid-cols-[130px_180px] gap-x-2 items-center">
+        {label && <label className="text-xs font-medium">{label}</label>}
+        <div className="flex gap-2">
+          <div className={cn(
+            "flex-1 rounded-md border px-2 py-0 text-xs h-[24px] flex items-center",
+            "bg-muted/50 font-mono",
+            error ? "border-destructive" : "border-input"
+          )}>
+            {pendingHotkey ? (
+              pendingHotkey.replace(/\+/g, " + ")
+            ) : (
+              <span className="text-muted-foreground">{placeholder}</span>
+            )}
           </div>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={handleSave}
+            disabled={!!error || !pendingHotkey}
+            className="h-[24px] w-[24px] p-0 rounded-full"
+          >
+            <Check className="h-3 w-3" />
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={handleCancel}
+            className="h-[24px] w-[24px] p-0 rounded-full"
+          >
+            <X className="h-3 w-3" />
+          </Button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex items-center justify-between gap-4">
-      {label && <label className="text-xs font-medium min-w-fit">{label}</label>}
-      <div className="flex gap-2 w-[200px]">
+    <div className="grid grid-cols-[130px_180px] gap-x-2 items-center">
+      {label && <label className="text-xs font-medium">{label}</label>}
+      <div className="flex gap-2">
         <div className="flex-1 rounded-md border border-input bg-background px-2 py-0 text-xs font-mono h-[24px] flex items-center">
           {formattedValue}
         </div>

@@ -267,11 +267,11 @@ export const HotkeyInputWin32 = React.memo(function HotkeyInputWin32({
   if (mode === "edit") {
     return (
       <div className="flex flex-col gap-1">
-        <div className="flex items-center justify-between gap-4">
+        <div className="grid grid-cols-[130px_180px] gap-x-2 items-center">
           {label && (
-            <label className="text-xs font-medium min-w-fit">{label}</label>
+            <label className="text-xs font-medium">{label}</label>
           )}
-          <div className="flex gap-2 w-[200px]">
+          <div className="flex gap-2">
             <div className={cn(
               "flex-1 rounded-md border px-2 py-0 text-xs h-[24px] flex items-center",
               "bg-muted/50 font-mono",
@@ -317,11 +317,11 @@ export const HotkeyInputWin32 = React.memo(function HotkeyInputWin32({
   }
 
   return (
-    <div className="flex items-center justify-between gap-4">
+    <div className="grid grid-cols-[130px_180px] gap-x-2 items-center">
       {label && (
-        <label className="text-xs font-medium min-w-fit">{label}</label>
+        <label className="text-xs font-medium">{label}</label>
       )}
-      <div className="flex gap-2 w-[200px]">
+      <div className="flex gap-2">
         <div className="flex-1 rounded-md border border-input bg-background px-2 py-0 text-xs font-mono h-[24px] flex items-center">
           {displayValue}
         </div>

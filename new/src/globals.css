@@ -110,6 +110,17 @@ html, body {
   body {
     @apply bg-background text-foreground;
   }
+  
+  /* Force visible text selection */
+  input::selection {
+    background-color: #0078d4 !important;
+    color: white !important;
+  }
+  
+  input::-moz-selection {
+    background-color: #0078d4 !important;
+    color: white !important;
+  }
 }
 
 /* Windows transparency fix for pill window */

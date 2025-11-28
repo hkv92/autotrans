@@ -18,8 +18,16 @@ export function TitleBar({ title = "AutoTrans", onBadgeClick }: TitleBarProps) {
   }, []);
 
   const loadLicenseState = async () => {
-    const state = await getLicenseState();
-    setLicenseState(state);
+    console.log("🔍 [TITLEBAR] Loading license state...");
+    try {
+      const state = await getLicenseState();
+      console.log("✅ [TITLEBAR] License state loaded:", state);
+      setLicenseState(state);
+    } catch (err) {
+      console.error("❌ [TITLEBAR] Failed to load license state:", err);
+      // Default to Trial if failed
+      setLicenseState("Trial");
+    }
   };
 
   const handleMinimize = () => {
@@ -35,8 +43,10 @@ export function TitleBar({ title = "AutoTrans", onBadgeClick }: TitleBarProps) {
   };
 
   const handleBadgeClick = () => {
-    if (licenseState && onBadgeClick) {
-      onBadgeClick(licenseState);
+    console.log("🔍 [TITLEBAR] Badge clicked, licenseState:", licenseState);
+    if (onBadgeClick) {
+      // Default to Trial if state not loaded yet
+      onBadgeClick(licenseState || "Trial");
     }
   };
 
@@ -44,14 +54,18 @@ export function TitleBar({ title = "AutoTrans", onBadgeClick }: TitleBarProps) {
     <div className="flex flex-col bg-white select-none">
       {/* Titlebar content */}
       <div className="flex items-center justify-between h-8">
-        {/* Left: Title + Badge */}
-        <div className="flex items-center gap-2 px-3 flex-1" data-tauri-drag-region>
-          <span className="text-xs font-medium text-gray-700">{title}</span>
+        {/* Left: Draggable area with Title + Badge */}
+        <div className="flex items-center gap-2 px-3 flex-1 relative">
+          {/* Drag region fills entire left side BEHIND content */}
+          <div className="absolute inset-0" data-tauri-drag-region></div>
           
-          {/* Trial/Pro Badge - Always show, aligned with title */}
+          {/* Title (relative to appear above drag region) */}
+          <span className="text-xs font-medium text-gray-700 relative z-10">{title}</span>
+          
+          {/* Trial/Pro Badge - relative z-10 to be above drag region, clickable */}
           <button
             onClick={handleBadgeClick}
-            className="px-2 py-0 rounded text-[10px] font-bold leading-none transition-all hover:scale-105 active:scale-95 cursor-pointer border-0 outline-none"
+            className="px-2 py-0 rounded text-[10px] font-bold leading-none transition-all hover:scale-105 active:scale-95 cursor-pointer border-0 outline-none relative z-10"
             style={{
               backgroundColor: 'transparent',
               color: licenseState === "Pro" ? '#4CAF50' : '#FF6F00',
