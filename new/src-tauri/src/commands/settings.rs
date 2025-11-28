@@ -1,5 +1,5 @@
 use crate::services::settings::Settings;
-use tauri::AppHandle;
+use tauri::{AppHandle, Emitter};
 use tauri_plugin_store::StoreExt;
 
 #[tauri::command]
@@ -41,6 +41,11 @@ pub async fn save_settings(app: AppHandle, settings: Settings) -> Result<(), Str
     store.set("settings", value);
     store.save().map_err(|e| format!("Failed to save settings: {}", e))?;
 
+    // Emit settings-changed event to all windows (main + popup)
+    log::info!("Settings saved, emitting settings-changed event");
+    app.emit("settings-changed", &settings)
+        .map_err(|e| format!("Failed to emit settings-changed event: {}", e))?;
+
     Ok(())
 }
 
@@ -57,6 +62,11 @@ pub async fn reset_settings(app: AppHandle) -> Result<Settings, String> {
     
     store.set("settings", value);
     store.save().map_err(|e| format!("Failed to save settings: {}", e))?;
+
+    // Emit settings-changed event after reset
+    log::info!("Settings reset, emitting settings-changed event");
+    app.emit("settings-changed", &default_settings)
+        .map_err(|e| format!("Failed to emit settings-changed event: {}", e))?;
 
     Ok(default_settings)
 }

@@ -422,8 +422,28 @@
       container.addEventListener('mouseenter', pauseAutoCloseTimer);
       container.addEventListener('mouseleave', resumeAutoCloseTimer);
       
-      // Init settings
-      loadSettings();
+      // Init settings (load once on startup)
+      await loadSettings();
+      
+      // Listen for settings-changed event (real-time sync)
+      logger.debug('Setting up settings-changed listener');
+      await listen('settings-changed', (event) => {
+        logger.group('Settings Changed', () => {
+          logger.debug('New settings received', event.payload);
+        });
+        
+        const newSettings = event.payload;
+        autoCloseSeconds = newSettings.auto_close_seconds !== undefined ? newSettings.auto_close_seconds : 0;
+        isLocked = newSettings.locked !== undefined ? newSettings.locked : true;
+        isPinned = newSettings.pinned !== undefined ? newSettings.pinned : false;
+        
+        // Apply UI changes if needed
+        updateLockUI();
+        updatePinUI();
+        currentWindow.setAlwaysOnTop(isPinned);
+        
+        logger.info('Settings synced', { autoCloseSeconds, isLocked, isPinned });
+      });
 
       // Listen for window hide event to reset UI for next time
       logger.debug('Setting up window hide listener');
@@ -452,8 +472,7 @@
       logger.debug('Setting up translation-result listener');
       let eventCounter = 0;
       await listen('translation-result', async (event) => {
-      // Reload settings to get latest autoCloseSeconds value
-      await loadSettings();
+      // No need to reload settings - real-time sync via settings-changed event!
       eventCounter++;
       const endTimer = logger.time(`Translation result #${eventCounter}`);
       
