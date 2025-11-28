@@ -1,7 +1,7 @@
 @echo off
 cls
 echo =========================================
-echo      AutoTrans - Build and Run
+echo   AutoTrans - Build Installer
 echo =========================================
 echo.
 
@@ -9,52 +9,28 @@ cd /d "%~dp0"
 
 REM Kill existing process to prevent file lock
 echo Killing existing app process...
+taskkill /F /IM AutoTrans.exe >nul 2>&1
 taskkill /F /IM tauri-app.exe >nul 2>&1
 timeout /t 1 /nobreak >nul
 echo.
 
-REM Check if already built
-if exist "src-tauri\target\release\tauri-app.exe" (
-    echo [!] Found existing build.
-    echo.
-    choice /C YN /M "Do you want to rebuild? (Y=Yes, N=Run existing)"
-    if errorlevel 2 goto RUN
-    if errorlevel 1 goto BUILD
-) else (
-    goto BUILD
-)
-
-:BUILD
-echo.
-echo [1/2] Validating frontend build...
+echo [1/3] Building frontend...
 echo -----------------------------------------
-if not exist "dist\index.html" (
-    echo [WARN] Frontend not built, building now...
-    call pnpm build
-    if errorlevel 1 (
-        echo [ERROR] Frontend build failed!
-        pause
-        exit /b 1
-    )
-)
-if not exist "dist\popup-simple.html" (
-    echo [ERROR] popup-simple.html missing!
+call pnpm build
+if errorlevel 1 (
+    echo [ERROR] Frontend build failed!
     pause
     exit /b 1
 )
-if not exist "dist\lucide.min.js" (
-    echo [ERROR] lucide.min.js missing!
-    pause
-    exit /b 1
-)
-echo [OK] All assets present
+echo [OK] Frontend built
 echo.
 
-echo [2/2] Building production release...
+echo [2/3] Building Tauri app with installer...
 echo -----------------------------------------
 echo This may take 5-10 minutes first time.
+echo Creating .exe installer and .msi...
 echo.
-call pnpm tauri build --no-bundle
+call pnpm tauri build
 if errorlevel 1 (
     echo.
     echo [ERROR] Build failed!
@@ -65,22 +41,23 @@ echo.
 echo [OK] Build complete!
 echo.
 
-:RUN
-echo [2/2] Starting AutoTrans...
+echo [3/3] Locating installer files...
 echo -----------------------------------------
+if exist "src-tauri\target\release\bundle\nsis\*.exe" (
+    echo [OK] Found .exe installer:
+    dir /b "src-tauri\target\release\bundle\nsis\*.exe"
+)
+if exist "src-tauri\target\release\bundle\msi\*.msi" (
+    echo [OK] Found .msi installer:
+    dir /b "src-tauri\target\release\bundle\msi\*.msi"
+)
 echo.
-set RUST_LOG=info
-start "" "%~dp0src-tauri\target\release\tauri-app.exe"
-
+echo Installers location:
+echo %~dp0src-tauri\target\release\bundle\
 echo.
-echo AutoTrans is running!
-echo -----------------------------------------
-echo.
-echo HOW TO TEST:
-echo   1. Copy text: "Hello world"
-echo   2. Press: Ctrl + Shift + T
-echo   3. Popup should appear with translation
-echo.
-echo Close this window anytime.
+echo =========================================
+echo Build complete! You can now distribute:
+echo - NSIS installer: bundle\nsis\*.exe
+echo - MSI installer: bundle\msi\*.msi
 echo =========================================
 pause

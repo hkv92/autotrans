@@ -10,8 +10,6 @@ import { TrialStatusDialog } from "./TrialStatusDialog";
 import { ActivationDialog } from "./ActivationDialog";
 import { ProInfoDialog } from "./ProInfoDialog";
 import { POPUP } from "@/lib/constants";
-import { logger } from "@/lib/logger";
-import { clamp, parseIntSafe } from "@/lib/error-handler";
 import {
   Select,
   SelectContent,
