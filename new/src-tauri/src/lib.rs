@@ -30,10 +30,21 @@ pub fn run() {
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
-        .plugin(tauri_plugin_autostart::init(
-            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
-            Some(vec!["--minimized"]),
-        ))
+        .plugin({
+            #[cfg(target_os = "macos")]
+            let autostart = tauri_plugin_autostart::init(
+                tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+                Some(vec!["--minimized"]),
+            );
+
+            #[cfg(not(target_os = "macos"))]
+            let autostart = tauri_plugin_autostart::init(
+                tauri_plugin_autostart::MacosLauncher::LaunchAgent, // Param ignored on non-macOS
+                Some(vec!["--minimized"]),
+            );
+
+            autostart
+        })
         .manage(HotkeyManager::new())
         .manage(ClipboardService::new().expect("Failed to initialize clipboard"));
     
