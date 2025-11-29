@@ -51,13 +51,13 @@ export const POPUP = {
   DEFAULT_HEIGHT: 100,
   
   /**
-   * Minimum and maximum popup dimensions
+   * Minimum popup dimensions (prevent crash only)
    * NOTE: These values are synced with backend validation in settings.rs
+   * NO MAXIMUM LIMIT - user has full control
    */
-  MIN_WIDTH: 100,
-  MIN_HEIGHT: 100,
-  MAX_WIDTH: 800,
-  MAX_HEIGHT: 600,
+  MIN_WIDTH: 50,   // Lowered from 100 - allow very small popup
+  MIN_HEIGHT: 50,  // Lowered from 100 - allow very small popup
+  // MAX removed - no upper limit
   
   /**
    * Auto-close timer limits (in seconds, not milliseconds!)

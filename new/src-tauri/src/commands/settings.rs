@@ -215,24 +215,26 @@ fn validate_settings(settings: &Settings) -> Result<(), String> {
         return Err("Replace shortcut cannot be empty".to_string());
     }
     
-    // Validate popup dimensions (sync with frontend constants.ts)
-    const MIN_POPUP_WIDTH: f64 = 100.0;
-    const MIN_POPUP_HEIGHT: f64 = 100.0;
-    const MAX_POPUP_WIDTH: f64 = 800.0;
-    const MAX_POPUP_HEIGHT: f64 = 600.0;
+    // Validate popup dimensions - MINIMAL constraints only (prevent crash)
+    // Allow very small sizes and no upper limit - user controls their popup
+    const MIN_POPUP_WIDTH: f64 = 50.0;   // Lowered from 100
+    const MIN_POPUP_HEIGHT: f64 = 50.0;  // Lowered from 100
+    // NO MAX LIMIT - removed to allow user freedom
     
-    if settings.popup_width < MIN_POPUP_WIDTH || settings.popup_width > MAX_POPUP_WIDTH {
+    if settings.popup_width < MIN_POPUP_WIDTH {
         return Err(format!(
-            "Popup width must be between {} and {} pixels (got: {})",
-            MIN_POPUP_WIDTH, MAX_POPUP_WIDTH, settings.popup_width
+            "Popup width must be at least {} pixels (got: {})",
+            MIN_POPUP_WIDTH, settings.popup_width
         ));
     }
-    if settings.popup_height < MIN_POPUP_HEIGHT || settings.popup_height > MAX_POPUP_HEIGHT {
+    if settings.popup_height < MIN_POPUP_HEIGHT {
         return Err(format!(
-            "Popup height must be between {} and {} pixels (got: {})",
-            MIN_POPUP_HEIGHT, MAX_POPUP_HEIGHT, settings.popup_height
+            "Popup height must be at least {} pixels (got: {})",
+            MIN_POPUP_HEIGHT, settings.popup_height
         ));
     }
+    
+    // NO position validation - allow popup anywhere, even off-screen
     
     // Validate endpoint URL
     if settings.google_translate_endpoint.is_empty() {
