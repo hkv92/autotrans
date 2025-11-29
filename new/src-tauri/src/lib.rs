@@ -1,7 +1,7 @@
 mod commands;
 mod services;
 
-use commands::{settings, license, translation, hotkey, clipboard};
+use commands::{settings, license, translation, hotkey, clipboard, secure_store};
 use services::hotkey::{HotkeyManager, setup_hotkey_handler};
 use services::clipboard::ClipboardService;
 use services::window_manager::WindowManager;
@@ -26,6 +26,13 @@ pub fn run() {
     log::info!("=== AutoTrans Starting ===");
     log::info!("Version: 0.1.0");
     log::info!("Built with Tauri + Rust");
+    
+    // Initialize secure store encryption key
+    if let Err(e) = services::secure_store::initialize_encryption_key() {
+        log::warn!("Failed to initialize secure store: {}. Secure storage will not be available.", e);
+    } else {
+        log::info!("✅ Secure store initialized");
+    }
     
     let mut builder = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
@@ -352,6 +359,11 @@ pub fn run() {
             settings::get_settings,
             settings::save_settings,
             settings::reset_settings,
+            // Secure Store
+            secure_store::secure_store_set,
+            secure_store::secure_store_get,
+            secure_store::secure_store_delete,
+            secure_store::secure_store_has,
             // License
             license::start_trial,
             license::get_trial_info,

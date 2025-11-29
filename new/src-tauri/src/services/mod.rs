@@ -3,6 +3,7 @@ pub mod license;
 pub mod translation;
 pub mod hotkey;
 pub mod clipboard;
+pub mod secure_store;
 pub mod window_manager;
 pub mod simple_cache;
 pub mod logger;
