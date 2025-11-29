@@ -21,6 +21,7 @@ pub async fn get_settings(app: AppHandle) -> Result<Settings, String> {
     let defaults = Settings::default();
     
     // Get the settings object and clone it to avoid lifetime issues
+    let is_first_run = store.get("settings").is_none();
     let settings_obj = match store.get("settings") {
         Some(v) => v.as_object().cloned().unwrap_or_else(|| serde_json::Map::new()),
         None => serde_json::Map::new(),
@@ -104,10 +105,34 @@ pub async fn get_settings(app: AppHandle) -> Result<Settings, String> {
             .unwrap_or(defaults.autostart),
     };
     
+    // If first run (no settings file), save defaults
+    if is_first_run {
+        log_with_context(log::Level::Info, "First run detected, saving default settings", &[
+            ("primary_language", &settings.primary_language),
+        ]);
+        
+        let value = serde_json::to_value(&settings)
+            .map_err(|e| {
+                let error = format!("Failed to serialize default settings: {}", e);
+                log_failed("get_settings", &error);
+                error
+            })?;
+        
+        store.set("settings", value);
+        store.save().map_err(|e| {
+            let error = format!("Failed to save default settings: {}", e);
+            log_failed("get_settings", &error);
+            error
+        })?;
+        
+        log_with_context(log::Level::Info, "Default settings saved successfully", &[]);
+    }
+    
     let use_win32 = settings.use_win32_hotkeys.unwrap_or(false).to_string();
     log_with_context(log::Level::Debug, "Settings loaded field-by-field", &[
         ("use_win32_hotkeys", &use_win32),
         ("primary_language", &settings.primary_language),
+        ("is_first_run", &is_first_run.to_string()),
     ]);
     tracker.complete();
     Ok(settings)
