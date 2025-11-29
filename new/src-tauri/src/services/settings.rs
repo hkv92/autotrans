@@ -1,5 +1,9 @@
 use serde::{Deserialize, Serialize};
 
+fn default_popup_height() -> f64 {
+    100.0
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Settings {
     // Smart translation properties
@@ -22,10 +26,12 @@ pub struct Settings {
     pub auto_close_seconds: u32,
     pub remember_position: bool,
     
-    // Popup position
+    // Popup position and size
     pub popup_left: f64,
     pub popup_top: f64,
     pub popup_width: f64,
+    #[serde(default = "default_popup_height")]
+    pub popup_height: f64,
     
     // Popup UI state
     pub pinned: bool,
@@ -57,7 +63,8 @@ impl Default for Settings {
             remember_position: true,  // Always remember position (hardcoded)
             popup_left: -1.0,  // -1 means center
             popup_top: -1.0,   // -1 means center
-            popup_width: 400.0,
+            popup_width: 300.0,
+            popup_height: 100.0,
             pinned: false,  // Not pinned by default (hardcoded)
             locked: true,   // Always locked by default (hardcoded)
             google_translate_endpoint: "https://translate.googleapis.com/translate_a/single".to_string(),

@@ -47,8 +47,8 @@ export const POPUP = {
   /**
    * Default popup window dimensions
    */
-  DEFAULT_WIDTH: 500,
-  DEFAULT_HEIGHT: 400,
+  DEFAULT_WIDTH: 300,
+  DEFAULT_HEIGHT: 100,
   
   /**
    * Minimum and maximum popup dimensions (for future auto-resize feature)

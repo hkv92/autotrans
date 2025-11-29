@@ -6,6 +6,7 @@ use services::hotkey::{HotkeyManager, setup_hotkey_handler};
 use services::clipboard::ClipboardService;
 use services::window_manager::WindowManager;
 use tauri::{Manager, menu::{Menu, MenuItem}, tray::{TrayIconBuilder, TrayIconEvent}};
+use tauri_plugin_store::StoreExt;
 
 // Win32 hotkey manager (Windows-only) - NEW: Using win-hotkeys crate
 #[cfg(target_os = "windows")]
@@ -112,6 +113,218 @@ pub fn run() {
                         api.prevent_close();
                         let _ = window_clone.hide();
                         log::info!("🙈 Main window hidden (not closed)");
+                    }
+                });
+            }
+            
+            // Setup popup window position and size saving (with debounce)
+            if let Some(popup_window) = app.get_webview_window("popup") {
+                use std::sync::Arc;
+                use std::sync::Mutex as StdMutex;
+                use std::time::Instant;
+                
+                let app_handle = app.handle().clone();
+                
+                // Shared state for debouncing
+                let last_move_time = Arc::new(StdMutex::new(Instant::now()));
+                let last_resize_time = Arc::new(StdMutex::new(Instant::now()));
+                let pending_position = Arc::new(StdMutex::new(None::<(i32, i32)>));
+                let pending_size = Arc::new(StdMutex::new(None::<(u32, u32)>));
+                
+                popup_window.on_window_event(move |event| {
+                    match event {
+                        tauri::WindowEvent::Moved(position) => {
+                            let pos_x = position.x;
+                            let pos_y = position.y;
+                            
+                            // Update pending position
+                            if let Ok(mut pending) = pending_position.lock() {
+                                *pending = Some((pos_x, pos_y));
+                            }
+                            
+                            // Update last move time
+                            if let Ok(mut last_time) = last_move_time.lock() {
+                                *last_time = Instant::now();
+                            }
+                            
+                            // Schedule save after 500ms
+                            let app_clone = app_handle.clone();
+                            let last_time_clone = last_move_time.clone();
+                            let pending_clone = pending_position.clone();
+                            
+                            tauri::async_runtime::spawn(async move {
+                                tokio::time::sleep(tokio::time::Duration::from_millis(500)).await;
+                                
+                                // Check if still the last event
+                                let should_save = if let Ok(last_time) = last_time_clone.lock() {
+                                    last_time.elapsed().as_millis() >= 500
+                                } else {
+                                    false
+                                };
+                                
+                                if should_save {
+                                    if let Ok(mut pending) = pending_clone.lock() {
+                                        if let Some((x, y)) = *pending {
+                                            if let Ok(store) = app_clone.store("settings.json") {
+                                                if let Some(settings_value) = store.get("settings") {
+                                                    if let Ok(mut settings) = serde_json::from_value::<crate::services::settings::Settings>(settings_value.clone()) {
+                                                        settings.popup_left = x as f64;
+                                                        settings.popup_top = y as f64;
+                                                        
+                                                        if let Ok(value) = serde_json::to_value(&settings) {
+                                                            store.set("settings", value);
+                                                            let _ = store.save();
+                                                            log::debug!("💾 Popup position saved: ({}, {})", x, y);
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            *pending = None;
+                                        }
+                                    }
+                                }
+                            });
+                        },
+                        tauri::WindowEvent::Resized(size) => {
+                            let width = size.width;
+                            let height = size.height;
+                            
+                            // Update pending size (width + height)
+                            if let Ok(mut pending) = pending_size.lock() {
+                                *pending = Some((width, height));
+                            }
+                            
+                            // Update last resize time
+                            if let Ok(mut last_time) = last_resize_time.lock() {
+                                *last_time = Instant::now();
+                            }
+                            
+                            // Schedule save after 500ms
+                            let app_clone = app_handle.clone();
+                            let last_time_clone = last_resize_time.clone();
+                            let pending_clone = pending_size.clone();
+                            
+                            tauri::async_runtime::spawn(async move {
+                                tokio::time::sleep(tokio::time::Duration::from_millis(500)).await;
+                                
+                                // Check if still the last event
+                                let should_save = if let Ok(last_time) = last_time_clone.lock() {
+                                    last_time.elapsed().as_millis() >= 500
+                                } else {
+                                    false
+                                };
+                                
+                                if should_save {
+                                    if let Ok(mut pending) = pending_clone.lock() {
+                                        if let Some((w, h)) = *pending {
+                                            if let Ok(store) = app_clone.store("settings.json") {
+                                                if let Some(settings_value) = store.get("settings") {
+                                                    if let Ok(mut settings) = serde_json::from_value::<crate::services::settings::Settings>(settings_value.clone()) {
+                                                        settings.popup_width = w as f64;
+                                                        settings.popup_height = h as f64;
+                                                        
+                                                        if let Ok(value) = serde_json::to_value(&settings) {
+                                                            store.set("settings", value);
+                                                            let _ = store.save();
+                                                            log::debug!("💾 Popup size saved: {}x{}", w, h);
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            *pending = None;
+                                        }
+                                    }
+                                }
+                            });
+                        },
+                        _ => {}
+                    }
+                });
+                
+                // Restore popup position from settings (with screen bounds validation)
+                let app_handle = app.handle().clone();
+                tauri::async_runtime::spawn(async move {
+                    if let Ok(store) = app_handle.store("settings.json") {
+                        if let Some(settings_value) = store.get("settings") {
+                            if let Ok(settings) = serde_json::from_value::<crate::services::settings::Settings>(settings_value.clone()) {
+                                if let Some(popup) = app_handle.get_webview_window("popup") {
+                                    use tauri::{LogicalPosition, LogicalSize};
+                                    
+                                    // Apply size from settings first (if valid)
+                                    if settings.popup_width > 0.0 && settings.popup_height > 0.0 {
+                                        let size = LogicalSize::new(settings.popup_width, settings.popup_height);
+                                        let _ = popup.set_size(size);
+                                        log::debug!("📏 Popup size set to: {}x{}", settings.popup_width, settings.popup_height);
+                                    }
+                                    
+                                    // Check if should center (first time or explicitly centered)
+                                    if !settings.remember_position || settings.popup_left < 0.0 || settings.popup_top < 0.0 {
+                                        // Center popup on screen
+                                        if let Ok(Some(monitor)) = popup.primary_monitor() {
+                                            let monitor_size = monitor.size();
+                                            let popup_size = popup.outer_size().unwrap_or(tauri::PhysicalSize::new(500, 400));
+                                            let scale_factor = monitor.scale_factor();
+                                            
+                                            let monitor_width_logical = (monitor_size.width as f64 / scale_factor);
+                                            let monitor_height_logical = (monitor_size.height as f64 / scale_factor);
+                                            let popup_width_logical = (popup_size.width as f64 / scale_factor);
+                                            let popup_height_logical = (popup_size.height as f64 / scale_factor);
+                                            
+                                            let center_x = (monitor_width_logical - popup_width_logical) / 2.0;
+                                            let center_y = (monitor_height_logical - popup_height_logical) / 2.0;
+                                            
+                                            let position = LogicalPosition::new(center_x, center_y);
+                                            let _ = popup.set_position(position);
+                                            log::info!("🎯 Popup centered on screen: ({}, {})", center_x, center_y);
+                                        }
+                                    } else {
+                                        // Restore saved position with bounds validation
+                                        let mut final_x = settings.popup_left;
+                                        let mut final_y = settings.popup_top;
+                                        
+                                        if let Ok(Some(monitor)) = popup.primary_monitor() {
+                                            let monitor_size = monitor.size();
+                                            let popup_size = popup.outer_size().unwrap_or(tauri::PhysicalSize::new(500, 400));
+                                            
+                                            // Convert to physical pixels for comparison
+                                            let scale_factor = monitor.scale_factor();
+                                            let pos_x_physical = (settings.popup_left * scale_factor) as i32;
+                                            let pos_y_physical = (settings.popup_top * scale_factor) as i32;
+                                            
+                                            let monitor_width = monitor_size.width as i32;
+                                            let monitor_height = monitor_size.height as i32;
+                                            let popup_width = popup_size.width as i32;
+                                            let popup_height = popup_size.height as i32;
+                                            
+                                            // Check if popup is outside screen bounds
+                                            let is_out_of_bounds = 
+                                                pos_x_physical < 0 || 
+                                                pos_y_physical < 0 || 
+                                                pos_x_physical + popup_width > monitor_width ||
+                                                pos_y_physical + popup_height > monitor_height;
+                                            
+                                            if is_out_of_bounds {
+                                                // Clamp position to stay within screen
+                                                let clamped_x = pos_x_physical.max(0).min(monitor_width - popup_width);
+                                                let clamped_y = pos_y_physical.max(0).min(monitor_height - popup_height);
+                                                
+                                                // Convert back to logical pixels
+                                                final_x = (clamped_x as f64 / scale_factor);
+                                                final_y = (clamped_y as f64 / scale_factor);
+                                                
+                                                log::warn!("⚠️  Popup position out of bounds, clamped to: ({}, {})", final_x, final_y);
+                                            } else {
+                                                log::info!("✅ Popup position valid: ({}, {})", final_x, final_y);
+                                            }
+                                        }
+                                        
+                                        let position = LogicalPosition::new(final_x, final_y);
+                                        let _ = popup.set_position(position);
+                                        log::info!("📍 Popup position restored: ({}, {})", final_x, final_y);
+                                    }
+                                }
+                            }
+                        }
                     }
                 });
             }

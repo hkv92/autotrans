@@ -8,6 +8,7 @@ export interface Settings {
   popup_left: number;
   popup_top: number;
   popup_width: number;
+  popup_height: number;
   pinned: boolean;
   locked: boolean;
   google_translate_endpoint: string;

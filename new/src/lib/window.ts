@@ -1,7 +1,7 @@
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { TranslationResult } from "@/types/translation";
 import { logger } from "./logger";
-import { TIMING } from "./constants";
+import { TIMING, POPUP } from "./constants";
 import { safeEmit } from "./error-handler";
 
 /**
@@ -29,16 +29,33 @@ export async function openPopupWindow(result: TranslationResult) {
       });
     });
     
-    // Get popup window (pre-defined in tauri.conf.json)
+    // Get or create popup window
     logger.debug("Getting popup by label 'popup'");
-    const popup = await WebviewWindow.getByLabel("popup");
+    let popup = await WebviewWindow.getByLabel("popup");
     
     if (!popup) {
-      logger.error("Popup window not found!");
-      return;
+      logger.info("Popup window not found, creating new one...");
+      
+      // Create popup window with default size
+      popup = new WebviewWindow("popup", {
+        url: "popup.html",
+        width: POPUP.DEFAULT_WIDTH,
+        height: POPUP.DEFAULT_HEIGHT,
+        resizable: true,
+        center: true,
+        visible: false,
+        decorations: false,
+        alwaysOnTop: false,
+        skipTaskbar: false,
+        title: "AutoTrans"
+      });
+      
+      // Wait for window to be created
+      await new Promise(resolve => setTimeout(resolve, 100));
+      logger.info("Popup window created successfully");
+    } else {
+      logger.debug("Popup window found (reusing existing)");
     }
-    
-    logger.debug("Popup window found");
     
     // ✅ CRITICAL FIX: ALWAYS hide popup first to force state reset
     logger.debug("Force hiding popup to reset state");
