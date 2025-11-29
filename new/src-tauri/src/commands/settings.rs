@@ -215,12 +215,23 @@ fn validate_settings(settings: &Settings) -> Result<(), String> {
         return Err("Replace shortcut cannot be empty".to_string());
     }
     
-    // Validate popup dimensions
-    if settings.popup_width <= 0.0 || settings.popup_width > 10000.0 {
-        return Err("Invalid popup width".to_string());
+    // Validate popup dimensions (sync with frontend constants.ts)
+    const MIN_POPUP_WIDTH: f64 = 300.0;
+    const MIN_POPUP_HEIGHT: f64 = 100.0;  // Changed from 200 to match default
+    const MAX_POPUP_WIDTH: f64 = 800.0;
+    const MAX_POPUP_HEIGHT: f64 = 600.0;
+    
+    if settings.popup_width < MIN_POPUP_WIDTH || settings.popup_width > MAX_POPUP_WIDTH {
+        return Err(format!(
+            "Popup width must be between {} and {} pixels (got: {})",
+            MIN_POPUP_WIDTH, MAX_POPUP_WIDTH, settings.popup_width
+        ));
     }
-    if settings.popup_height <= 0.0 || settings.popup_height > 10000.0 {
-        return Err("Invalid popup height".to_string());
+    if settings.popup_height < MIN_POPUP_HEIGHT || settings.popup_height > MAX_POPUP_HEIGHT {
+        return Err(format!(
+            "Popup height must be between {} and {} pixels (got: {})",
+            MIN_POPUP_HEIGHT, MAX_POPUP_HEIGHT, settings.popup_height
+        ));
     }
     
     // Validate endpoint URL
