@@ -216,8 +216,8 @@ fn validate_settings(settings: &Settings) -> Result<(), String> {
     }
     
     // Validate popup dimensions (sync with frontend constants.ts)
-    const MIN_POPUP_WIDTH: f64 = 300.0;
-    const MIN_POPUP_HEIGHT: f64 = 100.0;  // Changed from 200 to match default
+    const MIN_POPUP_WIDTH: f64 = 100.0;
+    const MIN_POPUP_HEIGHT: f64 = 100.0;
     const MAX_POPUP_WIDTH: f64 = 800.0;
     const MAX_POPUP_HEIGHT: f64 = 600.0;
     

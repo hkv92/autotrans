@@ -54,8 +54,8 @@ export const POPUP = {
    * Minimum and maximum popup dimensions
    * NOTE: These values are synced with backend validation in settings.rs
    */
-  MIN_WIDTH: 300,
-  MIN_HEIGHT: 100,  // Changed to match DEFAULT_HEIGHT
+  MIN_WIDTH: 100,
+  MIN_HEIGHT: 100,
   MAX_WIDTH: 800,
   MAX_HEIGHT: 600,
   
