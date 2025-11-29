@@ -65,7 +65,7 @@ impl Default for Settings {
             popup_top: -1.0,   // -1 means center
             popup_width: 300.0,
             popup_height: 100.0,
-            pinned: false,  // Not pinned by default (hardcoded)
+            pinned: true,   // Pinned by default
             locked: true,   // Always locked by default (hardcoded)
             google_translate_endpoint: "https://translate.googleapis.com/translate_a/single".to_string(),
             request_timeout_ms: 30000,
