@@ -1,7 +1,7 @@
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { TranslationResult } from "@/types/translation";
 import { logger } from "./logger";
-import { TIMING, POPUP } from "./constants";
+import { TIMING } from "./constants";
 import { safeEmit } from "./error-handler";
 
 /**

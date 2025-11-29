@@ -27,7 +27,7 @@ tauri-plugin-autostart = "2"
 serde = { version = "1", features = ["derive"] }
 chrono = { version = "0.4", features = ["serde"] }
 serde_json = "1"
-reqwest = { version = "0.12", features = ["json"] }
+reqwest = { version = "0.12", features = ["json", "rustls-tls"], default-features = false }
 tokio = { version = "1", features = ["full"] }
 sha2 = "0.10"
 aes-gcm = "0.10"
@@ -45,6 +45,17 @@ log = "0.4"
 env_logger = "0.11"
 enigo = "0.2"
 crossbeam-channel = "0.5"
+
+# OAuth 2.0 Plugin
+tauri-plugin-oauth = "2"
+
+# Google Sheets API
+google-sheets4 = "6.0"
+yup-oauth2 = "11"
+hyper = { version = "1.0", features = ["full"] }
+hyper-util = { version = "0.1", features = ["full", "tokio", "client", "client-legacy"] }
+hyper-rustls = { version = "0.27", features = ["http2", "webpki-tokio", "native-tokio"] }
+http-body-util = "0.1"
 
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.58", features = [

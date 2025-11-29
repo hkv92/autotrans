@@ -30,6 +30,16 @@ pub struct TrialData {
     pub email: Option<String>,
     pub key: Option<String>,
     pub activated_date: Option<DateTime<Utc>>,
+    
+    // Frontend compatibility fields
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub start_time: Option<String>, // ISO 8601 string for frontend
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub end_time: Option<String>, // ISO 8601 string for frontend
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub state: Option<String>, // "Trial"/"Pending"/"Pro" string for frontend
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remaining_seconds: Option<i64>, // Remaining seconds for frontend
 }
 
 impl Default for TrialData {
@@ -50,6 +60,10 @@ impl Default for TrialData {
             email: None,
             key: None,
             activated_date: None,
+            start_time: None,
+            end_time: None,
+            state: None,
+            remaining_seconds: None,
         }
     }
 }
@@ -171,9 +185,29 @@ impl TrialManager {
         }
     }
     
-    /// Get trial info
+    /// Get trial info (with frontend-compatible fields)
     pub fn get_trial_info(&self) -> Result<TrialData, String> {
-        self.load_trial_data()
+        let mut data = self.load_trial_data()?;
+        
+        // Populate frontend-compatible fields
+        data.start_time = Some(data.start_date.to_rfc3339());
+        data.end_time = Some(data.end_date.to_rfc3339());
+        data.state = Some(match data.status {
+            TrialStatus::Trial => "Trial".to_string(),
+            TrialStatus::Pending => "Pending".to_string(),
+            TrialStatus::Pro => "Pro".to_string(),
+        });
+        
+        // Calculate remaining seconds
+        let now = Utc::now();
+        let remaining = if now >= data.end_date {
+            0
+        } else {
+            (data.end_date - now).num_seconds()
+        };
+        data.remaining_seconds = Some(remaining);
+        
+        Ok(data)
     }
     
     /// Check if trial file exists
@@ -226,6 +260,10 @@ impl TrialManager {
             email: None,
             key: None,
             activated_date: None,
+            start_time: None,
+            end_time: None,
+            state: None,
+            remaining_seconds: None,
         };
         
         self.save_trial_data(&trial_data)
@@ -252,6 +290,10 @@ impl TrialManager {
             email: Some(email),
             key: Some(key),
             activated_date: Some(activated),
+            start_time: None,
+            end_time: None,
+            state: None,
+            remaining_seconds: None,
         };
         
         self.save_trial_data(&trial_data)

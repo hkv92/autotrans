@@ -40,6 +40,7 @@ pub fn run() {
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .plugin(tauri_plugin_oauth::init())
         .plugin({
             #[cfg(target_os = "macos")]
             let autostart = tauri_plugin_autostart::init(
@@ -378,6 +379,15 @@ pub fn run() {
             license::get_hardware_id,
             license::has_trial_file,
             license::get_license_state,
+            // Google Sign-In + License Activation
+            license::google_is_signed_in,
+            license::google_signin,
+            license::google_complete_signin,
+            license::google_signout,
+            license::google_get_email,
+            license::register_for_pro,
+            license::activate_license_key,
+            license::sync_trial_with_sheet,
             // Translation
             translation::translate_text,
             translation::detect_language,

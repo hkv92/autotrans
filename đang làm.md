@@ -1,15 +1,12 @@
+
+
+- đang phát triển tính nnăg đăng ký nhưng đi sai hướng cần acc service để đọc ghi dữ liệu vào sheet không phải oauth 2.0
+tuy nhiên việc cập nhạt dữ liệu vào sheet đang gặp vấn đề do vậy cần tìm phương án tối ưu hơn
+tìm dự án github hoàn thiện về đăng ký/auth để học hỏi toàn diện thay vì mò mẫm
+
+
+
 - đang test toàn diện tính năng trial/đăng ký pro app, khi đăng ky spro không đc cập nhật cột thời gian còn lại Expiry_Time
-
-
-
-
-- vẫn còn nền đen nháy khi mở popup
-
-
-
-
-
-
 
 
 

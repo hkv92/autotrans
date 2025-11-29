@@ -29,20 +29,17 @@
 
 ```
 1. SỬA CODE
-   → Edit file(s) - KHÔNG CẦN KILL APP khi đang edit
+   → Edit file(s)
    ↓
-2. KILL + BUILD (1 lệnh duy nhất, timeout=120, Debug mode)
-   → Get-Process <app-name> -EA SilentlyContinue | Stop-Process -Force; cd "<project-path>"; dotnet build -c Debug
-   ├─ Success → Tiếp tục bước 3
+2. KILL + BUILD (1 lệnh duy nhất, timeout=180)
+   → Get-Process tauri-app -EA SilentlyContinue | Stop-Process -Force; cd "<project-path>"; pnpm tauri dev
+   ├─ Success → App tự mở, có hot reload
    └─ Fail → Quay lại bước 1 (sửa lỗi)
    ↓
-3. RUN APP
-   → Start-Process ".\bin\Debug\net9.0-windows\<app-name>.exe"
+3. BÁO CÁO & CHỜ USER
+   → "Đã sửa xong, app đang chạy (dev mode, có hot reload)"
    ↓
-4. BÁO CÁO & CHỜ USER
-   → "Đã sửa xong, build thành công, app đang chạy"
-   ↓
-5. XỬ LÝ THEO USER
+4. XỬ LÝ THEO USER
    ├─ "commit" → Commit với format chuẩn
    ├─ "có lỗi" → Đọc logs → Fix → Quay lại bước 1
    └─ "test ok" → Sang task tiếp hoặc hỏi có muốn commit
@@ -52,14 +49,13 @@
 
 #### **1. Build & Run:**
 - ✅ **BẮT BUỘC kill + build bằng 1 lệnh** (tránh file lock)
-- ✅ **BẮT BUỘC build TRƯỚC run app**
-- ✅ **Dùng Debug mode** (không dùng Release)
-- ✅ **Timeout=120** cho lệnh kill+build
-- ❌ **KHÔNG skip build sau khi sửa code**
-- ⚠️ **QUAN TRỌNG: CHỈ KILL+BUILD TRƯỚC KHI RUN**
-  * ✅ Kill+Build → Run (flow chuẩn - 1 lệnh)
+- ✅ **Dùng `pnpm tauri dev` cho development** (hot reload tự động)
+- ✅ **Timeout=180** cho lệnh kill+build (lần đầu chậm ~1 phút, lần sau nhanh ~5s)
+- ❌ **KHÔNG dùng `pnpm tauri build` cho dev** (chậm ~3 phút)
+- ⚠️ **QUAN TRỌNG:**
+  * ✅ **Kill+Dev** trong 1 lệnh: `Get-Process tauri-app -EA SilentlyContinue | Stop-Process -Force; cd "path"; pnpm tauri dev`
+  * ✅ **Kill+Build Rust only** (nhanh): `Get-Process tauri-app -EA SilentlyContinue | Stop-Process -Force; cd "path/src-tauri"; cargo build`
   * ❌ KHÔNG kill khi chỉ đọc/xem code
-  * ❌ KHÔNG kill khi user đang test app
 
 #### **2. Commit Policy:**
 - ⚠️ **CHỈ COMMIT KHI USER YÊU CẦU RÕ RÀNG:**
@@ -131,34 +127,45 @@ Testing: User đã test ✅
 ## 🔧 CHI TIẾT BUILD & RUN
 
 ### **Variables cho project hiện tại:**
-- `<app-name>`: `autoBrowser` (tên process)
-- `<project-path>`: `C:\Users\hokha\Desktop\regtool\new`
+- `<app-name>`: `tauri-app` (tên process)
+- `<project-path>`: `C:\Users\hokha\Desktop\autotrans\new`
 
-### **BƯỚC 1: Kill + Build (1 lệnh duy nhất)**
+### **BƯỚC 1: Kill + Dev Mode (1 lệnh duy nhất - KHUYÊN DÙNG)**
 
 ```powershell
-Get-Process autoBrowser -ErrorAction SilentlyContinue | Stop-Process -Force; cd "C:\Users\hokha\Desktop\regtool\new"; dotnet build -c Debug
+Get-Process tauri-app -ErrorAction SilentlyContinue | Stop-Process -Force; cd "C:\Users\hokha\Desktop\autotrans\new"; pnpm tauri dev
 ```
 
 **Giải thích:**
-- ✅ **Kill app** (nếu đang chạy) + **Build** trong 1 lệnh
+- ✅ **Kill app** (nếu đang chạy) + **Build + Run** trong 1 lệnh
 - ✅ Tránh file lock (build fail nếu .exe đang chạy)
-- ✅ **timeout=120** (mất 5-10s)
-- ✅ **Debug mode** (không dùng Release - lý do: settings load đúng)
+- ✅ **Timeout=180** (lần đầu ~60s, lần sau ~5-10s)
+- ✅ **Hot reload** - Sửa code tự động reload (frontend React/TS)
+- ✅ **Auto rebuild** - Sửa Rust code tự động rebuild
 
 **Kết quả:**
-- `Build succeeded` → Tiếp tục BƯỚC 2
-- `error CS...` → Sửa lỗi → Chạy lại lệnh Kill+Build
+- App window mở → User test ngay
+- Sửa code → Lưu file → Auto reload
+- `error` → Sửa lỗi → Lưu file → Auto rebuild
 
-### **BƯỚC 2: Run app**
+### **BƯỚC 2: Kill + Build Rust Only (1 lệnh - Nhanh hơn, chỉ backend)**
+
 ```powershell
-cd "C:\Users\hokha\Desktop\regtool\new"; Start-Process ".\bin\Debug\net9.0-windows\autoBrowser.exe"
+Get-Process tauri-app -ErrorAction SilentlyContinue | Stop-Process -Force; cd "C:\Users\hokha\Desktop\autotrans\new\src-tauri"; cargo build
 ```
-- Return ngay (không cần timeout)
-- App chạy background để user test
+
+**Giải thích:**
+- ✅ **Kill + Build** chỉ Rust backend (không build frontend)
+- ✅ **Timeout=120** (~5-15s)
+- ⚠️ **Cần run app thủ công** sau khi build xong
+
+**Sau khi build xong, run app:**
+```powershell
+Start-Process "C:\Users\hokha\Desktop\autotrans\new\src-tauri\target\debug\tauri-app.exe"
+```
 
 ### **BƯỚC 3: Báo cáo**
-- "Đã sửa xong, build thành công, app đang chạy"
+- "Đã sửa xong, app đang chạy (dev mode, có hot reload)"
 - Đợi user: test / commit / task tiếp
 
 ---
@@ -167,8 +174,9 @@ cd "C:\Users\hokha\Desktop\regtool\new"; Start-Process ".\bin\Debug\net9.0-windo
 
 ### **1. Đọc logs khi user báo lỗi:**
 ```
-Read: C:\Users\hokha\Desktop\regtool\new\logs\test.log
-- offset=-100 (đọc 100 dòng cuối)
+- Dev mode: Xem terminal output (pnpm tauri dev) - có logs đầy đủ
+- Rust panic/error: Xem stacktrace trong terminal
+- Frontend error: Xem browser DevTools console (F12)
 ```
 
 ### **2. Phân tích:**
@@ -178,8 +186,9 @@ Read: C:\Users\hokha\Desktop\regtool\new\logs\test.log
 
 ### **3. Fix:**
 - Xem stacktrace → Tìm root cause
-- Sửa code → Kill+Build (1 lệnh) → Run
-- Báo user: "Đã sửa lỗi X, app đang chạy, bạn test lại"
+- Sửa code → Lưu file (auto reload nếu đang chạy `pnpm tauri dev`)
+- Nếu cần restart: Kill+Dev (1 lệnh)
+- Báo user: "Đã sửa lỗi X, app đã reload, bạn test lại"
 
 ### **4. Nhiều lần fix cùng vấn đề:**
 ```
@@ -218,7 +227,7 @@ Fix 3 → Test → OK ✅
 ### **5. Workflow tóm tắt:**
 ```
 Hiểu yêu cầu → Tìm hiểu code → Sửa code
-→ Kill+Build (1 lệnh) → Run → Báo cáo & Đợi user
+→ Kill+Dev (1 lệnh: pnpm tauri dev) → Auto reload → Báo cáo & Đợi user
 ```
 
 ---

@@ -8,10 +8,12 @@ import { Input } from "./ui/input";
 import { Checkbox } from "./ui/checkbox";
 import { HotkeyInput } from "./HotkeyInput";
 import { HotkeyInputWin32 } from "./HotkeyInputWin32";
-import { TrialStatusDialog } from "./TrialStatusDialog";
 import { ActivationDialog } from "./ActivationDialog";
-import { ProInfoDialog } from "./ProInfoDialog";
+import { Button } from "./ui/button";
 import { POPUP } from "@/lib/constants";
+import { Clock, AlertCircle, CheckCircle2, Mail, Key, Calendar, Crown, Copy } from "lucide-react";
+import { invoke } from "@tauri-apps/api/core";
+import type { GoogleUserInfo } from "@/types/license";
 import {
   Select,
   SelectContent,
@@ -20,6 +22,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import type { LicenseState } from "@/types/license";
+import type { TrialInfo, ProInfo } from "@/types/license";
 
 const LANGUAGES = [
   { code: "vi", name: "Tiếng Việt" },
@@ -34,13 +37,25 @@ const LANGUAGES = [
   { code: "th", name: "Tiếng Thái" },
 ];
 
+type ViewMode = "settings" | "trial" | "pro";
+
 export function SettingsWindow() {
   const { settings, isLoading, updateSettings } = useSettings();
-  const { getLicenseState } = useLicense();
-  const [trialDialogOpen, setTrialDialogOpen] = useState(false);
+  const { getLicenseState, getTrialInfo, getProInfo, startTrial } = useLicense();
+  const [viewMode, setViewMode] = useState<ViewMode>("settings");
   const [activationDialogOpen, setActivationDialogOpen] = useState(false);
-  const [proInfoDialogOpen, setProInfoDialogOpen] = useState(false);
+  const [trialInfo, setTrialInfo] = useState<TrialInfo | null>(null);
+  const [proInfo, setProInfo] = useState<ProInfo | null>(null);
+  const [timeLeft, setTimeLeft] = useState<string>("");
   const autostartSynced = useRef(false);
+  
+  // Google Sign-In state
+  const [isSignedIn, setIsSignedIn] = useState(false);
+  const [userInfo, setUserInfo] = useState<GoogleUserInfo | null>(null);
+  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [isRegistering, setIsRegistering] = useState(false);
+  const [generatedKey, setGeneratedKey] = useState<string>("");
+  const [keyCopied, setKeyCopied] = useState(false);
 
   useEffect(() => {
     loadLicenseState();
@@ -48,6 +63,45 @@ export function SettingsWindow() {
 
   const loadLicenseState = async () => {
     await getLicenseState();
+  };
+
+  // Update countdown timer for trial view
+  useEffect(() => {
+    if (viewMode !== "trial" || !trialInfo || trialInfo.remaining_seconds <= 0) return;
+
+    const interval = setInterval(() => {
+      if (trialInfo) {
+        const newRemaining = trialInfo.remaining_seconds - 1;
+        if (newRemaining >= 0) {
+          updateTimeLeft(newRemaining);
+          setTrialInfo({ ...trialInfo, remaining_seconds: newRemaining });
+        } else {
+          clearInterval(interval);
+          setTimeLeft("Trial expired");
+        }
+      }
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [viewMode, trialInfo]);
+
+  const updateTimeLeft = (seconds: number) => {
+    if (seconds <= 0) {
+      setTimeLeft("Hết hạn");
+      return;
+    }
+
+    const days = Math.floor(seconds / 86400);
+    const hours = Math.floor((seconds % 86400) / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+
+    if (days > 0) {
+      setTimeLeft(`${days}d ${hours}h ${minutes}m`);
+    } else if (hours > 0) {
+      setTimeLeft(`${hours}h ${minutes}m`);
+    } else {
+      setTimeLeft(`${minutes}m`);
+    }
   };
 
   // Sync autostart state ONCE on mount - enable if settings says true but registry is false
@@ -98,15 +152,215 @@ export function SettingsWindow() {
     );
   }
 
-  const handleBadgeClick = (state: LicenseState) => {
+  const handleBadgeClick = async (state: LicenseState) => {
     console.log("🔍 [SETTINGS] handleBadgeClick called, state:", state);
     if (state === "Pro") {
-      console.log("🔍 [SETTINGS] Opening Pro Info Dialog");
-      setProInfoDialogOpen(true);
+      console.log("🔍 [SETTINGS] Loading Pro Info");
+      const info = await getProInfo();
+      if (info) {
+        setProInfo(info);
+        setViewMode("pro");
+      }
     } else {
-      console.log("🔍 [SETTINGS] Opening Trial Status Dialog");
-      setTrialDialogOpen(true);
+      console.log("🔍 [SETTINGS] Loading Trial Info");
+      let info = await getTrialInfo();
+      
+      // If trial not started yet, auto-start it
+      if (!info) {
+        console.log("🔍 [SETTINGS] Trial not found, auto-starting...");
+        const started = await startTrial();
+        if (started) {
+          console.log("✅ [SETTINGS] Trial started successfully");
+          info = await getTrialInfo();
+          await loadLicenseState();
+        } else {
+          console.error("❌ [SETTINGS] Failed to start trial");
+          return;
+        }
+      }
+      
+      if (info) {
+        setTrialInfo(info);
+        updateTimeLeft(info.remaining_seconds);
+        setViewMode("trial");
+        // Check Google Sign-In status
+        checkGoogleSignIn();
+      }
     }
+  };
+  
+  const checkGoogleSignIn = async () => {
+    try {
+      const signedIn = await invoke<boolean>("google_is_signed_in");
+      setIsSignedIn(signedIn);
+      
+      if (signedIn) {
+        try {
+          const info = await invoke<GoogleUserInfo>("google_signin");
+          setUserInfo(info);
+        } catch {
+          const email = await invoke<string>("google_get_email");
+          setUserInfo({ email, name: null, picture: null });
+        }
+      }
+    } catch (error) {
+      console.error("Failed to check Google sign-in:", error);
+    }
+  };
+  
+  const handleGoogleSignIn = async () => {
+    setIsSigningIn(true);
+    try {
+      console.log("Step 1: Importing OAuth plugin...");
+      const { start, onUrl, cancel } = await import('@fabianlars/tauri-plugin-oauth');
+      console.log("✓ OAuth plugin imported:", { start, onUrl, cancel });
+      
+      // Get OAuth info from backend first
+      console.log("Step 2: Getting OAuth info from backend...");
+      const result = await invoke<{
+        user_info?: GoogleUserInfo;
+        auth_url?: string; // This is client_id
+        state?: string;
+      }>("google_signin");
+      console.log("✓ Backend response:", result);
+      
+      // If already signed in
+      if (result.user_info) {
+        setUserInfo(result.user_info);
+        setIsSignedIn(true);
+        setIsSigningIn(false);
+        return;
+      }
+      
+      if (!result.auth_url || !result.state) {
+        throw new Error("Failed to get OAuth URL");
+      }
+      
+      // Start OAuth server
+      console.log("Step 3: Starting OAuth server...");
+      const port = await start();
+      console.log(`✓ OAuth server started on port ${port}`);
+      
+      const redirectUri = `http://localhost:${port}`;
+      
+      // Setup callback listener BEFORE opening browser
+      console.log("Step 4: Setting up OAuth callback listener...");
+      const unlistenUrl = await onUrl((url) => {
+        console.log("OAuth callback received:", url);
+        
+        try {
+          // Parse URL
+          const urlObj = new URL(url);
+          const code = urlObj.searchParams.get('code');
+          const state = urlObj.searchParams.get('state');
+          
+          if (!code) {
+            throw new Error("No authorization code in callback");
+          }
+          
+          if (state !== result.state) {
+            throw new Error("State mismatch - possible CSRF attack");
+          }
+          
+          // Complete sign-in
+          invoke<GoogleUserInfo>("google_complete_signin", {
+            code,
+            redirectUri
+          }).then(info => {
+            setUserInfo(info);
+            setIsSignedIn(true);
+            console.log("Sign-in completed successfully");
+          }).catch(error => {
+            console.error("Failed to complete sign-in:", error);
+            alert(`Đăng nhập thất bại: ${error}`);
+          }).finally(() => {
+            setIsSigningIn(false);
+            cancel(port).catch(console.error);
+            unlistenUrl();
+          });
+        } catch (error) {
+          console.error("Error parsing OAuth callback:", error);
+          alert(`Lỗi xử lý callback: ${error}`);
+          setIsSigningIn(false);
+          cancel(port).catch(console.error);
+          unlistenUrl();
+        }
+      });
+      
+      const clientId = result.auth_url;
+      const scopes = [
+        "openid",
+        "email",
+        "profile",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ].join(" ");
+      
+      // Build Google OAuth URL
+      const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?` +
+        `client_id=${encodeURIComponent(clientId)}&` +
+        `redirect_uri=${encodeURIComponent(redirectUri)}&` +
+        `response_type=code&` +
+        `scope=${encodeURIComponent(scopes)}&` +
+        `access_type=offline&` +
+        `state=${encodeURIComponent(result.state)}`;
+      
+      console.log("Step 5: Opening browser for OAuth...");
+      console.log("Auth URL:", authUrl);
+      
+      // Open browser using shell plugin (opener plugin has compatibility issues)
+      const { open: shellOpen } = await import('@tauri-apps/plugin-shell');
+      await shellOpen(authUrl);
+      console.log("✓ Browser opened");
+      
+    } catch (error) {
+      console.error("Google sign-in failed:", error);
+      alert(`Đăng nhập thất bại: ${error}`);
+      setIsSigningIn(false);
+    }
+  };
+  
+  const handleRegisterPro = async () => {
+    if (!userInfo?.email) {
+      alert("Vui lòng đăng nhập Google trước");
+      return;
+    }
+
+    setIsRegistering(true);
+    try {
+      const key = await invoke<string>("register_for_pro", { email: userInfo.email });
+      setGeneratedKey(key);
+    } catch (error) {
+      console.error("Failed to register for PRO:", error);
+      alert(`Đăng ký thất bại: ${error}`);
+    } finally {
+      setIsRegistering(false);
+    }
+  };
+  
+  const handleCopyKey = () => {
+    if (generatedKey) {
+      navigator.clipboard.writeText(generatedKey);
+      setKeyCopied(true);
+      setTimeout(() => setKeyCopied(false), 2000);
+    }
+  };
+
+  const handleBackToSettings = () => {
+    setViewMode("settings");
+  };
+
+  const handleActivate = () => {
+    setViewMode("settings");
+    setActivationDialogOpen(true);
+  };
+
+  const formatDateTime = (dateStr: string): string => {
+    const date = new Date(dateStr);
+    const day = date.getDate().toString().padStart(2, '0');
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const hours = date.getHours().toString().padStart(2, '0');
+    const minutes = date.getMinutes().toString().padStart(2, '0');
+    return `${day}/${month} ${hours}:${minutes}`;
   };
 
   return (
@@ -116,7 +370,172 @@ export function SettingsWindow() {
       
       {/* Content */}
       <div className="flex-1 flex items-center justify-center overflow-auto">
-      <div className="w-fit">
+        {viewMode === "trial" && trialInfo ? (
+          // TRIAL INFO VIEW
+          <div className="w-fit text-center space-y-4 px-8">
+            <div className="flex items-center justify-center gap-2 text-lg font-semibold">
+              {trialInfo.remaining_seconds <= 0 ? (
+                <>
+                  <AlertCircle className="h-5 w-5 text-destructive" />
+                  <span>Trial Hết hạn</span>
+                </>
+              ) : (
+                <>
+                  <Clock className="h-5 w-5 text-primary" />
+                  <span>Trial Active</span>
+                </>
+              )}
+            </div>
+
+            <div className="space-y-2 text-sm">
+              <div>
+                <span className="text-muted-foreground">Còn lại: </span>
+                <span className={`font-bold ${trialInfo.remaining_seconds <= 0 ? 'text-destructive' : 'text-primary'}`}>
+                  {timeLeft}
+                </span>
+              </div>
+
+              <div className="text-muted-foreground">
+                <div>Bắt đầu: {formatDateTime(trialInfo.start_time)}</div>
+                <div>Kết thúc: {formatDateTime(trialInfo.end_time)}</div>
+              </div>
+            </div>
+
+            {/* Upgrade to PRO Section */}
+            <div className="rounded-lg border-2 border-primary/20 bg-gradient-to-br from-primary/5 to-primary/10 p-3 space-y-3 max-w-xs">
+              <div className="flex items-center gap-2">
+                <Crown className="h-4 w-4 text-primary" />
+                <h3 className="font-semibold text-sm">Nâng cấp lên PRO</h3>
+              </div>
+
+              {!isSignedIn ? (
+                // Not signed in - Show Google Sign-In button
+                <div className="space-y-2">
+                  <p className="text-xs text-muted-foreground text-left">
+                    Đăng nhập Google để đăng ký PRO
+                  </p>
+                  <Button
+                    onClick={handleGoogleSignIn}
+                    disabled={isSigningIn}
+                    className="w-full"
+                    size="sm"
+                  >
+                    <Mail className="h-3 w-3 mr-2" />
+                    {isSigningIn ? "Đang đăng nhập..." : "Đăng nhập với Google"}
+                  </Button>
+                </div>
+              ) : !generatedKey ? (
+                // Signed in but no key yet - Show user info and Register button
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 p-2 bg-background rounded text-left">
+                    <Mail className="h-3 w-3 text-muted-foreground" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-medium truncate">{userInfo?.email}</p>
+                      {userInfo?.name && (
+                        <p className="text-xs text-muted-foreground truncate">
+                          {userInfo.name}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <p className="text-xs text-muted-foreground text-left">
+                    Nhấn để đăng ký PRO và nhận key
+                  </p>
+                  <Button
+                    onClick={handleRegisterPro}
+                    disabled={isRegistering}
+                    className="w-full"
+                    size="sm"
+                  >
+                    <Crown className="h-3 w-3 mr-2" />
+                    {isRegistering ? "Đang đăng ký..." : "Đăng ký PRO"}
+                  </Button>
+                </div>
+              ) : (
+                // Key generated - Show key and activate button
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-green-600 dark:text-green-400">
+                    <CheckCircle2 className="h-4 w-4" />
+                    <span className="text-xs font-semibold">Đăng ký thành công!</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground text-left">
+                    Copy key và nhấn Kích hoạt
+                  </p>
+                  <div className="relative">
+                    <Input
+                      value={generatedKey}
+                      readOnly
+                      className="pr-8 font-mono text-xs h-8"
+                    />
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={handleCopyKey}
+                      className="absolute right-0 top-0 h-8 w-8 p-0"
+                    >
+                      {keyCopied ? (
+                        <CheckCircle2 className="h-3 w-3 text-green-600" />
+                      ) : (
+                        <Copy className="h-3 w-3" />
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="flex gap-2 justify-center pt-2">
+              <Button onClick={handleActivate} size="sm">
+                Kích hoạt
+              </Button>
+              <Button onClick={handleBackToSettings} variant="outline" size="sm">
+                ← Quay lại
+              </Button>
+            </div>
+          </div>
+        ) : viewMode === "pro" && proInfo ? (
+          // PRO INFO VIEW
+          <div className="w-fit text-center space-y-4 px-8">
+            <div className="flex items-center justify-center gap-2 text-lg font-semibold text-green-600">
+              <CheckCircle2 className="h-5 w-5" />
+              <span>Pro License</span>
+            </div>
+
+            <div className="space-y-2 text-sm text-left">
+              <div className="flex items-start gap-2">
+                <Mail className="h-4 w-4 text-muted-foreground mt-0.5" />
+                <div className="flex-1">
+                  <div className="text-xs text-muted-foreground">Email</div>
+                  <div className="font-mono text-xs break-all">{proInfo.email}</div>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-2">
+                <Key className="h-4 w-4 text-muted-foreground mt-0.5" />
+                <div className="flex-1">
+                  <div className="text-xs text-muted-foreground">License Key</div>
+                  <div className="font-mono text-xs break-all">{proInfo.key}</div>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-2">
+                <Calendar className="h-4 w-4 text-muted-foreground mt-0.5" />
+                <div className="flex-1">
+                  <div className="text-xs text-muted-foreground">Kích hoạt lúc</div>
+                  <div className="text-xs">{formatDateTime(proInfo.activated_at)}</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-center pt-2">
+              <Button onClick={handleBackToSettings} variant="outline" size="sm">
+                ← Quay lại
+              </Button>
+            </div>
+          </div>
+        ) : (
+          // SETTINGS VIEW
+          <div className="w-fit">
         {/* Autostart Setting */}
         <div className="flex items-center gap-2">
           <Checkbox
@@ -266,26 +685,15 @@ export function SettingsWindow() {
           />
         </div>
 
-      </div>
+          </div>
+        )}
       </div>
 
-      {/* License Dialogs */}
-      <TrialStatusDialog
-        open={trialDialogOpen}
-        onOpenChange={setTrialDialogOpen}
-        onActivate={() => {
-          setTrialDialogOpen(false);
-          setActivationDialogOpen(true);
-        }}
-      />
+      {/* Activation Dialog */}
       <ActivationDialog
         open={activationDialogOpen}
         onOpenChange={setActivationDialogOpen}
         onSuccess={loadLicenseState}
-      />
-      <ProInfoDialog
-        open={proInfoDialogOpen}
-        onOpenChange={setProInfoDialogOpen}
       />
     </div>
   );

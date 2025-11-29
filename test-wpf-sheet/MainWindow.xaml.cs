@@ -10,14 +10,18 @@ using Google.Apis.Auth.OAuth2;
 using Google.Apis.Services;
 using Google.Apis.Sheets.v4;
 using Google.Apis.Sheets.v4.Data;
+using Serilog;
 
 namespace TestSheetApp
 {
     public partial class MainWindow : Window
     {
         private const int REQUEST_TIMEOUT_SECONDS = 30;
+        private const string TOKEN_FILE = "token.json";
         private SheetsService? _sheetsService;
-        private string? _credentialsPath;
+        private string? _serviceAccountPath;
+        private string? _oauthClientSecretPath;
+        private string _currentAuthMode = "ServiceAccount";
         private AppSettings _settings = new AppSettings();
         private bool _isLoadingSettings = false;
 
@@ -25,16 +29,23 @@ namespace TestSheetApp
         {
             try
             {
+                // Setup Serilog
+                InitializeSerilog();
+
                 InitializeComponent();
-                Log("✅ App khởi động thành công");
-                Log($"📂 Working Directory: {Environment.CurrentDirectory}");
 
                 // Attach TextChanged events
                 TxtSpreadsheetId.TextChanged += OnSettingChanged;
                 TxtSheetName.TextChanged += OnSettingChanged;
                 TxtHardwareId.TextChanged += OnSettingChanged;
 
-                // Load settings
+                // IMPORTANT: Set loading flag BEFORE setting ComboBox to prevent premature SaveSettings()
+                _isLoadingSettings = true;
+
+                // Set default mode
+                CmbMode.SelectedIndex = 0;
+
+                // Load settings (this will set _isLoadingSettings = false at the end)
                 LoadSettings();
             }
             catch (Exception ex)
@@ -48,6 +59,43 @@ namespace TestSheetApp
             }
         }
 
+        private void InitializeSerilog()
+        {
+            try
+            {
+                // Tính toán project root từ baseDir
+                var baseDir = AppDomain.CurrentDomain.BaseDirectory;
+                var parent1 = Directory.GetParent(baseDir);           // net8.0-windows
+                var parent2 = parent1?.Parent;                          // Debug
+                var parent3 = parent2?.Parent;                          // bin
+                var parent4 = parent3?.Parent;                          // test-wpf-sheet (PROJECT ROOT)
+                var projectRoot = parent4?.FullName ?? baseDir;
+                
+                var logsDir = Path.Combine(projectRoot, "logs");
+                if (!Directory.Exists(logsDir))
+                    Directory.CreateDirectory(logsDir);
+
+                Serilog.Log.Logger = new LoggerConfiguration()
+                    .MinimumLevel.Information()
+                    .WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj}{NewLine}{Exception}")
+                    .WriteTo.File(Path.Combine(logsDir, "test.log"),
+                        outputTemplate: "[{Timestamp:yyyy-MM-dd HH:mm:ss.fff} {Level:u3}] {Message:lj}{NewLine}{Exception}",
+                        rollingInterval: RollingInterval.Infinite,
+                        retainedFileCountLimit: null,
+                        flushToDiskInterval: TimeSpan.FromSeconds(1))
+                    .CreateLogger();
+
+                Serilog.Log.Information("🚀 Serilog initialized successfully");
+                Serilog.Log.Information("📁 BaseDir: {BaseDir}", baseDir);
+                Serilog.Log.Information("📁 ProjectRoot: {ProjectRoot}", projectRoot);
+                Serilog.Log.Information("📁 LogsDir: {LogsDir}", logsDir);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"⚠️ Failed to initialize Serilog: {ex.Message}");
+            }
+        }
+
         private void LoadSettings()
         {
             try
@@ -56,17 +104,36 @@ namespace TestSheetApp
 
                 _settings = AppSettings.Load();
 
-                // Apply settings to UI
-                if (!string.IsNullOrEmpty(_settings.JsonCredentialsPath))
+                // Load auth mode
+                _currentAuthMode = _settings.AuthMode;
+                if (_currentAuthMode == "OAuth")
                 {
-                    _credentialsPath = _settings.JsonCredentialsPath;
-                    TxtJsonPath.Text = _credentialsPath;
-                    Log($"✅ Loaded credentials từ settings: {Path.GetFileName(_credentialsPath)}");
+                    CmbMode.SelectedIndex = 1;
                 }
                 else
                 {
-                    // Không tự động tìm credentials - để trống
-                    Log("📋 Chưa có credentials. Vui lòng click Browse để chọn file JSON.");
+                    CmbMode.SelectedIndex = 0;
+                }
+
+                // Load Service Account path
+                if (!string.IsNullOrEmpty(_settings.ServiceAccountPath))
+                {
+                    _serviceAccountPath = _settings.ServiceAccountPath;
+                    TxtServiceAccountPath.Text = _serviceAccountPath;
+                }
+
+                // Load OAuth Client Secret path
+                if (!string.IsNullOrEmpty(_settings.OAuthClientSecretPath))
+                {
+                    _oauthClientSecretPath = _settings.OAuthClientSecretPath;
+                    TxtOAuthPath.Text = _oauthClientSecretPath;
+                }
+
+                // Backward compatibility với JsonCredentialsPath cũ
+                if (!string.IsNullOrEmpty(_settings.JsonCredentialsPath) && string.IsNullOrEmpty(_serviceAccountPath))
+                {
+                    _serviceAccountPath = _settings.JsonCredentialsPath;
+                    TxtServiceAccountPath.Text = _serviceAccountPath;
                 }
 
                 if (!string.IsNullOrEmpty(_settings.SpreadsheetId))
@@ -84,25 +151,49 @@ namespace TestSheetApp
                     TxtHardwareId.Text = _settings.HardwareId;
                 }
 
-                Log("📋 Settings đã được load");
-
                 _isLoadingSettings = false;
+                
+                // Tạo file settings nếu chưa tồn tại
+                var settingsPath = Path.Combine(GetProjectRoot(), "settings.json");
+                if (!File.Exists(settingsPath))
+                {
+                    SaveSettings();
+                }
             }
             catch (Exception ex)
             {
-                Log($"⚠️ Lỗi khi load settings: {ex.Message}");
                 _isLoadingSettings = false;
             }
+        }
+        
+        private string GetProjectRoot()
+        {
+            var baseDir = AppDomain.CurrentDomain.BaseDirectory;
+            var parent1 = Directory.GetParent(baseDir);
+            var parent2 = parent1?.Parent;
+            var parent3 = parent2?.Parent;
+            var parent4 = parent3?.Parent;
+            return parent4?.FullName ?? baseDir;
         }
 
         private void SaveSettings()
         {
             try
             {
-                if (_isLoadingSettings) return;
-                if (_settings == null) return;
+                if (_isLoadingSettings)
+                {
+                    return;
+                }
+                
+                if (_settings == null)
+                {
+                    return;
+                }
 
-                _settings.JsonCredentialsPath = _credentialsPath ?? "";
+                _settings.AuthMode = _currentAuthMode;
+                _settings.ServiceAccountPath = _serviceAccountPath ?? "";
+                _settings.OAuthClientSecretPath = _oauthClientSecretPath ?? "";
+                // JsonCredentialsPath removed - no longer saved (backward compat only)
                 _settings.SpreadsheetId = TxtSpreadsheetId?.Text?.Trim() ?? "";
                 _settings.SheetName = TxtSheetName?.Text?.Trim() ?? "";
                 _settings.HardwareId = TxtHardwareId?.Text?.Trim() ?? "";
@@ -111,7 +202,8 @@ namespace TestSheetApp
             }
             catch (Exception ex)
             {
-                Log($"⚠️ Lỗi khi lưu settings: {ex.Message}");
+                // Log to Serilog only
+                Serilog.Log.Warning($"Lỗi khi lưu settings: {ex.Message}");
             }
         }
 
@@ -122,72 +214,74 @@ namespace TestSheetApp
             SaveSettings();
         }
 
-        private void AutoFindCredentials()
+
+
+        private void CmbMode_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
         {
-            try
-            {
-                // Thử nhiều đường dẫn khác nhau
-                var searchPaths = new[]
-                {
-                    // Từ bin/Debug/net8.0-windows lên project root rồi lên autotrans root
-                    Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "..", "..", "json key"),
-                    // Từ working directory
-                    Path.Combine(Environment.CurrentDirectory, "..", "json key"),
-                    // Trực tiếp từ working directory
-                    Path.Combine(Environment.CurrentDirectory, "json key")
-                };
+            if (_isLoadingSettings) return;
 
-                foreach (var searchPath in searchPaths)
-                {
-                    try
-                    {
-                        var credPath = Path.GetFullPath(searchPath);
-                        if (Directory.Exists(credPath))
-                        {
-                            var jsonFiles = Directory.GetFiles(credPath, "*.json");
-                            if (jsonFiles.Length > 0)
-                            {
-                                _credentialsPath = jsonFiles[0];
-                                TxtJsonPath.Text = _credentialsPath;
-                                Log($"✅ Tự động tìm thấy credentials: {Path.GetFileName(_credentialsPath)}");
-                                return;
-                            }
-                        }
-                    }
-                    catch
-                    {
-                        // Thử path tiếp theo
-                    }
-                }
+            var selectedItem = CmbMode.SelectedItem as System.Windows.Controls.ComboBoxItem;
+            if (selectedItem == null) return;
 
-                Log("⚠️ Không tìm thấy credentials tự động. Vui lòng click Browse để chọn file.");
-            }
-            catch (Exception ex)
+            var mode = selectedItem.Tag?.ToString() ?? "ServiceAccount";
+            _currentAuthMode = mode;
+
+            if (mode == "OAuth")
             {
-                Log($"⚠️ Lỗi khi tìm credentials: {ex.Message}");
+                PanelServiceAccount.Visibility = System.Windows.Visibility.Collapsed;
+                PanelOAuth.Visibility = System.Windows.Visibility.Visible;
             }
+            else
+            {
+                PanelServiceAccount.Visibility = System.Windows.Visibility.Visible;
+                PanelOAuth.Visibility = System.Windows.Visibility.Collapsed;
+            }
+
+            // Reset service khi đổi mode
+            _sheetsService = null;
+
+            SaveSettings();
         }
 
-        private void BtnBrowseJson_Click(object sender, RoutedEventArgs e)
+        private void BtnBrowseServiceAccount_Click(object sender, RoutedEventArgs e)
         {
             var dialog = new OpenFileDialog
             {
                 Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*",
-                Title = "Chọn file JSON credentials"
+                Title = "Chọn file Service Account JSON"
             };
 
             if (dialog.ShowDialog() == true)
             {
-                _credentialsPath = dialog.FileName;
-                TxtJsonPath.Text = _credentialsPath;
-                Log($"✅ Đã chọn credentials: {Path.GetFileName(_credentialsPath)}");
+                _serviceAccountPath = dialog.FileName;
+                TxtServiceAccountPath.Text = _serviceAccountPath;
 
                 // Reset service khi đổi credentials
                 _sheetsService = null;
 
                 // Auto-save settings
                 SaveSettings();
-                Log("💾 Settings tự động lưu");
+            }
+        }
+
+        private void BtnBrowseOAuth_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new OpenFileDialog
+            {
+                Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*",
+                Title = "Chọn file OAuth Client Secret JSON"
+            };
+
+            if (dialog.ShowDialog() == true)
+            {
+                _oauthClientSecretPath = dialog.FileName;
+                TxtOAuthPath.Text = _oauthClientSecretPath;
+
+                // Reset service khi đổi credentials
+                _sheetsService = null;
+
+                // Auto-save settings
+                SaveSettings();
             }
         }
 
@@ -196,6 +290,14 @@ namespace TestSheetApp
             var timestamp = DateTime.Now.ToString("HH:mm:ss.fff");
             var logMessage = $"[{timestamp}] {message}\n";
 
+            // Ghi vào Serilog
+            try
+            {
+                Serilog.Log.Information(message);
+            }
+            catch { }
+
+            // Ghi vào UI
             Dispatcher.Invoke(() =>
             {
                 TxtLog.Text += logMessage;
@@ -474,10 +576,21 @@ namespace TestSheetApp
 
         private bool ValidateInputs()
         {
-            if (string.IsNullOrEmpty(_credentialsPath) || !File.Exists(_credentialsPath))
+            if (_currentAuthMode == "ServiceAccount")
             {
-                Log("❌ ERROR: Chưa chọn file JSON credentials hoặc file không tồn tại");
-                return false;
+                if (string.IsNullOrEmpty(_serviceAccountPath) || !File.Exists(_serviceAccountPath))
+                {
+                    Log("❌ ERROR: Chưa chọn file Service Account JSON hoặc file không tồn tại");
+                    return false;
+                }
+            }
+            else if (_currentAuthMode == "OAuth")
+            {
+                if (string.IsNullOrEmpty(_oauthClientSecretPath) || !File.Exists(_oauthClientSecretPath))
+                {
+                    Log("❌ ERROR: Chưa chọn file OAuth Client Secret JSON hoặc file không tồn tại");
+                    return false;
+                }
             }
 
             if (string.IsNullOrEmpty(TxtSpreadsheetId.Text.Trim()))
@@ -515,23 +628,89 @@ namespace TestSheetApp
             {
                 var startTime = DateTime.Now;
 
-                if (string.IsNullOrEmpty(_credentialsPath) || !File.Exists(_credentialsPath))
+                if (_currentAuthMode == "ServiceAccount")
                 {
-                    Log($"❌ Credentials file không tồn tại: {_credentialsPath}");
+                    return await InitializeServiceAccountAsync(startTime);
+                }
+                else if (_currentAuthMode == "OAuth")
+                {
+                    return await InitializeOAuthAsync(startTime);
+                }
+                else
+                {
+                    Log($"❌ Unknown auth mode: {_currentAuthMode}");
                     return false;
                 }
+            }
+            catch (Exception ex)
+            {
+                Log($"❌ Exception trong InitializeGoogleSheetsAsync:");
+                Log($"   Type: {ex.GetType().Name}");
+                Log($"   Message: {ex.Message}");
+                return false;
+            }
+        }
 
-                Log($"📂 Đang load credentials: {Path.GetFileName(_credentialsPath)}");
+        private Task<bool> InitializeServiceAccountAsync(DateTime startTime)
+        {
+            if (string.IsNullOrEmpty(_serviceAccountPath) || !File.Exists(_serviceAccountPath))
+            {
+                Log($"❌ Service Account file không tồn tại: {_serviceAccountPath}");
+                return Task.FromResult(false);
+            }
 
-                // Initialize service
-                Log("🔧 Đang khởi tạo GoogleCredential...");
-                GoogleCredential credential;
-                using (var stream = new FileStream(_credentialsPath, FileMode.Open, FileAccess.Read))
+            Log($"📂 Đang load Service Account: {Path.GetFileName(_serviceAccountPath)}");
+
+            Log("🔧 Đang khởi tạo GoogleCredential...");
+            GoogleCredential credential;
+            using (var stream = new FileStream(_serviceAccountPath, FileMode.Open, FileAccess.Read))
+            {
+                credential = GoogleCredential.FromStream(stream)
+                    .CreateScoped(SheetsService.Scope.Spreadsheets);
+            }
+            Log("✅ GoogleCredential đã được tạo");
+
+            Log("🔧 Đang khởi tạo SheetsService...");
+            _sheetsService = new SheetsService(new BaseClientService.Initializer()
+            {
+                HttpClientInitializer = credential,
+                ApplicationName = "TestSheetApp"
+            });
+
+            var duration = (DateTime.Now - startTime).TotalSeconds;
+            Log($"✅ SheetsService khởi tạo thành công trong {duration:F2}s");
+
+            return Task.FromResult(true);
+        }
+
+        private async Task<bool> InitializeOAuthAsync(DateTime startTime)
+        {
+            if (string.IsNullOrEmpty(_oauthClientSecretPath) || !File.Exists(_oauthClientSecretPath))
+            {
+                Log($"❌ OAuth Client Secret file không tồn tại: {_oauthClientSecretPath}");
+                return false;
+            }
+
+            Log($"📂 Đang load OAuth Client Secret: {Path.GetFileName(_oauthClientSecretPath)}");
+
+            try
+            {
+                Log("🔧 Đang khởi tạo OAuth 2.0 flow...");
+
+                UserCredential credential;
+                using (var stream = new FileStream(_oauthClientSecretPath, FileMode.Open, FileAccess.Read))
                 {
-                    credential = GoogleCredential.FromStream(stream)
-                        .CreateScoped(SheetsService.Scope.Spreadsheets);
+                    var secrets = GoogleClientSecrets.FromStream(stream).Secrets;
+
+                    credential = await GoogleWebAuthorizationBroker.AuthorizeAsync(
+                        secrets,
+                        new[] { SheetsService.Scope.Spreadsheets },
+                        "user",
+                        CancellationToken.None,
+                        new Google.Apis.Util.Store.FileDataStore(TOKEN_FILE, true));
                 }
-                Log("✅ GoogleCredential đã được tạo");
+
+                Log("✅ OAuth authorization thành công");
 
                 Log("🔧 Đang khởi tạo SheetsService...");
                 _sheetsService = new SheetsService(new BaseClientService.Initializer()
@@ -547,7 +726,7 @@ namespace TestSheetApp
             }
             catch (Exception ex)
             {
-                Log($"❌ Exception trong InitializeGoogleSheetsAsync:");
+                Log($"❌ OAuth initialization failed:");
                 Log($"   Type: {ex.GetType().Name}");
                 Log($"   Message: {ex.Message}");
                 return false;

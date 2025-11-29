@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Test Google Sign-In</title>
+    <script type="module">
+        const { invoke } = window.__TAURI__.core;
+
+        async function checkSignIn() {
+            try {
+                const isSignedIn = await invoke('google_is_signed_in');
+                document.getElementById('status').innerText = 
+                    isSignedIn ? '✅ Đã đăng nhập' : '❌ Chưa đăng nhập';
+                document.getElementById('status').style.color = isSignedIn ? 'green' : 'red';
+            } catch (e) {
+                document.getElementById('status').innerText = '❌ Lỗi: ' + e;
+                document.getElementById('status').style.color = 'red';
+            }
+        }
+
+        async function signIn() {
+            document.getElementById('log').innerText = '🔄 Đang mở browser...';
+            try {
+                const userInfo = await invoke('google_signin');
+                document.getElementById('log').innerText = 
+                    `✅ Đăng nhập thành công!\n\n` +
+                    `Email: ${userInfo.email}\n` +
+                    `Tên: ${userInfo.name || 'N/A'}\n` +
+                    `Ảnh: ${userInfo.picture || 'N/A'}`;
+                
+                // Show email in input
+                document.getElementById('emailInput').value = userInfo.email;
+                
+                checkSignIn();
+            } catch (e) {
+                document.getElementById('log').innerText = `❌ Lỗi: ${e}`;
+            }
+        }
+
+        async function getEmail() {
+            try {
+                const email = await invoke('google_get_email');
+                document.getElementById('log').innerText = `✅ Email: ${email}`;
+            } catch (e) {
+                document.getElementById('log').innerText = `❌ Lỗi: ${e}`;
+            }
+        }
+
+        async function registerPro() {
+            const email = document.getElementById('emailInput').value;
+            if (!email) {
+                alert('Vui lòng nhập email');
+                return;
+            }
+            
+            document.getElementById('log').innerText = '🔄 Đang đăng ký PRO...';
+            try {
+                const key = await invoke('register_for_pro', { email });
+                document.getElementById('log').innerText = 
+                    `✅ Đăng ký thành công!\n\n` +
+                    `KEY (copy để kích hoạt):\n\n` +
+                    `${key}\n\n` +
+                    `Dán KEY này vào Activation Dialog để kích hoạt PRO`;
+                
+                // Select key for easy copy
+                document.getElementById('log').focus();
+                document.getElementById('log').select();
+            } catch (e) {
+                document.getElementById('log').innerText = `❌ Lỗi: ${e}`;
+            }
+        }
+
+        async function signOut() {
+            try {
+                await invoke('google_signout');
+                document.getElementById('log').innerText = '✅ Đã đăng xuất';
+                document.getElementById('emailInput').value = '';
+                checkSignIn();
+            } catch (e) {
+                document.getElementById('log').innerText = `❌ Lỗi: ${e}`;
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', checkSignIn);
+    </script>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Arial, sans-serif; 
+            padding: 30px; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            color: #333;
+        }
+        
+        h1 { 
+            text-align: center; 
+            color: #667eea;
+            margin-bottom: 30px;
+        }
+        
+        button { 
+            margin: 5px; 
+            padding: 12px 24px; 
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        #status { 
+            font-size: 20px; 
+            font-weight: bold; 
+            margin: 20px 0; 
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        #log { 
+            background: #f8f9fa; 
+            padding: 20px; 
+            border-radius: 8px; 
+            white-space: pre-wrap; 
+            font-family: 'Courier New', monospace; 
+            min-height: 150px;
+            margin-top: 20px;
+            border: 2px solid #e0e0e0;
+            color: #333;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        
+        input { 
+            padding: 12px; 
+            width: 100%; 
+            margin: 15px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .section {
+            margin: 25px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .section h3 {
+            margin-top: 0;
+            color: #667eea;
+        }
+        
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Test Google OAuth 2.0</h1>
+        
+        <div class="section">
+            <p id="status">Đang kiểm tra...</p>
+        </div>
+        
+        <div class="section">
+            <h3>1️⃣ Đăng nhập</h3>
+            <div class="button-group">
+                <button class="btn-primary" onclick="signIn()">🔐 Sign in with Google</button>
+                <button class="btn-secondary" onclick="getEmail()">📧 Get Email</button>
+                <button class="btn-danger" onclick="signOut()">🚪 Sign Out</button>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h3>2️⃣ Đăng ký PRO</h3>
+            <input type="email" id="emailInput" placeholder="Email từ Google Sign-In..." />
+            <button class="btn-primary" onclick="registerPro()" style="width: 100%;">📝 Đăng ký PRO (Generate KEY)</button>
+        </div>
+        
+        <div class="section">
+            <h3>📋 Log</h3>
+            <pre id="log">Click "Sign in with Google" để bắt đầu...
+
+Flow:
+1. Click "Sign in with Google"
+2. Browser mở → Login Google → Allow permissions
+3. App nhận email
+4. Click "Đăng ký PRO" → Generate KEY
+5. Copy KEY → Dán vào Activation Dialog</pre>
+        </div>
+    </div>
+</body>
+</html>

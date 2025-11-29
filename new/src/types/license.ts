@@ -21,3 +21,9 @@ export interface HardwareInfo {
   os_version: string;
   hostname: string;
 }
+
+export interface GoogleUserInfo {
+  email: string;
+  name: string | null;
+  picture: string | null;
+}
