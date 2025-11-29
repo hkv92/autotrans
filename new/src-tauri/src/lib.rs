@@ -1,5 +1,6 @@
 mod commands;
 mod services;
+mod error;
 
 use commands::{settings, license, translation, hotkey, clipboard, secure_store};
 use services::hotkey::{HotkeyManager, setup_hotkey_handler};
