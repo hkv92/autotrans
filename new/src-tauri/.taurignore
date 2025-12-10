@@ -1,8 +1,0 @@
-target/
-target-check/
-build/
-*.log
-log.txt
-gen/
-.vscode/
-.idea/
