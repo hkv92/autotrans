@@ -3,13 +3,12 @@
 - đang phát triển tính nnăg đăng ký nhưng đi sai hướng cần acc service để đọc ghi dữ liệu vào sheet không phải oauth 2.0
 tuy nhiên việc cập nhạt dữ liệu vào sheet đang gặp vấn đề do vậy cần tìm phương án tối ưu hơn
 tìm dự án github hoàn thiện về đăng ký/auth để học hỏi toàn diện thay vì mò mẫm
+- tính năng cần có: dịch/thay thế đã có
+cần them: chụp nhanh ảnh, nhập văn bản bằng giọng nói, dịch realtime audio từ loa máy tính, phím tắt 2 ngôn ngữ tức là tiếng việt<->tiếng anh, tiếng việt<->tiếng trung
 
 
 
 - đang test toàn diện tính năng trial/đăng ký pro app, khi đăng ky spro không đc cập nhật cột thời gian còn lại Expiry_Time
-
-
-
 - dùng số đt việt nam thay vì email, bảng sheet tôi đã thay cột email thành phone, cần nhập đúng định dạng sđt việt nam, trao đổi thêm về nhập sđt đúng, bỏ text Chỉ nhận email và hotmail
 
 
