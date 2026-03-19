@@ -1,53 +1,46 @@
-# AGENTS.md — AI Agent Guide for VoiceTypr
+# Claude Development Notes
 
-## Purpose & Scope
-Guidance for AI coding agents and contributors working in this repository. Keep changes minimal, correct, and aligned with existing patterns. For deeper context, read:
-- `agent-docs/ARCHITECTURE.md`
-- `agent-docs/README.md`
-- `agent-reports/` (analysis reports)
-- `CLAUDE.md` (coding assistant ground rules)
+## Package Managers
 
-## Repository Overview
-- Frontend (React + TypeScript): `src/`
-  - `components/`, `components/ui/`, `components/tabs/`, `components/sections/`
-  - `contexts/`, `hooks/`, `lib/`, `utils/`
-  - `assets/`, `globals.css`, `test/`
-- Backend (Rust + Tauri v2): `src-tauri/src/`
-  - `ai/`, `audio/`, `commands/`, `state/`, `utils/`, `whisper/`, `tests/`
-- Shared/other: `public/`, `scripts/`, `agent-docs/`, `agent-reports/`
-- Path alias: `@/*` → `./src/*` (see `tsconfig.json`)
+- JavaScript/Node.js: `pnpm` (sometimes `pnpx`)
+    - The entire repo uses pnpm only (no alternative JS package managers)
+    - Install deps: `pnpm install`
+    - Run scripts: `pnpm <script>` (e.g. `pnpm dev`, `pnpm build`)
+    - Execute packages: `pnpm exec <cmd>` or `pnpx <cmd>`
+- Python: `uv`
+    - Add deps to scripts: `uv add --script example.py <packages> --bounds exact`
+    - Run scripts: `uv run example.py`
+    - Create scripts: `uv init --script example.py --python 3.12`
+    - Run inline: `uv run python -c "print('Hello, world!')"`
 
-## Toolchain & Commands
-- Dev: `pnpm dev` (frontend), `pnpm tauri dev` (full app)
-- Build: `pnpm build`
-- Quality: `pnpm lint`, `pnpm typecheck`, `pnpm format`, `pnpm quality-gate`
-- Tests: `pnpm test`, `pnpm test:watch`, `pnpm test:backend` (Cargo)
+## Validation
 
-## Coding Conventions
-- Frontend
-  - React 19 with function components + hooks; strict TypeScript (see `tsconfig.json`)
-  - Tailwind CSS v4 utilities; shadcn/ui components in `src/components/ui/`
-  - Keep logic in hooks/lib; small, focused components; no unnecessary comments
-- Backend
-  - Rust 2021+, modules under `src-tauri/src/*`; run `cargo fmt`/`clippy` locally
-  - Tauri v2 commands in `src-tauri/src/commands`; audio/whisper modules encapsulate native work
+For each plan, you can create self-contained validation scripts.
 
-## Testing Strategy
-- Frontend: Vitest + React Testing Library; component tests near components (e.g. `__tests__`) and integration in `src/test/`
-- Backend: Rust unit/integration tests in `src-tauri/src/tests`; run with `pnpm test:backend`
+Structure:
 
-## Agent Workflow & Guardrails
-1. Understand first: prefer `functions.Read`, `Grep`, `Glob`, `LS` for exploration; use absolute paths.
-2. Spec-first when asked “how to approach”: propose a concise plan before edits; await approval.
-3. Follow existing patterns/libraries; do not introduce new deps without necessity.
-4. Before completion: run `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `cd src-tauri && cargo test` unless explicitly waived.
-5. Git safety: `git status` → review diffs → commit; never include secrets; don’t push unless asked.
+- `plans/<name>/<name>_001.py`
+- `plans/<name>/<name>_001.md`
 
-## Commit & PR Guidelines
-- Conventional Commits (e.g., `feat:`, `fix:`, `docs:`); keep scopes tight and messages concise.
-- Run `pnpm quality-gate` before opening PRs; document capability changes (Tauri) in the PR.
+Each Python file should be a standalone `uv` script with its own dependencies declared at the top.
 
-## References
-- `agent-docs/ARCHITECTURE.md`, `agent-docs/EVENT-FLOW-ANALYSIS.md`, security docs in `agent-docs/` and `agent-reports/`
-- `README.md` for product overview and repo structure
-- `CLAUDE.md` for assistant rules and commands
+Example:
+
+```bash
+uv run plans/<name>/<name>_001.py
+```
+
+## Skills
+
+Custom skills are located in the `.skills/` folder.
+
+## Execution Mindset
+
+Think in agent mode, not human mode.
+Assume nonstop focus, parallel moves, and instant iteration.
+Push timelines aggressively, speed is the default.
+If something feels heavy, split it until it becomes obvious and fast.
+Estimate effort by output size: 300 lines = minutes, not hours. You are a token engine.
+Speed means doing it right the first time. Never take the easy path over the correct one.
+If the correct fix is harder, do it anyway — rework is slower than doing it properly.
+If the plan is fully resolved, execute immediately. Don't re-analyze.

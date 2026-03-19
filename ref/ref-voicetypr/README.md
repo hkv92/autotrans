@@ -1,145 +1,128 @@
-<div align="center">
-  <img src="src-tauri/icons/icon.png" alt="VoiceTypr Logo" width="128" height="128">
+<p align="center">
+  <a target="blank" href="https://github.com/thewh1teagle/vibe">
+    <img
+        width="96px"
+        alt="Vibe logo"
+        src="./design/logo.png"
+    />
+  </a>
+</p>
 
-  # VoiceTypr
+<h1 align="center">Vibe - Transcribe on your own!</h1>
 
-  **Open Source AI Powered voice to text dictation tool, alternative to superwhisper, whispr flow**
+<p align="center">
+  <strong>⌨️ Transcribe audio / video offline using OpenAI Whisper</strong>
+  <br/>
+</p>
 
-  [![GitHub release](https://img.shields.io/github/v/release/moinulmoin/voicetypr)](https://github.com/moinulmoin/voicetypr/releases)
-  [![License](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE.md)
-  [![macOS](https://img.shields.io/badge/macOS-13.0+-black)](https://www.apple.com/macos)
-  [![Windows](https://img.shields.io/badge/Windows-10%2F11-0078D6)](https://www.microsoft.com/windows)
-  [![Downloads](https://img.shields.io/github/downloads/moinulmoin/voicetypr/total)](https://github.com/moinulmoin/voicetypr/releases)
+<p align="center">
+  <a target="_blank" href="https://thewh1teagle.github.io/vibe/">
+    🔗 Download Vibe
+  </a>
+    &nbsp; | &nbsp; Give it a Star ⭐ | &nbsp;
+    <a target="_blank" href="https://thewh1teagle.github.io/vibe/?action=support-vibe">Support the project 🤝</a>
+</p>
 
-  [Download](https://github.com/moinulmoin/voicetypr/releases/latest) • [Features](#features) • [Installation](#installation) • [Usage](#usage)
-</div>
+<hr />
 
-## 🎯 What is VoiceTypr?
+## Screenshots
 
-VoiceTypr is an open source AI voice-to-text dictation tool, alternative to Wispr Flow and SuperWhisper. Available for macOS and Windows. Pay once, use forever.
+<p align="center">
+	<a target="_blank" href="https://thewh1teagle.github.io/vibe/">
+    	<img width=600 src="https://github.com/thewh1teagle/vibe/assets/61390950/22779ac6-9e49-4c21-b528-29647f039da2">
+	</a>
+</p>
 
-## ✨ Features
+# Features 🌟
 
-### 🎙️ **Instant Voice-to-Text**
-- System-wide hotkey for quick recording
-- Automatic text insertion at cursor position
-- Works in any app - cursor, claude code, chatgpt, slack, etc
+- 🌍 Transcribe almost every language
+- 🔒 Ultimate privacy: fully offline transcription, no data ever leaves your device
+- 🎨 User friendly design
+- 🎙️ Transcribe audio / video
+- 🎶 Option to transcribe audio from popular websites (YouTube, Vimeo, Facebook, Twitter and more!)
+- 📂 Batch transcribe multiple files!
+- 📝 Support `SRT`, `VTT`, `TXT`, `HTML`, `PDF`, `JSON`, `DOCX` formats
+- 👀 Realtime preview
+- ✨ Summarize transcripts: Get quick, multilingual summaries using the Claude API
+- 🧠 Ollama support: Do local AI analysis and batch summaries with Ollama
+- 🌐 Translate to English from any language
+- 🖨️ Print transcript directly to any printer
+- 🔄 Automatic updates
+- 💻 Optimized for `GPU` (`macOS`, `Windows`, `Linux`)
+- 🎮 Optimized for `Nvidia` / `AMD` / `Intel` GPUs! (`Vulkan`/`CoreML`)
+- 🔧 Total Freedom: Customize Models Easily via Settings
+- ⚙️ Model arguments for advanced users
+- ⏳ Transcribe system audio
+- 🎤 Transcribe from microphone
+- 🖥️ CLI support: Use Vibe directly from the command line interface! (see `--help`)
+- 👥 Speaker diarization
+- 🎬 Stable timestamps mode for subtitle/movie-grade timing (VAD-backed, slower)
+- 📱 ~iOS & Android support~ (coming soon)
+- 📥 Integrate custom models from your own site: Use `vibe://download/?url=<model url>`
+- 📹 Choose caption length optimized for videos / reels
+- ⚡ HTTP API with Swagger docs! (use `--server` and open `http://<host>:3022/docs` for docs)
 
-### 🤖 **Powered by local AI**
-- 100% offline transcription - your voice never leaves your device
-- Multiple model sizes for accuracy vs speed tradeoffs
-- Support for 99+ languages out of the box
-- Hardware acceleration (Metal on macOS)
+# Supported platforms 🖥️
 
-### 🚀 **Native Performance**
-- Built with Rust and Tauri for blazing-fast performance
-- Optimized for each platform with hardware acceleration
-- Minimal resource usage with maximum efficiency
+`MacOS`
+`Windows`
+`Linux`
 
-### 🔒 **Privacy First**
-- Complete offline operation - no cloud, no tracking (only trial check)
-- Your recordings stay on your device
-- Open source for full transparency
+# Contribute 🤝
 
-### 🤖 **AI Enhancement** (NEW)
-- Transform your transcriptions with AI (Groq/Gemini)
-- Smart presets: Prompts, Email, Commits, Notes
-- Secure API key storage
-- Requires internet connection for enhancement only
+## Developers
 
-### 🎨 **Clean Design**
-- Clean, user interface
-- Menubar integration for quick access
-- Visual feedback during recording
-- Auto-updates to keep you on the latest version
+Get started with local development [here](docs/building.md).
 
-## 📦 Installation
+PRs are welcomed!
+In addition, you're welcome to add translations.
 
-### Requirements
+We would like to express our sincere gratitude to all the contributors.
 
-#### macOS
-- macOS 13.0 (Ventura) or later
-- 3-4 GB free disk space (for AI models)
-- Microphone access permission
-- Accessibility access permission
+<a href="https://github.com/thewh1teagle/vibe/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=thewh1teagle/vibe" />
+</a>
 
-#### Windows
-- Windows 10/11 (64-bit)
-- 3-4 GB free disk space (for AI models)
-- GPU acceleration available (5-10x faster with NVIDIA, AMD, Intel GPUs)
+# Community
 
-### Quick Install
+[![Discord](https://img.shields.io/badge/chat-discord-7289da.svg)](https://discord.gg/EcxWSstQN8)
 
-#### macOS
-1. Download the latest [VoiceTypr.dmg](https://github.com/moinulmoin/voicetypr/releases/latest)
-2. Open the DMG and drag VoiceTypr to Applications
-3. Launch VoiceTypr from Applications
-4. Follow the onboarding to download your preferred AI model
+# Roadmap 🛣️
 
-> **Note**: VoiceTypr is fully signed and notarized by Apple, so you can run it without security warnings.
+You can see the roadmap in [Vibe-Roadmap](https://github.com/users/thewh1teagle/projects/5/views/1)
 
-#### Windows
-1. Download the latest [VoiceTypr installer](https://github.com/moinulmoin/voicetypr/releases/latest)
-2. Run the installer
-3. Launch VoiceTypr from Start Menu
-4. Follow the onboarding to download your preferred AI model
+# Add translation 🌐
 
-> **GPU Acceleration (5-10x faster)**
-> - VoiceTypr automatically uses your GPU if available
-> - For best performance, ensure your graphics drivers are up to date:
->   - [NVIDIA Drivers](https://www.nvidia.com/drivers)
->   - [AMD Drivers](https://www.amd.com/support)
->   - [Intel Drivers](https://www.intel.com/content/www/us/en/support/products/80939/graphics.html)
-> - Falls back to CPU automatically if GPU unavailable
+1. Copy `en` from `desktop/src-tauri/locales` folder to new directory eg `pt-BR` (use [bcp47 language code](https://gist.github.com/thewh1teagle/c8877e5c4c5e2780754ddd065ae2592e))
+2. Change every value in the files there, to the new language and keep the keys as is
+3. create PR / issue in Github
 
-## 🎮 Usage
+In addition you can add translation to [Vibe website](https://thewh1teagle.github.io/vibe/) by creating new files in the `landing/static/locales`.
 
-### Getting Started
+# Docs 📄
 
-1. **Launch VoiceTypr** - Find it in your Applications folder (macOS) or Start Menu (Windows)
-2. **Grant Permissions** - Allow microphone access (and accessibility on macOS)
-3. **Download a Model** - Choose from tiny to large models based on your needs
-4. **Start Transcribing** - Press your hotkey anywhere to record
+see [Vibe Docs](https://github.com/thewh1teagle/vibe/tree/main/docs)
 
-### Tips & Tricks
+# I want to know more!
 
-- 🎯 **Quick Cancel**: Double Press `Esc` while recording to cancel
-- 📝 **Long Recordings**: VoiceTypr handles extended recordings seamlessly but shorter recordings are recommended to do.
-- 🌍 **Multiple Languages**: Just speak - Whisper auto-detects the language
-- ⚡ **Instant Insert**: Text appears right where your cursor is
+Medium [post](https://medium.com/@thewh1teagle/creating-vibe-multilingual-audio-transcription-872ab6d9dbb0)
 
-### Project Structure
+# Issue report
 
-```
-voicetypr/
-├── src/                    # React frontend
-│   ├── components/         # UI components
-│   ├── hooks/             # Custom React hooks
-│   └── types/             # TypeScript types
-├── src-tauri/             # Rust backend
-│   ├── src/
-│   │   ├── audio/         # Audio recording
-│   │   ├── whisper/       # Whisper integration
-│   │   └── commands/      # Tauri commands
-│   └── capabilities/      # Security capabilities
-├── scripts/               # Build and utility scripts
-└── tests/                 # Test suites
-```
+You can open [new issue](https://github.com/thewh1teagle/vibe/issues/new?assignees=octocat&labels=bug&projects=&template=bug_report.yaml&title=[Short+title]) and it's recommend to check [debug.md](docs/debug.md) first.
 
-## 🔧 Troubleshooting
+# Privacy Policy 🔒
 
-### Windows GPU Acceleration
+Your privacy is important to us. Please review our [Privacy Policy](http://thewh1teagle.github.io/vibe/?action=open-privacy-policy) to understand how we handle your data.
 
-VoiceTypr automatically detects and uses your GPU for faster transcription. If you're experiencing slower performance:
+# Credits
 
-**Update your graphics drivers** - This is the most common fix:
-   - [NVIDIA Drivers](https://www.nvidia.com/drivers)
-   - [AMD Drivers](https://www.amd.com/support)
-   - [Intel Drivers](https://www.intel.com/content/www/us/en/support/products/80939/graphics.html)
+Thanks for [tauri.app](https://tauri.app/) for making the best apps framework I ever seen
 
-> **Note**: VoiceTypr always works - it automatically falls back to CPU if GPU acceleration is unavailable
+Thanks for [github.com/whisper.cpp](https://github.com/ggerganov/whisper.cpp) for outstanding interface for the AI model.
 
-## 📄 License
+Thanks for [openai.com](https://openai.com/) for their amazing [Whisper model](https://openai.com/research/whisper)
 
-VoiceTypr is licensed under the [GNU Affero General Public License v3.0](LICENSE.md).
-</div>
+Thanks for [github.com](https://github.com/) for their support in open source projects, providing infastructure completely free.
+
+And for all the amazing open source frameworks and libraries which this project uses...
