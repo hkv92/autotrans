@@ -1,5 +1,0 @@
-D:/BUIL APP/APP/autoTrans_all/autoTrans/build/CMakeFiles/autoTrans.dir
-D:/BUIL APP/APP/autoTrans_all/autoTrans/build/CMakeFiles/ALL_BUILD.dir
-D:/BUIL APP/APP/autoTrans_all/autoTrans/build/CMakeFiles/ZERO_CHECK.dir
-D:/BUIL APP/APP/autoTrans_all/autoTrans/build/addon/CMakeFiles/TextReplacer.dir
-D:/BUIL APP/APP/autoTrans_all/autoTrans/build/addon/CMakeFiles/ALL_BUILD.dir
