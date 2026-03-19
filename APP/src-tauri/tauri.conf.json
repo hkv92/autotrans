@@ -1,0 +1,61 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "AutoTrans",
+  "version": "0.1.0",
+  "identifier": "com.hokha.autotrans",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "AutoTrans Settings",
+        "width": 366,
+        "height": 280,
+        "resizable": false,
+        "center": true,
+        "decorations": false,
+        "visible": false,
+        "skipTaskbar": false
+      },
+      {
+        "label": "popup",
+        "title": "AutoTrans",
+        "url": "popup.html",
+        "width": 300,
+        "height": 100,
+        "minWidth": 50,
+        "minHeight": 50,
+        "resizable": true,
+        "visible": false,
+        "decorations": false,
+        "alwaysOnTop": false,
+        "skipTaskbar": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'",
+      "assetProtocol": {
+        "enable": true,
+        "scope": ["**"]
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "resources": []
+  }
+}

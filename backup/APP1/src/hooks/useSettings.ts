@@ -1,90 +1,78 @@
-import { create } from "zustand";
-import type { Settings } from "../types/settings";
-import { logger } from "@/lib/logger";
-import { TIMING, DEFAULT_SETTINGS } from "@/lib/constants";
-import { safeInvoke } from "@/lib/error-handler";
+import { useEffect } from "react";
+import { useSettingsStore } from "../stores/settingsStore";
+import type { AppSettings as Settings, AudioDevice } from "@/bindings";
 
-interface SettingsStore {
+interface UseSettingsReturn {
+  // State
   settings: Settings | null;
-  loading: boolean;
-  error: string | null;
-  
+  isLoading: boolean;
+  isUpdating: (key: string) => boolean;
+  audioDevices: AudioDevice[];
+  outputDevices: AudioDevice[];
+  audioFeedbackEnabled: boolean;
+  postProcessModelOptions: Record<string, string[]>;
+
   // Actions
-  loadSettings: () => Promise<void>;
-  updateSettings: (updates: Partial<Settings>) => Promise<void>;
-  resetSettings: () => Promise<void>;
+  updateSetting: <K extends keyof Settings>(
+    key: K,
+    value: Settings[K],
+  ) => Promise<void>;
+  resetSetting: (key: keyof Settings) => Promise<void>;
+  refreshSettings: () => Promise<void>;
+  refreshAudioDevices: () => Promise<void>;
+  refreshOutputDevices: () => Promise<void>;
+
+  // Binding-specific actions
+  updateBinding: (id: string, binding: string) => Promise<void>;
+  resetBinding: (id: string) => Promise<void>;
+
+  // Convenience getters
+  getSetting: <K extends keyof Settings>(key: K) => Settings[K] | undefined;
+
+  // Post-processing helpers
+  setPostProcessProvider: (providerId: string) => Promise<void>;
+  updatePostProcessBaseUrl: (
+    providerId: string,
+    baseUrl: string,
+  ) => Promise<void>;
+  updatePostProcessApiKey: (
+    providerId: string,
+    apiKey: string,
+  ) => Promise<void>;
+  updatePostProcessModel: (providerId: string, model: string) => Promise<void>;
+  fetchPostProcessModels: (providerId: string) => Promise<string[]>;
 }
 
-// Debounce timer for auto-save
-let saveTimer: ReturnType<typeof setTimeout> | null = null;
+export const useSettings = (): UseSettingsReturn => {
+  const store = useSettingsStore();
 
-export const useSettings = create<SettingsStore>((set, get) => ({
-  settings: null,
-  loading: false,
-  error: null,
-
-  loadSettings: async () => {
-    set({ loading: true, error: null });
-    
-    // Use safeInvoke with DEFAULT_SETTINGS fallback
-    const settings = await safeInvoke<Settings>(
-      "get_settings",
-      undefined,
-      DEFAULT_SETTINGS as Settings
-    );
-    
-    set({ settings, loading: false });
-    logger.debug("Settings loaded", settings);
-  },
-
-  updateSettings: async (updates: Partial<Settings>) => {
-    const current = get().settings;
-    if (!current) {
-      throw new Error("Settings not loaded");
+  // Initialize on first mount
+  useEffect(() => {
+    if (store.isLoading) {
+      store.initialize();
     }
+  }, [store.initialize, store.isLoading]);
 
-    const newSettings = { ...current, ...updates };
-    
-    // Update state immediately for UI responsiveness
-    set({ settings: newSettings });
-    logger.debug("Settings state updated", updates);
-    
-    // Debounce auto-save to backend (500ms)
-    if (saveTimer) {
-      clearTimeout(saveTimer);
-      logger.debug("Cleared previous save timer");
-    }
-    
-    saveTimer = setTimeout(async () => {
-      logger.debug("Auto-saving settings to backend");
-      
-      // Use safeInvoke - will log error but not throw
-      const success = await safeInvoke<void>("save_settings", { settings: newSettings }, undefined)
-        .then(() => true)
-        .catch(() => false);
-      
-      if (success) {
-        logger.info("Settings saved successfully");
-      } else {
-        logger.error("Failed to save settings, will retry on next change");
-        set({ error: "Failed to save settings" });
-      }
-    }, TIMING.SETTINGS_SAVE_DEBOUNCE);
-    
-    logger.debug(`Save timer started (${TIMING.SETTINGS_SAVE_DEBOUNCE}ms)`);
-  },
-
-  resetSettings: async () => {
-    set({ loading: true, error: null });
-    
-    // Use safeInvoke with DEFAULT_SETTINGS fallback
-    const settings = await safeInvoke<Settings>(
-      "reset_settings",
-      undefined,
-      DEFAULT_SETTINGS as Settings
-    );
-    
-    set({ settings, loading: false });
-    logger.info("Settings reset to defaults");
-  },
-}));
+  return {
+    settings: store.settings,
+    isLoading: store.isLoading,
+    isUpdating: store.isUpdatingKey,
+    audioDevices: store.audioDevices,
+    outputDevices: store.outputDevices,
+    audioFeedbackEnabled: store.settings?.audio_feedback || false,
+    postProcessModelOptions: store.postProcessModelOptions,
+    updateSetting: store.updateSetting,
+    resetSetting: store.resetSetting,
+    refreshSettings: store.refreshSettings,
+    refreshAudioDevices: store.refreshAudioDevices,
+    refreshOutputDevices: store.refreshOutputDevices,
+    updateBinding: store.updateBinding,
+    resetBinding: store.resetBinding,
+    getSetting: store.getSetting,
+    setPostProcessProvider: store.setPostProcessProvider,
+    updatePostProcessBaseUrl: store.updatePostProcessBaseUrl,
+    updatePostProcessApiKey: store.updatePostProcessApiKey,
+    updatePostProcessModel: store.updatePostProcessModel,
+    fetchPostProcessModels: store.fetchPostProcessModels,
+  };
+};

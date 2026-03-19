@@ -1,54 +1,34 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "AutoTrans",
-  "version": "0.1.0",
-  "identifier": "com.hokha.autotrans",
+  "productName": "Handy",
+  "version": "0.7.10",
+  "identifier": "com.pais.handy",
   "build": {
-    "beforeDevCommand": "pnpm dev",
+    "beforeDevCommand": "bun run dev",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "pnpm build",
+    "beforeBuildCommand": "bun run build",
     "frontendDist": "../dist"
   },
   "app": {
-    "withGlobalTauri": true,
-    "windows": [
-      {
-        "label": "main",
-        "title": "AutoTrans Settings",
-        "width": 366,
-        "height": 280,
-        "resizable": false,
-        "center": true,
-        "decorations": false,
-        "visible": false,
-        "skipTaskbar": false
-      },
-      {
-        "label": "popup",
-        "title": "AutoTrans",
-        "url": "popup.html",
-        "width": 300,
-        "height": 100,
-        "minWidth": 50,
-        "minHeight": 50,
-        "resizable": true,
-        "visible": false,
-        "decorations": false,
-        "alwaysOnTop": false,
-        "skipTaskbar": false
-      }
-    ],
+    "macOSPrivateApi": true,
+    "windows": [],
     "security": {
-      "csp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'",
+      "csp": null,
       "assetProtocol": {
         "enable": true,
-        "scope": ["**"]
+        "scope": {
+          "allow": ["**"],
+          "requireLiteralLeadingDot": false
+        }
       }
     }
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
+    "createUpdaterArtifacts": true,
+    "targets": "all",
+    "resources": ["resources/**/*"],
+    "license": "MIT",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -56,6 +36,40 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "resources": []
+    "macOS": {
+      "files": {},
+      "hardenedRuntime": true,
+      "minimumSystemVersion": "10.13",
+      "signingIdentity": "-",
+      "entitlements": "Entitlements.plist"
+    },
+    "linux": {
+      "deb": {
+        "depends": ["libgtk-layer-shell0"]
+      },
+      "rpm": {
+        "compression": {
+          "type": "none"
+        }
+      },
+      "appimage": {
+        "bundleMediaFramework": true,
+        "files": {}
+      }
+    },
+    "windows": {
+      "signCommand": "trusted-signing-cli -e https://eus.codesigning.azure.net/ -a CJ-Signing -c cjpais-dev -d Handy %1",
+      "nsis": {
+        "template": "nsis/installer.nsi"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEJBQjcyMDk1MjA2NjAxRjkKUldUNUFXWWdsU0MzdXRRZi8zYzhqV2FaNUVDbDd2Rk5VM1IvWWowVXdmRFNKQ1BrMXF5RFFsLy8K",
+      "endpoints": [
+        "https://github.com/cjpais/Handy/releases/latest/download/latest.json"
+      ]
+    }
   }
 }
