@@ -18,8 +18,8 @@ pub fn make_soniox_config(config: &VoiceConfig) -> String {
         None
     };
 
-    // Hardcode max_endpoint_delay_ms = 500 (0.5s - fastest response)
-    let max_endpoint_delay_ms = 500;
+    // Hardcode max_endpoint_delay_ms = 3000 (3s - cho AI nhieu thoi gian suy nghi truoc khi them dau cau)
+    let max_endpoint_delay_ms = 3000;
 
     // Xu ly auto language detection
     let (enable_language_identification, language_hints) = if config.language == "auto" {
