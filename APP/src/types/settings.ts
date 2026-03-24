@@ -24,7 +24,6 @@ export interface VoiceConfig {
   translation_enabled: boolean;
   translation_mode: TranslationMode;
   target_language: string;
-  endpoint_delay_seconds?: number;
 }
 
 // Thong tin thiet bi mic (matching Rust: chi co name va is_default)

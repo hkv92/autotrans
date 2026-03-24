@@ -747,29 +747,6 @@ export function SettingsWindow() {
                     </div>
                   )}
 
-                  {/* Endpoint Delay */}
-                  <div className="grid grid-cols-[80px_1fr] gap-2 items-center">
-                    <Label className="text-xs">Khoảng nghỉ (s)</Label>
-                    <Input
-                      type="number"
-                      min="0.5"
-                      max="3"
-                      step="0.5"
-                      value={settings.voice?.endpoint_delay_seconds ?? 0.5}
-                      onChange={(e) => {
-                        const val = parseFloat(e.target.value);
-                        updateSettings({
-                          voice: {
-                            ...settings.voice,
-                            endpoint_delay_seconds: isNaN(val) ? 0.5 : Math.max(0.5, Math.min(3, val))
-                          }
-                        });
-                      }}
-                      className="h-[26px] px-2 text-xs"
-                      placeholder="0.5"
-                    />
-                  </div>
-
                   {/* Overlay Position */}
                   <div className="grid grid-cols-[80px_1fr] gap-2 items-center">
                     <Label className="text-xs">Vị trí (px)</Label>
@@ -778,9 +755,12 @@ export function SettingsWindow() {
                       min="0"
                       max="500"
                       value={settings.voice_overlay_bottom_offset ?? 50}
-                      onChange={(e) => updateSettings({
-                        voice_overlay_bottom_offset: parseInt(e.target.value) || 50
-                      })}
+                      onChange={(e) => {
+                        const val = parseInt(e.target.value);
+                        updateSettings({
+                          voice_overlay_bottom_offset: isNaN(val) ? 50 : Math.max(0, Math.min(500, val))
+                        });
+                      }}
                       className="h-[26px] px-2 text-xs"
                       placeholder="50"
                     />

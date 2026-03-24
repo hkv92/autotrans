@@ -18,8 +18,10 @@ pub fn make_soniox_config(config: &VoiceConfig) -> String {
         None
     };
 
-    // Chuyen tu giay sang milliseconds (0.5s -> 500ms)
-    let max_endpoint_delay_ms = (config.endpoint_delay_seconds * 1000.0) as u32;
+    // Hardcode max_endpoint_delay_ms = 500 (0.5s - fastest response)
+    let max_endpoint_delay_ms = 500;
+
+    log::info!("[soniox] max_endpoint_delay_ms={} (hardcoded)", max_endpoint_delay_ms);
 
     serde_json::to_string(&SonioxConfig {
         api_key: config.soniox_api_key.clone(),

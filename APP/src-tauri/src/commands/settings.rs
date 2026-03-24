@@ -170,7 +170,9 @@ pub async fn save_settings(app: AppHandle, settings: Settings) -> Result<(), Str
     let tracker = PerfTracker::new("save_settings")
         .with_context("use_win32_hotkeys", &use_win32)
         .with_context("primary_language", &settings.primary_language);
-    
+
+    log::info!("[save_settings] voice_overlay_bottom_offset = {}", settings.voice_overlay_bottom_offset);
+
     let store = app
         .store("settings.json")
         .map_err(|e| {
