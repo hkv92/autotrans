@@ -21,6 +21,28 @@ pub fn make_soniox_config(config: &VoiceConfig) -> String {
     // Hardcode max_endpoint_delay_ms = 500 (0.5s - fastest response)
     let max_endpoint_delay_ms = 500;
 
+    // Xu ly auto language detection
+    let (enable_language_identification, language_hints) = if config.language == "auto" {
+        // Auto: bat language identification, gui tat ca ngon ngu ho tro
+        log::info!("[soniox] Auto language detection enabled");
+        (true, vec![
+            "vi".to_string(),
+            "en".to_string(),
+            "ja".to_string(),
+            "ko".to_string(),
+            "zh".to_string(),
+            "fr".to_string(),
+            "de".to_string(),
+            "es".to_string(),
+            "ru".to_string(),
+            "th".to_string(),
+        ])
+    } else {
+        // Ngon ngu cu the: tat language identification, chi dung ngon ngu do
+        log::info!("[soniox] Using specific language: {}", config.language);
+        (false, vec![config.language.clone()])
+    };
+
     log::info!("[soniox] max_endpoint_delay_ms={} (hardcoded)", max_endpoint_delay_ms);
 
     serde_json::to_string(&SonioxConfig {
@@ -29,9 +51,9 @@ pub fn make_soniox_config(config: &VoiceConfig) -> String {
         audio_format: "pcm_s16le".to_string(),
         sample_rate: super::audio::TARGET_RATE,
         num_channels: 1,
-        language_hints: vec![config.language.clone()],
+        language_hints,
         enable_endpoint_detection: true,
-        enable_language_identification: config.translation_enabled,
+        enable_language_identification,
         translation,
         max_endpoint_delay_ms: Some(max_endpoint_delay_ms),
     })

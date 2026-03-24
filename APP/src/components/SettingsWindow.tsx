@@ -37,6 +37,12 @@ const LANGUAGES = [
   { code: "th", name: "Tiếng Thái" },
 ];
 
+// Danh sach ngon ngu cho Voice (co them option Auto)
+const VOICE_LANGUAGES = [
+  { code: "auto", name: "Auto" },
+  ...LANGUAGES,
+];
+
 type ViewMode = "settings" | "trial" | "pro";
 
 export function SettingsWindow() {
@@ -704,7 +710,7 @@ export function SettingsWindow() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        {LANGUAGES.map((lang) => (
+                        {VOICE_LANGUAGES.map((lang) => (
                           <SelectItem key={lang.code} value={lang.code}>
                             {lang.name}
                           </SelectItem>
