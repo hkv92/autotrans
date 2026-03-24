@@ -10,11 +10,10 @@ echo.
 
 echo [1/3] Killing existing AutoTrans process...
 powershell -Command "Get-Process AutoTrans -ErrorAction SilentlyContinue | Stop-Process -Force"
-if %errorlevel% equ 0 (
-    echo      Process killed successfully
-) else (
-    echo      No running process found
-)
+powershell -Command "Get-Process 'node','cargo','rustc' -ErrorAction SilentlyContinue | Where-Object {$_.MainWindowTitle -eq ''} | Stop-Process -Force"
+echo      Waiting for OS to release resources...
+timeout /t 2 /nobreak >nul
+echo      Done
 
 echo.
 echo [2/3] Building Rust backend...

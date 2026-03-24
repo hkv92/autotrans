@@ -2,7 +2,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 
 use futures_util::{SinkExt, StreamExt};
-use tauri::Emitter;
+use tauri::{Emitter, Manager};
 use tokio_tungstenite::tungstenite::Message;
 
 use super::audio::{self, FrameResampler, TARGET_RATE};
@@ -75,6 +75,9 @@ impl VoicePipeline {
         let _ = self.app_handle.emit("voice-event", &VoiceEvent::StateChanged {
             state: RecordingState::Connecting,
         });
+        
+        // Show overlay window
+        crate::services::voice_overlay::show_voice_overlay(&self.app_handle);
 
         Ok(SessionContext {
             config,
@@ -107,7 +110,19 @@ impl VoicePipeline {
 /// Helper: set state va emit event
 fn set_state(state: &Arc<Mutex<RecordingState>>, app: &tauri::AppHandle, new_state: RecordingState) {
     *state.lock().unwrap() = new_state.clone();
-    let _ = app.emit("voice-event", &VoiceEvent::StateChanged { state: new_state });
+    
+    // Emit toi tat ca windows
+    let _ = app.emit("voice-event", &VoiceEvent::StateChanged { state: new_state.clone() });
+    
+    // Emit rieng cho overlay window (dam bao overlay nhan duoc)
+    if let Some(overlay) = app.get_webview_window("voice_overlay") {
+        let _ = overlay.emit("voice-event", &VoiceEvent::StateChanged { state: new_state.clone() });
+    }
+    
+    // Hide overlay khi ve idle hoac error
+    if matches!(new_state, RecordingState::Idle) || matches!(new_state, RecordingState::Error(_)) {
+        crate::services::voice_overlay::hide_voice_overlay(app);
+    }
 }
 
 /// Bat dau ghi am session (async, standalone - khong can &self)
@@ -279,7 +294,15 @@ pub async fn run_recording_session(ctx: SessionContext) -> Result<(), String> {
                         resp.error_message.as_deref().unwrap_or("?")
                     );
                     log::error!("[voice] {}", msg);
-                    let _ = app_for_recv.emit("voice-event", &VoiceEvent::Error { message: msg });
+                    
+                    let event = VoiceEvent::Error { message: msg };
+                    let _ = app_for_recv.emit("voice-event", &event);
+                    
+                    // Emit rieng cho overlay window
+                    if let Some(overlay) = app_for_recv.get_webview_window("voice_overlay") {
+                        let _ = overlay.emit("voice-event", &event);
+                    }
+                    
                     break;
                 }
                 if resp.finished {
@@ -317,18 +340,23 @@ pub async fn run_recording_session(ctx: SessionContext) -> Result<(), String> {
                     }
 
                     // Emit realtime transcript
-                    let _ = app_for_recv.emit(
-                        "voice-event",
-                        &VoiceEvent::TranscriptUpdate {
-                            original: format!("{}{}", original_text, nf_original),
-                            translated: if translation_enabled {
-                                Some(format!("{}{}", translated_text, nf_translated))
-                            } else {
-                                None
-                            },
-                            is_final: false,
+                    let event = VoiceEvent::TranscriptUpdate {
+                        original: format!("{}{}", original_text, nf_original),
+                        translated: if translation_enabled {
+                            Some(format!("{}{}", translated_text, nf_translated))
+                        } else {
+                            None
                         },
-                    );
+                        is_final: false,
+                    };
+                    
+                    // Emit toi tat ca windows
+                    let _ = app_for_recv.emit("voice-event", &event);
+                    
+                    // Emit rieng cho overlay window
+                    if let Some(overlay) = app_for_recv.get_webview_window("voice_overlay") {
+                        let _ = overlay.emit("voice-event", &event);
+                    }
                 }
             }
         }
@@ -388,6 +416,10 @@ pub async fn run_recording_session(ctx: SessionContext) -> Result<(), String> {
             was_translated,
         });
         set_state(&state_for_finish, &app_for_finish, RecordingState::Idle);
+        
+        // Hide overlay window
+        crate::services::voice_overlay::hide_voice_overlay(&app_for_finish);
+        
         log::info!("[voice] Session hoan thanh");
     });
 

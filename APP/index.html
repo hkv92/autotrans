@@ -5,6 +5,15 @@
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tauri + React + Typescript</title>
+    <style>
+      /* Force transparent background for overlay window - load BEFORE any other CSS */
+      html[data-overlay="voice"],
+      body[data-overlay="voice"],
+      #root {
+        background: transparent !important;
+        background-color: transparent !important;
+      }
+    </style>
   </head>
 
   <body>

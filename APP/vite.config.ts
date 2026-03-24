@@ -16,12 +16,13 @@ export default defineConfig(async () => ({
     },
   },
 
-  // Multi-page setup: main app (React) + popup (React)
+  // Multi-page setup: main app (React) + popup (React) + overlay (React)
   build: {
     rollupOptions: {
       input: {
         main: resolve(__dirname, "index.html"),
         popup: resolve(__dirname, "popup.html"),
+        overlay: resolve(__dirname, "src/overlay/index.html"),
       },
     },
   },

@@ -314,7 +314,7 @@ impl TranslationService {
         self.parse_google_response(&body)
     }
 
-    /// Split text into chunks
+    /// Split text into chunks while preserving line breaks
     fn split_text_into_chunks(&self, text: &str, max_size: usize) -> Vec<String> {
         if text.len() <= max_size {
             return vec![text.to_string()];
@@ -323,17 +323,41 @@ impl TranslationService {
         let mut chunks = Vec::new();
         let mut current = String::new();
 
-        // Split by sentences
-        for sentence in text.split(". ") {
-            if current.len() + sentence.len() + 2 > max_size && !current.is_empty() {
+        // Split by line breaks first to preserve formatting
+        let lines: Vec<&str> = text.lines().collect();
+
+        for (i, line) in lines.iter().enumerate() {
+            let line_with_break = if i < lines.len() - 1 {
+                format!("{}\n", line)
+            } else {
+                line.to_string()
+            };
+
+            // If adding this line exceeds max_size, push current chunk
+            if current.len() + line_with_break.len() > max_size && !current.is_empty() {
                 chunks.push(current.clone());
                 current.clear();
             }
 
-            if !current.is_empty() {
-                current.push_str(". ");
+            // If single line is too long, split by sentences
+            if line_with_break.len() > max_size {
+                for sentence in line.split(". ") {
+                    if current.len() + sentence.len() + 2 > max_size && !current.is_empty() {
+                        chunks.push(current.clone());
+                        current.clear();
+                    }
+
+                    if !current.is_empty() {
+                        current.push_str(". ");
+                    }
+                    current.push_str(sentence);
+                }
+                if i < lines.len() - 1 {
+                    current.push('\n');
+                }
+            } else {
+                current.push_str(&line_with_break);
             }
-            current.push_str(sentence);
         }
 
         if !current.is_empty() {

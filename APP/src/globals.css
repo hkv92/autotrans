@@ -179,3 +179,24 @@ html body.bg-transparent {
 .animate-pulse-once {
   animation: pulse-once 0.5s ease-in-out;
 }
+
+/* Voice overlay window - force transparent background and fit content */
+html[data-overlay="voice"],
+body[data-overlay="voice"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  width: fit-content !important;
+  height: fit-content !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+body[data-overlay="voice"] #root {
+  background: transparent !important;
+  background-color: transparent !important;
+  width: fit-content !important;
+  height: fit-content !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
