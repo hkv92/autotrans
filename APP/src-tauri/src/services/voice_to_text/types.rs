@@ -54,6 +54,8 @@ pub struct SonioxConfig {
     pub enable_language_identification: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub translation: Option<serde_json::Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_endpoint_delay_ms: Option<u32>,
 }
 
 /// Soniox WebSocket response

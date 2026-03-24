@@ -18,6 +18,9 @@ pub fn make_soniox_config(config: &VoiceConfig) -> String {
         None
     };
 
+    // Chuyen tu giay sang milliseconds (0.5s -> 500ms)
+    let max_endpoint_delay_ms = (config.endpoint_delay_seconds * 1000.0) as u32;
+
     serde_json::to_string(&SonioxConfig {
         api_key: config.soniox_api_key.clone(),
         model: "stt-rt-v4".to_string(),
@@ -28,6 +31,7 @@ pub fn make_soniox_config(config: &VoiceConfig) -> String {
         enable_endpoint_detection: true,
         enable_language_identification: config.translation_enabled,
         translation,
+        max_endpoint_delay_ms: Some(max_endpoint_delay_ms),
     })
     .unwrap()
 }

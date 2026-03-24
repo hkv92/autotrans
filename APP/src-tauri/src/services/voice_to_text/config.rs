@@ -31,6 +31,15 @@ pub struct VoiceConfig {
 
     /// Ngon ngu dich den: "en", "vi", ...
     pub target_language: String,
+
+    /// Thoi gian cho khoang nghi (giay) de coi la ket thuc cau - mac dinh 0.5s
+    /// Range: 0.5 - 3.0 giay, step 0.5
+    #[serde(default = "default_endpoint_delay_seconds")]
+    pub endpoint_delay_seconds: f32,
+}
+
+fn default_endpoint_delay_seconds() -> f32 {
+    0.5
 }
 
 impl Default for VoiceConfig {
@@ -43,6 +52,7 @@ impl Default for VoiceConfig {
             translation_enabled: true,
             translation_mode: TranslationMode::OneWay,
             target_language: "en".to_string(),
+            endpoint_delay_seconds: 0.5,
         }
     }
 }

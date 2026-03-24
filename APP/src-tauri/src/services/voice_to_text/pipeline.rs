@@ -313,6 +313,11 @@ pub async fn run_recording_session(ctx: SessionContext) -> Result<(), String> {
                     nf_translated.clear();
 
                     for t in &resp.tokens {
+                        // Bỏ qua token <end> từ Soniox API
+                        if t.text.trim() == "<end>" {
+                            continue;
+                        }
+
                         let status = t.translation_status.as_deref().unwrap_or("none");
                         match status {
                             "original" | "none" => {

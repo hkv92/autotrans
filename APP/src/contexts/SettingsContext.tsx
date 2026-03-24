@@ -25,17 +25,19 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<Error | null>(null);
   const mountedRef = useRef(true);
 
-  const loadSettings = useCallback(async () => {
+  const loadSettings = useCallback(async (showLoading = true) => {
     try {
-      setIsLoading(true);
+      if (showLoading) {
+        setIsLoading(true);
+      }
       setError(null);
-      
+
       const appSettings = await safeInvoke<Settings>(
         'get_settings',
         undefined,
         DEFAULT_SETTINGS as Settings
       );
-      
+
       if (mountedRef.current) {
         setSettings(appSettings);
         logger.debug('Settings loaded', appSettings);
@@ -47,7 +49,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         logger.error('Failed to load settings:', error);
       }
     } finally {
-      if (mountedRef.current) {
+      if (mountedRef.current && showLoading) {
         setIsLoading(false);
       }
     }
@@ -140,18 +142,18 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   // Listen for settings changes from backend (e.g., tray menu, other windows)
   useEffect(() => {
     const unlistenSettings = listen('settings-changed', () => {
-      logger.info('Settings changed event received, refreshing');
-      loadSettings();
+      logger.info('Settings changed event received, refreshing silently');
+      loadSettings(false); // Don't show loading spinner
     });
 
     const unlistenHotkey = listen('hotkey-changed', () => {
-      logger.info('Hotkey changed event received, refreshing settings');
-      loadSettings();
+      logger.info('Hotkey changed event received, refreshing settings silently');
+      loadSettings(false); // Don't show loading spinner
     });
 
     const unlistenBinding = listen('binding-changed', () => {
-      logger.info('Binding changed event received, refreshing settings');
-      loadSettings();
+      logger.info('Binding changed event received, refreshing settings silently');
+      loadSettings(false); // Don't show loading spinner
     });
 
     return () => {
