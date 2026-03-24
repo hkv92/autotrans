@@ -1,4 +1,5 @@
 use tauri::{AppHandle, Manager, WebviewWindowBuilder};
+use tauri_plugin_store::StoreExt;
 
 /// Tao overlay window (goi 1 lan khi app khoi dong)
 /// Window se tu dong resize theo noi dung
@@ -10,7 +11,8 @@ pub fn create_voice_overlay(app_handle: &AppHandle) {
     )
     .title("Voice Recording")
     .resizable(false)
-    // KHONG set inner_size - de window tu dong resize theo noi dung
+    // Set initial size nho de tranh window qua lon khi tinh toan vi tri
+    .inner_size(320.0, 120.0)
     .shadow(false) // Tat shadow de tranh vien ngoai
     .maximizable(false)
     .minimizable(false)
@@ -50,9 +52,20 @@ fn calculate_overlay_position(app_handle: &AppHandle) -> Option<(f64, f64)> {
     let overlay_width = window_size.width as f64 / scale;
     let overlay_height = window_size.height as f64 / scale;
 
-    // Giua man hinh, phia duoi (cach day 60px)
+    // Doc settings de lay bottom offset
+    let store = app_handle.store("settings.json").ok()?;
+    let settings_value = store.get("settings")?;
+    let settings: crate::services::settings::Settings = serde_json::from_value(settings_value.clone()).ok()?;
+    let bottom_offset = settings.voice_overlay_bottom_offset;
+
+    // Giua man hinh ngang, cach day man hinh theo config
     let x = monitor_x + (monitor_width - overlay_width) / 2.0;
-    let y = monitor_y + monitor_height - overlay_height - 60.0;
+    let y = monitor_y + monitor_height - overlay_height - bottom_offset;
+
+    log::info!("[overlay] Monitor: {}x{} at ({}, {}), scale={}", monitor_width, monitor_height, monitor_x, monitor_y, scale);
+    log::info!("[overlay] Window size: {}x{}", overlay_width, overlay_height);
+    log::info!("[overlay] Bottom offset from settings: {}px", bottom_offset);
+    log::info!("[overlay] Calculated position: ({}, {})", x, y);
 
     Some((x, y))
 }
@@ -60,12 +73,23 @@ fn calculate_overlay_position(app_handle: &AppHandle) -> Option<(f64, f64)> {
 /// Hien thi overlay window
 pub fn show_voice_overlay(app_handle: &AppHandle) {
     if let Some(overlay_window) = app_handle.get_webview_window("voice_overlay") {
-        // Cap nhat vi tri truoc khi show
-        if let Some((x, y)) = calculate_overlay_position(app_handle) {
-            let _ = overlay_window.set_position(tauri::Position::Logical(tauri::LogicalPosition { x, y }));
-        }
-
+        // Show window truoc de no render content
         let _ = overlay_window.show();
+
+        // Clone app_handle de dung trong async task
+        let app_handle_clone = app_handle.clone();
+
+        // Doi 100ms de window render xong, roi moi tinh toan vi tri
+        std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(100));
+
+            if let Some((x, y)) = calculate_overlay_position(&app_handle_clone) {
+                if let Some(window) = app_handle_clone.get_webview_window("voice_overlay") {
+                    let _ = window.set_position(tauri::Position::Logical(tauri::LogicalPosition { x, y }));
+                }
+            }
+        });
+
         log::info!("👁️ Voice overlay shown");
     }
 }

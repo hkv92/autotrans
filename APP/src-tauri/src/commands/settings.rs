@@ -108,6 +108,10 @@ pub async fn get_settings(app: AppHandle) -> Result<Settings, String> {
             .and_then(|v| serde_json::from_value(v.clone()).ok())
             .or_else(|| defaults.voice.clone()),
 
+        voice_overlay_bottom_offset: settings_obj.get("voice_overlay_bottom_offset")
+            .and_then(|v| v.as_f64())
+            .unwrap_or(defaults.voice_overlay_bottom_offset),
+
         // Load bindings - deserialize HashMap
         bindings: settings_obj.get("bindings")
             .and_then(|v| {

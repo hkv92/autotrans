@@ -746,6 +746,22 @@ export function SettingsWindow() {
                       </Select>
                     </div>
                   )}
+
+                  {/* Overlay Position */}
+                  <div className="grid grid-cols-[80px_1fr] gap-2 items-center">
+                    <Label className="text-xs">Vị trí (px)</Label>
+                    <Input
+                      type="number"
+                      min="0"
+                      max="500"
+                      value={settings.voice_overlay_bottom_offset ?? 50}
+                      onChange={(e) => updateSettings({
+                        voice_overlay_bottom_offset: parseInt(e.target.value) || 50
+                      })}
+                      className="h-[26px] px-2 text-xs"
+                      placeholder="50"
+                    />
+                  </div>
                 </div>
               </div>
             </div>

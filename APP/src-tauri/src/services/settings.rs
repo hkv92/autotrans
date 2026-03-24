@@ -5,6 +5,10 @@ fn default_popup_height() -> f64 {
     100.0
 }
 
+fn default_voice_overlay_bottom_offset() -> f64 {
+    50.0
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ShortcutBinding {
     pub id: String,
@@ -61,6 +65,10 @@ pub struct Settings {
     // Voice-to-Text settings
     #[serde(default)]
     pub voice: Option<crate::services::voice_to_text::VoiceConfig>,
+
+    // Voice overlay position (distance from bottom of screen in pixels)
+    #[serde(default = "default_voice_overlay_bottom_offset")]
+    pub voice_overlay_bottom_offset: f64,
 
     // Keyboard shortcuts (replaces translate_shortcut, replace_shortcut)
     #[serde(default)]
@@ -141,6 +149,7 @@ impl Default for Settings {
             app_version: "0.1.0".to_string(),
             autostart: true,
             voice: None,
+            voice_overlay_bottom_offset: 50.0,
             bindings,
         }
     }

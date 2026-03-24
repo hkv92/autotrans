@@ -53,6 +53,9 @@ export interface Settings {
   // Voice-to-Text settings
   voice?: VoiceConfig;
 
+  // Voice overlay position (distance from bottom of screen in pixels)
+  voice_overlay_bottom_offset?: number;
+
   // Keyboard shortcuts (replaces translate_shortcut, replace_shortcut)
   bindings?: Record<string, ShortcutBinding>;
 }
