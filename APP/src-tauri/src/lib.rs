@@ -2,32 +2,103 @@ mod commands;
 mod services;
 mod error;
 
-use commands::{settings, license, translation, hotkey, clipboard, secure_store};
+use commands::{settings, license, translation, hotkey, clipboard, secure_store, voice_to_text};
 use services::hotkey::{HotkeyManager, setup_hotkey_handler};
 use services::clipboard::ClipboardService;
 use services::window_manager::WindowManager;
 use tauri::{Manager, menu::{Menu, MenuItem}, tray::{TrayIconBuilder, TrayIconEvent}};
 use tauri_plugin_store::StoreExt;
+use std::sync::Mutex;
 
 // Win32 hotkey manager (Windows-only) - NEW: Using win-hotkeys crate
 #[cfg(target_os = "windows")]
 use services::hotkey_winhotkeys::HotkeyService;
 #[cfg(target_os = "windows")]
 use services::vk_capture::VKCaptureService;
-#[cfg(target_os = "windows")]
-use std::sync::Mutex;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    // Initialize logger
+    // Initialize logger with file output
+    use std::fs;
+    use std::io::Write;
+
+    // Get log directory: %LOCALAPPDATA%\AutoTrans\logs\
+    let log_dir = dirs::data_local_dir()
+        .expect("Failed to get local data directory")
+        .join("AutoTrans")
+        .join("logs");
+
+    // Create log directory if not exists
+    if let Err(e) = fs::create_dir_all(&log_dir) {
+        eprintln!("Failed to create log directory: {}", e);
+    }
+
+    let log_file_path = log_dir.join("app.log");
+    let log_file_path_clone = log_file_path.clone(); // Clone for use in closure
+
+    // Open log file in append mode
+    let log_file = match fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&log_file_path)
+    {
+        Ok(file) => file,
+        Err(e) => {
+            eprintln!("Failed to open log file: {}", e);
+            eprintln!("Falling back to stdout only");
+            // Fallback to stdout only
+            env_logger::Builder::from_default_env()
+                .filter_level(log::LevelFilter::Info)
+                .init();
+            log::info!("=== AutoTrans Starting (stdout only) ===");
+            log::info!("Version: 0.1.0");
+            log::info!("Built with Tauri + Rust");
+            log::warn!("Failed to initialize file logging: {}", e);
+
+            // Continue with rest of initialization
+            initialize_app();
+            return;
+        }
+    };
+
+    // Configure logger to write to both file and stdout
     env_logger::Builder::from_default_env()
         .filter_level(log::LevelFilter::Info)
+        .format(move |buf, record| {
+            use std::io::Write as _;
+
+            let timestamp = chrono::Local::now().format("%Y-%m-%d %H:%M:%S%.3f");
+            let level = record.level();
+            let target = record.target();
+            let message = record.args();
+
+            let formatted = format!("[{}] {} [{}] {}\n", timestamp, level, target, message);
+
+            // Write to stdout
+            print!("{}", formatted);
+
+            // Write to file (clone file handle for each write)
+            if let Ok(mut file) = fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(&log_file_path_clone)
+            {
+                let _ = file.write_all(formatted.as_bytes());
+            }
+
+            Ok(())
+        })
         .init();
-    
+
     log::info!("=== AutoTrans Starting ===");
     log::info!("Version: 0.1.0");
     log::info!("Built with Tauri + Rust");
-    
+    log::info!("Log file: {}", log_file_path.display());
+
+    initialize_app();
+}
+
+fn initialize_app() {
     // Initialize secure store encryption key
     if let Err(e) = services::secure_store::initialize_encryption_key() {
         log::warn!("Failed to initialize secure store: {}. Secure storage will not be available.", e);
@@ -83,6 +154,27 @@ pub fn run() {
             let window_manager = WindowManager::new(app.handle().clone());
             app.manage(window_manager);
             log::info!("✅ Window Manager initialized");
+
+            // Initialize Voice-to-Text Pipeline
+            let voice_pipeline = services::voice_to_text::VoicePipeline::new(app.handle().clone());
+            app.manage(Mutex::new(voice_pipeline));
+            log::info!("✅ Voice-to-Text pipeline initialized");
+            
+            // Load voice config from settings (async)
+            let app_handle = app.handle().clone();
+            tauri::async_runtime::spawn(async move {
+                if let Ok(settings) = commands::settings::get_settings(app_handle.clone()).await {
+                    if let Some(voice_config) = settings.voice {
+                        if let Some(pipeline) = app_handle.try_state::<Mutex<services::voice_to_text::VoicePipeline>>() {
+                            if let Ok(p) = pipeline.lock() {
+                                p.update_config(voice_config.clone());
+                                log::info!("✅ Voice config loaded from settings (has_api_key: {})", 
+                                    !voice_config.soniox_api_key.is_empty());
+                            }
+                        }
+                    }
+                }
+            });
             
             // Setup hotkey event handler (plugin-based)
             setup_hotkey_handler(&app.handle());
@@ -397,6 +489,13 @@ pub fn run() {
             hotkey::unregister_hotkey,
             hotkey::get_current_hotkey,
             hotkey::is_hotkey_registered,
+            // Binding commands
+            hotkey::get_bindings,
+            hotkey::get_default_bindings,
+            hotkey::change_binding,
+            hotkey::reset_binding,
+            hotkey::suspend_binding,
+            hotkey::resume_binding,
             // Hotkey (Win32 - Windows only)
             #[cfg(target_os = "windows")]
             hotkey::start_win32_hotkeys,
@@ -427,6 +526,12 @@ pub fn run() {
             clipboard::clear_clipboard,
             clipboard::simulate_paste,
             clipboard::simulate_copy,
+            // Voice-to-Text
+            voice_to_text::start_voice_recording,
+            voice_to_text::stop_voice_recording,
+            voice_to_text::get_mic_devices,
+            voice_to_text::get_voice_config,
+            voice_to_text::save_voice_config,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

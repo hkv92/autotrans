@@ -149,8 +149,13 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       loadSettings();
     });
 
+    const unlistenBinding = listen('binding-changed', () => {
+      logger.info('Binding changed event received, refreshing settings');
+      loadSettings();
+    });
+
     return () => {
-      Promise.all([unlistenSettings, unlistenHotkey]).then(unsubs => {
+      Promise.all([unlistenSettings, unlistenHotkey, unlistenBinding]).then(unsubs => {
         unsubs.forEach(unsub => unsub());
       });
     };

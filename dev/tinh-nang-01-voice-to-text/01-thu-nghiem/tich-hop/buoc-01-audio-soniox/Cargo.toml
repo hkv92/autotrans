@@ -1,0 +1,17 @@
+[package]
+name = "buoc-01-audio-soniox"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# Audio (from mod-01)
+cpal = "0.15"
+rubato = "0.16"
+
+# Soniox WebSocket (from mod-02)
+tokio = { version = "1", features = ["full"] }
+tokio-tungstenite = { version = "0.21", features = ["native-tls"] }
+futures-util = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+

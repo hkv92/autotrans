@@ -11,7 +11,10 @@ REM Kill existing process to prevent file lock
 echo Killing existing app process...
 taskkill /F /IM AutoTrans.exe >nul 2>&1
 taskkill /F /IM tauri-app.exe >nul 2>&1
-timeout /t 1 /nobreak >nul
+taskkill /F /IM node.exe >nul 2>&1
+REM Kill process on port 1424 (Vite dev server)
+for /f "tokens=5" %%a in ('netstat -ano ^| findstr :1424 ^| findstr LISTENING') do taskkill /F /PID %%a >nul 2>&1
+timeout /t 2 /nobreak >nul
 echo.
 
 echo [1/3] Building frontend...

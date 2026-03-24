@@ -1,0 +1,14 @@
+=== BUOC 2: MIC -> SONIOX + TRANSLATION -> PASTE ===
+
+Mic: Microphone Array (Realtek(R) Audio)
+Input: 48000Hz 2ch
+Output: 16000Hz mono PCM s16le
+Samples: 112176
+Bytes sent: 219.1KB
+Tokens: 18 total (6 original, 2 translation)
+Finished: true
+Original text: "Xin chào.<end>"
+Translated text: "Hello."
+Paste: OK
+
+Ket qua: PASS

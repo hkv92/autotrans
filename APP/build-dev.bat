@@ -1,27 +1,40 @@
 @echo off
-cls
-echo =========================================
-echo   AutoTrans - Development Mode
-echo =========================================
+REM ===================================================
+REM Build Dev Script for AutoTrans (Tauri Dev Mode)
+REM Build Rust backend + Run dev mode with hot reload
+REM ===================================================
+
 echo.
-echo FEATURES:
-echo   - Hot reload (auto refresh on code change)
-echo   - React DevTools (F12)
-echo   - Real-time logs
-echo   - Fast build (no optimization)
-echo.
-echo =========================================
+echo [Build Dev Mode - AutoTrans]
 echo.
 
-cd /d "%~dp0"
+echo [1/3] Killing existing AutoTrans process...
+powershell -Command "Get-Process AutoTrans -ErrorAction SilentlyContinue | Stop-Process -Force"
+if %errorlevel% equ 0 (
+    echo      Process killed successfully
+) else (
+    echo      No running process found
+)
 
-REM Kill existing process
-echo Killing existing app process...
-taskkill /F /IM tauri-app.exe >nul 2>&1
-timeout /t 1 /nobreak >nul
+echo.
+echo [2/3] Building Rust backend...
+cd "%~dp0src-tauri"
+cargo build
+if %errorlevel% neq 0 (
+    echo.
+    echo [ERROR] Build failed! Check errors above.
+    pause
+    exit /b 1
+)
+
+echo.
+echo [3/3] Starting dev mode...
+cd "%~dp0"
+echo      - Frontend: Vite dev server (auto-reload)
+echo      - Backend: Built and running
+echo      - Logs: Terminal output + file
+echo.
+echo      Press Ctrl+C to stop
 echo.
 
-set RUST_LOG=info
-set RUST_BACKTRACE=1
-
-pnpm tauri dev
+npm run tauri dev

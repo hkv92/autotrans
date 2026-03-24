@@ -1,0 +1,12 @@
+=== BUOC 1: MIC -> SONIOX -> TRANSCRIPT ===
+
+Mic: Microphone Array (Realtek(R) Audio)
+Input: 48000Hz 2ch
+Output: 16000Hz mono PCM s16le
+Samples: 111834
+Bytes sent: 218.4KB
+Tokens: 231
+Finished: true
+Final text: "Xin chào, xin chào, xin chào. Xin chào nhé.<end>"
+
+Ket qua: PASS

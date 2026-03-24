@@ -1,0 +1,8 @@
+=== KẾT QUẢ RECORDING INDICATOR ===
+
+1. Recording: 3s (waveform 9 bars)
+2. Processing: 2s (pulse dots)
+3. Done: hiện text
+Tổng: 5.0s
+
+Kết quả: ✅ PASS — 3 trạng thái OK

@@ -1,0 +1,9 @@
+=== KẾT QUẢ HOTKEY TRIGGER ===
+
+Phím: F6
+Presses: 1
+Releases: 1
+Total hold: 4433ms
+Avg: 4433ms
+
+Kết quả: ✅ PASS — Press-and-hold OK

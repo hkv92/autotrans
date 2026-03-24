@@ -1,0 +1,12 @@
+=== KẾT QUẢ GHI ÂM (channel + rubato FFT) ===
+
+Mic: Microphone Array (Realtek(R) Audio)
+Thời lượng: 3 giây
+Input: 48000 Hz, 2 ch, F32
+Output: 16000 Hz mono
+Resample: 48000→16000 (rubato FFT, chunk=1024)
+Pipeline: callback→channel→worker→resample→WAV
+Output samples: 47880
+File: _output/02-record.wav (93.6 KB)
+
+Kết quả: ✅ PASS — File WAV 16kHz tạo thành công

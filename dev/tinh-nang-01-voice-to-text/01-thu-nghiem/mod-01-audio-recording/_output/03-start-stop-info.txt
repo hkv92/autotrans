@@ -1,0 +1,12 @@
+=== KẾT QUẢ START/STOP (channel + rubato FFT) ===
+
+Mic: Microphone Array (Realtek(R) Audio)
+Thời lượng ghi: 5.0 giây
+Input: 48000 Hz, 2 ch, F32
+Output: 16000 Hz mono
+Pipeline: callback→channel→worker→(mic level + resample)→WAV
+Output samples: 79686
+File: _output/03-start-stop.wav (155.7 KB)
+Mic levels cuối (9 bars): ["0.000", "0.000", "0.000", "0.000", "0.000", "0.000", "0.000", "0.000", "0.000"]
+
+Kết quả: ✅ PASS — Start/stop hoạt động, mic level không có dữ liệu

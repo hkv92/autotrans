@@ -46,6 +46,12 @@ env_logger = "0.11"
 enigo = "0.2"
 crossbeam-channel = "0.5"
 
+# Voice-to-Text: audio capture + resampling + Soniox WebSocket
+cpal = "0.15"
+rubato = "0.16"
+tokio-tungstenite = { version = "0.21", features = ["native-tls"] }
+futures-util = "0.3"
+
 # OAuth 2.0 Plugin
 tauri-plugin-oauth = "2"
 

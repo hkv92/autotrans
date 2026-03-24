@@ -1,0 +1,14 @@
+=== KET QUA ONE-WAY TRANSLATION ===
+
+Mode: one_way (target: en)
+Duration: 7s
+Responses: 17
+Finished: true
+Original tokens (final): 10
+Translation tokens (final): 5
+None tokens (final): 1
+Detected languages: ["vi", "en", "?"]
+Original text: "Xin chào, xin chào.<end>"
+Translated text: "Hello, hello."
+
+Ket qua: PASS — Soniox dich one-way thanh cong, co translation tokens

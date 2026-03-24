@@ -1,8 +1,9 @@
 import { create } from "zustand";
-import type { Settings } from "../types/settings";
+import type { Settings, ShortcutBinding, BindingResponse } from "../types/settings";
 import { logger } from "@/lib/logger";
 import { TIMING, DEFAULT_SETTINGS } from "@/lib/constants";
 import { safeInvoke } from "@/lib/error-handler";
+import { invoke } from "@tauri-apps/api/core";
 
 interface SettingsStore {
   settings: Settings | null;
@@ -13,6 +14,14 @@ interface SettingsStore {
   loadSettings: () => Promise<void>;
   updateSettings: (updates: Partial<Settings>) => Promise<void>;
   resetSettings: () => Promise<void>;
+  
+  // Binding actions
+  getBindings: () => Promise<Record<string, ShortcutBinding>>;
+  getDefaultBindings: () => Promise<Record<string, ShortcutBinding>>;
+  changeBinding: (id: string, binding: string) => Promise<BindingResponse>;
+  resetBinding: (id: string) => Promise<BindingResponse>;
+  suspendBinding: (id: string) => Promise<void>;
+  resumeBinding: (id: string) => Promise<void>;
 }
 
 // Debounce timer for auto-save
@@ -86,5 +95,73 @@ export const useSettings = create<SettingsStore>((set, get) => ({
     
     set({ settings, loading: false });
     logger.info("Settings reset to defaults");
+  },
+
+  getBindings: async () => {
+    try {
+      const bindings = await invoke<Record<string, ShortcutBinding>>("get_bindings");
+      return bindings;
+    } catch (error) {
+      logger.error("Failed to get bindings:", error);
+      return {};
+    }
+  },
+
+  getDefaultBindings: async () => {
+    try {
+      const bindings = await invoke<Record<string, ShortcutBinding>>("get_default_bindings");
+      return bindings;
+    } catch (error) {
+      logger.error("Failed to get default bindings:", error);
+      return {};
+    }
+  },
+
+  changeBinding: async (id: string, binding: string) => {
+    try {
+      const response = await invoke<BindingResponse>("change_binding", { id, binding });
+      
+      // Reload settings to get updated bindings
+      if (response.success) {
+        await get().loadSettings();
+      }
+      
+      return response;
+    } catch (error) {
+      logger.error("Failed to change binding:", error);
+      return { success: false, binding: null, error: String(error) };
+    }
+  },
+
+  resetBinding: async (id: string) => {
+    try {
+      const response = await invoke<BindingResponse>("reset_binding", { id });
+      
+      // Reload settings to get updated bindings
+      if (response.success) {
+        await get().loadSettings();
+      }
+      
+      return response;
+    } catch (error) {
+      logger.error("Failed to reset binding:", error);
+      return { success: false, binding: null, error: String(error) };
+    }
+  },
+
+  suspendBinding: async (id: string) => {
+    try {
+      await invoke("suspend_binding", { id });
+    } catch (error) {
+      logger.error("Failed to suspend binding:", error);
+    }
+  },
+
+  resumeBinding: async (id: string) => {
+    try {
+      await invoke("resume_binding", { id });
+    } catch (error) {
+      logger.error("Failed to resume binding:", error);
+    }
   },
 }));

@@ -1,0 +1,14 @@
+=== KET QUA TWO-WAY TRANSLATION ===
+
+Mode: two_way (language_a: vi, language_b: en)
+Duration: 7s
+Responses: 26
+Finished: true
+Original tokens (final): 24
+Translation tokens (final): 15
+None tokens (final): 3
+Detected languages: ["vi", "en", "?"]
+Original text: "Xin chào.<end> Chào bạn, bạn khỏe không?<end> Bạn khỏe không?<end>"
+Translated text: "Hello. Hi, how are you? Are you okay?"
+
+Ket qua: PASS — Soniox dich two-way thanh cong, co ca original va translation tokens

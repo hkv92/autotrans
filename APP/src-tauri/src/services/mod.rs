@@ -7,6 +7,7 @@ pub mod secure_store;
 pub mod window_manager;
 pub mod simple_cache;
 pub mod logger;
+pub mod voice_to_text;
 
 // Win32 hotkey system - OLD implementation (manual Win32 API)
 // DEPRECATED: Has message loop issue, callback not called

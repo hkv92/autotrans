@@ -1,0 +1,10 @@
+=== KẾT QUẢ RECEIVE TRANSCRIPT ===
+
+Mic: Microphone Array (Realtek(R) Audio)
+Duration: 7s
+Responses: 19
+Total tokens: 131
+Final text: "Xin chào, xin chào, xin chào.<end>"
+Finished: true
+
+Kết quả: ✅ PASS — Nhận transcript realtime thành công

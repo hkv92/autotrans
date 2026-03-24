@@ -8,8 +8,12 @@ echo.
 cd /d "%~dp0"
 
 echo [1/4] Killing existing processes...
+taskkill /F /IM AutoTrans.exe >nul 2>&1
 taskkill /F /IM tauri-app.exe >nul 2>&1
-timeout /t 1 /nobreak >nul
+taskkill /F /IM node.exe >nul 2>&1
+REM Kill process on port 1424 (Vite dev server)
+for /f "tokens=5" %%a in ('netstat -ano ^| findstr :1424 ^| findstr LISTENING') do taskkill /F /PID %%a >nul 2>&1
+timeout /t 2 /nobreak >nul
 
 echo [2/4] Cleaning dist folder...
 if exist dist rmdir /s /q dist

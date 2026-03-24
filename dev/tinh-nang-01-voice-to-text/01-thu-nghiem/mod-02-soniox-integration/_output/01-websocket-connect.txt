@@ -1,0 +1,10 @@
+=== KẾT QUẢ WEBSOCKET CONNECT ===
+
+Endpoint: wss://stt-rt.soniox.com/transcribe-websocket
+HTTP status: 101 Switching Protocols
+Responses: 2
+Finished: false
+Error: 400: No audio received.
+Note: Error 400 'No audio' is expected (sub-01 sends no audio)
+
+Kết quả: ✅ PASS — Kết nối Soniox thành công, config accepted

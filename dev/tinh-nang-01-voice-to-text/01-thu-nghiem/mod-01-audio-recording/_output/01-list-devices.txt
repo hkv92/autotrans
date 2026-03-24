@@ -1,0 +1,35 @@
+=== DANH SÁCH AUDIO DEVICES (cpal) ===
+
+Host: Wasapi
+Default input: Some("Microphone Array (Realtek(R) Audio)")
+Tổng devices: 2
+Input devices: 1
+Preferred config: rate=48000Hz, channels=2, format=F32
+------------------------------------------------------------
+
+ID: 1 [DEFAULT]
+  Tên: Microphone Array (Realtek(R) Audio)
+  Sample rates: [48000]
+  Sample formats: ["U8", "I16", "I32", "F32"]
+
+------------------------------------------------------------
+Kết quả: ✅ PASS — Tìm thấy 1 input device(s)
+
+--- JSON ---
+[
+  {
+    "id": "1",
+    "name": "Microphone Array (Realtek(R) Audio)",
+    "is_input": true,
+    "is_default": true,
+    "sample_rates": [
+      48000
+    ],
+    "sample_formats": [
+      "U8",
+      "I16",
+      "I32",
+      "F32"
+    ]
+  }
+]

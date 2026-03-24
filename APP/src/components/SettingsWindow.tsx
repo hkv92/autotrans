@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { enable, disable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { useSettings } from "@/contexts/SettingsContext";
 import { useLicense } from "@/hooks/useLicense";
@@ -7,13 +7,13 @@ import { Label } from "./ui/label";
 import { Input } from "./ui/input";
 import { Checkbox } from "./ui/checkbox";
 import { HotkeyInput } from "./HotkeyInput";
-import { HotkeyInputWin32 } from "./HotkeyInputWin32";
 import { ActivationDialog } from "./ActivationDialog";
 import { Button } from "./ui/button";
 import { POPUP } from "@/lib/constants";
-import { Clock, AlertCircle, CheckCircle2, Mail, Key, Calendar, Crown, Copy } from "lucide-react";
+import { Clock, AlertCircle, CheckCircle2, Mail, Key, Calendar, Crown, Copy, Mic } from "lucide-react";
 import { invoke } from "@tauri-apps/api/core";
 import type { GoogleUserInfo } from "@/types/license";
+import type { VoiceConfig, MicDevice, TranslationMode } from "@/types/settings";
 import {
   Select,
   SelectContent,
@@ -48,7 +48,7 @@ export function SettingsWindow() {
   const [proInfo, setProInfo] = useState<ProInfo | null>(null);
   const [timeLeft, setTimeLeft] = useState<string>("");
   const autostartSynced = useRef(false);
-  
+
   // Google Sign-In state
   const [isSignedIn, setIsSignedIn] = useState(false);
   const [userInfo, setUserInfo] = useState<GoogleUserInfo | null>(null);
@@ -56,6 +56,44 @@ export function SettingsWindow() {
   const [isRegistering, setIsRegistering] = useState(false);
   const [generatedKey, setGeneratedKey] = useState<string>("");
   const [keyCopied, setKeyCopied] = useState(false);
+
+  // Voice settings state
+  const [micDevices, setMicDevices] = useState<MicDevice[]>([]);
+  const [loadingMics, setLoadingMics] = useState(false);
+
+  // Load mic devices khi mo Voice settings
+  const loadMicDevices = useCallback(async () => {
+    if (loadingMics) return;
+    setLoadingMics(true);
+    try {
+      const devices = await invoke<MicDevice[]>("get_mic_devices");
+      setMicDevices(devices);
+    } catch (error) {
+      console.error("Failed to load mic devices:", error);
+    } finally {
+      setLoadingMics(false);
+    }
+  }, [loadingMics]);
+
+  // Load mics on mount
+  useEffect(() => {
+    if (micDevices.length === 0) {
+      loadMicDevices();
+    }
+  }, [micDevices.length, loadMicDevices]);
+
+  // Helper: update voice config
+  const updateVoiceConfig = (updates: Partial<VoiceConfig>) => {
+    const currentVoice = settings?.voice || {
+      soniox_api_key: "",
+      selected_mic: null,
+      language: "vi",
+      translation_enabled: true,
+      translation_mode: "one_way" as TranslationMode,
+      target_language: "en",
+    };
+    updateSettings({ voice: { ...currentVoice, ...updates } });
+  };
 
   useEffect(() => {
     loadLicenseState();
@@ -534,157 +572,208 @@ export function SettingsWindow() {
             </div>
           </div>
         ) : (
-          // SETTINGS VIEW
-          <div className="w-fit">
-        {/* Autostart Setting */}
-        <div className="flex items-center gap-2">
-          <Checkbox
-            checked={settings.autostart}
-            onCheckedChange={async (checked: boolean | "indeterminate") => {
-              const enabled = checked === true;
-              try {
-                if (enabled) {
-                  await enable();
-                } else {
-                  await disable();
-                }
-                updateSettings({ autostart: enabled });
-              } catch (error) {
-                console.error("Failed to update autostart:", error);
-              }
-            }}
-            className="h-[16px] w-[16px]"
-          />
-          <Label className="text-xs">Khởi động</Label>
-        </div>
+          // SETTINGS VIEW - 2 columns
+          <div className="grid grid-cols-[1fr_1fr] gap-4 w-full max-w-[700px]">
+            {/* LEFT COLUMN - General Settings */}
+            <div className="space-y-3">
+              {/* Autostart */}
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  checked={settings.autostart}
+                  onCheckedChange={async (checked: boolean | "indeterminate") => {
+                    const enabled = checked === true;
+                    try {
+                      if (enabled) {
+                        await enable();
+                      } else {
+                        await disable();
+                      }
+                      updateSettings({ autostart: enabled });
+                    } catch (error) {
+                      console.error("Failed to update autostart:", error);
+                    }
+                  }}
+                  className="h-[16px] w-[16px]"
+                />
+                <Label className="text-xs">Khởi động cùng Windows</Label>
+              </div>
 
-        {/* 2 cột: Labels | Controls */}
-        <div className="grid grid-cols-[130px_180px] gap-x-2 gap-y-2 items-center mt-2">
-          
-          {/* Language Settings */}
-          <Label className="text-xs">Ngôn ngữ chính</Label>
-          <div className="w-full">
-            <Select
-              value={settings.primary_language}
-              onValueChange={(value) => updateSettings({ primary_language: value })}
-            >
-              <SelectTrigger size="sm" className="h-[24px] px-2 !py-0 text-xs w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {LANGUAGES.map((lang) => (
-                  <SelectItem key={lang.code} value={lang.code}>
-                    {lang.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+              {/* Language Settings */}
+              <div className="grid grid-cols-[100px_1fr] gap-x-2 gap-y-2 items-center">
+                <Label className="text-xs">Ngôn ngữ chính</Label>
+                <Select
+                  value={settings.primary_language}
+                  onValueChange={(value) => updateSettings({ primary_language: value })}
+                >
+                  <SelectTrigger size="sm" className="h-[28px] px-2 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {LANGUAGES.map((lang) => (
+                      <SelectItem key={lang.code} value={lang.code}>
+                        {lang.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
 
-          <Label className="text-xs">Ngôn ngữ phụ</Label>
-          <div className="w-full">
-            <Select
-              value={settings.secondary_language}
-              onValueChange={(value) => updateSettings({ secondary_language: value })}
-            >
-              <SelectTrigger size="sm" className="h-[24px] px-2 !py-0 text-xs w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {LANGUAGES.map((lang) => (
-                  <SelectItem key={lang.code} value={lang.code}>
-                    {lang.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+                <Label className="text-xs">Ngôn ngữ phụ</Label>
+                <Select
+                  value={settings.secondary_language}
+                  onValueChange={(value) => updateSettings({ secondary_language: value })}
+                >
+                  <SelectTrigger size="sm" className="h-[28px] px-2 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {LANGUAGES.map((lang) => (
+                      <SelectItem key={lang.code} value={lang.code}>
+                        {lang.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
 
-          {/* Hotkey Settings */}
-          <Label className="text-xs">Chế độ phím tắt</Label>
-          <div className="w-full">
-            <Select
-              value={settings.use_win32_hotkeys ? "win32" : "plugin"}
-              onValueChange={(value) => {
-                updateSettings({ use_win32_hotkeys: value === "win32" });
-              }}
-            >
-              <SelectTrigger size="sm" className="h-[24px] px-2 !py-0 text-xs w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="plugin">Chế độ Plugin</SelectItem>
-                <SelectItem value="win32">Chế độ Win32</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-        
-        {/* Hotkey inputs - already using grid internally */}
-        <div className="mt-2 space-y-2">
-          {settings.use_win32_hotkeys ? (
-            <>
-              <HotkeyInputWin32
-                label="Phím dịch"
-                value={settings.win32_translate_shortcut || settings.translate_shortcut || "Ctrl+Space"}
-                onChange={(value) => {
-                  updateSettings({ win32_translate_shortcut: value });
-                }}
-                placeholder="Ctrl+Space"
-              />
-              <HotkeyInputWin32
-                label="Phím thay thế"
-                value={settings.win32_replace_shortcut || settings.replace_shortcut || "Shift+Space"}
-                onChange={(value) => {
-                  updateSettings({ win32_replace_shortcut: value });
-                }}
-                placeholder="Shift+Space"
-              />
-            </>
-          ) : (
-            <>
+                <Label className="text-xs">Tự động đóng</Label>
+                <Input
+                  type="number"
+                  min={0}
+                  max={300}
+                  value={settings.auto_close_seconds}
+                  onFocus={(e) => e.target.select()}
+                  onChange={(e) => {
+                    const value = parseInt(e.target.value) || 0;
+                    updateSettings({ auto_close_seconds: Math.max(0, Math.min(300, value)) });
+                  }}
+                  className="h-[28px] px-2 text-xs"
+                  placeholder="giây"
+                />
+              </div>
+
+              {/* Voice Settings Section */}
+              <div className="border-t pt-3 mt-3">
+                <div className="flex items-center gap-2 text-xs font-medium mb-2">
+                  <Mic className="h-3.5 w-3.5" />
+                  <span>Voice-to-Text</span>
+                </div>
+                
+                <div className="space-y-2">
+                  {/* Soniox API Key */}
+                  <div className="grid grid-cols-[80px_1fr] gap-2 items-center">
+                    <Label className="text-xs">API Key</Label>
+                    <Input
+                      type="password"
+                      value={settings.voice?.soniox_api_key || ""}
+                      onChange={(e) => updateVoiceConfig({ soniox_api_key: e.target.value })}
+                      className="h-[26px] px-2 text-xs font-mono"
+                      placeholder="Soniox API key..."
+                    />
+                  </div>
+
+                  {/* Microphone */}
+                  <div className="grid grid-cols-[80px_1fr] gap-2 items-center">
+                    <Label className="text-xs">Microphone</Label>
+                    <Select
+                      value={settings.voice?.selected_mic || "_default_"}
+                      onValueChange={(value) => updateVoiceConfig({
+                        selected_mic: value === "_default_" ? null : value
+                      })}
+                    >
+                      <SelectTrigger size="sm" className="h-[28px] px-2 text-xs">
+                        <SelectValue placeholder={loadingMics ? "Đang tải..." : "Chọn mic"} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="_default_">Mặc định</SelectItem>
+                        {micDevices.map((mic) => (
+                          <SelectItem key={mic.name} value={mic.name}>
+                            {mic.name}{mic.is_default ? " (mặc định)" : ""}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Voice Language */}
+                  <div className="grid grid-cols-[80px_1fr] gap-2 items-center">
+                    <Label className="text-xs">Ngôn ngữ</Label>
+                    <Select
+                      value={settings.voice?.language || "vi"}
+                      onValueChange={(value) => updateVoiceConfig({ language: value })}
+                    >
+                      <SelectTrigger size="sm" className="h-[28px] px-2 text-xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {LANGUAGES.map((lang) => (
+                          <SelectItem key={lang.code} value={lang.code}>
+                            {lang.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Translation Toggle */}
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      checked={settings.voice?.translation_enabled ?? true}
+                      onCheckedChange={(checked) =>
+                        updateVoiceConfig({ translation_enabled: checked === true })
+                      }
+                      className="h-[16px] w-[16px]"
+                    />
+                    <Label className="text-xs">Tự động dịch</Label>
+                  </div>
+
+                  {/* Translation Options */}
+                  {settings.voice?.translation_enabled !== false && (
+                    <div className="grid grid-cols-[80px_1fr] gap-2 items-center pl-0">
+                      <Label className="text-xs">Dịch sang</Label>
+                      <Select
+                        value={settings.voice?.target_language || "en"}
+                        onValueChange={(value) => updateVoiceConfig({ target_language: value })}
+                      >
+                        <SelectTrigger size="sm" className="h-[28px] px-2 text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {LANGUAGES.map((lang) => (
+                            <SelectItem key={lang.code} value={lang.code}>
+                              {lang.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* RIGHT COLUMN - Keyboard Shortcuts */}
+            <div className="bg-muted/20 rounded-lg p-3 space-y-2">
+              <div className="text-xs font-semibold mb-2">⌨️ Phím tắt</div>
               <HotkeyInput
-                label="Phím dịch"
-                value={settings.translate_shortcut || "Ctrl+Space"}
-                onChange={(value) => {
-                  updateSettings({ translate_shortcut: value });
-                }}
-                placeholder="Ctrl+Space"
+                bindingId="transcribe"
+                label="🎤 Ghi âm"
+                description="Bắt đầu/dừng ghi âm"
               />
               <HotkeyInput
-                label="Phím thay thế"
-                value={settings.replace_shortcut || "Shift+Space"}
-                onChange={(value) => {
-                  updateSettings({ replace_shortcut: value });
-                }}
-                placeholder="Shift+Space"
+                bindingId="translate"
+                label="🔄 Dịch"
+                description="Dịch văn bản đã chọn"
               />
-            </>
-          )}
-        </div>
-
-        {/* Popup Settings */}
-        <div className="grid grid-cols-[130px_180px] gap-x-2 items-center mt-2">
-          <Label className="text-xs">Tự động đóng (giây)</Label>
-          <Input
-            type="number"
-            min={POPUP.MIN_AUTO_CLOSE_SECONDS}
-            max={POPUP.MAX_AUTO_CLOSE_SECONDS}
-            value={settings.auto_close_seconds}
-            onFocus={(e) => e.target.select()}
-            onChange={(e) => {
-              const value = parseInt(e.target.value) || 0;
-              const clampedValue = Math.max(
-                POPUP.MIN_AUTO_CLOSE_SECONDS,
-                Math.min(POPUP.MAX_AUTO_CLOSE_SECONDS, value)
-              );
-              updateSettings({ auto_close_seconds: clampedValue });
-            }}
-            className="h-[24px] px-2 text-xs w-full"
-            placeholder="0"
-          />
-        </div>
-
+              <HotkeyInput
+                bindingId="replace"
+                label="✏️ Thay thế"
+                description="Thay thế văn bản"
+              />
+              <HotkeyInput
+                bindingId="cancel"
+                label="⏹️ Hủy"
+                description="Hủy thao tác"
+              />
+            </div>
           </div>
         )}
       </div>

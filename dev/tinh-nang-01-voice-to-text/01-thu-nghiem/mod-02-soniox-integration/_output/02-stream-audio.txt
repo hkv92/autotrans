@@ -1,0 +1,12 @@
+=== KẾT QUẢ STREAM AUDIO ===
+
+Mic: Microphone Array (Realtek(R) Audio)
+Duration: 5s
+Input: 48000 Hz, 2 ch
+Output: 16000 Hz mono PCM s16le
+Total samples: 80028
+Bytes sent: 156.3 KB
+Responses: 6
+Finished: true
+
+Kết quả: ✅ PASS — Stream audio thành công

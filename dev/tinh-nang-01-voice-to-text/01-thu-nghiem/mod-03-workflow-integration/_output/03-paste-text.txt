@@ -1,0 +1,9 @@
+=== KẾT QUẢ PASTE TEXT ===
+
+Test text: "Xin chào, đây là kết quả voice-to-text từ AutoTrans! 🎤"
+
+✅ Set clipboard — OK
+✅ Verify clipboard — Khớp
+✅ Ctrl+V simulate — OK
+
+Kết quả: ✅ PASS — Clipboard + Ctrl+V OK

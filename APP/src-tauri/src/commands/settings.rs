@@ -103,6 +103,28 @@ pub async fn get_settings(app: AppHandle) -> Result<Settings, String> {
         autostart: settings_obj.get("autostart")
             .and_then(|v| v.as_bool())
             .unwrap_or(defaults.autostart),
+
+        voice: settings_obj.get("voice")
+            .and_then(|v| serde_json::from_value(v.clone()).ok())
+            .or_else(|| defaults.voice.clone()),
+
+        // Load bindings - deserialize HashMap
+        bindings: settings_obj.get("bindings")
+            .and_then(|v| {
+                let obj = v.as_object()?;
+                let mut map = std::collections::HashMap::new();
+                for (key, val) in obj {
+                    if let Ok(binding) = serde_json::from_value::<crate::services::settings::ShortcutBinding>(val.clone()) {
+                        map.insert(key.clone(), binding);
+                    }
+                }
+                if map.is_empty() {
+                    None
+                } else {
+                    Some(map)
+                }
+            })
+            .unwrap_or_else(|| defaults.bindings.clone()),
     };
     
     // If first run (no settings file), save defaults
@@ -178,6 +200,18 @@ pub async fn save_settings(app: AppHandle, settings: Settings) -> Result<(), Str
     // Handle side effects based on what changed
     if let Some(ref old) = old_settings {
         handle_settings_changes(&app, old, &settings).await;
+    }
+
+    // Update VoicePipeline with new voice config
+    if let Some(ref voice_config) = settings.voice {
+        if let Some(pipeline) = app.try_state::<std::sync::Mutex<crate::services::voice_to_text::VoicePipeline>>() {
+            if let Ok(p) = pipeline.lock() {
+                p.update_config(voice_config.clone());
+                log_with_context(log::Level::Info, "Voice config updated in pipeline", &[
+                    ("has_api_key", &(!voice_config.soniox_api_key.is_empty()).to_string()),
+                ]);
+            }
+        }
     }
 
     // Use WindowManager to emit event to all windows

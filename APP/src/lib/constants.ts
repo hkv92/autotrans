@@ -138,5 +138,4 @@ export const DEFAULT_SETTINGS = {
   auto_close_seconds: 0,
   locked: true,
   pinned: true,  // Already true - consistent with backend
-  use_win32_hotkeys: false,
 } as const;
