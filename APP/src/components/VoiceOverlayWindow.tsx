@@ -26,11 +26,26 @@ export function VoiceOverlayWindow() {
       try {
         const settings = await invoke<Settings>("get_settings");
         setIsPushToTalk(settings.voice?.push_to_talk ?? false);
+        console.log("🎤 [Overlay] Settings loaded, push_to_talk:", settings.voice?.push_to_talk);
       } catch (err) {
         console.error("🎤 [Overlay] Failed to load settings:", err);
       }
     };
+    
+    // Load ban dau
     loadSettings();
+    
+    // Listen settings-changed event de update khi user thay doi trong settings window
+    const unlistenPromise = listen<Settings>("settings-changed", (event) => {
+      const newSettings = event.payload;
+      const newIsPushToTalk = newSettings.voice?.push_to_talk ?? false;
+      console.log("🎤 [Overlay] Settings changed, push_to_talk:", newIsPushToTalk);
+      setIsPushToTalk(newIsPushToTalk);
+    });
+    
+    return () => {
+      unlistenPromise.then((unlisten) => unlisten());
+    };
   }, []);
 
   // Listen voice events truc tiep tu Tauri
