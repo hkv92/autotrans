@@ -31,6 +31,10 @@ pub struct VoiceConfig {
 
     /// Ngon ngu dich den: "en", "vi", ...
     pub target_language: String,
+
+    /// Che do nhan giu (push-to-talk): true = nhan giu, false = toggle
+    #[serde(default)]
+    pub push_to_talk: bool,
 }
 
 impl Default for VoiceConfig {
@@ -43,6 +47,7 @@ impl Default for VoiceConfig {
             translation_enabled: true,
             translation_mode: TranslationMode::OneWay,
             target_language: "en".to_string(),
+            push_to_talk: false, // Default to toggle mode (backward compatible)
         }
     }
 }

@@ -28,12 +28,9 @@ export function useVoiceToText() {
       switch (payload.type) {
         case "StateChanged":
           setRecordingState(payload.state);
-          // Clear error when state changes to non-error
-          if (typeof payload.state === "string" && payload.state !== "idle") {
-            setError(null);
-          }
-          // Clear transcript when starting new session
+          // Clear error + transcript when starting new session (connecting)
           if (payload.state === "connecting") {
+            setError(null);
             setTranscript("");
             setTranslatedText(null);
           }
@@ -90,17 +87,18 @@ export function useVoiceToText() {
   }, []);
 
   // Toggle: F6 lan 1 = start, F6 lan 2 = stop
+  // Su dung backend command toggle_voice_recording (tu dong xu ly state)
   const toggleRecording = useCallback(async () => {
-    const current = recordingStateRef.current;
-    console.log("🎤 [Voice] Toggle, current state:", current);
-
-    if (current === "idle" || (typeof current === "object" && "error" in current)) {
-      await startRecording();
-    } else {
-      // connecting, recording, processing -> stop
-      await stopRecording();
+    try {
+      console.log("🎤 [Voice] Toggling recording...");
+      const result = await invoke<string>("toggle_voice_recording");
+      console.log("🎤 [Voice] Toggle result:", result);
+    } catch (err) {
+      const msg = String(err);
+      setError(msg);
+      console.error("🎤 [Voice] Failed to toggle:", msg);
     }
-  }, [startRecording, stopRecording]);
+  }, []);
 
   // Helper: check xem dang recording hay khong
   const isActive = recordingState === "connecting" 

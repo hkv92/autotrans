@@ -24,6 +24,7 @@ export interface VoiceConfig {
   translation_enabled: boolean;
   translation_mode: TranslationMode;
   target_language: string;
+  push_to_talk?: boolean; // true = nhan giu, false = toggle (default)
 }
 
 // Thong tin thiet bi mic (matching Rust: chi co name va is_default)

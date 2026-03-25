@@ -2,6 +2,12 @@ import { useState, useCallback } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
+// Hotkey event payload from backend
+export interface HotkeyEvent {
+  shortcut: string;
+  is_pressed: boolean;
+}
+
 export function useHotkey() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -63,10 +69,10 @@ export function useHotkey() {
     }
   }, []);
 
-  // Listen for hotkey press events
-  const listenForHotkey = useCallback((callback: (shortcut: string) => void) => {
-    const unlistenPromise = listen<string>("hotkey-pressed", (event) => {
-      console.log("Hotkey pressed event:", event.payload);
+  // Listen for hotkey press events (now includes is_pressed flag)
+  const listenForHotkey = useCallback((callback: (event: HotkeyEvent) => void) => {
+    const unlistenPromise = listen<HotkeyEvent>("hotkey-pressed", (event) => {
+      console.log("Hotkey event:", event.payload);
       callback(event.payload);
     });
 

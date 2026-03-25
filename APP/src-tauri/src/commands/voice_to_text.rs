@@ -1,7 +1,7 @@
 use std::sync::Mutex;
 use tauri::State;
 
-use crate::services::voice_to_text::{MicDevice, VoiceConfig, VoicePipeline};
+use crate::services::voice_to_text::{MicDevice, VoiceConfig, VoicePipeline, RecordingState};
 use crate::services::voice_to_text::pipeline::run_recording_session;
 
 /// Bat dau ghi am (goi khi F6 Down)
@@ -27,6 +27,45 @@ pub fn stop_voice_recording(
 ) -> Result<(), String> {
     let pipeline = pipeline.lock().map_err(|e| e.to_string())?;
     pipeline.stop_recording()
+}
+
+/// Toggle ghi am (toggle mode): Neu dang Idle → start, neu dang Recording → stop
+/// Command nay duoc goi khi user nhan phim tat trong toggle mode
+#[tauri::command]
+pub async fn toggle_voice_recording(
+    pipeline: State<'_, Mutex<VoicePipeline>>,
+) -> Result<String, String> {
+    // Check state hien tai
+    let state = {
+        let p = pipeline.lock().map_err(|e| e.to_string())?;
+        p.get_state()
+    };
+
+    match state {
+        RecordingState::Idle => {
+            // Start recording
+            log::info!("[voice] Toggle: Starting recording");
+            start_voice_recording(pipeline).await?;
+            Ok("started".to_string())
+        }
+        RecordingState::Recording => {
+            // Stop recording
+            log::info!("[voice] Toggle: Stopping recording");
+            stop_voice_recording(pipeline)?;
+            Ok("stopped".to_string())
+        }
+        RecordingState::Connecting | RecordingState::Processing => {
+            // Ignore trong cac state trung gian
+            log::info!("[voice] Toggle: Ignored (state: {:?})", state);
+            Ok("ignored".to_string())
+        }
+        RecordingState::Error(_) => {
+            // Reset tu error ve idle, sau do start
+            log::info!("[voice] Toggle: Resetting from error, then starting");
+            start_voice_recording(pipeline).await?;
+            Ok("started".to_string())
+        }
+    }
 }
 
 /// Lay danh sach mic devices

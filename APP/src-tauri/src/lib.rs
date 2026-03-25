@@ -482,6 +482,7 @@ fn initialize_app() {
             // Voice-to-Text
             voice_to_text::start_voice_recording,
             voice_to_text::stop_voice_recording,
+            voice_to_text::toggle_voice_recording,
             voice_to_text::get_mic_devices,
             voice_to_text::get_voice_config,
             voice_to_text::save_voice_config,

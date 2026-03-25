@@ -731,6 +731,18 @@ export function SettingsWindow() {
                     <Label className="text-xs">Tự động dịch</Label>
                   </div>
 
+                  {/* Push-to-Talk Mode */}
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      checked={settings.voice?.push_to_talk ?? false}
+                      onCheckedChange={(checked) =>
+                        updateVoiceConfig({ push_to_talk: checked === true })
+                      }
+                      className="h-[16px] w-[16px]"
+                    />
+                    <Label className="text-xs">Chế độ nhấn giữ</Label>
+                  </div>
+
                   {/* Translation Options */}
                   {settings.voice?.translation_enabled !== false && (
                     <div className="grid grid-cols-[80px_1fr] gap-2 items-center pl-0">

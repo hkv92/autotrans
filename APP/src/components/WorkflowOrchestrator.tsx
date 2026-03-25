@@ -1,6 +1,6 @@
 import { useEffect, useRef, useCallback } from "react";
 import { useSettings } from "@/contexts/SettingsContext";
-import { useHotkey } from "@/hooks/useHotkey";
+import { useHotkey, type HotkeyEvent } from "@/hooks/useHotkey";
 import { useClipboard } from "@/hooks/useClipboard";
 import { useTranslation } from "@/hooks/useTranslation";
 import { openPopupWindow } from "@/lib/window";
@@ -31,8 +31,11 @@ export function WorkflowOrchestrator() {
   const isTranslating = useRef(false);
   const isReplacing = useRef(false);
 
-  // Voice recording state ref (F6 toggle)
+  // Voice recording state ref
   const voiceActiveRef = useRef(false);
+
+  // Debounce ref for key repeat prevention (30ms like Handy)
+  const lastVoicePressTime = useRef(0);
 
   // Listen for voice events to track state
   useEffect(() => {
@@ -47,16 +50,48 @@ export function WorkflowOrchestrator() {
     return () => { unlistenPromise.then(fn => fn()); };
   }, []);
 
-  // Handle voice toggle (transcribe hotkey)
-  const handleVoiceToggle = useCallback(async () => {
-    if (voiceActiveRef.current) {
-      console.log("🎤 [Voice] Stopping recording");
-      try { await invoke("stop_voice_recording"); } catch (e) { console.error("🎤 [Voice] Stop failed:", e); }
-    } else {
-      console.log("🎤 [Voice] Starting recording");
-      try { await invoke("start_voice_recording"); } catch (e) { console.error("🎤 [Voice] Start failed:", e); }
+  // Handle voice recording with push-to-talk vs toggle modes (like Handy)
+  // - Push-to-talk (push_to_talk=true): Press=start, Release=stop
+  // - Toggle (push_to_talk=false): Press=toggle, Release=ignore
+  const handleVoiceEvent = useCallback(async (is_pressed: boolean) => {
+    const isPushToTalk = settings?.voice?.push_to_talk ?? false;
+    
+    // Key repeat prevention: 30ms debounce for press events (like Handy)
+    if (is_pressed) {
+      const now = Date.now();
+      const timeSinceLastPress = now - lastVoicePressTime.current;
+      if (timeSinceLastPress < 30) {
+        console.log("🎤 [Voice] Debounced press event (key repeat prevention)", { timeSinceLastPress });
+        return;
+      }
+      lastVoicePressTime.current = now;
     }
-  }, []);
+    
+    if (isPushToTalk) {
+      // PUSH-TO-TALK MODE: Press=start, Release=stop
+      if (is_pressed && !voiceActiveRef.current) {
+        console.log("🎤 [Voice] Push-to-talk: Starting recording (key pressed)");
+        try { await invoke("start_voice_recording"); } catch (e) { console.error("🎤 [Voice] Start failed:", e); }
+      } else if (!is_pressed && voiceActiveRef.current) {
+        console.log("🎤 [Voice] Push-to-talk: Stopping recording (key released)");
+        try { await invoke("stop_voice_recording"); } catch (e) { console.error("🎤 [Voice] Stop failed:", e); }
+      }
+    } else {
+      // TOGGLE MODE: Press=toggle, Release=ignore
+      if (!is_pressed) {
+        console.log("🎤 [Voice] Toggle mode: Ignoring release event");
+        return;
+      }
+      
+      if (voiceActiveRef.current) {
+        console.log("🎤 [Voice] Toggle mode: Stopping recording (press while active)");
+        try { await invoke("stop_voice_recording"); } catch (e) { console.error("🎤 [Voice] Stop failed:", e); }
+      } else {
+        console.log("🎤 [Voice] Toggle mode: Starting recording (press while idle)");
+        try { await invoke("start_voice_recording"); } catch (e) { console.error("🎤 [Voice] Start failed:", e); }
+      }
+    }
+  }, [settings?.voice?.push_to_talk]);
 
   // Handle translate hotkey - show popup workflow
   const handleTranslateHotkey = useCallback(async () => {
@@ -442,14 +477,17 @@ export function WorkflowOrchestrator() {
         replace: replaceShortcut
       });
       
-      unlistenPromise = listenForHotkey(async (shortcut) => {
+      unlistenPromise = listenForHotkey(async (event: HotkeyEvent) => {
         console.log("🔥 [Plugin] ═══ HOTKEY EVENT RECEIVED ═══");
-        console.log("🔥 [Plugin] Received:", shortcut);
-        debugLog("Workflow", "🔥 Plugin hotkey triggered!", shortcut);
+        console.log("🔥 [Plugin] Received:", event);
+        debugLog("Workflow", "🔥 Plugin hotkey triggered!", event);
         
+        const { shortcut, is_pressed } = event;
         const normalizedReceived = normalizeShortcut(shortcut);
+        
         console.log("🔍 [Plugin] Comparing:", {
           received: shortcut,
+          is_pressed,
           normalized: normalizedReceived,
           transcribe: normalizedTranscribe,
           translate: normalizedTranslate,
@@ -459,21 +497,23 @@ export function WorkflowOrchestrator() {
           matchReplace: normalizedReceived === normalizedReplace
         });
         
-        console.log("🔍 [Plugin] DEBUG - Exact comparison:");
-        console.log("  normalizedReceived:", JSON.stringify(normalizedReceived));
-        console.log("  normalizedTranscribe:", JSON.stringify(normalizedTranscribe));
-        console.log("  Are they equal?", normalizedReceived === normalizedTranscribe);
-        
         // Determine which workflow to trigger based on normalized shortcut
         if (normalizedReceived === normalizedReplace) {
-          console.log("🔄 [Plugin] ✅ MATCH REPLACE - Triggering workflow");
-          await handleReplaceHotkey();
+          // Replace workflow: only trigger on press
+          if (is_pressed) {
+            console.log("🔄 [Plugin] ✅ MATCH REPLACE - Triggering workflow");
+            await handleReplaceHotkey();
+          }
         } else if (normalizedReceived === normalizedTranslate) {
-          console.log("🌐 [Plugin] ✅ MATCH TRANSLATE - Triggering workflow");
-          await handleTranslateHotkey();
+          // Translate workflow: only trigger on press
+          if (is_pressed) {
+            console.log("🌐 [Plugin] ✅ MATCH TRANSLATE - Triggering workflow");
+            await handleTranslateHotkey();
+          }
         } else if (normalizedReceived === normalizedTranscribe) {
+          // Voice recording: handle both press and release based on mode
           console.log("🎤 [Plugin] ✅ MATCH TRANSCRIBE - Triggering voice recording");
-          await handleVoiceToggle();
+          await handleVoiceEvent(is_pressed);
         } else {
           console.log("⚠️  [Plugin] ❌ NO MATCH - Unknown hotkey:", shortcut);
         }
