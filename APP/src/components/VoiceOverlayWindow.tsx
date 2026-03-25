@@ -1,4 +1,5 @@
 import type { RecordingState, VoiceEvent } from "@/types/voice";
+import type { Settings } from "@/types/settings";
 import { useEffect, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
@@ -8,11 +9,29 @@ import { invoke } from "@tauri-apps/api/core";
  * QUAN TRONG: Window rieng biet, KHONG share React context voi main window
  * Phai listen Tauri events truc tiep, KHONG dung useVoiceToText hook
  * Error chi log ra console/file, khong hien thi cho user
+ * 
+ * Nut "Dung":
+ * - Toggle mode (push_to_talk=false): Hien thi nut, user can biet phim tat de dung
+ * - Push-to-talk mode (push_to_talk=true): An nut, user chi can nha phim la dung
  */
 export function VoiceOverlayWindow() {
   const [recordingState, setRecordingState] = useState<RecordingState>("idle");
   const [transcript, setTranscript] = useState("");
   const [translatedText, setTranslatedText] = useState("");
+  const [isPushToTalk, setIsPushToTalk] = useState(false);
+
+  // Load settings de biet push_to_talk mode
+  useEffect(() => {
+    const loadSettings = async () => {
+      try {
+        const settings = await invoke<Settings>("get_settings");
+        setIsPushToTalk(settings.voice?.push_to_talk ?? false);
+      } catch (err) {
+        console.error("🎤 [Overlay] Failed to load settings:", err);
+      }
+    };
+    loadSettings();
+  }, []);
 
   // Listen voice events truc tiep tu Tauri
   useEffect(() => {
@@ -66,7 +85,7 @@ export function VoiceOverlayWindow() {
 
   return (
     <div className="bg-zinc-900/95 border border-zinc-700 rounded-xl shadow-2xl px-4 py-3 min-w-[320px] max-w-[500px] backdrop-blur-sm">
-      {/* Header: trang thai + nut dung */}
+      {/* Header: trang thai + nut dung (chi hien thi trong toggle mode) */}
       <div className="flex items-center justify-between gap-3 mb-1">
         <div className="flex items-center gap-2">
           <StatusIndicator state={recordingState} />
@@ -75,12 +94,15 @@ export function VoiceOverlayWindow() {
           </span>
         </div>
 
-        <button
-          onClick={handleStopRecording}
-          className="text-xs text-red-400 hover:text-red-300 px-2 py-0.5 rounded border border-red-800 hover:border-red-600 transition-colors"
-        >
-          Dừng (Ctrl+Space)
-        </button>
+        {/* Chi hien thi nut Dung trong toggle mode */}
+        {!isPushToTalk && (
+          <button
+            onClick={handleStopRecording}
+            className="text-xs text-red-400 hover:text-red-300 px-2 py-0.5 rounded border border-red-800 hover:border-red-600 transition-colors"
+          >
+            Dừng (Ctrl+Space)
+          </button>
+        )}
       </div>
 
       {/* Transcript */}

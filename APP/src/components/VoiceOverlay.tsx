@@ -1,12 +1,18 @@
 import { useVoiceToText } from "@/hooks/useVoiceToText";
+import { useSettings } from "@/contexts/SettingsContext";
 import type { RecordingState } from "@/types/voice";
 
 /**
  * VoiceOverlay - Floating indicator khi dang ghi am
  * Chi hien thi khi voice session active (connecting/recording/processing)
  * Error chi log ra console/file, khong hien thi cho user
+ * 
+ * Nut "Dung":
+ * - Toggle mode (push_to_talk=false): Hien thi nut, user can biet phim tat de dung
+ * - Push-to-talk mode (push_to_talk=true): An nut, user chi can nha phim la dung
  */
 export function VoiceOverlay() {
+  const { settings } = useSettings();
   const {
     recordingState,
     transcript,
@@ -18,10 +24,13 @@ export function VoiceOverlay() {
   // Chi hien thi khi dang active (connecting/recording/processing)
   if (!isActive) return null;
 
+  // Check push-to-talk mode
+  const isPushToTalk = settings?.voice?.push_to_talk ?? false;
+
   return (
     <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[9999] pointer-events-auto">
       <div className="bg-zinc-900/95 border border-zinc-700 rounded-xl shadow-2xl px-4 py-3 min-w-[320px] max-w-[500px] backdrop-blur-sm">
-        {/* Header: trang thai + nut dung */}
+        {/* Header: trang thai + nut dung (chi hien thi trong toggle mode) */}
         <div className="flex items-center justify-between gap-3 mb-1">
           <div className="flex items-center gap-2">
             <StatusIndicator state={recordingState} />
@@ -30,12 +39,15 @@ export function VoiceOverlay() {
             </span>
           </div>
 
-          <button
-            onClick={stopRecording}
-            className="text-xs text-red-400 hover:text-red-300 px-2 py-0.5 rounded border border-red-800 hover:border-red-600 transition-colors"
-          >
-            Dừng (F6)
-          </button>
+          {/* Chi hien thi nut Dung trong toggle mode */}
+          {!isPushToTalk && (
+            <button
+              onClick={stopRecording}
+              className="text-xs text-red-400 hover:text-red-300 px-2 py-0.5 rounded border border-red-800 hover:border-red-600 transition-colors"
+            >
+              Dừng (Ctrl+Space)
+            </button>
+          )}
         </div>
 
         {/* Transcript */}
