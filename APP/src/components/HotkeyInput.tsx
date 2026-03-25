@@ -182,11 +182,11 @@ export const HotkeyInput = React.memo(function HotkeyInput({
     // Suspend binding to avoid triggering while editing
     await suspendBinding(bindingId);
 
-    setOriginalValue(binding?.current_binding || "");
+    setOriginalValue(binding?.currentBinding || "");
     setIsRecording(true);
     setKeys(new Set());
     setRecordedKeys([]);
-  }, [isRecording, disabled, bindingId, binding?.current_binding, suspendBinding]);
+  }, [isRecording, disabled, bindingId, binding?.currentBinding, suspendBinding]);
 
   const handleCancel = useCallback(async () => {
     setIsRecording(false);
@@ -197,7 +197,7 @@ export const HotkeyInput = React.memo(function HotkeyInput({
     await resumeBinding(bindingId);
     
     // Restore original value if changed
-    if (originalValue && binding?.current_binding !== originalValue) {
+    if (originalValue && binding?.currentBinding !== originalValue) {
       await changeBinding(bindingId, originalValue);
       const bindings = await getBindings();
       if (bindings[bindingId]) {
@@ -249,7 +249,7 @@ export const HotkeyInput = React.memo(function HotkeyInput({
     );
   }
 
-  const currentValue = binding.current_binding;
+  const currentValue = binding.currentBinding;
 
   return (
     <div className="flex items-center justify-between py-1.5 px-2 rounded hover:bg-muted/30">
@@ -283,7 +283,7 @@ export const HotkeyInput = React.memo(function HotkeyInput({
         <button
           type="button"
           onClick={handleReset}
-          disabled={isUpdating || disabled || currentValue === binding.default_binding}
+          disabled={isUpdating || disabled || currentValue === binding.defaultBinding}
           className={cn(
             "px-2 py-1 text-xs rounded-md border border-input hover:bg-primary/10 hover:border-primary transition-colors",
             "disabled:opacity-50 disabled:cursor-not-allowed"

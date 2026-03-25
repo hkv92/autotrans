@@ -161,7 +161,10 @@ fn initialize_app() {
             let menu = Menu::with_items(app, &[&quit_item])?;
             
             let _tray = TrayIconBuilder::new()
-                .icon(app.default_window_icon().unwrap().clone())
+                .icon(app.default_window_icon().cloned().unwrap_or_else(|| {
+                    log::warn!("No default window icon available");
+                    tauri::image::Image::new(&[0u8; 4], 1, 1)
+                }))
                 .menu(&menu)
                 .on_menu_event(|app, event| {
                     if event.id() == "quit" {
@@ -221,14 +224,14 @@ fn initialize_app() {
                 if let Some(popup) = app_handle_for_popup.get_webview_window("popup") {
                     
                     // Apply size
-                    if settings.popup_width > 0.0 && settings.popup_height > 0.0 {
-                        let size = LogicalSize::new(settings.popup_width, settings.popup_height);
+                    if settings.popupWidth > 0.0 && settings.popupHeight > 0.0 {
+                        let size = LogicalSize::new(settings.popupWidth, settings.popupHeight);
                         let _ = popup.set_size(size);
-                        log::info!("Restore size: {:.0}x{:.0}", settings.popup_width, settings.popup_height);
+                        log::info!("Restore size: {:.0}x{:.0}", settings.popupWidth, settings.popupHeight);
                     }
                     
                     // Apply position
-                    if !settings.remember_position || settings.popup_left < 0.0 || settings.popup_top < 0.0 {
+                    if !settings.rememberPosition || settings.popupLeft < 0.0 || settings.popupTop < 0.0 {
                         // Center on first run
                         if let Ok(Some(monitor)) = popup.primary_monitor() {
                             let monitor_size = monitor.size();
@@ -243,8 +246,8 @@ fn initialize_app() {
                         }
                     } else {
                         // Restore saved position (no bounds check - user controls)
-                        let _ = popup.set_position(LogicalPosition::new(settings.popup_left, settings.popup_top));
-                        log::info!("Restore position: ({:.0}, {:.0})", settings.popup_left, settings.popup_top);
+                        let _ = popup.set_position(LogicalPosition::new(settings.popupLeft, settings.popupTop));
+                        log::info!("Restore position: ({:.0}, {:.0})", settings.popupLeft, settings.popupTop);
                     }
                 }
                 
@@ -318,8 +321,8 @@ fn initialize_app() {
                                             if let Ok(store) = app_clone.store("settings.json") {
                                                 if let Some(settings_value) = store.get("settings") {
                                                     if let Ok(mut settings) = serde_json::from_value::<crate::services::settings::Settings>(settings_value.clone()) {
-                                                        settings.popup_left = x as f64;
-                                                        settings.popup_top = y as f64;
+                                                        settings.popupLeft = x as f64;
+                                                        settings.popupTop = y as f64;
                                                         
                                                         if let Ok(value) = serde_json::to_value(&settings) {
                                                             store.set("settings", value);
@@ -384,8 +387,8 @@ fn initialize_app() {
                                             if let Ok(store) = app_clone.store("settings.json") {
                                                 if let Some(settings_value) = store.get("settings") {
                                                     if let Ok(mut settings) = serde_json::from_value::<crate::services::settings::Settings>(settings_value.clone()) {
-                                                        settings.popup_width = w as f64;
-                                                        settings.popup_height = h as f64;
+                                                        settings.popupWidth = w as f64;
+                                                        settings.popupHeight = h as f64;
                                                         
                                                         if let Ok(value) = serde_json::to_value(&settings) {
                                                             store.set("settings", value);

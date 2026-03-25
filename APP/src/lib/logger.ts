@@ -76,8 +76,11 @@ class Logger {
    * Error level logging - ALWAYS logged (dev + production)
    * Use for error events that need attention
    */
-  error(message: string, error?: any) {
-    console.error(`❌ [ERROR] ${message}`, error !== undefined ? error : '');
+  error(message: string, error?: unknown) {
+    const errorMsg = error instanceof Error 
+      ? error.message 
+      : error !== undefined ? String(error) : '';
+    console.error(`❌ [ERROR] ${message}`, errorMsg);
   }
   
   /**

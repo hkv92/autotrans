@@ -54,9 +54,13 @@ fn save_bindings_to_store(app: &AppHandle, bindings: HashMap<String, ShortcutBin
     
     // Update bindings
     let mut updated_settings = settings_obj;
-    updated_settings.insert("bindings".to_string(), serde_json::to_value(&bindings).unwrap());
+    let bindings_value = serde_json::to_value(&bindings)
+        .map_err(|e| format!("Failed to serialize bindings: {}", e))?;
+    updated_settings.insert("bindings".to_string(), bindings_value);
     
-    store.set("settings", serde_json::to_value(&updated_settings).unwrap());
+    let settings_value = serde_json::to_value(&updated_settings)
+        .map_err(|e| format!("Failed to serialize settings: {}", e))?;
+    store.set("settings", settings_value);
     store.save().map_err(|e| format!("Failed to save: {}", e))?;
     
     Ok(())

@@ -28,57 +28,57 @@ pub async fn get_settings(app: AppHandle) -> Result<Settings, String> {
     };
     
     let settings = Settings {
-        primary_language: settings_obj.get("primary_language")
+        primaryLanguage: settings_obj.get("primaryLanguage")
             .and_then(|v| v.as_str().map(|s| s.to_string()))
-            .unwrap_or_else(|| defaults.primary_language.clone()),
+            .unwrap_or_else(|| defaults.primaryLanguage.clone()),
         
-        secondary_language: settings_obj.get("secondary_language")
+        secondaryLanguage: settings_obj.get("secondaryLanguage")
             .and_then(|v| v.as_str().map(|s| s.to_string()))
-            .unwrap_or_else(|| defaults.secondary_language.clone()),
+            .unwrap_or_else(|| defaults.secondaryLanguage.clone()),
         
-        translate_shortcut: settings_obj.get("translate_shortcut")
+        translateShortcut: settings_obj.get("translateShortcut")
             .and_then(|v| v.as_str().map(|s| s.to_string()))
-            .unwrap_or_else(|| defaults.translate_shortcut.clone()),
+            .unwrap_or_else(|| defaults.translateShortcut.clone()),
         
-        replace_shortcut: settings_obj.get("replace_shortcut")
+        replaceShortcut: settings_obj.get("replaceShortcut")
             .and_then(|v| v.as_str().map(|s| s.to_string()))
-            .unwrap_or_else(|| defaults.replace_shortcut.clone()),
+            .unwrap_or_else(|| defaults.replaceShortcut.clone()),
         
-        use_win32_hotkeys: settings_obj.get("use_win32_hotkeys")
+        useWin32Hotkeys: settings_obj.get("useWin32Hotkeys")
             .and_then(|v| v.as_bool())
-            .or(defaults.use_win32_hotkeys),
+            .or(defaults.useWin32Hotkeys),
         
-        win32_translate_shortcut: settings_obj.get("win32_translate_shortcut")
+        win32TranslateShortcut: settings_obj.get("win32TranslateShortcut")
             .and_then(|v| v.as_str().map(|s| s.to_string()))
-            .or_else(|| defaults.win32_translate_shortcut.clone()),
+            .or_else(|| defaults.win32TranslateShortcut.clone()),
         
-        win32_replace_shortcut: settings_obj.get("win32_replace_shortcut")
+        win32ReplaceShortcut: settings_obj.get("win32ReplaceShortcut")
             .and_then(|v| v.as_str().map(|s| s.to_string()))
-            .or_else(|| defaults.win32_replace_shortcut.clone()),
+            .or_else(|| defaults.win32ReplaceShortcut.clone()),
         
-        auto_close_seconds: settings_obj.get("auto_close_seconds")
+        autoCloseSeconds: settings_obj.get("autoCloseSeconds")
             .and_then(|v| v.as_u64().map(|n| n as u32))
-            .unwrap_or(defaults.auto_close_seconds),
+            .unwrap_or(defaults.autoCloseSeconds),
         
-        remember_position: settings_obj.get("remember_position")
+        rememberPosition: settings_obj.get("rememberPosition")
             .and_then(|v| v.as_bool())
-            .unwrap_or(defaults.remember_position),
+            .unwrap_or(defaults.rememberPosition),
         
-        popup_left: settings_obj.get("popup_left")
+        popupLeft: settings_obj.get("popupLeft")
             .and_then(|v| v.as_f64())
-            .unwrap_or(defaults.popup_left),
+            .unwrap_or(defaults.popupLeft),
         
-        popup_top: settings_obj.get("popup_top")
+        popupTop: settings_obj.get("popupTop")
             .and_then(|v| v.as_f64())
-            .unwrap_or(defaults.popup_top),
+            .unwrap_or(defaults.popupTop),
         
-        popup_width: settings_obj.get("popup_width")
+        popupWidth: settings_obj.get("popupWidth")
             .and_then(|v| v.as_f64())
-            .unwrap_or(defaults.popup_width),
+            .unwrap_or(defaults.popupWidth),
         
-        popup_height: settings_obj.get("popup_height")
+        popupHeight: settings_obj.get("popupHeight")
             .and_then(|v| v.as_f64())
-            .unwrap_or(defaults.popup_height),
+            .unwrap_or(defaults.popupHeight),
         
         pinned: settings_obj.get("pinned")
             .and_then(|v| v.as_bool())
@@ -88,17 +88,17 @@ pub async fn get_settings(app: AppHandle) -> Result<Settings, String> {
             .and_then(|v| v.as_bool())
             .unwrap_or(defaults.locked),
         
-        google_translate_endpoint: settings_obj.get("google_translate_endpoint")
+        googleTranslateEndpoint: settings_obj.get("googleTranslateEndpoint")
             .and_then(|v| v.as_str().map(|s| s.to_string()))
-            .unwrap_or_else(|| defaults.google_translate_endpoint.clone()),
+            .unwrap_or_else(|| defaults.googleTranslateEndpoint.clone()),
         
-        request_timeout_ms: settings_obj.get("request_timeout_ms")
+        requestTimeoutMs: settings_obj.get("requestTimeoutMs")
             .and_then(|v| v.as_u64().map(|n| n as u32))
-            .unwrap_or(defaults.request_timeout_ms),
+            .unwrap_or(defaults.requestTimeoutMs),
         
-        app_version: settings_obj.get("app_version")
+        appVersion: settings_obj.get("appVersion")
             .and_then(|v| v.as_str().map(|s| s.to_string()))
-            .unwrap_or_else(|| defaults.app_version.clone()),
+            .unwrap_or_else(|| defaults.appVersion.clone()),
         
         autostart: settings_obj.get("autostart")
             .and_then(|v| v.as_bool())
@@ -108,9 +108,9 @@ pub async fn get_settings(app: AppHandle) -> Result<Settings, String> {
             .and_then(|v| serde_json::from_value(v.clone()).ok())
             .or_else(|| defaults.voice.clone()),
 
-        voice_overlay_bottom_offset: settings_obj.get("voice_overlay_bottom_offset")
+        voiceOverlayBottomOffset: settings_obj.get("voiceOverlayBottomOffset")
             .and_then(|v| v.as_f64())
-            .unwrap_or(defaults.voice_overlay_bottom_offset),
+            .unwrap_or(defaults.voiceOverlayBottomOffset),
 
         // Load bindings - deserialize HashMap
         bindings: settings_obj.get("bindings")
@@ -134,7 +134,7 @@ pub async fn get_settings(app: AppHandle) -> Result<Settings, String> {
     // If first run (no settings file), save defaults
     if is_first_run {
         log_with_context(log::Level::Info, "First run detected, saving default settings", &[
-            ("primary_language", &settings.primary_language),
+            ("primaryLanguage", &settings.primaryLanguage),
         ]);
         
         let value = serde_json::to_value(&settings)
@@ -154,10 +154,10 @@ pub async fn get_settings(app: AppHandle) -> Result<Settings, String> {
         log_with_context(log::Level::Info, "Default settings saved successfully", &[]);
     }
     
-    let use_win32 = settings.use_win32_hotkeys.unwrap_or(false).to_string();
+    let use_win32 = settings.useWin32Hotkeys.unwrap_or(false).to_string();
     log_with_context(log::Level::Debug, "Settings loaded field-by-field", &[
-        ("use_win32_hotkeys", &use_win32),
-        ("primary_language", &settings.primary_language),
+        ("useWin32Hotkeys", &use_win32),
+        ("primaryLanguage", &settings.primaryLanguage),
         ("is_first_run", &is_first_run.to_string()),
     ]);
     tracker.complete();
@@ -166,12 +166,12 @@ pub async fn get_settings(app: AppHandle) -> Result<Settings, String> {
 
 #[tauri::command]
 pub async fn save_settings(app: AppHandle, settings: Settings) -> Result<(), String> {
-    let use_win32 = settings.use_win32_hotkeys.unwrap_or(false).to_string();
+    let use_win32 = settings.useWin32Hotkeys.unwrap_or(false).to_string();
     let tracker = PerfTracker::new("save_settings")
-        .with_context("use_win32_hotkeys", &use_win32)
-        .with_context("primary_language", &settings.primary_language);
+        .with_context("useWin32Hotkeys", &use_win32)
+        .with_context("primaryLanguage", &settings.primaryLanguage);
 
-    log::info!("[save_settings] voice_overlay_bottom_offset = {}", settings.voice_overlay_bottom_offset);
+    log::info!("[save_settings] voiceOverlayBottomOffset = {}", settings.voiceOverlayBottomOffset);
 
     let store = app
         .store("settings.json")
@@ -229,9 +229,9 @@ pub async fn save_settings(app: AppHandle, settings: Settings) -> Result<(), Str
             error
         })?;
 
-    let use_win32_log = settings.use_win32_hotkeys.unwrap_or(false).to_string();
+    let use_win32_log = settings.useWin32Hotkeys.unwrap_or(false).to_string();
     log_with_context(log::Level::Info, "Settings saved and event emitted", &[
-        ("use_win32_hotkeys", &use_win32_log),
+        ("useWin32Hotkeys", &use_win32_log),
     ]);
     tracker.complete();
     Ok(())
@@ -240,18 +240,18 @@ pub async fn save_settings(app: AppHandle, settings: Settings) -> Result<(), Str
 /// Validate settings before saving
 fn validate_settings(settings: &Settings) -> Result<(), String> {
     // Validate languages
-    if settings.primary_language.is_empty() {
+    if settings.primaryLanguage.is_empty() {
         return Err("Primary language cannot be empty".to_string());
     }
-    if settings.secondary_language.is_empty() {
+    if settings.secondaryLanguage.is_empty() {
         return Err("Secondary language cannot be empty".to_string());
     }
     
     // Validate shortcuts
-    if settings.translate_shortcut.is_empty() {
+    if settings.translateShortcut.is_empty() {
         return Err("Translate shortcut cannot be empty".to_string());
     }
-    if settings.replace_shortcut.is_empty() {
+    if settings.replaceShortcut.is_empty() {
         return Err("Replace shortcut cannot be empty".to_string());
     }
     
@@ -261,31 +261,31 @@ fn validate_settings(settings: &Settings) -> Result<(), String> {
     const MIN_POPUP_HEIGHT: f64 = 50.0;  // Lowered from 100
     // NO MAX LIMIT - removed to allow user freedom
     
-    if settings.popup_width < MIN_POPUP_WIDTH {
+    if settings.popupWidth < MIN_POPUP_WIDTH {
         return Err(format!(
             "Popup width must be at least {} pixels (got: {})",
-            MIN_POPUP_WIDTH, settings.popup_width
+            MIN_POPUP_WIDTH, settings.popupWidth
         ));
     }
-    if settings.popup_height < MIN_POPUP_HEIGHT {
+    if settings.popupHeight < MIN_POPUP_HEIGHT {
         return Err(format!(
             "Popup height must be at least {} pixels (got: {})",
-            MIN_POPUP_HEIGHT, settings.popup_height
+            MIN_POPUP_HEIGHT, settings.popupHeight
         ));
     }
     
     // NO position validation - allow popup anywhere, even off-screen
     
     // Validate endpoint URL
-    if settings.google_translate_endpoint.is_empty() {
+    if settings.googleTranslateEndpoint.is_empty() {
         return Err("Google Translate endpoint cannot be empty".to_string());
     }
-    if !settings.google_translate_endpoint.starts_with("http") {
+    if !settings.googleTranslateEndpoint.starts_with("http") {
         return Err("Google Translate endpoint must be a valid URL".to_string());
     }
     
     // Validate timeout
-    if settings.request_timeout_ms == 0 || settings.request_timeout_ms > 300000 {
+    if settings.requestTimeoutMs == 0 || settings.requestTimeoutMs > 300000 {
         return Err("Request timeout must be between 1ms and 300s".to_string());
     }
     
@@ -295,17 +295,17 @@ fn validate_settings(settings: &Settings) -> Result<(), String> {
 /// Handle side effects when settings change
 async fn handle_settings_changes(app: &AppHandle, old: &Settings, new: &Settings) {
     // Log what changed
-    if old.use_win32_hotkeys != new.use_win32_hotkeys {
+    if old.useWin32Hotkeys != new.useWin32Hotkeys {
         log_with_context(log::Level::Info, "Hotkey mode changed", &[
-            ("old", &format!("{:?}", old.use_win32_hotkeys)),
-            ("new", &format!("{:?}", new.use_win32_hotkeys)),
+            ("old", &format!("{:?}", old.useWin32Hotkeys)),
+            ("new", &format!("{:?}", new.useWin32Hotkeys)),
         ]);
     }
     
-    if old.translate_shortcut != new.translate_shortcut {
+    if old.translateShortcut != new.translateShortcut {
         log_with_context(log::Level::Info, "Translate shortcut changed", &[
-            ("old", &old.translate_shortcut),
-            ("new", &new.translate_shortcut),
+            ("old", &old.translateShortcut),
+            ("new", &new.translateShortcut),
         ]);
     }
     
@@ -358,7 +358,7 @@ pub async fn reset_settings(app: AppHandle) -> Result<Settings, String> {
         })?;
 
     log_with_context(log::Level::Info, "Settings reset to defaults", &[
-        ("primary_language", &default_settings.primary_language),
+        ("primaryLanguage", &default_settings.primaryLanguage),
     ]);
     tracker.complete();
     Ok(default_settings)

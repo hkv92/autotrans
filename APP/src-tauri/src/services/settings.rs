@@ -10,6 +10,7 @@ fn default_voice_overlay_bottom_offset() -> f64 {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ShortcutBinding {
     pub id: String,
     pub name: String,
@@ -19,44 +20,45 @@ pub struct ShortcutBinding {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Settings {
     // Smart translation properties
-    pub primary_language: String,
-    pub secondary_language: String,
+    pub primaryLanguage: String,
+    pub secondaryLanguage: String,
 
     // Hotkeys (Plugin-based)
-    pub translate_shortcut: String,
-    pub replace_shortcut: String,
+    pub translateShortcut: String,
+    pub replaceShortcut: String,
 
     // Win32 Hotkeys (Windows-only, optional)
     #[serde(default)]
-    pub use_win32_hotkeys: Option<bool>,
+    pub useWin32Hotkeys: Option<bool>,
     #[serde(default)]
-    pub win32_translate_shortcut: Option<String>,
+    pub win32TranslateShortcut: Option<String>,
     #[serde(default)]
-    pub win32_replace_shortcut: Option<String>,
+    pub win32ReplaceShortcut: Option<String>,
 
     // Popup behavior
-    pub auto_close_seconds: u32,
-    pub remember_position: bool,
+    pub autoCloseSeconds: u32,
+    pub rememberPosition: bool,
 
     // Popup position and size
-    pub popup_left: f64,
-    pub popup_top: f64,
-    pub popup_width: f64,
+    pub popupLeft: f64,
+    pub popupTop: f64,
+    pub popupWidth: f64,
     #[serde(default = "default_popup_height")]
-    pub popup_height: f64,
+    pub popupHeight: f64,
 
     // Popup UI state
     pub pinned: bool,
     pub locked: bool,
 
     // API settings
-    pub google_translate_endpoint: String,
-    pub request_timeout_ms: u32,
+    pub googleTranslateEndpoint: String,
+    pub requestTimeoutMs: u32,
 
     // App version
-    pub app_version: String,
+    pub appVersion: String,
 
     // Autostart
     #[serde(default)]
@@ -68,9 +70,9 @@ pub struct Settings {
 
     // Voice overlay position (distance from bottom of screen in pixels)
     #[serde(default = "default_voice_overlay_bottom_offset")]
-    pub voice_overlay_bottom_offset: f64,
+    pub voiceOverlayBottomOffset: f64,
 
-    // Keyboard shortcuts (replaces translate_shortcut, replace_shortcut)
+    // Keyboard shortcuts (replaces translateShortcut, replaceShortcut)
     #[serde(default)]
     pub bindings: HashMap<String, ShortcutBinding>,
 }
@@ -128,28 +130,28 @@ impl Default for Settings {
         );
 
         Self {
-            primary_language: "vi".to_string(),
-            secondary_language: "en".to_string(),
-            translate_shortcut: "Shift+Space".to_string(),
-            replace_shortcut: "Ctrl+Shift+R".to_string(),
-            use_win32_hotkeys: Some(false),
-            win32_translate_shortcut: Some("F5".to_string()),
-            win32_replace_shortcut: Some("Shift+F5".to_string()),
-            auto_close_seconds: 0,
-            remember_position: true,
-            popup_left: -1.0,
-            popup_top: -1.0,
-            popup_width: 300.0,
-            popup_height: 100.0,
+            primaryLanguage: "vi".to_string(),
+            secondaryLanguage: "en".to_string(),
+            translateShortcut: "Shift+Space".to_string(),
+            replaceShortcut: "Ctrl+Shift+R".to_string(),
+            useWin32Hotkeys: Some(false),
+            win32TranslateShortcut: Some("F5".to_string()),
+            win32ReplaceShortcut: Some("Shift+F5".to_string()),
+            autoCloseSeconds: 0,
+            rememberPosition: true,
+            popupLeft: -1.0,
+            popupTop: -1.0,
+            popupWidth: 300.0,
+            popupHeight: 100.0,
             pinned: true,
             locked: true,
-            google_translate_endpoint: "https://translate.googleapis.com/translate_a/single"
+            googleTranslateEndpoint: "https://translate.googleapis.com/translate_a/single"
                 .to_string(),
-            request_timeout_ms: 30000,
-            app_version: "0.1.0".to_string(),
+            requestTimeoutMs: 30000,
+            appVersion: "0.1.0".to_string(),
             autostart: true,
             voice: None,
-            voice_overlay_bottom_offset: 50.0,
+            voiceOverlayBottomOffset: 50.0,
             bindings,
         }
     }

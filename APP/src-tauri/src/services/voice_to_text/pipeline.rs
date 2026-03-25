@@ -38,17 +38,25 @@ impl VoicePipeline {
 
     /// Lay config hien tai
     pub fn get_config(&self) -> VoiceConfig {
-        self.config.lock().unwrap().clone()
+        self.config.lock()
+            .map(|guard| guard.clone())
+            .unwrap_or_default()
     }
 
     /// Cap nhat config
     pub fn update_config(&self, config: VoiceConfig) {
-        *self.config.lock().unwrap() = config;
+        if let Ok(mut guard) = self.config.lock() {
+            *guard = config;
+        } else {
+            log::error!("[voice] Config lock poisoned, cannot update");
+        }
     }
 
     /// Lay state hien tai
     pub fn get_state(&self) -> RecordingState {
-        self.state.lock().unwrap().clone()
+        self.state.lock()
+            .map(|guard| guard.clone())
+            .unwrap_or(RecordingState::Idle)
     }
 
     /// Chuan bi session context (SYNC - khong async, de command co the drop lock truoc await)
@@ -56,7 +64,8 @@ impl VoicePipeline {
     pub fn prepare_session(&self) -> Result<SessionContext, String> {
         // Check khong dang ghi am
         {
-            let state = self.state.lock().unwrap();
+            let state = self.state.lock()
+                .map_err(|e| format!("State lock poisoned: {}", e))?;
             if matches!(*state, RecordingState::Recording | RecordingState::Connecting) {
                 return Err("Dang ghi am roi".to_string());
             }
@@ -71,7 +80,8 @@ impl VoicePipeline {
         self.stop_signal.store(false, Ordering::Relaxed);
 
         // Set state Connecting
-        *self.state.lock().unwrap() = RecordingState::Connecting;
+        *self.state.lock()
+            .map_err(|e| format!("State lock poisoned: {}", e))? = RecordingState::Connecting;
         let _ = self.app_handle.emit("voice-event", &VoiceEvent::StateChanged {
             state: RecordingState::Connecting,
         });
@@ -89,7 +99,8 @@ impl VoicePipeline {
 
     /// Dung ghi am (goi khi F6 Up)
     pub fn stop_recording(&self) -> Result<(), String> {
-        let state = self.state.lock().unwrap();
+        let state = self.state.lock()
+            .map_err(|e| format!("State lock poisoned: {}", e))?;
         if !matches!(*state, RecordingState::Recording | RecordingState::Connecting) {
             return Err("Khong dang ghi am".to_string());
         }
@@ -99,7 +110,8 @@ impl VoicePipeline {
         self.stop_signal.store(true, Ordering::Relaxed);
 
         // Set Processing state
-        *self.state.lock().unwrap() = RecordingState::Processing;
+        *self.state.lock()
+            .map_err(|e| format!("State lock poisoned: {}", e))? = RecordingState::Processing;
         let _ = self.app_handle.emit("voice-event", &VoiceEvent::StateChanged {
             state: RecordingState::Processing,
         });
@@ -109,7 +121,12 @@ impl VoicePipeline {
 
 /// Helper: set state va emit event
 fn set_state(state: &Arc<Mutex<RecordingState>>, app: &tauri::AppHandle, new_state: RecordingState) {
-    *state.lock().unwrap() = new_state.clone();
+    if let Ok(mut guard) = state.lock() {
+        *guard = new_state.clone();
+    } else {
+        log::error!("[voice] State lock poisoned, cannot set state");
+        return;
+    }
     
     // Emit toi tat ca windows
     let _ = app.emit("voice-event", &VoiceEvent::StateChanged { state: new_state.clone() });

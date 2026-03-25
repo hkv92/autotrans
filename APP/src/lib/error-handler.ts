@@ -14,7 +14,7 @@ export class AppError extends Error {
   constructor(
     message: string,
     public code: string,
-    public context?: any
+    public context?: unknown
   ) {
     super(message);
     this.name = 'AppError';
@@ -30,12 +30,13 @@ export class AppError extends Error {
  */
 export async function safeInvoke<T>(
   command: string,
-  args?: any,
+  args?: unknown,
   fallback?: T
 ): Promise<T> {
   try {
-    logger.debug(`Invoking command: ${command}`, args);
-    const result = await invoke<T>(command, args);
+    logger.debug(`Invoking command: ${command}`, args as Record<string, unknown>);
+    // Cast args to any for Tauri invoke - invoke expects any args
+    const result = await invoke<T>(command, args as Record<string, unknown>);
     logger.debug(`Command succeeded: ${command}`);
     return result;
   } catch (error) {
@@ -66,14 +67,20 @@ export async function safeInvoke<T>(
  * }
  */
 export async function safeEmit(
-  window: any,
+  window: unknown,
   event: string,
-  payload?: any
+  payload?: unknown
 ): Promise<boolean> {
   try {
-    await window.emit(event, payload);
-    logger.debug(`Event emitted: ${event}`);
-    return true;
+    // Type guard for window with emit method
+    if (typeof window === 'object' && window !== null && 'emit' in window) {
+      const windowWithEmit = window as { emit: (event: string, payload?: unknown) => Promise<void> };
+      await windowWithEmit.emit(event, payload);
+      logger.debug(`Event emitted: ${event}`);
+      return true;
+    }
+    logger.error(`Window does not have emit method`);
+    return false;
   } catch (error) {
     logger.error(`Failed to emit event: ${event}`, error);
     return false;
@@ -99,7 +106,7 @@ export async function retryAsync<T>(
 ): Promise<T> {
   const { maxAttempts = 3, delayMs = 1000, backoff = 2 } = options;
   
-  let lastError: any;
+  let lastError: unknown;
   let currentDelay = delayMs;
   
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -118,8 +125,15 @@ export async function retryAsync<T>(
     }
   }
   
-  logger.error(`All ${maxAttempts} attempts failed`);
-  throw lastError;
+  // All attempts failed
+  const errorMessage = lastError instanceof Error 
+    ? lastError.message 
+    : String(lastError);
+  throw new AppError(
+    `Failed after ${maxAttempts} attempts: ${errorMessage}`,
+    'RETRY_EXHAUSTED',
+    { lastError, maxAttempts }
+  );
 }
 
 /**

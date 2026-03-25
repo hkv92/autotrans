@@ -150,7 +150,8 @@ pub async fn get_license_state(app: AppHandle) -> Result<TrialStatus, String> {
     })?;
     
     // Cache the result for 5 minutes (300 seconds)
-    let status_value = serde_json::to_value(&trial_data.status).unwrap();
+    let status_value = serde_json::to_value(&trial_data.status)
+        .unwrap_or(serde_json::Value::Null);
     let _ = simple_cache::set(
         &app,
         cache_key,

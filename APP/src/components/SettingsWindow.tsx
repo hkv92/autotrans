@@ -9,7 +9,6 @@ import { Checkbox } from "./ui/checkbox";
 import { HotkeyInput } from "./HotkeyInput";
 import { ActivationDialog } from "./ActivationDialog";
 import { Button } from "./ui/button";
-import { POPUP } from "@/lib/constants";
 import { Clock, AlertCircle, CheckCircle2, Mail, Key, Calendar, Crown, Copy, Mic } from "lucide-react";
 import { invoke } from "@tauri-apps/api/core";
 import type { GoogleUserInfo } from "@/types/license";
@@ -608,8 +607,8 @@ export function SettingsWindow() {
               <div className="grid grid-cols-[100px_1fr] gap-x-2 gap-y-2 items-center">
                 <Label className="text-xs">Ngôn ngữ chính</Label>
                 <Select
-                  value={settings.primary_language}
-                  onValueChange={(value) => updateSettings({ primary_language: value })}
+                  value={settings.primaryLanguage}
+                  onValueChange={(value) => updateSettings({ primaryLanguage: value })}
                 >
                   <SelectTrigger size="sm" className="h-[28px] px-2 text-xs">
                     <SelectValue />
@@ -625,8 +624,8 @@ export function SettingsWindow() {
 
                 <Label className="text-xs">Ngôn ngữ phụ</Label>
                 <Select
-                  value={settings.secondary_language}
-                  onValueChange={(value) => updateSettings({ secondary_language: value })}
+                  value={settings.secondaryLanguage}
+                  onValueChange={(value) => updateSettings({ secondaryLanguage: value })}
                 >
                   <SelectTrigger size="sm" className="h-[28px] px-2 text-xs">
                     <SelectValue />
@@ -645,11 +644,11 @@ export function SettingsWindow() {
                   type="number"
                   min={0}
                   max={300}
-                  value={settings.auto_close_seconds}
+                  value={settings.autoCloseSeconds}
                   onFocus={(e) => e.target.select()}
                   onChange={(e) => {
                     const value = parseInt(e.target.value) || 0;
-                    updateSettings({ auto_close_seconds: Math.max(0, Math.min(300, value)) });
+                    updateSettings({ autoCloseSeconds: Math.max(0, Math.min(300, value)) });
                   }}
                   className="h-[28px] px-2 text-xs"
                   placeholder="giây"
@@ -692,7 +691,7 @@ export function SettingsWindow() {
                         <SelectItem value="_default_">Mặc định</SelectItem>
                         {micDevices.map((mic) => (
                           <SelectItem key={mic.name} value={mic.name}>
-                            {mic.name}{mic.is_default ? " (mặc định)" : ""}
+                            {mic.name}{mic.isDefault ? " (mặc định)" : ""}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -772,11 +771,11 @@ export function SettingsWindow() {
                       type="number"
                       min="0"
                       max="500"
-                      value={settings.voice_overlay_bottom_offset ?? 50}
+                      value={settings.voiceOverlayBottomOffset ?? 50}
                       onChange={(e) => {
                         const val = parseInt(e.target.value);
                         updateSettings({
-                          voice_overlay_bottom_offset: isNaN(val) ? 50 : Math.max(0, Math.min(500, val))
+                          voiceOverlayBottomOffset: isNaN(val) ? 50 : Math.max(0, Math.min(500, val))
                         });
                       }}
                       className="h-[26px] px-2 text-xs"

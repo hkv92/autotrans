@@ -133,9 +133,9 @@ export const ANIMATION = {
  * Default settings values
  */
 export const DEFAULT_SETTINGS = {
-  primary_language: 'vi',
-  secondary_language: 'en',
-  auto_close_seconds: 0,
+  primaryLanguage: 'vi',
+  secondaryLanguage: 'en',
+  autoCloseSeconds: 0,
   locked: true,
   pinned: true,  // Already true - consistent with backend
 } as const;

@@ -2,10 +2,10 @@ import { useState, useCallback } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
-// Hotkey event payload from backend
+// Hotkey event payload from backend (matches Rust HotkeyEvent with camelCase)
 export interface HotkeyEvent {
   shortcut: string;
-  is_pressed: boolean;
+  isPressed: boolean;
 }
 
 export function useHotkey() {

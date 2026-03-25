@@ -57,8 +57,9 @@ fn calculate_initial_position(app_handle: &AppHandle) -> Option<(f64, f64)> {
     // Doc settings de lay bottom offset
     let store = app_handle.store("settings.json").ok()?;
     let settings_value = store.get("settings")?;
-    let settings: crate::services::settings::Settings = serde_json::from_value(settings_value.clone()).ok()?;
-    let bottom_offset = settings.voice_overlay_bottom_offset;
+    let settings: crate::services::settings::Settings =
+        serde_json::from_value(settings_value.clone()).ok()?;
+    let bottom_offset = settings.voiceOverlayBottomOffset;
 
     // Dung kich thuoc mac dinh 320x120
     let overlay_width = 320.0;
@@ -76,7 +77,8 @@ pub fn show_voice_overlay(app_handle: &AppHandle) {
     if let Some(overlay_window) = app_handle.get_webview_window("voice_overlay") {
         // Cap nhat vi tri moi nhat tu settings truoc khi show
         if let Some((x, y)) = calculate_current_position(app_handle) {
-            let _ = overlay_window.set_position(tauri::Position::Logical(tauri::LogicalPosition { x, y }));
+            let _ = overlay_window
+                .set_position(tauri::Position::Logical(tauri::LogicalPosition { x, y }));
             log::info!("[overlay] Updated position: ({}, {})", x, y);
         }
 
@@ -98,8 +100,9 @@ fn calculate_current_position(app_handle: &AppHandle) -> Option<(f64, f64)> {
     // Doc settings de lay bottom offset moi nhat
     let store = app_handle.store("settings.json").ok()?;
     let settings_value = store.get("settings")?;
-    let settings: crate::services::settings::Settings = serde_json::from_value(settings_value.clone()).ok()?;
-    let bottom_offset = settings.voice_overlay_bottom_offset;
+    let settings: crate::services::settings::Settings =
+        serde_json::from_value(settings_value.clone()).ok()?;
+    let bottom_offset = settings.voiceOverlayBottomOffset;
 
     // Lay kich thuoc window hien tai
     let overlay_window = app_handle.get_webview_window("voice_overlay")?;

@@ -1,6 +1,6 @@
 // Debug utilities for development
 
-export function debugLog(category: string, message: string, data?: any) {
+export function debugLog(category: string, message: string, data?: unknown) {
   const timestamp = new Date().toISOString().split('T')[1].split('.')[0];
   const prefix = `[${timestamp}] [${category}]`;
   
@@ -11,7 +11,7 @@ export function debugLog(category: string, message: string, data?: any) {
   }
 }
 
-export function debugError(category: string, message: string, error?: any) {
+export function debugError(category: string, message: string, error?: unknown) {
   const timestamp = new Date().toISOString().split('T')[1].split('.')[0];
   const prefix = `[${timestamp}] [${category}] ERROR`;
   

@@ -6,6 +6,7 @@ use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
 /// Event payload sent to frontend with shortcut and press state
 #[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct HotkeyEvent {
     pub shortcut: String,
     pub is_pressed: bool,
@@ -34,7 +35,10 @@ impl HotkeyManager {
         })?;
 
         // Check if already registered (unregister first to avoid duplicate)
-        let mut hotkeys = self.registered_hotkeys.lock().unwrap();
+        let mut hotkeys = self
+            .registered_hotkeys
+            .lock()
+            .map_err(|e| format!("Hotkey lock poisoned: {}", e))?;
         if let Some(old_shortcut) = hotkeys.get(shortcut_str) {
             log::info!("[Hotkey] Unregistering existing hotkey: {}", shortcut_str);
             let _ = app.global_shortcut().unregister(old_shortcut.clone());
@@ -83,7 +87,10 @@ impl HotkeyManager {
 
     /// Unregister ALL hotkeys
     pub fn unregister_hotkey(&self, app: &AppHandle) -> Result<(), String> {
-        let mut hotkeys = self.registered_hotkeys.lock().unwrap();
+        let mut hotkeys = self
+            .registered_hotkeys
+            .lock()
+            .map_err(|e| format!("Hotkey lock poisoned: {}", e))?;
 
         if hotkeys.is_empty() {
             log::info!("[Hotkey] No hotkeys to unregister");
@@ -103,27 +110,23 @@ impl HotkeyManager {
 
     /// Get current hotkey (returns first one for backwards compatibility)
     pub fn get_current_hotkey(&self) -> Option<String> {
-        self.registered_hotkeys
-            .lock()
-            .unwrap()
-            .keys()
-            .next()
-            .cloned()
+        self.registered_hotkeys.lock().ok()?.keys().next().cloned()
     }
 
     /// Get all registered hotkeys
     pub fn get_all_hotkeys(&self) -> Vec<String> {
         self.registered_hotkeys
             .lock()
-            .unwrap()
-            .keys()
-            .cloned()
-            .collect()
+            .map(|hotkeys| hotkeys.keys().cloned().collect())
+            .unwrap_or_default()
     }
 
     /// Check if any hotkey is registered
     pub fn is_registered(&self) -> bool {
-        !self.registered_hotkeys.lock().unwrap().is_empty()
+        self.registered_hotkeys
+            .lock()
+            .map(|hotkeys| !hotkeys.is_empty())
+            .unwrap_or(false)
     }
 }
 

@@ -53,11 +53,11 @@ export function WorkflowOrchestrator() {
   // Handle voice recording with push-to-talk vs toggle modes (like Handy)
   // - Push-to-talk (push_to_talk=true): Press=start, Release=stop
   // - Toggle (push_to_talk=false): Press=toggle, Release=ignore
-  const handleVoiceEvent = useCallback(async (is_pressed: boolean) => {
+  const handleVoiceEvent = useCallback(async (isPressed: boolean) => {
     const isPushToTalk = settings?.voice?.push_to_talk ?? false;
     
     // Key repeat prevention: 30ms debounce for press events (like Handy)
-    if (is_pressed) {
+    if (isPressed) {
       const now = Date.now();
       const timeSinceLastPress = now - lastVoicePressTime.current;
       if (timeSinceLastPress < 30) {
@@ -69,16 +69,16 @@ export function WorkflowOrchestrator() {
     
     if (isPushToTalk) {
       // PUSH-TO-TALK MODE: Press=start, Release=stop
-      if (is_pressed && !voiceActiveRef.current) {
+      if (isPressed && !voiceActiveRef.current) {
         console.log("🎤 [Voice] Push-to-talk: Starting recording (key pressed)");
         try { await invoke("start_voice_recording"); } catch (e) { console.error("🎤 [Voice] Start failed:", e); }
-      } else if (!is_pressed && voiceActiveRef.current) {
+      } else if (!isPressed && voiceActiveRef.current) {
         console.log("🎤 [Voice] Push-to-talk: Stopping recording (key released)");
         try { await invoke("stop_voice_recording"); } catch (e) { console.error("🎤 [Voice] Stop failed:", e); }
       }
     } else {
       // TOGGLE MODE: Press=toggle, Release=ignore
-      if (!is_pressed) {
+      if (!isPressed) {
         console.log("🎤 [Voice] Toggle mode: Ignoring release event");
         return;
       }
@@ -137,8 +137,8 @@ export function WorkflowOrchestrator() {
       debugLog("Workflow", "🌐 Step 2: Translating text...");
       const translationResult = await translateSmart(
         clipboardText.trim(),
-        settings.primary_language,
-        settings.secondary_language
+        settings.primaryLanguage,
+        settings.secondaryLanguage
       );
 
       if (!translationResult) {
@@ -244,12 +244,12 @@ export function WorkflowOrchestrator() {
       // Step 4: Translate text
       console.log("🌐 [REPLACE] Step 4/5: Translating text...");
       console.log("   Original:", clipboardText.substring(0, 50));
-      console.log("   Languages:", settings.primary_language, "→", settings.secondary_language);
+      console.log("   Languages:", settings.primaryLanguage, "→", settings.secondaryLanguage);
       
       const translationResult = await translateSmart(
         clipboardText.trim(),
-        settings.primary_language,
-        settings.secondary_language
+        settings.primaryLanguage,
+        settings.secondaryLanguage
       );
 
       if (!translationResult) {
@@ -351,7 +351,7 @@ export function WorkflowOrchestrator() {
       const replacePluginBinding = pluginBindings["replace"];
       
       // Register transcribe hotkey
-      const transcribeShortcut = transcribePluginBinding?.current_binding || "Ctrl+Space";
+      const transcribeShortcut = transcribePluginBinding?.currentBinding || "Ctrl+Space";
       console.log("🔌 [Plugin] Registering TRANSCRIBE:", transcribeShortcut);
       const transcribeSuccess = await registerHotkey(transcribeShortcut);
       if (transcribeSuccess) {
@@ -361,7 +361,7 @@ export function WorkflowOrchestrator() {
       }
       
       // Register translate hotkey
-      const translateShortcut = translatePluginBinding?.current_binding || settings.translate_shortcut || "Ctrl+Shift+T";
+      const translateShortcut = translatePluginBinding?.currentBinding || settings.translateShortcut || "Ctrl+Shift+T";
       console.log("🔌 [Plugin] Registering TRANSLATE:", translateShortcut);
       const translateSuccess = await registerHotkey(translateShortcut);
       
@@ -372,7 +372,7 @@ export function WorkflowOrchestrator() {
       }
       
       // Register replace hotkey (if different from translate)
-      const replaceShortcut = replacePluginBinding?.current_binding || settings.replace_shortcut || "Ctrl+Shift+R";
+      const replaceShortcut = replacePluginBinding?.currentBinding || settings.replaceShortcut || "Ctrl+Shift+R";
       if (replaceShortcut && replaceShortcut !== translateShortcut) {
         console.log("🔌 [Plugin] Registering REPLACE:", replaceShortcut);
         const replaceSuccess = await registerHotkey(replaceShortcut);
@@ -397,8 +397,8 @@ export function WorkflowOrchestrator() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
-    settings?.translate_shortcut, 
-    settings?.replace_shortcut,
+    settings?.translateShortcut, 
+    settings?.replaceShortcut,
     settings?.bindings,
     registerHotkey,
     unregisterHotkey
@@ -463,9 +463,9 @@ export function WorkflowOrchestrator() {
       const translateBinding = bindings["translate"];
       const replaceBinding = bindings["replace"];
       
-      const transcribeShortcut = transcribeBinding?.current_binding || "Ctrl+Space";
-      const translateShortcut = translateBinding?.current_binding || settings.translate_shortcut || "Ctrl+Shift+T";
-      const replaceShortcut = replaceBinding?.current_binding || settings.replace_shortcut || "Ctrl+Shift+R";
+      const transcribeShortcut = transcribeBinding?.currentBinding || "Ctrl+Space";
+      const translateShortcut = translateBinding?.currentBinding || settings.translateShortcut || "Ctrl+Shift+T";
+      const replaceShortcut = replaceBinding?.currentBinding || settings.replaceShortcut || "Ctrl+Shift+R";
       
       const normalizedTranscribe = normalizeShortcut(transcribeShortcut);
       const normalizedTranslate = normalizeShortcut(translateShortcut);
@@ -482,12 +482,12 @@ export function WorkflowOrchestrator() {
         console.log("🔥 [Plugin] Received:", event);
         debugLog("Workflow", "🔥 Plugin hotkey triggered!", event);
         
-        const { shortcut, is_pressed } = event;
+        const { shortcut, isPressed } = event;
         const normalizedReceived = normalizeShortcut(shortcut);
         
         console.log("🔍 [Plugin] Comparing:", {
           received: shortcut,
-          is_pressed,
+          isPressed,
           normalized: normalizedReceived,
           transcribe: normalizedTranscribe,
           translate: normalizedTranslate,
@@ -500,20 +500,20 @@ export function WorkflowOrchestrator() {
         // Determine which workflow to trigger based on normalized shortcut
         if (normalizedReceived === normalizedReplace) {
           // Replace workflow: only trigger on press
-          if (is_pressed) {
+          if (isPressed) {
             console.log("🔄 [Plugin] ✅ MATCH REPLACE - Triggering workflow");
             await handleReplaceHotkey();
           }
         } else if (normalizedReceived === normalizedTranslate) {
           // Translate workflow: only trigger on press
-          if (is_pressed) {
+          if (isPressed) {
             console.log("🌐 [Plugin] ✅ MATCH TRANSLATE - Triggering workflow");
             await handleTranslateHotkey();
           }
         } else if (normalizedReceived === normalizedTranscribe) {
           // Voice recording: handle both press and release based on mode
           console.log("🎤 [Plugin] ✅ MATCH TRANSCRIBE - Triggering voice recording");
-          await handleVoiceEvent(is_pressed);
+          await handleVoiceEvent(isPressed);
         } else {
           console.log("⚠️  [Plugin] ❌ NO MATCH - Unknown hotkey:", shortcut);
         }
@@ -538,8 +538,8 @@ export function WorkflowOrchestrator() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
-    settings?.translate_shortcut, 
-    settings?.replace_shortcut,
+    settings?.translateShortcut, 
+    settings?.replaceShortcut,
     settings?.bindings
   ]); // Re-run when shortcuts change
 
