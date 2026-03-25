@@ -4,20 +4,19 @@ import type { RecordingState } from "@/types/voice";
 /**
  * VoiceOverlay - Floating indicator khi dang ghi am
  * Chi hien thi khi voice session active (connecting/recording/processing)
- * F6 toggle: lan 1 start, lan 2 stop
+ * Error chi log ra console/file, khong hien thi cho user
  */
 export function VoiceOverlay() {
   const {
     recordingState,
     transcript,
     translatedText,
-    error,
     isActive,
     stopRecording,
   } = useVoiceToText();
 
-  // Chi hien thi khi dang active hoac co loi
-  if (!isActive && !error) return null;
+  // Chi hien thi khi dang active (connecting/recording/processing)
+  if (!isActive) return null;
 
   return (
     <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[9999] pointer-events-auto">
@@ -31,14 +30,12 @@ export function VoiceOverlay() {
             </span>
           </div>
 
-          {isActive && (
-            <button
-              onClick={stopRecording}
-              className="text-xs text-red-400 hover:text-red-300 px-2 py-0.5 rounded border border-red-800 hover:border-red-600 transition-colors"
-            >
-              Dừng (F6)
-            </button>
-          )}
+          <button
+            onClick={stopRecording}
+            className="text-xs text-red-400 hover:text-red-300 px-2 py-0.5 rounded border border-red-800 hover:border-red-600 transition-colors"
+          >
+            Dừng (F6)
+          </button>
         </div>
 
         {/* Transcript */}
@@ -53,13 +50,6 @@ export function VoiceOverlay() {
               </p>
             )}
           </div>
-        )}
-
-        {/* Error */}
-        {error && (
-          <p className="text-xs text-red-400 mt-1 break-words">
-            ⚠ {error}
-          </p>
         )}
       </div>
     </div>
@@ -105,7 +95,7 @@ function getStateLabel(state: RecordingState): string {
   if (state === "recording") return "Đang ghi âm";
   if (state === "processing") return "Đang xử lý...";
   if (state === "idle") return "Sẵn sàng";
-  if (typeof state === "object" && "error" in state) return `Lỗi: ${state.error}`;
+  // Error state: khong hien thi, chi log
   return "";
 }
 

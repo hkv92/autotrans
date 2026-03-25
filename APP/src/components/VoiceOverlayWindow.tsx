@@ -7,12 +7,12 @@ import { invoke } from "@tauri-apps/api/core";
  * VoiceOverlayWindow - Overlay window noi tren man hinh
  * QUAN TRONG: Window rieng biet, KHONG share React context voi main window
  * Phai listen Tauri events truc tiep, KHONG dung useVoiceToText hook
+ * Error chi log ra console/file, khong hien thi cho user
  */
 export function VoiceOverlayWindow() {
   const [recordingState, setRecordingState] = useState<RecordingState>("idle");
   const [transcript, setTranscript] = useState("");
   const [translatedText, setTranslatedText] = useState("");
-  const [error, setError] = useState("");
 
   // Listen voice events truc tiep tu Tauri
   useEffect(() => {
@@ -31,14 +31,13 @@ export function VoiceOverlayWindow() {
         setTranslatedText(payload.translated || "");
         console.log("🎤 [Overlay] Transcript updated:", payload.original);
       } else if (payload.type === "Error") {
-        setError(payload.message);
+        // Chi log error, khong hien thi UI
         console.error("🎤 [Overlay] Error:", payload.message);
       } else if (payload.type === "Finished") {
         // Reset sau khi hoan thanh
         setTimeout(() => {
           setTranscript("");
           setTranslatedText("");
-          setError("");
         }, 2000);
       }
     });
@@ -60,9 +59,9 @@ export function VoiceOverlayWindow() {
     }
   };
 
-  // Chi hien thi khi active hoac co loi (giong VoiceOverlay.tsx)
-  if (!isActive && !error) {
-    return null; // An hoan toan khi idle
+  // Chi hien thi khi active
+  if (!isActive) {
+    return null;
   }
 
   return (
@@ -76,14 +75,12 @@ export function VoiceOverlayWindow() {
           </span>
         </div>
 
-        {isActive && (
-          <button
-            onClick={handleStopRecording}
-            className="text-xs text-red-400 hover:text-red-300 px-2 py-0.5 rounded border border-red-800 hover:border-red-600 transition-colors"
-          >
-            Dừng (Ctrl+Space)
-          </button>
-        )}
+        <button
+          onClick={handleStopRecording}
+          className="text-xs text-red-400 hover:text-red-300 px-2 py-0.5 rounded border border-red-800 hover:border-red-600 transition-colors"
+        >
+          Dừng (Ctrl+Space)
+        </button>
       </div>
 
       {/* Transcript */}
@@ -98,13 +95,6 @@ export function VoiceOverlayWindow() {
             </p>
           )}
         </div>
-      )}
-
-      {/* Error */}
-      {error && (
-        <p className="text-xs text-red-400 mt-1 break-words">
-          ⚠ {error}
-        </p>
       )}
     </div>
   );
@@ -139,7 +129,7 @@ function StatusIndicator({ state }: { state: RecordingState }) {
     );
   }
 
-  // idle hoac error
+  // idle
   return <span className="inline-flex rounded-full h-2.5 w-2.5 bg-zinc-600" />;
 }
 
@@ -149,6 +139,7 @@ function getStateLabel(state: RecordingState): string {
   if (state === "recording") return "Đang ghi âm";
   if (state === "processing") return "Đang xử lý...";
   if (state === "idle") return "Sẵn sàng";
-  if (typeof state === "object" && "error" in state) return `Lỗi: ${state.error}`;
+  // Error state: khong hien thi, chi log
   return "";
 }
+
