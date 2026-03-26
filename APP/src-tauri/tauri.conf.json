@@ -15,8 +15,8 @@
       {
         "label": "main",
         "title": "AutoTrans Settings",
-        "width": 720,
-        "height": 600,
+        "width": 640,
+        "height": 320,
         "resizable": false,
         "center": true,
         "decorations": false,

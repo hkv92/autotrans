@@ -13,7 +13,6 @@ interface HotkeyInputProps {
 export const HotkeyInput = React.memo(function HotkeyInput({
   bindingId,
   label,
-  description,
   disabled = false,
 }: HotkeyInputProps) {
   const { getBindings, changeBinding, resetBinding, suspendBinding, resumeBinding } = useSettings();
@@ -232,67 +231,43 @@ export const HotkeyInput = React.memo(function HotkeyInput({
   };
 
   if (isLoading) {
-    return (
-      <div className="grid grid-cols-[1fr_120px] gap-x-2 items-center">
-        {label && <label className="text-xs font-medium">{label}</label>}
-        <div className="text-xs text-muted-foreground">Đang tải...</div>
-      </div>
-    );
+    return <div className="h-6 text-xs text-muted-foreground flex items-center">...</div>;
   }
 
   if (!binding) {
-    return (
-      <div className="grid grid-cols-[1fr_120px] gap-x-2 items-center">
-        {label && <label className="text-xs font-medium">{label}</label>}
-        <div className="text-xs text-muted-foreground">Không tìm thấy</div>
-      </div>
-    );
+    return <div className="h-6 text-xs text-muted-foreground flex items-center">Không tìm thấy</div>;
   }
 
   const currentValue = binding.currentBinding;
 
   return (
-    <div className="flex items-center justify-between py-1.5 px-2 rounded hover:bg-muted/30">
-      <div className="flex flex-col gap-0.5">
-        {label && <label className="text-xs font-medium">{label}</label>}
-        {description && <span className="text-[10px] text-muted-foreground">{description}</span>}
-      </div>
-      <div className="flex items-center gap-1">
-        {isRecording ? (
-          <div
-            ref={shortcutRef}
-            className={cn(
-              "px-2 py-1 text-xs font-semibold rounded-md border min-w-[100px] text-center",
-              "border-primary bg-primary/30"
-            )}
-          >
-            {formatCurrentKeys()}
-          </div>
-        ) : (
-          <div
-            className={cn(
-              "px-2 py-1 text-xs font-semibold rounded-md border min-w-[100px] text-center cursor-pointer transition-colors",
-              "border-input bg-background hover:bg-primary/10 hover:border-primary",
-              disabled && "opacity-50 cursor-not-allowed"
-            )}
-            onClick={startRecording}
-          >
-            {formatShortcut(currentValue)}
-          </div>
+    <div className="flex items-center gap-1.5 w-full">
+      {label && <span className="text-xs font-medium shrink-0">{label}</span>}
+      <div
+        ref={shortcutRef}
+        className={cn(
+          "h-6 px-2 text-xs font-semibold rounded-md border flex-1 text-center flex items-center justify-center cursor-pointer transition-colors",
+          isRecording
+            ? "border-primary bg-primary/30 cursor-default"
+            : "border-[rgba(34,197,94,0.45)] bg-background hover:bg-primary/10 hover:border-[rgba(34,197,94,0.8)]",
+          disabled && "opacity-50 cursor-not-allowed"
         )}
-        <button
-          type="button"
-          onClick={handleReset}
-          disabled={isUpdating || disabled || currentValue === binding.defaultBinding}
-          className={cn(
-            "px-2 py-1 text-xs rounded-md border border-input hover:bg-primary/10 hover:border-primary transition-colors",
-            "disabled:opacity-50 disabled:cursor-not-allowed"
-          )}
-          title="Khôi phục mặc định"
-        >
-          ↺
-        </button>
+        onClick={!isRecording ? startRecording : undefined}
+      >
+        {isRecording ? formatCurrentKeys() : formatShortcut(currentValue)}
       </div>
+      <button
+        type="button"
+        onClick={handleReset}
+        disabled={isUpdating || disabled || currentValue === binding.defaultBinding}
+        className={cn(
+          "h-6 w-6 text-xs rounded-md border border-[rgba(34,197,94,0.45)] hover:bg-primary/10 hover:border-[rgba(34,197,94,0.8)] transition-colors flex items-center justify-center shrink-0",
+          "disabled:opacity-50 disabled:cursor-not-allowed"
+        )}
+        title="Khôi phục mặc định"
+      >
+        ↺
+      </button>
     </div>
   );
 });

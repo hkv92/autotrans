@@ -1,130 +1,358 @@
-/* Force white background before Tailwind loads */
-html, body {
-  background-color: #ffffff !important;
-}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================
+   AUTO-TRANS DESIGN SYSTEM - Deep Dark Theme
+   Based on miniTool UI patterns
+   ============================================ */
+
 :root {
-  --background: oklch(1.0000 0 0);
-  --foreground: oklch(0 0 0);
-  --card: oklch(1.0000 0 0);
-  --card-foreground: oklch(0 0 0);
-  --popover: oklch(1.0000 0 0);
-  --popover-foreground: oklch(0 0 0);
-  --primary: oklch(0 0 0);
-  --primary-foreground: oklch(1.0000 0 0);
-  --secondary: oklch(0.9761 0 0);
-  --secondary-foreground: oklch(0 0 0);
-  --muted: oklch(1.0000 0 0);
-  --muted-foreground: oklch(0.4568 0 0);
-  --accent: oklch(0.9761 0 0);
-  --accent-foreground: oklch(0 0 0);
-  --destructive: oklch(0.6674 0.2100 2.9727);
-  --destructive-foreground: oklch(1.0000 0 0);
-  --border: oklch(0.9551 0 0);
-  --input: oklch(0.9761 0 0);
-  --ring: oklch(0 0 0);
-  --chart-1: oklch(0.6925 0.2052 41.5421);
-  --chart-2: oklch(0.7138 0.1614 243.8842);
-  --chart-3: oklch(0.7476 0 0);
-  --chart-4: oklch(0.9551 0 0);
-  --chart-5: oklch(0.5795 0 0);
-  --sidebar: oklch(1.0000 0 0);
-  --sidebar-foreground: oklch(0 0 0);
-  --sidebar-primary: oklch(0 0 0);
-  --sidebar-primary-foreground: oklch(1.0000 0 0);
-  --sidebar-accent: oklch(0.9761 0 0);
-  --sidebar-accent-foreground: oklch(0 0 0);
-  --sidebar-border: oklch(0.9761 0 0);
-  --sidebar-ring: oklch(0 0 0);
-  --font-sans: Geist, sans-serif;
-  --font-serif: Georgia, serif;
-  --font-mono: Geist Mono, monospace;
-  --radius: 0.8rem;
-  --shadow-2xs: 0px 1px 2px 0px hsl(0 0% 10.1961% / 0.09);
-  --shadow-xs: 0px 1px 2px 0px hsl(0 0% 10.1961% / 0.09);
-  --shadow-sm: 0px 1px 2px 0px hsl(0 0% 10.1961% / 0.18), 0px 1px 2px -1px hsl(0 0% 10.1961% / 0.18);
-  --shadow: 0px 1px 2px 0px hsl(0 0% 10.1961% / 0.18), 0px 1px 2px -1px hsl(0 0% 10.1961% / 0.18);
-  --shadow-md: 0px 1px 2px 0px hsl(0 0% 10.1961% / 0.18), 0px 2px 4px -1px hsl(0 0% 10.1961% / 0.18);
-  --shadow-lg: 0px 1px 2px 0px hsl(0 0% 10.1961% / 0.18), 0px 4px 6px -1px hsl(0 0% 10.1961% / 0.18);
-  --shadow-xl: 0px 1px 2px 0px hsl(0 0% 10.1961% / 0.18), 0px 8px 10px -1px hsl(0 0% 10.1961% / 0.18);
-  --shadow-2xl: 0px 1px 2px 0px hsl(0 0% 10.1961% / 0.45);
-  --tracking-normal: 0em;
-  --spacing: 0.25rem;
+  /* Deep Dark Navy Theme - HSL format (h s% l%) */
+  --at-background: 220 50% 4%;      /* #0a0f1c */
+  --at-foreground: 210 25% 84%;     /* text chính */
+  --at-card: 220 40% 6%;            /* card background */
+  --at-card-foreground: 210 25% 84%;
+  --at-popover: 220 40% 6%;
+  --at-popover-foreground: 210 25% 84%;
+  
+  /* Primary - Xanh lá mint */
+  --at-primary: 152 76% 58%;       /* #22c55e */
+  --at-primary-rgb: 34 197 94;
+  --at-primary-foreground: 220 50% 4%;
+  
+  /* Secondary - Xanh lá đậm */
+  --at-secondary: 152 60% 45%;
+  --at-secondary-foreground: 210 25% 84%;
+  
+  /* Muted */
+  --at-muted: 220 30% 10%;
+  --at-muted-foreground: 215 15% 60%;
+  
+  /* Accent */
+  --at-accent: 152 76% 58%;
+  --at-accent-foreground: 220 50% 4%;
+  
+  /* Destructive - Red */
+  --at-destructive: 0 84% 60%;
+  --at-destructive-foreground: 210 25% 84%;
+  
+  /* Border & Input */
+  --at-border: 220 30% 14%;
+  --at-input: 220 30% 12%;
+  --at-ring: 152 76% 58%;
+  
+  /* Typography */
+  --font-sans: 'Inter', 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', monospace;
+  
+  /* Radius */
+  --at-radius: 0.5rem;
 }
 
-.dark {
-  --background: oklch(0 0 0);
-  --foreground: oklch(1.0000 0 0);
-  --card: oklch(0.2167 0.0015 197.0424);
-  --card-foreground: oklch(1.0000 0 0);
-  --popover: oklch(0.2167 0.0015 197.0424);
-  --popover-foreground: oklch(1.0000 0 0);
-  --primary: oklch(1.0000 0 0);
-  --primary-foreground: oklch(0 0 0);
-  --secondary: oklch(0.2562 0 0);
-  --secondary-foreground: oklch(1.0000 0 0);
-  --muted: oklch(0.2350 0 0);
-  --muted-foreground: oklch(0.7476 0 0);
-  --accent: oklch(0.3290 0 0);
-  --accent-foreground: oklch(1.0000 0 0);
-  --destructive: oklch(0.7262 0.1830 1.7673);
-  --destructive-foreground: oklch(0 0 0);
-  --border: oklch(0.2686 0 0);
-  --input: oklch(0.3290 0 0);
-  --ring: oklch(0.7476 0 0);
-  --chart-1: oklch(0.6925 0.2052 41.5421);
-  --chart-2: oklch(0.7563 0.1490 233.7211);
-  --chart-3: oklch(0.5795 0 0);
-  --chart-4: oklch(0.4568 0 0);
-  --chart-5: oklch(0.9551 0 0);
-  --sidebar: oklch(0.2167 0.0015 197.0424);
-  --sidebar-foreground: oklch(1.0000 0 0);
-  --sidebar-primary: oklch(1.0000 0 0);
-  --sidebar-primary-foreground: oklch(0 0 0);
-  --sidebar-accent: oklch(0.3290 0 0);
-  --sidebar-accent-foreground: oklch(1.0000 0 0);
-  --sidebar-border: oklch(0.3290 0 0);
-  --sidebar-ring: oklch(0.7476 0 0);
-  --font-sans: Geist, sans-serif;
-  --font-serif: Georgia, serif;
-  --font-mono: Geist Mono, monospace;
-  --radius: 0.8rem;
-  --shadow-2xs: 0px 1px 2px 0px hsl(0 0% 10.1961% / 0.09);
-  --shadow-xs: 0px 1px 2px 0px hsl(0 0% 10.1961% / 0.09);
-  --shadow-sm: 0px 1px 2px 0px hsl(0 0% 10.1961% / 0.18), 0px 1px 2px -1px hsl(0 0% 10.1961% / 0.18);
-  --shadow: 0px 1px 2px 0px hsl(0 0% 10.1961% / 0.18), 0px 1px 2px -1px hsl(0 0% 10.1961% / 0.18);
-  --shadow-md: 0px 1px 2px 0px hsl(0 0% 10.1961% / 0.18), 0px 2px 4px -1px hsl(0 0% 10.1961% / 0.18);
-  --shadow-lg: 0px 1px 2px 0px hsl(0 0% 10.1961% / 0.18), 0px 4px 6px -1px hsl(0 0% 10.1961% / 0.18);
-  --shadow-xl: 0px 1px 2px 0px hsl(0 0% 10.1961% / 0.18), 0px 8px 10px -1px hsl(0 0% 10.1961% / 0.18);
-  --shadow-2xl: 0px 1px 2px 0px hsl(0 0% 10.1961% / 0.45);
-}
-
+/* ============================================
+   CSS VARIABLES - For Tailwind integration
+   ============================================ */
 @layer base {
+  :root {
+    --background: var(--at-background);
+    --foreground: var(--at-foreground);
+    --card: var(--at-card);
+    --card-foreground: var(--at-card-foreground);
+    --popover: var(--at-popover);
+    --popover-foreground: var(--at-popover-foreground);
+    --primary: var(--at-primary);
+    --primary-foreground: var(--at-primary-foreground);
+    --secondary: var(--at-secondary);
+    --secondary-foreground: var(--at-secondary-foreground);
+    --muted: var(--at-muted);
+    --muted-foreground: var(--at-muted-foreground);
+    --accent: var(--at-accent);
+    --accent-foreground: var(--at-accent-foreground);
+    --destructive: var(--at-destructive);
+    --destructive-foreground: var(--at-destructive-foreground);
+    --border: var(--at-border);
+    --input: var(--at-input);
+    --ring: var(--at-ring);
+    --font-sans: var(--font-sans);
+    --font-mono: var(--font-mono);
+    --radius: var(--at-radius);
+  }
+  
   * {
     @apply border-border outline-ring/50;
   }
+  
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+  }
+}
+
+/* ============================================
+   TYPOGRAPHY HIERARCHY (t1-t4)
+   Based on miniTool
+   ============================================ */
+@layer utilities {
+  .at-t1 {
+    @apply text-sm font-semibold;
+  }
+  
+  .at-t2 {
+    @apply text-sm font-medium;
+    opacity: 0.55;
+  }
+  
+  .at-t3 {
+    @apply text-sm font-normal;
+    opacity: 0.85;
+  }
+  
+  .at-t4 {
+    @apply text-sm font-normal;
+    opacity: 0.35;
+  }
+}
+
+/* ============================================
+   BUTTON STYLES
+   Based on miniTool patterns
+   ============================================ */
+@layer components {
+  /* Primary Button - Xanh lá mint */
+  .btn-primary {
+    @apply bg-primary/15 hover:bg-primary/25 border border-primary/20 text-primary 
+           px-3 py-1.5 rounded-lg text-sm font-medium transition-colors;
+  }
+  
+  /* Secondary Button - Green */
+  .btn-secondary {
+    @apply bg-green-500/10 hover:bg-green-500/20 border border-green-500/20 text-green-400 
+           px-3 py-1.5 rounded-lg text-sm font-medium transition-colors;
+  }
+  
+  /* Danger Button - Red */
+  .btn-danger {
+    @apply bg-red-500/15 hover:bg-red-500/25 border border-red-500/20 text-red-400 
+           px-3 py-1.5 rounded-lg text-sm font-medium transition-colors;
+  }
+  
+  /* Ghost Button */
+  .btn-ghost {
+    @apply hover:bg-white/5 text-foreground/70 hover:text-foreground 
+           px-3 py-1.5 rounded-lg text-sm font-medium transition-colors;
+  }
+}
+
+/* ============================================
+   INPUT STYLES
+   Based on miniTool
+   ============================================ */
+@layer components {
+  .at-input {
+    @apply border border-border/50 rounded-lg bg-black/30 px-3 py-2 text-sm 
+           text-foreground placeholder:text-muted-foreground/50
+           focus:border-primary/30 focus:outline-none focus:ring-1 focus:ring-primary/20
+           transition-colors;
+  }
+  
+  .at-select {
+    @apply border border-border/50 rounded-lg bg-black/30 px-3 py-2 text-sm 
+           text-foreground
+           focus:border-primary/30 focus:outline-none focus:ring-1 focus:ring-primary/20
+           transition-colors;
+  }
+}
+
+/* ============================================
+   GLASS PANEL EFFECT
+   Based on miniTool
+   ============================================ */
+@layer components {
+  .glass-panel {
+    background: rgba(10, 15, 28, 0.72);
+    backdrop-filter: blur(12px) saturate(1.2);
+    border: 1px solid rgba(var(--at-primary-rgb), 0.08);
+  }
+  
+  .glass-panel-lg {
+    background: rgba(10, 15, 28, 0.85);
+    backdrop-filter: blur(16px) saturate(1.3);
+    border: 1px solid rgba(var(--at-primary-rgb), 0.12);
+  }
+}
+
+/* ============================================
+   STATUS PULSE ANIMATION
+   Based on miniTool
+   ============================================ */
+@keyframes at-pulse {
+  0%, 100% { 
+    transform: scale(0.95); 
+    opacity: 0.8; 
+  }
+  50% { 
+    transform: scale(1.15); 
+    opacity: 1; 
+  }
+}
+
+.status-pulse {
+  animation: at-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes at-dot-pulse {
+  0%, 100% { 
+    transform: scale(0.8); 
+    opacity: 0.6; 
+  }
+  50% { 
+    transform: scale(1.2); 
+    opacity: 1; 
+  }
+}
+
+.dot-pulse {
+  animation: at-dot-pulse 2s ease-in-out infinite;
+}
+
+/* ============================================
+   GLOW BORDER ANIMATION
+   Based on miniTool
+   ============================================ */
+@property --glow-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes glowSpin {
+  from { --glow-angle: 0deg; }
+  to { --glow-angle: 360deg; }
+}
+
+.glow-border {
+  position: relative;
+  --glow-color: hsl(var(--at-primary));
+}
+
+.glow-border::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--glow-angle),
+    transparent 30%,
+    var(--glow-color) 50%,
+    transparent 70%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: glowSpin 2s linear infinite;
+  opacity: 0.6;
+}
+
+.glow-border-amber {
+  --glow-color: #f59e0b;
+}
+
+.glow-border-violet {
+  --glow-color: #a78bfa;
+}
+
+/* ============================================
+   GRADIENT TEXT
+   Based on miniTool
+   ============================================ */
+@layer utilities {
+  .text-gradient {
+    background: linear-gradient(135deg, #fff 0%, hsl(var(--at-primary)) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+}
+
+/* ============================================
+   SCROLLBAR STYLES
+   Based on miniTool
+   ============================================ */
+@layer base {
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: rgba(var(--at-primary-rgb), 0.12);
+    border-radius: 2px;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(var(--at-primary-rgb), 0.25);
+  }
+}
+
+/* ============================================
+   VOICE OVERLAY WINDOW STYLES
+   ============================================ */
+@layer utilities {
+  html[data-overlay="voice"],
+  body[data-overlay="voice"] {
+    background: transparent !important;
+    width: fit-content !important;
+    height: fit-content !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+  
+  body[data-overlay="voice"] #root {
+    background: transparent !important;
+    width: fit-content !important;
+    height: fit-content !important;
+  }
+}
+
+/* ============================================
+   LEGACY COMPATIBILITY
+   ============================================ */
+@layer base {
+  /* Force white background before Tailwind loads */
+  html, body {
+    background-color: var(--at-background) !important;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  #root {
+    height: 100vh;
   }
   
   /* Force visible text selection */
   input::selection {
-    background-color: #0078d4 !important;
-    color: white !important;
+    background-color: var(--at-primary) !important;
+    color: var(--at-primary-foreground) !important;
   }
   
   input::-moz-selection {
-    background-color: #0078d4 !important;
-    color: white !important;
+    background-color: var(--at-primary) !important;
+    color: var(--at-primary-foreground) !important;
   }
   
-  /* TitleBar window buttons - manual hover control (fix Chromium hover bug) */
+  /* TitleBar window buttons */
   .window-btn.js-hover {
-    background-color: rgb(243 244 246); /* gray-100 */
+    background-color: rgb(243 244 246);
   }
   
   .window-btn-close.js-hover {
@@ -133,25 +361,9 @@ html, body {
   }
 }
 
-/* Windows transparency fix for pill window */
-.bg-transparent {
-  background-color: transparent !important;
-  background-color: rgba(0, 0, 0, 0) !important;
-}
-
-/* Ensure transparency for pill window */
-body.bg-transparent,
-html body.bg-transparent {
-  background: transparent !important;
-  background-color: transparent !important;
-  background-color: rgba(0, 0, 0, 0) !important;
-}
-
-@keyframes ios-spin {
-  0% { opacity: 1; }
-  100% { opacity: 0.15; }
-}
-
+/* ============================================
+   ANIMATIONS
+   ============================================ */
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -161,6 +373,11 @@ html body.bg-transparent {
     opacity: 1;
     transform: translateX(0);
   }
+}
+
+@keyframes ios-spin {
+  0% { opacity: 1; }
+  100% { opacity: 0.15; }
 }
 
 @keyframes pulse-once {
@@ -180,23 +397,15 @@ html body.bg-transparent {
   animation: pulse-once 0.5s ease-in-out;
 }
 
-/* Voice overlay window - force transparent background and fit content */
-html[data-overlay="voice"],
-body[data-overlay="voice"] {
-  background: transparent !important;
+/* ============================================
+   LEGACY - For compatibility
+   ============================================ */
+.bg-transparent {
   background-color: transparent !important;
-  width: fit-content !important;
-  height: fit-content !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  overflow: hidden !important;
 }
 
-body[data-overlay="voice"] #root {
+body.bg-transparent,
+html body.bg-transparent {
   background: transparent !important;
   background-color: transparent !important;
-  width: fit-content !important;
-  height: fit-content !important;
-  margin: 0 !important;
-  padding: 0 !important;
 }

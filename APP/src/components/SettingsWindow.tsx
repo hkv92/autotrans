@@ -665,7 +665,7 @@ export function SettingsWindow() {
                   </Select>
 
                   <Label className="text-xs">Dịch</Label>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center h-6 gap-2">
                     <Toggle
                       checked={settings.voice?.translation_enabled ?? true}
                       onCheckedChange={(c) => updateVoiceConfig({ translation_enabled: c === true })}
@@ -683,7 +683,7 @@ export function SettingsWindow() {
                   </div>
 
                   <Label className="text-xs">Vị trí</Label>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center h-6 gap-2">
                     <Input
                       type="number" min={0} max={500}
                       value={settings.voiceOverlayBottomOffset ?? 50}
