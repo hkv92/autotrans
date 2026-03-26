@@ -5,7 +5,6 @@ import { useLicense } from "@/hooks/useLicense";
 import { TitleBar } from "./TitleBar";
 import { Label } from "./ui/label";
 import { Input } from "./ui/input";
-import { Checkbox } from "./ui/checkbox";
 import { Toggle } from "./ui/toggle";
 import { HotkeyInput } from "./HotkeyInput";
 import { ActivationDialog } from "./ActivationDialog";
