@@ -28,6 +28,7 @@ obj/
 **/Debug/
 **/Release/
 apphost.exe
+tsconfig.tsbuildinfo
 
 # Các file khác
 *.user
