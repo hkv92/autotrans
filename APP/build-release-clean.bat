@@ -10,6 +10,8 @@ echo.
 :: Kill app if running
 echo [1/4] Dang tat app neu dang chay...
 taskkill /F /IM AutoTrans.exe /T 2>nul
+taskkill /F /IM cargo.exe /T 2>nul
+taskkill /F /IM rustc.exe /T 2>nul
 for /f "tokens=5" %%a in ('netstat -aon ^| findstr ":1423 " 2^>nul') do taskkill /F /PID %%a 2>nul
 timeout /t 2 >nul
 
