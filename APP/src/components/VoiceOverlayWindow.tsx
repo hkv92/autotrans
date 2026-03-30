@@ -4,6 +4,12 @@ import { useEffect, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 
+const MAX_DISPLAY_CHARS = 120;
+
+function trimText(text: string): string {
+  return text.length > MAX_DISPLAY_CHARS ? "..." + text.slice(-MAX_DISPLAY_CHARS) : text;
+}
+
 /**
  * VoiceOverlayWindow - Overlay window noi tren man hinh
  * QUAN TRONG: Window rieng biet, KHONG share React context voi main window
@@ -59,8 +65,8 @@ export function VoiceOverlayWindow() {
         setRecordingState(payload.state);
         console.log("🎤 [Overlay] State changed to:", payload.state);
       } else if (payload.type === "TranscriptUpdate") {
-        setTranscript(payload.original);
-        setTranslatedText(payload.translated || "");
+        setTranscript(trimText(payload.original));
+        setTranslatedText(payload.translated ? trimText(payload.translated) : "");
         console.log("🎤 [Overlay] Transcript updated:", payload.original);
       } else if (payload.type === "Error") {
         // Chi log error, khong hien thi UI

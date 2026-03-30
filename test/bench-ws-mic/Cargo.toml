@@ -1,0 +1,12 @@
+[package]
+name = "bench-ws-mic"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tokio          = { version = "1", features = ["full"] }
+tokio-tungstenite = { version = "0.21", features = ["native-tls", "rustls-tls-webpki-roots"] }
+tokio-rustls   = "0.25"
+webpki-roots   = "0.26"
+futures-util   = "0.3"
+cpal           = "0.15"
