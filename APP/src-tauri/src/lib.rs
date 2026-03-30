@@ -137,7 +137,7 @@ fn initialize_app() {
             // Create Voice Overlay Window
             services::voice_overlay::create_voice_overlay(&app.handle());
             
-            // Load voice config from settings (async)
+            // Load voice config from settings, sau do trigger pre-connect + warm mic (async)
             let app_handle = app.handle().clone();
             tauri::async_runtime::spawn(async move {
                 if let Ok(settings) = commands::settings::get_settings(app_handle.clone()).await {
@@ -145,8 +145,11 @@ fn initialize_app() {
                         if let Some(pipeline) = app_handle.try_state::<Mutex<services::voice_to_text::VoicePipeline>>() {
                             if let Ok(p) = pipeline.lock() {
                                 p.update_config(voice_config.clone());
-                                log::info!("✅ Voice config loaded from settings (has_api_key: {})", 
+                                log::info!("✅ Voice config loaded (has_api_key: {})",
                                     !voice_config.soniox_api_key.is_empty());
+                                // Pre-connect WS + warm mic ngay sau khi co API key
+                                p.trigger_preconnect();
+                                p.trigger_warm_mic();
                             }
                         }
                     }

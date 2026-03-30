@@ -18,32 +18,39 @@ pub fn make_soniox_config(config: &VoiceConfig) -> String {
         None
     };
 
-    // Hardcode max_endpoint_delay_ms = 3000 (3s - cho AI nhieu thoi gian suy nghi truoc khi them dau cau)
+    // max_endpoint_delay_ms = 3000: cho Soniox du thoi gian xu ly endpoint
+    // Viec ket thuc nhanh duoc xu ly bang ws_write.close() trong completion_task
     let max_endpoint_delay_ms = 3000;
 
     // Xu ly auto language detection
     let (enable_language_identification, language_hints) = if config.language == "auto" {
         // Auto: bat language identification, gui tat ca ngon ngu ho tro
         log::info!("[soniox] Auto language detection enabled");
-        (true, vec![
-            "vi".to_string(),
-            "en".to_string(),
-            "ja".to_string(),
-            "ko".to_string(),
-            "zh".to_string(),
-            "fr".to_string(),
-            "de".to_string(),
-            "es".to_string(),
-            "ru".to_string(),
-            "th".to_string(),
-        ])
+        (
+            true,
+            vec![
+                "vi".to_string(),
+                "en".to_string(),
+                "ja".to_string(),
+                "ko".to_string(),
+                "zh".to_string(),
+                "fr".to_string(),
+                "de".to_string(),
+                "es".to_string(),
+                "ru".to_string(),
+                "th".to_string(),
+            ],
+        )
     } else {
         // Ngon ngu cu the: tat language identification, chi dung ngon ngu do
         log::info!("[soniox] Using specific language: {}", config.language);
         (false, vec![config.language.clone()])
     };
 
-    log::info!("[soniox] max_endpoint_delay_ms={} (hardcoded)", max_endpoint_delay_ms);
+    log::info!(
+        "[soniox] max_endpoint_delay_ms={} (hardcoded)",
+        max_endpoint_delay_ms
+    );
 
     serde_json::to_string(&SonioxConfig {
         api_key: config.soniox_api_key.clone(),
@@ -59,4 +66,3 @@ pub fn make_soniox_config(config: &VoiceConfig) -> String {
     })
     .unwrap()
 }
-

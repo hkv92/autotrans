@@ -1,23 +1,25 @@
 @echo off
-REM ===================================================
-REM Build Dev Script for AutoTrans (Tauri Dev Mode)
-REM Build Rust backend + Run dev mode with hot reload
-REM ===================================================
+chcp 65001 >nul
+title Build Dev - AutoTrans
 
+echo ========================================
+echo    Build Dev - AutoTrans
+echo ========================================
 echo.
-echo [Build Dev Mode - AutoTrans]
-echo.
 
-echo [1/3] Killing existing AutoTrans process...
-powershell -Command "Get-Process AutoTrans -ErrorAction SilentlyContinue | Stop-Process -Force"
-powershell -Command "Get-Process 'node','cargo','rustc' -ErrorAction SilentlyContinue | Where-Object {$_.MainWindowTitle -eq ''} | Stop-Process -Force"
-echo      Waiting for OS to release resources...
-timeout /t 2 /nobreak >nul
-echo      Done
+:: Kill app and related processes
+echo [1/3] Dang tat app neu dang chay...
+taskkill /F /IM AutoTrans.exe /T 2>nul
+taskkill /F /IM cargo.exe /T 2>nul
+taskkill /F /IM rustc.exe /T 2>nul
+:: Chỉ kill node đang giữ port 1423 (Vite dev server), không kill tất cả node
+for /f "tokens=5" %%a in ('netstat -aon ^| findstr ":1423 " 2^>nul') do taskkill /F /PID %%a 2>nul
+timeout /t 2 >nul
 
+:: Build Rust backend
 echo.
 echo [2/3] Building Rust backend...
-cd "%~dp0src-tauri"
+cd /d "%~dp0\src-tauri"
 cargo build
 if %errorlevel% neq 0 (
     echo.
@@ -26,12 +28,12 @@ if %errorlevel% neq 0 (
     exit /b 1
 )
 
+:: Start dev mode
 echo.
 echo [3/3] Starting dev mode...
-cd "%~dp0"
+cd /d "%~dp0"
 echo      - Frontend: Vite dev server (auto-reload)
 echo      - Backend: Built and running
-echo      - Logs: Terminal output + file
 echo.
 echo      Press Ctrl+C to stop
 echo.

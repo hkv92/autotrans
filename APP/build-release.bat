@@ -1,62 +1,44 @@
 @echo off
-cls
-echo =========================================
-echo   AutoTrans - Build Installer
-echo =========================================
+chcp 65001 >nul
+title Build Release - AutoTrans
+
+echo ========================================
+echo    Build Release - AutoTrans
+echo ========================================
 echo.
 
+:: Kill app if running
+echo [1/3] Dang tat app neu dang chay...
+taskkill /F /IM AutoTrans.exe /T 2>nul
+for /f "tokens=5" %%a in ('netstat -aon ^| findstr ":1423 " 2^>nul') do taskkill /F /PID %%a 2>nul
+timeout /t 2 >nul
+
+:: Build release
+echo.
+echo [2/3] Dang build release...
+echo.
 cd /d "%~dp0"
+call npm run tauri build
 
-REM Kill existing process to prevent file lock
-echo Killing existing app process...
-taskkill /F /IM AutoTrans.exe >nul 2>&1
-taskkill /F /IM tauri-app.exe >nul 2>&1
-taskkill /F /IM node.exe >nul 2>&1
-REM Kill process on port 1424 (Vite dev server)
-for /f "tokens=5" %%a in ('netstat -ano ^| findstr :1424 ^| findstr LISTENING') do taskkill /F /PID %%a >nul 2>&1
-timeout /t 2 /nobreak >nul
+:: Check result
 echo.
-
-echo [1/3] Building frontend...
-echo -----------------------------------------
-call pnpm build
-if errorlevel 1 (
-    echo [ERROR] Frontend build failed!
-    pause
-    exit /b 1
-)
-echo [OK] Frontend built
-echo.
-
-echo [2/3] Building Tauri app with installer...
-echo -----------------------------------------
-echo This may take 5-10 minutes first time.
-echo Creating NSIS .exe installer...
-echo.
-call pnpm tauri build
-if errorlevel 1 (
+if %ERRORLEVEL% EQU 0 (
+    echo ========================================
+    echo    BUILD THANH CONG!
+    echo ========================================
     echo.
-    echo [ERROR] Build failed!
-    pause
-    exit /b 1
-)
-echo.
-echo [OK] Build complete!
-echo.
-
-echo [3/3] Locating installer files...
-echo -----------------------------------------
-if exist "src-tauri\target\release\bundle\nsis\*.exe" (
-    echo [OK] Found NSIS installer:
-    dir /b "src-tauri\target\release\bundle\nsis\*.exe"
+    echo File installer:
+    echo   %~dp0src-tauri\target\release\bundle\nsis\
     echo.
-    echo Location: %~dp0src-tauri\target\release\bundle\nsis\
+    explorer "%~dp0src-tauri\target\release\bundle\nsis"
 ) else (
-    echo [ERROR] Installer not found!
+    echo ========================================
+    echo    BUILD THAT BAI!
+    echo ========================================
+    echo.
+    echo Kiem tra loi phia tren.
 )
+
 echo.
-echo =========================================
-echo Build complete! Installer ready at:
-echo bundle\nsis\*.exe
-echo =========================================
-pause
+echo [3/3] Hoan tat.
+echo.
