@@ -137,7 +137,7 @@ fn initialize_app() {
             // Create Voice Overlay Window
             services::voice_overlay::create_voice_overlay(&app.handle());
             
-            // Load voice config from settings, sau do trigger pre-connect + warm mic (async)
+            // Load voice config from settings (async)
             let app_handle = app.handle().clone();
             tauri::async_runtime::spawn(async move {
                 if let Ok(settings) = commands::settings::get_settings(app_handle.clone()).await {
@@ -147,9 +147,6 @@ fn initialize_app() {
                                 p.update_config(voice_config.clone());
                                 log::info!("✅ Voice config loaded (has_api_key: {})",
                                     !voice_config.soniox_api_key.is_empty());
-                                // Pre-connect WS + warm mic ngay sau khi co API key
-                                p.trigger_preconnect();
-                                p.trigger_warm_mic();
                             }
                         }
                     }
