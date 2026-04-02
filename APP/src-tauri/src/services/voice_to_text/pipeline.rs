@@ -146,6 +146,9 @@ pub async fn run_recording_session(ctx: SessionContext) -> Result<(), String> {
     let selected_mic = ctx.config.selected_mic.clone();
     let stop_signal_for_mic = ctx.stop_signal.clone();
 
+    // Channel de bao mic thread shutdown (drop stream dung cach)
+    let (mic_shutdown_tx, mic_shutdown_rx) = mpsc::channel::<()>();
+
     // Mic thread (std::thread vi cpal khong Send)
     std::thread::spawn(move || {
         let device = match audio::get_device(selected_mic.as_deref()) {
@@ -173,10 +176,14 @@ pub async fn run_recording_session(ctx: SessionContext) -> Result<(), String> {
             return;
         }
 
-        // Leak stream (song suot thread)
-        std::mem::forget(stream);
-
+        // Bao session biet mic san sang (stream dang chay)
         let _ = mic_tx.send(Ok(MicReady { sample_rx, rate }));
+
+        // Giu stream song cho den khi nhan lenh shutdown
+        // Khi mic_shutdown_rx nhan tin hieu (hoac sender bi drop), stream duoc drop → mic tat that su
+        let _ = mic_shutdown_rx.recv();
+        drop(stream);
+        log::info!("[voice] Mic stream da dong, mic tat");
     });
 
     // WS connect (async, chay song song voi mic thread o tren)
@@ -353,6 +360,7 @@ pub async fn run_recording_session(ctx: SessionContext) -> Result<(), String> {
     let stop_for_finish = ctx.stop_signal.clone();
 
     tokio::spawn(async move {
+        // mic_shutdown_tx duoc move vao day, khi task nay ket thuc → drop → mic tat
         loop {
             if stop_for_finish.load(Ordering::Relaxed) { break; }
             tokio::time::sleep(tokio::time::Duration::from_millis(50)).await;
@@ -363,6 +371,10 @@ pub async fn run_recording_session(ctx: SessionContext) -> Result<(), String> {
             let _ = ws_write.send(Message::Text(String::new())).await;
             let _ = ws_write.close().await;
         }
+
+        // Tat mic that su: drop shutdown sender → mic thread drop stream → mic tat
+        drop(mic_shutdown_tx);
+        log::info!("[voice] Da gui tin hieu tat mic");
 
         let (original_text, translated_text) = recv_task.await
             .unwrap_or_else(|_| (String::new(), String::new()));
