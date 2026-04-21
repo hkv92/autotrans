@@ -16,6 +16,7 @@ pub struct GoogleSheetsService {
     oauth_manager: SheetsOAuthManager,
 }
 
+#[allow(dead_code)] // Sheets methods reserved for future license sync integration
 impl GoogleSheetsService {
     pub fn new() -> Result<Self, String> {
         let oauth_manager = SheetsOAuthManager::new()?;

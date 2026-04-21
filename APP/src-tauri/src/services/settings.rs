@@ -21,6 +21,7 @@ pub struct ShortcutBinding {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(non_snake_case)] // Field names intentionally match frontend camelCase (serde rename)
 pub struct Settings {
     // Smart translation properties
     pub primaryLanguage: String,
@@ -157,6 +158,7 @@ impl Default for Settings {
     }
 }
 
+#[allow(dead_code)] // Helper accessors kept for future use
 impl Settings {
     pub fn get_binding(&self, id: &str) -> Option<&ShortcutBinding> {
         self.bindings.get(id)
@@ -169,7 +171,8 @@ impl Settings {
 
 /// Get bindings from settings (for use in hotkey.rs)
 /// This reads from the store directly
-pub fn get_bindings(app: &tauri::AppHandle) -> std::collections::HashMap<String, ShortcutBinding> {
+#[allow(dead_code)]
+pub fn get_bindings(_app: &tauri::AppHandle) -> std::collections::HashMap<String, ShortcutBinding> {
     let settings = Settings::default();
     // Return default bindings for now - the actual settings are loaded via commands
     // In a full implementation, we'd read from the store here
@@ -177,12 +180,14 @@ pub fn get_bindings(app: &tauri::AppHandle) -> std::collections::HashMap<String,
 }
 
 /// Get a specific binding by ID
-pub fn get_binding_by_id(app: &tauri::AppHandle, id: &str) -> Option<ShortcutBinding> {
+#[allow(dead_code)]
+pub fn get_binding_by_id(_app: &tauri::AppHandle, id: &str) -> Option<ShortcutBinding> {
     let settings = Settings::default();
     settings.bindings.get(id).cloned()
 }
 
 /// Get default bindings
+#[allow(dead_code)]
 pub fn get_default_bindings() -> std::collections::HashMap<String, ShortcutBinding> {
     let settings = Settings::default();
     settings.bindings
@@ -190,13 +195,15 @@ pub fn get_default_bindings() -> std::collections::HashMap<String, ShortcutBindi
 
 /// Load full settings from app (helper for commands)
 /// This is a placeholder - actual implementation reads from store
+#[allow(dead_code)]
 pub fn load_settings(app: &tauri::AppHandle) -> Settings {
     let _ = app;
     Settings::default()
 }
 
 /// Save settings to app (helper for commands)
-/// This is a placeholder - actual implementation writes to store  
+/// This is a placeholder - actual implementation writes to store
+#[allow(dead_code)]
 pub fn save_settings_to_app(app: &tauri::AppHandle, settings: Settings) -> Result<(), String> {
     let _ = app;
     let _ = settings;

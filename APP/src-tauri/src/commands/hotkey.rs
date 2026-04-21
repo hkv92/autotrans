@@ -223,7 +223,7 @@ pub async fn suspend_binding(
 ) -> Result<(), String> {
     let bindings = load_bindings_from_store(&app);
     
-    if let Some(binding) = bindings.get(&id) {
+    if let Some(_binding) = bindings.get(&id) {
         // Unregister but don't remove from settings
         if let Err(e) = manager.unregister_hotkey(&app) {
             log::warn!("Failed to suspend binding '{}': {}", id, e);

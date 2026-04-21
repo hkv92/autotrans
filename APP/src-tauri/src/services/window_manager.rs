@@ -2,12 +2,14 @@ use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 
 #[derive(Debug, Clone)]
+#[allow(dead_code)] // Fields accessed indirectly via methods
 pub struct WindowManager {
     app_handle: AppHandle,
     main_window: Arc<Mutex<Option<WebviewWindow>>>,
     popup_window: Arc<Mutex<Option<WebviewWindow>>>,
 }
 
+#[allow(dead_code)] // Methods reserved for future use / external callers
 impl WindowManager {
     pub fn new(app_handle: AppHandle) -> Self {
         log::info!("🪟 Initializing Window Manager");
@@ -15,11 +17,8 @@ impl WindowManager {
         // Get reference to main window
         let main_window = app_handle.get_webview_window("main");
         let main_available = main_window.is_some();
-        
-        log::debug!(
-            "Window manager setup: main={}, popup=false",
-            main_available
-        );
+
+        log::debug!("Window manager setup: main={}, popup=false", main_available);
 
         Self {
             app_handle,

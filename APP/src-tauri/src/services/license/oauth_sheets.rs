@@ -13,6 +13,7 @@ pub struct OAuthManager {
     token_cache_path: PathBuf,
 }
 
+#[allow(dead_code)] // OAuth methods reserved for future Google Sheets integration
 impl OAuthManager {
     pub fn new() -> Result<Self, String> {
         let app_data = dirs::config_dir()
@@ -207,6 +208,7 @@ impl OAuthManager {
 }
 
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
+#[allow(dead_code)]
 pub struct UserInfo {
     pub email: String,
     pub name: Option<String>,

@@ -46,7 +46,7 @@ impl HotkeyManager {
 
         // Clone app handle for closure
         let app_clone = app.clone();
-        let shortcut_clone = shortcut.clone();
+        let _shortcut_clone = shortcut.clone();
         let shortcut_str_clone = shortcut_str.to_string();
         let shortcut_str_emit = shortcut_str.to_string(); // For emit
 
@@ -114,6 +114,7 @@ impl HotkeyManager {
     }
 
     /// Get all registered hotkeys
+    #[allow(dead_code)]
     pub fn get_all_hotkeys(&self) -> Vec<String> {
         self.registered_hotkeys
             .lock()

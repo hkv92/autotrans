@@ -293,7 +293,7 @@ fn validate_settings(settings: &Settings) -> Result<(), String> {
 }
 
 /// Handle side effects when settings change
-async fn handle_settings_changes(app: &AppHandle, old: &Settings, new: &Settings) {
+async fn handle_settings_changes(_app: &AppHandle, old: &Settings, new: &Settings) {
     // Log what changed
     if old.useWin32Hotkeys != new.useWin32Hotkeys {
         log_with_context(log::Level::Info, "Hotkey mode changed", &[

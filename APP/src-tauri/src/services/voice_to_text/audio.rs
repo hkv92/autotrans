@@ -1,4 +1,4 @@
-use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
+use cpal::traits::{DeviceTrait, HostTrait};
 use cpal::{FromSample, Sample, SizedSample};
 use rubato::{FftFixedIn, Resampler};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -114,17 +114,13 @@ pub fn get_device(name: Option<&str>) -> Result<cpal::Device, String> {
 }
 
 /// Chon config tot nhat cho device (uu tien F32, ho tro 16kHz)
-pub fn get_preferred_config(
-    device: &cpal::Device,
-) -> Result<cpal::SupportedStreamConfig, String> {
+pub fn get_preferred_config(device: &cpal::Device) -> Result<cpal::SupportedStreamConfig, String> {
     let supported = device
         .supported_input_configs()
         .map_err(|e| e.to_string())?;
     let mut best: Option<cpal::SupportedStreamConfigRange> = None;
     for range in supported {
-        if range.min_sample_rate().0 <= TARGET_RATE
-            && range.max_sample_rate().0 >= TARGET_RATE
-        {
+        if range.min_sample_rate().0 <= TARGET_RATE && range.max_sample_rate().0 >= TARGET_RATE {
             let better = best.as_ref().map_or(true, |cur| {
                 let score = |f: cpal::SampleFormat| match f {
                     cpal::SampleFormat::F32 => 4,
@@ -221,4 +217,3 @@ pub fn f32_to_pcm_s16le(samples: &[f32]) -> Vec<u8> {
     }
     bytes
 }
-

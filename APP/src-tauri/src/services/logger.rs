@@ -1,6 +1,5 @@
 /// Structured logging utilities
 /// Provides context-aware logging for better debugging
-
 use std::collections::HashMap;
 
 /// Log with additional context key-value pairs
@@ -9,13 +8,13 @@ pub fn log_with_context(level: log::Level, message: &str, context: &[(&str, &str
         .iter()
         .map(|(k, v)| format!("{}={}", k, v))
         .collect();
-    
+
     let context_combined = if !context_str.is_empty() {
         format!(" [{}]", context_str.join(", "))
     } else {
         String::new()
     };
-    
+
     log::log!(level, "{}{}", message, context_combined);
 }
 
@@ -35,6 +34,7 @@ pub fn log_failed(operation: &str, error: &str) {
 }
 
 /// Log lifecycle event (startup, shutdown, etc.)
+#[allow(dead_code)]
 pub fn log_lifecycle_event(event: &str, version: Option<&str>, details: Option<&str>) {
     let mut context = Vec::new();
     if let Some(v) = version {
@@ -47,6 +47,7 @@ pub fn log_lifecycle_event(event: &str, version: Option<&str>, details: Option<&
 }
 
 /// Log file operation (read, write, delete)
+#[allow(dead_code)]
 pub fn log_file_operation(
     op: &str,
     path: &str,
@@ -55,15 +56,15 @@ pub fn log_file_operation(
     error: Option<&str>,
 ) {
     let size_str = size.map(|s| s.to_string());
-    
+
     let mut context = Vec::new();
     context.push(("op", op));
     context.push(("path", path));
-    
+
     if let Some(ref s) = size_str {
         context.push(("size", s.as_str()));
     }
-    
+
     if success {
         log_with_context(log::Level::Info, "📁 File operation succeeded", &context);
     } else {
@@ -91,15 +92,15 @@ impl PerfTracker {
             start_time: std::time::Instant::now(),
         }
     }
-    
+
     pub fn with_context(mut self, key: &str, value: &str) -> Self {
         self.context.insert(key.to_string(), value.to_string());
         self
     }
-    
+
     pub fn complete(self) {
         let duration_ms = self.start_time.elapsed().as_millis() as u64;
-        
+
         if !self.context.is_empty() {
             let context: Vec<(&str, &str)> = self
                 .context
@@ -115,7 +116,8 @@ impl PerfTracker {
             log_complete(&self.operation, duration_ms);
         }
     }
-    
+
+    #[allow(dead_code)]
     pub fn fail(self, error: &str) {
         log_failed(&self.operation, error);
     }
@@ -139,7 +141,7 @@ mod tests {
         let tracker = PerfTracker::new("test_operation")
             .with_context("user", "test_user")
             .with_context("action", "test_action");
-        
+
         std::thread::sleep(std::time::Duration::from_millis(10));
         tracker.complete();
     }

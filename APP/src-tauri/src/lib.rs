@@ -14,7 +14,6 @@ use std::sync::Mutex;
 pub fn run() {
     // Initialize logger with file output
     use std::fs;
-    use std::io::Write;
 
     // Get log directory: %LOCALAPPDATA%\AutoTrans\logs\
     let log_dir = dirs::data_local_dir()
@@ -31,7 +30,7 @@ pub fn run() {
     let log_file_path_clone = log_file_path.clone(); // Clone for use in closure
 
     // Open log file in append mode
-    let log_file = match fs::OpenOptions::new()
+    let _log_file = match fs::OpenOptions::new()
         .create(true)
         .append(true)
         .open(&log_file_path)
@@ -58,7 +57,7 @@ pub fn run() {
     // Configure logger to write to both file and stdout
     env_logger::Builder::from_default_env()
         .filter_level(log::LevelFilter::Info)
-        .format(move |buf, record| {
+        .format(move |_buf, record| {
             use std::io::Write as _;
 
             let timestamp = chrono::Local::now().format("%Y-%m-%d %H:%M:%S%.3f");
@@ -100,7 +99,7 @@ fn initialize_app() {
         log::info!("✅ Secure store initialized");
     }
     
-    let mut builder = tauri::Builder::default()
+    tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_shell::init())

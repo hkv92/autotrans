@@ -221,6 +221,7 @@ impl OAuthManager {
     }
     
     /// Build Google OAuth URL
+    #[allow(dead_code)]
     pub fn build_auth_url(&self, redirect_uri: &str, state: &str) -> String {
         let scopes = vec![
             "openid",

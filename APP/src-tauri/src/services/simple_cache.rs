@@ -46,7 +46,12 @@ pub fn get<R: tauri::Runtime>(
                     let age = Utc::now().signed_duration_since(cached_at).num_seconds();
                     if age >= ttl as i64 {
                         // Expired – delete and return None
-                        log::debug!("Cache expired for key '{}', age={}s, ttl={}s", key, age, ttl);
+                        log::debug!(
+                            "Cache expired for key '{}', age={}s, ttl={}s",
+                            key,
+                            age,
+                            ttl
+                        );
                         let store = open_store(app)?;
                         store.delete(key);
                         let _ = store.save();
@@ -97,6 +102,7 @@ pub fn remove<R: tauri::Runtime>(app: &tauri::AppHandle<R>, key: &str) -> Result
 }
 
 /// Clear all cached values
+#[allow(dead_code)]
 pub fn clear<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> Result<(), String> {
     let store = open_store(app)?;
     store.clear();

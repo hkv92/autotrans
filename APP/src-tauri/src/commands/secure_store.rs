@@ -3,7 +3,7 @@
 /// Provides frontend access to encrypted key-value storage for sensitive data.
 
 use crate::services::secure_store::{secure_delete, secure_get, secure_has, secure_set};
-use crate::services::logger::{log_with_context, log_failed, PerfTracker};
+use crate::services::logger::{log_with_context, PerfTracker};
 use tauri::AppHandle;
 
 #[tauri::command]

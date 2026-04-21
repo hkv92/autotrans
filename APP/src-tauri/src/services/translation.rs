@@ -22,6 +22,7 @@ pub struct TranslationResult {
 pub struct TranslationService {
     client: Client,
     endpoint: String,
+    #[allow(dead_code)] // Reserved for future configurable timeout
     timeout_ms: u64,
 }
 
