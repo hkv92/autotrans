@@ -27,22 +27,23 @@ export function PopupApp() {
   const { pause, resume } = useAutoCloseTimer(result, autoCloseSeconds);
   const containerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const currentWindow = getCurrentWebviewWindow();
+  // getCurrentWebviewWindow() returns a new instance each call — pin to ref
+  const currentWindowRef = useRef(getCurrentWebviewWindow());
   
   // Copy feedback state
   const [showCopySuccess, setShowCopySuccess] = useState(false);
   
   // Reset all local state when popup hides
   useEffect(() => {
-    const unlisten = currentWindow.listen("tauri://window-hide", () => {
+    const unlisten = currentWindowRef.current.listen("tauri://window-hide", () => {
       setShowCopySuccess(false);
       logger.debug("Local state reset on hide");
     });
-    
+
     return () => {
       unlisten.then((fn) => fn());
     };
-  }, [currentWindow]);
+  }, []);
   
   // ✅ FINAL FIX: Manual hover control via JavaScript (bypass Chromium :hover bug)
   useEffect(() => {
@@ -144,21 +145,21 @@ export function PopupApp() {
     }
     
     try {
-      await currentWindow.hide();
+      await currentWindowRef.current.hide();
     } catch (error) {
       logger.error("Hide failed", error);
     }
-  }, [currentWindow]);
-  
+  }, []);
+
   const handleDragStart = useCallback(async (e: React.MouseEvent) => {
     e.preventDefault();
-    
+
     try {
-      await currentWindow.startDragging();
+      await currentWindowRef.current.startDragging();
     } catch (error) {
       logger.error("Dragging failed", error);
     }
-  }, [currentWindow]);
+  }, []);
   
   return (
     <div

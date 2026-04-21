@@ -30,7 +30,8 @@ export function useTranslationListener() {
   const [isVisible, setIsVisible] = useState(false);
   const lastTextRef = useRef<string>("");
   const eventCounterRef = useRef(0);
-  const currentWindow = getCurrentWebviewWindow();
+  // Pin window instance — getCurrentWebviewWindow() returns NEW instance per call.
+  const currentWindowRef = useRef(getCurrentWebviewWindow());
   
   useEffect(() => {
     const mountTimestamp = Date.now();
@@ -97,7 +98,7 @@ export function useTranslationListener() {
       const timestamp = Date.now();
       logger.debug(`[POPUP-TIMING ${timestamp}] Window shown, emitting popup-ready signal`);
       logger.debug(`[POPUP-TIMING ${timestamp}] CURRENT state - result:`, result?.translated_text?.substring(0, 50), "isVisible:", isVisible);
-      await currentWindow.emit("popup-ready");
+      await currentWindowRef.current.emit("popup-ready");
       const timestamp2 = Date.now();
       logger.debug(`[POPUP-TIMING ${timestamp2}] Popup ready signal sent (took ${timestamp2 - timestamp}ms)`);
     });
@@ -108,7 +109,7 @@ export function useTranslationListener() {
     const readyTimestamp = Date.now();
     console.log(`🚀 [POPUP-TIMING ${readyTimestamp}] Emitting INITIAL popup-ready signal`);
     logger.debug("Emitting initial popup-ready signal");
-    currentWindow.emit("popup-ready");
+    currentWindowRef.current.emit("popup-ready");
     const readyTimestamp2 = Date.now();
     console.log(`🚀 [POPUP-TIMING ${readyTimestamp2}] Initial popup-ready emitted (took ${readyTimestamp2 - readyTimestamp}ms)`);
     logger.info("Popup ready to receive translation events");
@@ -119,7 +120,7 @@ export function useTranslationListener() {
       unlistenHide.then((fn) => fn());
       unlistenShow.then((fn) => fn());
     };
-  }, [currentWindow]);
+  }, []);
   
   return { result, isVisible };
 }

@@ -2,7 +2,7 @@
  * usePopupState - Manages popup window state
  */
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
@@ -12,7 +12,9 @@ import type { Settings } from "../../src/types/settings";
 
 export function usePopupState() {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS as Settings);
-  const currentWindow = getCurrentWebviewWindow();
+  // getCurrentWebviewWindow() returns a NEW instance on each call — pin to ref
+  // so it does not cause effects to re-run and reset timers.
+  const currentWindowRef = useRef(getCurrentWebviewWindow());
   
   // Load initial settings
   useEffect(() => {
@@ -59,14 +61,14 @@ export function usePopupState() {
   
   // Apply UI changes based on settings
   useEffect(() => {
-    currentWindow.setAlwaysOnTop(settings.pinned || false);
-  }, [settings.pinned, currentWindow]);
+    currentWindowRef.current.setAlwaysOnTop(settings.pinned || false);
+  }, [settings.pinned]);
   
   return {
     settings,
     updateSetting,
     isLocked: settings.locked !== undefined ? settings.locked : true,
     isPinned: settings.pinned !== undefined ? settings.pinned : false,
-    autoCloseSeconds: settings.auto_close_seconds || 0,
+    autoCloseSeconds: settings.autoCloseSeconds || 0,
   };
 }

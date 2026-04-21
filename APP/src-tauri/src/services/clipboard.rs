@@ -90,8 +90,11 @@ pub mod keyboard {
 
     #[cfg(target_os = "windows")]
     use windows::Win32::UI::Input::KeyboardAndMouse::{
-        keybd_event, KEYBD_EVENT_FLAGS, KEYEVENTF_KEYUP,
+        keybd_event, GetAsyncKeyState, KEYBD_EVENT_FLAGS, KEYEVENTF_KEYUP,
     };
+
+    #[cfg(target_os = "windows")]
+    use windows::Win32::System::DataExchange::GetClipboardSequenceNumber;
 
     #[cfg(target_os = "windows")]
     use windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
@@ -100,7 +103,66 @@ pub mod keyboard {
     #[cfg(target_os = "windows")]
     const VK_CONTROL: u8 = 0x11;
     #[cfg(target_os = "windows")]
+    const VK_SHIFT: u8 = 0x10;
+    #[cfg(target_os = "windows")]
+    const VK_MENU: u8 = 0x12; // Alt
+    #[cfg(target_os = "windows")]
+    const VK_LWIN: u8 = 0x5B;
+    #[cfg(target_os = "windows")]
+    const VK_RWIN: u8 = 0x5C;
+    #[cfg(target_os = "windows")]
     const VK_C: u8 = 0x43;
+
+    /// Poll modifier keys until user releases them (or timeout).
+    /// Needed because hotkey (e.g. Ctrl+Shift+R) fires while user still
+    /// physically holds Ctrl+Shift, which would turn simulated Ctrl+C
+    /// into Ctrl+Shift+C (DevTools / Command Palette).
+    #[cfg(target_os = "windows")]
+    fn wait_for_modifiers_release(max_ms: u64) {
+        use std::time::Instant;
+        let start = Instant::now();
+        let poll_interval = Duration::from_millis(15);
+
+        loop {
+            let shift_down = unsafe { GetAsyncKeyState(VK_SHIFT as i32) as u16 & 0x8000 != 0 };
+            let alt_down = unsafe { GetAsyncKeyState(VK_MENU as i32) as u16 & 0x8000 != 0 };
+            let lwin_down = unsafe { GetAsyncKeyState(VK_LWIN as i32) as u16 & 0x8000 != 0 };
+            let rwin_down = unsafe { GetAsyncKeyState(VK_RWIN as i32) as u16 & 0x8000 != 0 };
+
+            if !shift_down && !alt_down && !lwin_down && !rwin_down {
+                log::info!("[COPY] All extra modifiers released");
+                return;
+            }
+
+            if start.elapsed() >= Duration::from_millis(max_ms) {
+                log::warn!(
+                    "[COPY] ⚠️  Modifier release timeout (shift={} alt={} lwin={} rwin={}) — forcing release",
+                    shift_down,
+                    alt_down,
+                    lwin_down,
+                    rwin_down
+                );
+                // Force-release stuck modifiers so Ctrl+C is clean
+                unsafe {
+                    if shift_down {
+                        keybd_event(VK_SHIFT, 0, KEYEVENTF_KEYUP, 0);
+                    }
+                    if alt_down {
+                        keybd_event(VK_MENU, 0, KEYEVENTF_KEYUP, 0);
+                    }
+                    if lwin_down {
+                        keybd_event(VK_LWIN, 0, KEYEVENTF_KEYUP, 0);
+                    }
+                    if rwin_down {
+                        keybd_event(VK_RWIN, 0, KEYEVENTF_KEYUP, 0);
+                    }
+                }
+                return;
+            }
+
+            thread::sleep(poll_interval);
+        }
+    }
 
     /// Simulate Ctrl+V paste
     /// Works on Windows, macOS, and Linux
@@ -178,6 +240,21 @@ pub mod keyboard {
         log::info!("║ [COPY] Foreground Window Title: '{}'", window_title);
         log::info!("╚═══════════════════════════════════════════════════════════════");
 
+        // Capture clipboard sequence number BEFORE copy so we can detect
+        // whether Ctrl+C actually changed the clipboard.
+        let seq_before = unsafe { GetClipboardSequenceNumber() };
+        log::info!("[COPY] Clipboard sequence before: {}", seq_before);
+
+        // CRITICAL: hotkey (e.g. Ctrl+Shift+R) fires while user still holds
+        // Shift / Alt / Win. If we send Ctrl+C now, OS sees Ctrl+Shift+C
+        // (DevTools / Command Palette) — copy fails silently.
+        // Wait for user to physically release extra modifiers (max 250ms).
+        wait_for_modifiers_release(250);
+
+        // Tiny settle delay so the OS registers the modifier release
+        // before we re-press Ctrl.
+        thread::sleep(Duration::from_millis(20));
+
         unsafe {
             // Press Ctrl+C (same as 11old C#)
             log::info!("[COPY] Pressing Ctrl+C...");
@@ -196,43 +273,50 @@ pub mod keyboard {
         log::info!("║ [COPY] Total time: {:?}", elapsed);
         log::info!("╚═══════════════════════════════════════════════════════════════");
 
-        // Wait 100ms (faster than 11old)
-        log::info!("[COPY] ⏳ Waiting 100ms for clipboard update...");
-        thread::sleep(Duration::from_millis(100));
+        // Wait up to 200ms for clipboard sequence number to change.
+        // Polling is faster than a fixed sleep when the app responds quickly,
+        // and safer when the app is slow.
+        let mut seq_after = seq_before;
+        for _ in 0..20 {
+            thread::sleep(Duration::from_millis(10));
+            seq_after = unsafe { GetClipboardSequenceNumber() };
+            if seq_after != seq_before {
+                break;
+            }
+        }
 
-        log::info!("╔═══════════════════════════════════════════════════════════════");
-        log::info!("║ [COPY DEBUG] Checking clipboard after 100ms wait");
-        log::info!("╚═══════════════════════════════════════════════════════════════");
+        if seq_after == seq_before {
+            log::error!("╔═══════════════════════════════════════════════════════════════");
+            log::error!("║ [COPY] ❌ Clipboard sequence DID NOT change!");
+            log::error!("║ [COPY] before={} after={}", seq_before, seq_after);
+            log::error!("║ [COPY] Likely no text selected, or Ctrl+C was intercepted");
+            log::error!("╚═══════════════════════════════════════════════════════════════");
+            return Err("Clipboard did not change after Ctrl+C (no selection?)".to_string());
+        }
 
-        // Try to read clipboard to verify copy worked
+        log::info!(
+            "[COPY] ✅ Clipboard sequence changed: {} -> {}",
+            seq_before,
+            seq_after
+        );
+
+        // Read back to verify and log preview
         match arboard::Clipboard::new() {
             Ok(mut clipboard) => match clipboard.get_text() {
                 Ok(text) => {
+                    let preview: String = text.chars().take(100).collect();
                     log::info!("╔═══════════════════════════════════════════════════════════════");
-                    log::info!("║ [COPY DEBUG] ✅ Clipboard has text!");
-                    log::info!("║ [COPY DEBUG] Length: {} chars", text.len());
-                    log::info!(
-                        "║ [COPY DEBUG] Preview: {:?}",
-                        if text.len() > 100 {
-                            &text[..100]
-                        } else {
-                            &text
-                        }
-                    );
+                    log::info!("║ [COPY] ✅ Clipboard text captured");
+                    log::info!("║ [COPY] Length: {} chars", text.chars().count());
+                    log::info!("║ [COPY] Preview: {:?}", preview);
                     log::info!("╚═══════════════════════════════════════════════════════════════");
                 }
                 Err(e) => {
-                    log::error!("╔═══════════════════════════════════════════════════════════════");
-                    log::error!("║ [COPY DEBUG] ❌ Clipboard still empty!");
-                    log::error!("║ [COPY DEBUG] Error: {}", e);
-                    log::error!("║ [COPY DEBUG] This means Ctrl+C did not work");
-                    log::error!("╚═══════════════════════════════════════════════════════════════");
+                    log::warn!("[COPY] Sequence changed but get_text failed: {}", e);
                 }
             },
             Err(e) => {
-                log::error!("╔═══════════════════════════════════════════════════════════════");
-                log::error!("║ [COPY DEBUG] ❌ Cannot create clipboard instance: {}", e);
-                log::error!("╚═══════════════════════════════════════════════════════════════");
+                log::warn!("[COPY] Cannot create clipboard instance: {}", e);
             }
         }
 

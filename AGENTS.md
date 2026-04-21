@@ -5,8 +5,7 @@
 ## 0. CÁCH GIAO TIẾP
 
 ### Ngôn ngữ:
-- Trả lời 100% tiếng Việt, tự nhiên, dễ hiểu với người không biết code
-- Tên file, tên hàm, lệnh terminal: giữ nguyên tiếng Anh
+- Trả lời 100% tiếng Việt có dấu, tự nhiên, dễ hiểu với người không biết code
 
 ### Khi mô tả lỗi:
 - Nói theo góc nhìn người dùng, mô tả chuyện gì xảy ra trên màn hình
@@ -15,7 +14,7 @@
 
 ### Khi đề xuất hướng fix:
 - Giải thích bằng tình huống cụ thể, không dùng tên biến hay thuật ngữ
-  - ✅ "Cho app phân biệt 2 kiểu dừng: dừng vì lỗi mạng → xoá nhãn ngay, dừng vì bấm nút → giữ nhãn đợi tóm tắt xong rồi mới xoá"
+  - ✅ "Cho app phân biệt 2 kiểu dừng: dừng vì lỗi mạng → xóa nhãn ngay, dừng vì bấm nút → giữ nhãn đợi tóm tắt xong rồi mới xóa"
   - ❌ "Thêm field cancelled vào payload, frontend check !cancelled thì setSummarizeStatus(null)"
 
 ### Khi nào đưa code:
@@ -58,24 +57,42 @@
 
 | Key | Value |
 |-----|-------|
-| App | `<TÊN_APP>` (Tauri 2.x) |
+| App | `<TEN_APP>` (Tauri 2.x) |
 | Path | `<PROJECT_PATH>` |
-| Process | `<TÊN_APP>.exe` |
+| Process | `<TEN_APP>.exe` |
 | Frontend | React + Vite + TailwindCSS |
 | Backend | Rust 2021 + rusqlite 0.32 |
-| Log file | `$env:LOCALAPPDATA\<TÊN_APP>\logs\app.log` |
+| Log file | `$env:LOCALAPPDATA\<TEN_APP>\logs\app.log` |
+| DB | `$env:LOCALAPPDATA\<TEN_APP>\<TEN_APP>.db` |
+
+### Database:
+- DB có thể đã có dữ liệu thật — KHÔNG xóa tùy tiện
+- Khi thay đổi schema: sửa thẳng `CREATE TABLE` trong `db.rs`
+- ❌ KHÔNG viết migration code (ALTER TABLE, version check, v.v.)
+
+### Quy trình đổi schema (bắt buộc theo thứ tự):
+```
+1. Backup thủ công → copy DB cũ thành .bak
+2. Xóa DB cũ
+3. Build → Run → app tự tạo DB mới với schema mới (trống)
+4. Chạy script copy data từ .bak vào DB mới
+   Cột mới chưa có trong bak → dùng giá trị default hợp lý
+```
+- Script copy đặt trong `TEST/` để tái sử dụng
+- ❌ KHÔNG bỏ qua bước Backup dù chắc chắn không cần
 
 ### Cấu trúc thư mục gốc:
 ```
-<TÊN_DỰ_ÁN>/
+ROOT/
 ├── APP/          # Code chạy được (Tauri app)
 │   ├── src/          # Frontend (React + TS)
 │   ├── src-tauri/    # Backend (Rust)
 │   └── ...
-├── dev/          # Tài liệu phát triển tính năng
+├── DEV/          # Tài liệu phát triển tính năng
 │   └── tinh-nang-XX-ten/
+├── REPO/         # Code tham khảo, POC từ repo ngoài (đã .gitignore)
+├── TEST/         # Scripts test, dữ liệu mẫu để kiểm thử
 ├── SPEC/         # Quy trình chung (fullstack-skill, chuẩn code, template)
-├── ref/          # Tham khảo (đã .gitignore)
 └── AGENTS.md     # File này
 ```
 
@@ -85,9 +102,9 @@
 
 ```
 1. SỬA CODE → Edit file(s)
-2. KILL (chỉ khi sửa Rust) — tuỳ app:
+2. KILL (chỉ khi sửa Rust) — tùy app:
    a. Kill process chính:
-      Get-Process <TÊN_APP> -EA SilentlyContinue | Stop-Process -Force
+      Get-Process <TEN_APP> -EA SilentlyContinue | Stop-Process -Force
    b. Kill background processes (nếu app dùng node/server):
       Get-Process "node","cargo","rustc" -EA SilentlyContinue | Where-Object {$_.MainWindowTitle -eq ''} | Stop-Process -Force
    c. Đợi OS giải phóng tài nguyên:
@@ -103,7 +120,7 @@
 
 ### Quy tắc build:
 - Kill → Build → Run phải là 3 lệnh riêng biệt, KHÔNG gộp bằng `;`
-- Bước Kill tuỳ app: xem bảng "Thông tin project" để biết tên process và services cần kill
+- Bước Kill tùy app: xem bảng "Thông tin project" để biết tên process và services cần kill
 - Đợi 2s sau kill để OS giải phóng tài nguyên (file lock, port, handle)
 - Luôn build TRƯỚC run, dùng Debug mode
 - Full build chỉ khi cần release: `npm run tauri build -- --debug`
@@ -115,7 +132,7 @@
 - Message **tiếng Việt KHÔNG DẤU** (Unicode gây timeout trong PowerShell)
 - Commit type tiếng Anh: `feat`, `fix`, `refactor`, `docs`, `chore`, `style`, `test`
 - Luôn 1 commit duy nhất, luôn có body, subject < 72 ký tự
-- Thư mục `ref-*` đã được `.gitignore` loại trừ
+- Thư mục `REPO/` đã được `.gitignore` loại trừ
 
 ### Template:
 ```powershell
@@ -155,7 +172,7 @@ Files:
 User báo lỗi → Đọc logs → Tìm root cause → Sửa code → Kill → Build → Run → Báo user
 ```
 
-- **Đọc log file:** `Get-Content "<LOG_FILE>" -Tail 100`
+- **Đọc log file:** `Get-Content "$env:LOCALAPPDATA\<TEN_APP>\logs\app.log" -Tail 100`
 - **Đọc terminal:** Logs trong terminal đang chạy app
 - ❌ KHÔNG đoán mò — luôn đọc logs trước khi sửa
 - Nhiều lần fix cùng vấn đề → 1 commit duy nhất tổng hợp tất cả
@@ -175,3 +192,43 @@ User báo lỗi → Đọc logs → Tìm root cause → Sửa code → Kill → 
 - ❌ Không hack/workaround, over-engineering, any/unwrap bừa, dependency thừa
 - ❌ KHÔNG dùng `&str[..N]` trực tiếp — dùng `char_indices()` hoặc helper function (emoji=4 byte, tiếng Việt=2-3 byte → panic nếu cắt giữa ký tự)
 
+---
+
+## 7. LƯU VÀO BO_NAO (Second Brain)
+
+`BO_NAO/` là symlink nằm ngay trong project — truy cập trực tiếp, không cần quyền đặc biệt.
+
+### Tự động tạo raw khi:
+- Fix xong bug không hiển nhiên
+- Đưa ra quyết định thiết kế (chọn A thay vì B, có lý do cụ thể)
+- Phát hiện gotcha / lưu ý kỹ thuật đáng nhớ
+- Hoàn thành một tính năng lớn
+
+### Cách ghi:
+Tạo file mới tại `BO_NAO/raw/manual/YYYY-MM-DD-{project}-{chu-de}.md` với nội dung:
+
+```
+---
+app: manual
+type: raw
+date: YYYY-MM-DD
+source_url: ""
+---
+
+# {Tiêu đề ngắn}
+
+## Dự án
+{tên project: cutV / autoTrans / APP / ...}
+
+## Nội dung
+{Bug fix / Quyết định / Gotcha — đủ để đọc lại sau 3 tháng vẫn hiểu}
+
+## Chi tiết kỹ thuật
+{File liên quan, đoạn code quan trọng, lý do chọn giải pháp này}
+```
+
+### Quy tắc:
+- ❌ KHÔNG hỏi user có muốn lưu không — tự ghi luôn
+- ❌ KHÔNG ghi thẳng vào `wiki/` — phải qua `raw/` để BO_NAO pipeline xử lý
+- ✅ Ghi ngắn gọn, đủ context, không cần hoàn hảo
+- ✅ Sau khi tạo file raw → báo user 1 dòng: "Đã lưu vào BO_NAO/raw/manual/{tên-file}"
