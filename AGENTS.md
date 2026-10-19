@@ -1,5 +1,9 @@
 # QUY TẮC CHO TRỢ LÝ LẬP TRÌNH AI
 
+> **Mô tả:** File này là template hướng dẫn chung cho AI agent làm việc với Tauri desktop app (Rust + React). Áp dụng cho nhiều dự án khác nhau — thay thế `<TEN_APP>`, `<PROJECT_PATH>` bằng giá trị cụ thể của project đang làm.
+
+> **Lưu ý:** Không hardcode tên app hay đường dẫn cụ thể vào file này. Mỗi project có file AGENTS.md riêng, AI agent tự đọc và áp dụng theo context.
+
 ---
 
 ## 0. CÁCH GIAO TIẾP
@@ -42,11 +46,23 @@
 - ❌ KHÔNG kill khi chỉ đọc/xem code hoặc user đang test
 
 ### Git — CHỈ dùng khi user yêu cầu:
-- ✅ User nói "commit" → `git add -A` + `git commit`
+- ✅ User nói "commit" → `git status --short` → add đúng file → `git commit`
 - ✅ User nói "push" → `git push`
 - ❌ KHÔNG tự động commit sau build/run
 - ❌ CẤM: `git restore`, `git reset`, `git stash`, `git revert`, tạo/chuyển nhánh
+- ❌ KHÔNG dùng `git add -A` — trừ khi user nói "commit tất cả"
+- ✅ Luôn `git status --short` trước để biết file nào thay đổi, add từng file cụ thể
 - Sửa code bằng Edit tool, KHÔNG dùng git
+
+### Thao tác git NGUY HIỂM — PHẢI hỏi trước khi làm:
+Bất kỳ thao tác nào thay đổi working tree đều phải hỏi user xác nhận trước:
+- `git checkout` / `git restore` (khôi phục file về trạng thái trước)
+- `git reset` (quay lại commit trước)
+- `git stash` (tạm lưu thay đổi)
+- `git rebase` / `git amend` (thay đổi lịch sử)
+- Xóa nhánh, force push
+
+Khi cần thực hiện: dừng lại, mô tả chính xác thao tác, thay đổi gì, và hỏi "Tôi muốn làm X, đồng ý không?" — chờ reply trước khi làm.
 
 ### Quản lý file:
 - ❌ KHÔNG tạo file .md khi không được yêu cầu
@@ -66,34 +82,61 @@
 | DB | `$env:LOCALAPPDATA\<TEN_APP>\<TEN_APP>.db` |
 
 ### Database:
-- DB có thể đã có dữ liệu thật — KHÔNG xóa tùy tiện
-- Khi thay đổi schema: sửa thẳng `CREATE TABLE` trong `db.rs`
-- ❌ KHÔNG viết migration code (ALTER TABLE, version check, v.v.)
+- App luôn tạo DB mới đúng từ đầu — schema nằm trực tiếp trong `db/mod.rs`
+- ❌ KHÔNG dùng migration system có version check
+- Khi thay đổi schema: sửa trực tiếp SQL trong `db/mod.rs` function `create_schema()`
 
-### Quy trình đổi schema (bắt buộc theo thứ tự):
+### Phân loại thay đổi schema:
+
+**Loại 1 — Thêm cột mới (ADD COLUMN):**
+- Dùng `ALTER TABLE ... ADD COLUMN ... DEFAULT <value>` trực tiếp trên DB hiện tại
+- Sửa `create_schema()` trong `db/mod.rs` để DB mới tạo cũng có cột đó
+- Backup trước khi chạy ALTER (phòng ngừa), nhưng KHÔNG cần xóa DB hay migrate data
+- Các row cũ tự nhận giá trị DEFAULT — an toàn, không mất dữ liệu
+
+```powershell
+# Backup
+Copy-Item "$env:LOCALAPPDATA\<TEN_APP>\<TEN_APP>.db" "$env:LOCALAPPDATA\<TEN_APP>\<TEN_APP>_backup_$(Get-Date -Format 'yyyyMMdd_HHmmss').db"
+# Thêm cột
+python -c "import sqlite3; conn = sqlite3.connect(r'...path...'); conn.execute('ALTER TABLE foo ADD COLUMN bar INTEGER DEFAULT 0'); conn.commit(); conn.close()"
 ```
-1. Backup thủ công → copy DB cũ thành .bak
+
+**Loại 2 — Thay đổi phức tạp (đổi kiểu, xóa cột, rename, đổi constraint):**
+- SQLite không hỗ trợ ALTER COLUMN/DROP COLUMN trực tiếp → phải tạo lại DB
+- Quy trình bắt buộc theo thứ tự:
+```
+1. Backup thủ công → copy DB cũ thành .bak (nếu có dữ liệu cần giữ)
 2. Xóa DB cũ
-3. Build → Run → app tự tạo DB mới với schema mới (trống)
-4. Chạy script copy data từ .bak vào DB mới
+3. Sửa schema trong db/mod.rs
+4. Build → Run → app tự tạo DB mới với schema mới (trống)
+5. (Optional) Chạy script copy data từ .bak vào DB mới
    Cột mới chưa có trong bak → dùng giá trị default hợp lý
 ```
 - Script copy đặt trong `TEST/` để tái sử dụng
-- ❌ KHÔNG bỏ qua bước Backup dù chắc chắn không cần
+- ❌ KHÔNG bỏ qua bước Backup nếu có dữ liệu thật
 
 ### Cấu trúc thư mục gốc:
 ```
-ROOT/
+<PROJECT_PATH>\
 ├── APP/          # Code chạy được (Tauri app)
 │   ├── src/          # Frontend (React + TS)
 │   ├── src-tauri/    # Backend (Rust)
 │   └── ...
-├── DEV/          # Tài liệu phát triển tính năng
-│   └── tinh-nang-XX-ten/
 ├── REPO/         # Code tham khảo, POC từ repo ngoài (đã .gitignore)
-├── TEST/         # Scripts test, dữ liệu mẫu để kiểm thử
 ├── SPEC/         # Quy trình chung (fullstack-skill, chuẩn code, template)
 └── AGENTS.md     # File này
+
+C:\Users\hokha\Desktop\DEV\
+├── CORE/                    # Module dùng chung — cấu trúc 2 cấp: nhóm > module
+│   ├── tiktok-download/     # NHÓM: tải video TikTok
+│   │   ├── TONG-HOP.md      # Bảng so sánh tool, winner
+│   │   ├── KINH-NGHIEM.md   # Kinh nghiệm chung cả nhóm
+│   │   └── <module>/
+│   ├── tiktok-url/          # NHÓM: xử lý URL TikTok
+│   ├── notebooklm/          # NHÓM: tích hợp NotebookLM
+│   └── <nhom-moi>/          # Tạo khi chưa có nhóm phù hợp
+└── <TEN_APP>\               # Thử nghiệm riêng cho app này
+    └── tinh-nang-XX-ten\
 ```
 
 ---
@@ -102,28 +145,71 @@ ROOT/
 
 ```
 1. SỬA CODE → Edit file(s)
-2. KILL (chỉ khi sửa Rust) — tùy app:
-   a. Kill process chính:
-      Get-Process <TEN_APP> -EA SilentlyContinue | Stop-Process -Force
-   b. Kill background processes (nếu app dùng node/server):
-      Get-Process "node","cargo","rustc" -EA SilentlyContinue | Where-Object {$_.MainWindowTitle -eq ''} | Stop-Process -Force
-   c. Đợi OS giải phóng tài nguyên:
-      Start-Sleep -Seconds 2
+2. KILL (chỉ khi sửa Rust):
+   a. List process đang chạy:
+      Get-Process | Where-Object { $_.ProcessName -match '<TEN_APP>|cargo' } | Select-Object Id, ProcessName
+   b. Kill theo PID cụ thể (thay <PID1>, <PID2> bằng PID thực tế):
+      Stop-Process -Id <PID1>,<PID2>,<PID3> -Force -EA SilentlyContinue
 3. BUILD (timeout=120):
    cd "<PROJECT_PATH>\src-tauri"; cargo build 2>&1 | Select-Object -Last 20
    ├─ Output có "Finished" → OK, tiếp bước 4
    └─ Output có "error" → Sửa code, quay lại bước 3
-4. RUN APP (wait=false):
-   cd "<PROJECT_PATH>"; npm run tauri dev
+4. RUN APP (fire-and-forget):
+   Start-Process "npm.cmd" -ArgumentList "run tauri dev" -WorkingDirectory "<PROJECT_PATH>"
 5. BÁO CÁO → Đợi user test/commit/task tiếp
 ```
 
+### Quy tắc kill:
+- **LUÔN list process trước khi kill** — tránh kill nhầm Kilo CLI
+- **Kill theo PID cụ thể** — KHÔNG kill theo tên process chung (node, cargo, rustc)
+- Chỉ kill: `<TEN_APP>.exe` + các `cargo` process liên quan
+- ❌ **TUYỆT ĐỐI KHÔNG kill node** — Kilo CLI cũng là node process → kill = tự giết mình
+
 ### Quy tắc build:
 - Kill → Build → Run phải là 3 lệnh riêng biệt, KHÔNG gộp bằng `;`
-- Bước Kill tùy app: xem bảng "Thông tin project" để biết tên process và services cần kill
-- Đợi 2s sau kill để OS giải phóng tài nguyên (file lock, port, handle)
 - Luôn build TRƯỚC run, dùng Debug mode
-- Full build chỉ khi cần release: `npm run tauri build -- --debug`
+- Windows/PowerShell: luôn dùng `npm.cmd`, KHÔNG dùng `npm` trần vì có thể bị resolve sang `C:\Program Files\nodejs\npm.ps1`
+- Full build chỉ khi cần release: `npm.cmd run tauri build -- --debug`
+
+### Quy tắc run:
+- Dùng `Start-Process` **không có** `-NoNewWindow` — spawn process hoàn toàn độc lập, trả về ngay lập tức, không stream output về terminal
+- KHÔNG dùng `npm.cmd run tauri dev` trực tiếp vì app sẽ tắt khi terminal đóng
+
+### ⚠️ Khi gặp lỗi port bị chiếm (Port 1434 is already in use):
+- **Nguyên nhân:** Process npm/vite từ lần chạy trước vẫn còn sống
+- **Giải pháp tốt nhất:** Nhờ user tự Ctrl+C trong terminal đang chạy `npm run tauri dev`
+- **Giải pháp dự phòng:** Kill process đang dùng port:
+  ```powershell
+  Get-NetTCPConnection -LocalPort 1434 -EA SilentlyContinue | Select-Object -ExpandProperty OwningProcess | ForEach-Object { Stop-Process -Id $_ -Force -EA SilentlyContinue }
+  ```
+- ❌ KHÔNG kill tất cả node process vì sẽ kill cả Kilo CLI
+
+---
+
+## 3.1. RECALL LỊCH SỬ CHAT
+
+Khi user dùng 1 trong các từ khóa sau → **BẮT BUỘC** dùng tool `kilo_local_recall` để đọc lại session cũ, KHÔNG được đoán mò theo trí nhớ hiện tại:
+
+| Từ khóa user nói | Hành động |
+|---|---|
+| "recall \<chủ đề\>" | `kilo_local_recall search` theo chủ đề |
+| "đọc lại lịch sử \<X\>" | search + read session khớp |
+| "session \<tên\>", "mở lại session \<tên\>" | search theo tên → read |
+| "trước đây ta bàn gì về \<X\>" | search theo X → read top 1-2 |
+| "xem lại chat về \<X\>" | search + read |
+| "tôi từng nhắc vấn đề này" | search theo keyword trong câu hiện tại → read |
+| "lịch sử cuộc trò chuyện" | hỏi user chủ đề/tên session cụ thể nếu chưa rõ |
+
+### Quy trình recall:
+1. `kilo_local_recall mode=search query=<keyword>` — tìm session
+2. `kilo_local_recall mode=read sessionID=<id>` — đọc nội dung
+3. Nếu output bị truncated → dùng `Select-String` hoặc Read tool trên file trong `C:\Users\hokha\.local\share\kilo\tool-output\` để grep phần cần thiết
+4. Tóm tắt 3-5 ý chính cho user TRƯỚC khi tiếp tục công việc
+
+### Lưu ý:
+- Session hiện tại (chưa `/compact`) → KHÔNG cần recall, cứ scroll context
+- Session khác hoặc đã compact → PHẢI recall, không tự bịa
+- Nếu không tìm thấy session khớp → hỏi user tên/từ khóa cụ thể hơn
 
 ---
 
@@ -136,7 +222,8 @@ ROOT/
 
 ### Template:
 ```powershell
-git add -A
+git diff --stat HEAD                  # 1. Đọc diff trước, biết file nào thay đổi
+git add <file1> <file2> ...           # 2. Add đúng file cụ thể
 git commit -m "type(category): Subject ngan gon" -m "Changes:
 - Thay doi 1
 - Thay doi 2
@@ -146,8 +233,16 @@ Files:
 - path/to/file2.tsx"
 ```
 
+### Quy tắc add:
+- ❌ KHÔNG dùng `git add -A` — dễ commit nhầm file không liên quan
+- ✅ Luôn `git diff --stat HEAD` trước để biết file nào thay đổi
+- ✅ Add từng file cụ thể hoặc theo folder liên quan
+- Ngoại lệ: user nói "commit tất cả" → mới dùng `git add -A`
+
 ### Ví dụ đúng:
 ```powershell
+git diff --stat HEAD
+git add src-tauri/src/script_studio/ src/components/vu-tru-kich-ban/
 git commit -m "feat(script-studio): Them Tu Tri Co Kiem Soat" -m "Changes:
 - 7 backend services: youtube_crawl, trends, news, topic_scorer
 - Migration 06+07: mo rong sb_channels, them 4 bang moi
@@ -159,6 +254,7 @@ Files:
 
 ### Ví dụ SAI:
 ```bash
+❌ git add -A  # commit cả file không liên quan
 ❌ git commit -m "feat: Subject qua dai voi tat ca chi tiet nhoi het vao day thay vi dua xuong body"
 ❌ git commit -m "fix(license): Sửa lỗi duplicate"  # Tiếng Việt CÓ DẤU
 ❌ Tách nhiều commits cho 1 lần thay đổi
@@ -192,43 +288,43 @@ User báo lỗi → Đọc logs → Tìm root cause → Sửa code → Kill → 
 - ❌ Không hack/workaround, over-engineering, any/unwrap bừa, dependency thừa
 - ❌ KHÔNG dùng `&str[..N]` trực tiếp — dùng `char_indices()` hoặc helper function (emoji=4 byte, tiếng Việt=2-3 byte → panic nếu cắt giữa ký tự)
 
+### Suy nghĩ trước khi làm:
+- Khi yêu cầu mơ hồ hoặc có nhiều cách hiểu → nêu rõ giả định và hỏi, KHÔNG tự chọn im lặng rồi làm
+- Nếu có cách tiếp cận đơn giản hơn → nói ra, phản biện khi cần
+- Nếu không chắc về phạm vi (file nào, trường nào, hành vi nào) → dừng lại và hỏi trước khi implement
+
+### Sửa đổi như phẫu thuật:
+- Chỉ chạm vào đúng những gì yêu cầu — không "cải thiện" code, comment, định dạng xung quanh
+- Không refactor những thứ không bị hỏng
+- Sau khi sửa: xóa import/biến/hàm mà CHÍNH thay đổi của mình làm thành unused — nhưng KHÔNG xóa dead code có sẵn trừ khi được yêu cầu
+- Kiểm tra: mỗi dòng thay đổi phải trực tiếp liên quan đến yêu cầu của user
+
+### Đọc trước khi viết:
+- Trước khi thêm code mới: đọc các export liên quan, caller trực tiếp, utility dùng chung
+- "Trông có vẻ độc lập" là nguy hiểm — nếu không chắc tại sao code được cấu trúc theo cách đó, hỏi trước
+- Không thêm dependency mới khi chưa kiểm tra xem đã có sẵn trong project chưa
+
+### Xử lý mâu thuẫn giữa các pattern:
+- Khi 2 pattern trong codebase mâu thuẫn nhau: chọn 1 (ưu tiên cái mới hơn / được test nhiều hơn)
+- Giải thích lý do chọn, đánh dấu cái còn lại để cleanup sau
+- ❌ KHÔNG blend 2 pattern mâu thuẫn thành 1 thứ không ai muốn
+
 ---
 
-## 7. LƯU VÀO BO_NAO (Second Brain)
+## 7. KIỂM SOÁT CHẤT LƯỢNG
 
-`BO_NAO/` là symlink nằm ngay trong project — truy cập trực tiếp, không cần quyền đặc biệt.
+### Checkpoint sau mỗi bước quan trọng:
+- Sau mỗi bước lớn: tóm tắt đã làm gì, đã verify gì, còn lại gì
+- Không tiếp tục từ trạng thái không thể mô tả lại được
+- Nếu mất phương hướng: dừng lại, nêu rõ đang ở đâu trước khi tiếp tục
 
-### Tự động tạo raw khi:
-- Fix xong bug không hiển nhiên
-- Đưa ra quyết định thiết kế (chọn A thay vì B, có lý do cụ thể)
-- Phát hiện gotcha / lưu ý kỹ thuật đáng nhớ
-- Hoàn thành một tính năng lớn
+### Báo cáo trung thực — không che giấu:
+- "Hoàn thành" là sai nếu có bất kỳ bước nào bị skip im lặng
+- "Test pass" là sai nếu có test nào bị bỏ qua
+- Mặc định: nêu rõ điểm không chắc chắn, không giấu
+- Nếu gặp lỗi không giải quyết được sau 2 lần thử: dừng lại, mô tả root cause, đề xuất hướng khác — không tiếp tục patch mù
 
-### Cách ghi:
-Tạo file mới tại `BO_NAO/raw/manual/YYYY-MM-DD-{project}-{chu-de}.md` với nội dung:
-
-```
----
-app: manual
-type: raw
-date: YYYY-MM-DD
-source_url: ""
----
-
-# {Tiêu đề ngắn}
-
-## Dự án
-{tên project: cutV / autoTrans / APP / ...}
-
-## Nội dung
-{Bug fix / Quyết định / Gotcha — đủ để đọc lại sau 3 tháng vẫn hiểu}
-
-## Chi tiết kỹ thuật
-{File liên quan, đoạn code quan trọng, lý do chọn giải pháp này}
-```
-
-### Quy tắc:
-- ❌ KHÔNG hỏi user có muốn lưu không — tự ghi luôn
-- ❌ KHÔNG ghi thẳng vào `wiki/` — phải qua `raw/` để BO_NAO pipeline xử lý
-- ✅ Ghi ngắn gọn, đủ context, không cần hoàn hảo
-- ✅ Sau khi tạo file raw → báo user 1 dòng: "Đã lưu vào BO_NAO/raw/manual/{tên-file}"
+### Khi nào dùng AI, khi nào dùng code:
+- Dùng AI cho: phân loại, soạn thảo, tóm tắt, trích xuất thông tin
+- ❌ KHÔNG dùng AI cho: routing logic, retry logic, transform có thể làm bằng code thuần
+- Nếu code có thể trả lời → để code trả lời, không hỏi AI

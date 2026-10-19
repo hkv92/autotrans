@@ -10,7 +10,7 @@ echo.
 :: Kill app if running
 echo [1/3] Dang tat app neu dang chay...
 taskkill /F /IM AutoTrans.exe /T 2>nul
-for /f "tokens=5" %%a in ('netstat -aon ^| findstr ":1424 " 2^>nul') do taskkill /F /PID %%a 2>nul
+for /f "tokens=5" %%a in ('netstat -aon ^| findstr ":1426 " 2^>nul') do taskkill /F /PID %%a 2>nul
 timeout /t 2 >nul
 
 :: Build release
@@ -18,6 +18,10 @@ echo.
 echo [2/3] Dang build release...
 echo.
 cd /d "%~dp0"
+if not exist "node_modules" (
+    echo      Chua co node_modules, dang chay npm install...
+    call npm install
+)
 call npm run tauri build
 
 :: Check result
