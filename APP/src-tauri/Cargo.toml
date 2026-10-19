@@ -57,10 +57,10 @@ tauri-plugin-oauth = "2"
 
 # Google Sheets API
 google-sheets4 = "6.0"
-yup-oauth2 = "11"
+yup-oauth2 = { version = "11", default-features = false, features = ["hyper-rustls", "ring"] }
 hyper = { version = "1.0", features = ["full"] }
 hyper-util = { version = "0.1", features = ["full", "tokio", "client", "client-legacy"] }
-hyper-rustls = { version = "0.27", features = ["http2", "webpki-tokio", "native-tokio"] }
+hyper-rustls = { version = "0.27", default-features = false, features = ["http1", "http2", "ring", "webpki-tokio", "native-tokio"] }
 http-body-util = "0.1"
 
 [target.'cfg(windows)'.dependencies]

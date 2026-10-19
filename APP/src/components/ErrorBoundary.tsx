@@ -1,12 +1,9 @@
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import React from 'react';
-import { ErrorBoundary as ReactErrorBoundary } from 'react-error-boundary';
+import { ErrorBoundary as ReactErrorBoundary, type FallbackProps } from 'react-error-boundary';
 import { Button } from './ui/button';
 
-interface ErrorFallbackProps {
-  error: Error;
-  resetErrorBoundary: () => void;
-}
+type ErrorFallbackProps = FallbackProps;
 
 function ErrorFallback({ error, resetErrorBoundary }: ErrorFallbackProps) {
   return (
@@ -15,7 +12,7 @@ function ErrorFallback({ error, resetErrorBoundary }: ErrorFallbackProps) {
       <div className="text-center space-y-2">
         <h2 className="text-lg font-semibold">Đã xảy ra lỗi</h2>
         <p className="text-sm text-muted-foreground max-w-md">
-          {error.message || 'Lỗi không xác định'}
+          {(error instanceof Error && error.message) || 'Lỗi không xác định'}
         </p>
       </div>
       <Button
@@ -34,7 +31,7 @@ function ErrorFallback({ error, resetErrorBoundary }: ErrorFallbackProps) {
 interface AppErrorBoundaryProps {
   children: React.ReactNode;
   fallback?: React.ComponentType<ErrorFallbackProps>;
-  onError?: (error: Error, errorInfo: React.ErrorInfo) => void;
+  onError?: (error: unknown, errorInfo: React.ErrorInfo) => void;
   onReset?: () => void;
 }
 

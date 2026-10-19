@@ -9,7 +9,7 @@ echo.
 
 :: Kill app and related processes
 echo [1/3] Dang tat app neu dang chay...
-taskkill /F /IM AutoTrans.exe /T 2>nul
+taskkill /F /IM tauri-app.exe /T 2>nul
 :: Chỉ kill node đang giữ port 1426 (Vite dev server), không kill tất cả node
 for /f "tokens=5" %%a in ('netstat -aon ^| findstr ":1426 " 2^>nul') do taskkill /F /PID %%a 2>nul
 timeout /t 2 >nul
@@ -40,4 +40,5 @@ echo.
 echo      Press Ctrl+C to stop
 echo.
 
-npm run tauri dev
+call npm run tauri dev
+pause
