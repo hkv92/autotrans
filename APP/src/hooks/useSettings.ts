@@ -20,8 +20,8 @@ interface SettingsStore {
   getDefaultBindings: () => Promise<Record<string, ShortcutBinding>>;
   changeBinding: (id: string, binding: string) => Promise<BindingResponse>;
   resetBinding: (id: string) => Promise<BindingResponse>;
-  suspendBinding: (id: string) => Promise<void>;
-  resumeBinding: (id: string) => Promise<void>;
+  suspendBinding: () => Promise<void>;
+  resumeBinding: () => Promise<void>;
 }
 
 // Debounce timer for auto-save
@@ -149,17 +149,17 @@ export const useSettings = create<SettingsStore>((set, get) => ({
     }
   },
 
-  suspendBinding: async (id: string) => {
+  suspendBinding: async () => {
     try {
-      await invoke("suspend_binding", { id });
+      await invoke("suspend_binding");
     } catch (error) {
       logger.error("Failed to suspend binding:", error);
     }
   },
 
-  resumeBinding: async (id: string) => {
+  resumeBinding: async () => {
     try {
-      await invoke("resume_binding", { id });
+      await invoke("resume_binding");
     } catch (error) {
       logger.error("Failed to resume binding:", error);
     }

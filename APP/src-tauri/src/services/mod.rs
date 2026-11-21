@@ -1,5 +1,4 @@
 pub mod settings;
-pub mod license;
 pub mod translation;
 pub mod hotkey;
 pub mod clipboard;
@@ -9,3 +8,4 @@ pub mod simple_cache;
 pub mod logger;
 pub mod voice_to_text;
 pub mod voice_overlay;
+pub mod workflow;

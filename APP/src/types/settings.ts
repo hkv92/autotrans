@@ -36,8 +36,6 @@ export interface MicDevice {
 export interface Settings {
   primaryLanguage: string;
   secondaryLanguage: string;
-  translateShortcut: string;
-  replaceShortcut: string;
   autoCloseSeconds: number;
   rememberPosition: boolean;
   popupLeft: number;
@@ -57,6 +55,6 @@ export interface Settings {
   // Voice overlay position (distance from bottom of screen in pixels)
   voiceOverlayBottomOffset?: number;
 
-  // Keyboard shortcuts (replaces translateShortcut, replaceShortcut)
+  // Phim tat: Rust quan ly, key = "transcribe" | "translate" | "replace"
   bindings?: Record<string, ShortcutBinding>;
 }

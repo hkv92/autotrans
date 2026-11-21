@@ -2,8 +2,8 @@ mod commands;
 mod services;
 mod error;
 
-use commands::{settings, license, translation, hotkey, clipboard, secure_store, voice_to_text};
-use services::hotkey::{HotkeyManager, setup_hotkey_handler};
+use commands::{settings, translation, hotkey, clipboard, secure_store, voice_to_text};
+use services::hotkey::HotkeyManager;
 use services::clipboard::ClipboardService;
 use services::window_manager::WindowManager;
 use tauri::{Manager, menu::{Menu, MenuItem}, tray::{TrayIconBuilder, TrayIconEvent}};
@@ -104,7 +104,6 @@ fn initialize_app() {
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
-        .plugin(tauri_plugin_oauth::init())
         .plugin({
             #[cfg(target_os = "macos")]
             let autostart = tauri_plugin_autostart::init(
@@ -120,7 +119,7 @@ fn initialize_app() {
 
             autostart
         })
-        .manage(HotkeyManager::new())
+        .manage(HotkeyManager::default())
         .manage(ClipboardService::new().expect("Failed to initialize clipboard"))
         .setup(|app| {
             // Initialize Window Manager
@@ -152,9 +151,10 @@ fn initialize_app() {
                 }
             });
             
-            // Setup hotkey event handler (plugin-based)
-            setup_hotkey_handler(&app.handle());
-            
+            // Phim tat: Rust tu xu ly dich / thay the / ghi am, khong qua giao dien
+            services::workflow::init(app.handle());
+            app.state::<HotkeyManager>().apply_stored(app.handle());
+
             // Setup system tray
             let quit_item = MenuItem::with_id(app, "quit", "Thoát", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&quit_item])?;
@@ -438,37 +438,11 @@ fn initialize_app() {
             secure_store::secure_store_get,
             secure_store::secure_store_delete,
             secure_store::secure_store_has,
-            // License
-            license::start_trial,
-            license::get_trial_info,
-            license::check_trial_active,
-            license::check_trial_expired,
-            license::get_remaining_minutes,
-            license::update_to_pending,
-            license::update_to_pro,
-            license::get_hardware_info,
-            license::get_hardware_id,
-            license::has_trial_file,
-            license::get_license_state,
-            // Google Sign-In + License Activation
-            license::google_is_signed_in,
-            license::google_signin,
-            license::google_complete_signin,
-            license::google_signout,
-            license::google_get_email,
-            license::register_for_pro,
-            license::activate_license_key,
-            license::sync_trial_with_sheet,
             // Translation
             translation::translate_text,
             translation::detect_language,
             translation::translate_smart,
-            // Hotkey (plugin-based)
-            hotkey::register_hotkey,
-            hotkey::unregister_hotkey,
-            hotkey::get_current_hotkey,
-            hotkey::is_hotkey_registered,
-            // Binding commands
+            // Phim tat
             hotkey::get_bindings,
             hotkey::get_default_bindings,
             hotkey::change_binding,

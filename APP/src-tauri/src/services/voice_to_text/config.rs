@@ -18,6 +18,7 @@ pub struct VoiceConfig {
     pub selected_mic: Option<String>,
 
     /// Phim tat giu de ghi am
+    #[serde(default = "default_hotkey")]
     pub hotkey: String,
 
     /// Ngon ngu chinh: "vi", "en", ...
@@ -37,12 +38,16 @@ pub struct VoiceConfig {
     pub push_to_talk: bool,
 }
 
+fn default_hotkey() -> String {
+    "F6".to_string()
+}
+
 impl Default for VoiceConfig {
     fn default() -> Self {
         Self {
             soniox_api_key: String::new(),
             selected_mic: None,
-            hotkey: "F6".to_string(),
+            hotkey: default_hotkey(),
             language: "vi".to_string(),
             translation_enabled: true,
             translation_mode: TranslationMode::OneWay,

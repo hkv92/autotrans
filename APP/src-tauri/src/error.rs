@@ -24,10 +24,6 @@ pub enum AppError {
     #[error("Translation failed: {0}")]
     Translation(String),
 
-    /// License/trial errors
-    #[error("License error: {0}")]
-    License(String),
-
     /// Hotkey registration errors
     #[error("Hotkey error: {0}")]
     Hotkey(String),
@@ -89,9 +85,6 @@ impl AppError {
                 "Translation service unavailable. Please check your internet connection."
                     .to_string()
             }
-            AppError::License(_) => {
-                "License validation failed. Please check your license key.".to_string()
-            }
             AppError::Hotkey(_) => {
                 "Hotkey registration failed. The key combination may be in use.".to_string()
             }
@@ -117,7 +110,6 @@ impl AppError {
             AppError::Storage(_) => true,         // Can retry or use cache
             AppError::Security(_) => false,       // Corruption is serious
             AppError::Translation(_) => true,     // Can retry or use cache
-            AppError::License(_) => false,        // License issues need user action
             AppError::Hotkey(_) => true,          // Can try different key
             AppError::Clipboard(_) => true,       // Transient issue
             AppError::Window(_) => true,          // Can retry
@@ -186,9 +178,6 @@ macro_rules! error {
     };
     (Translation, $($arg:tt)*) => {
         $crate::error::AppError::Translation(format!($($arg)*))
-    };
-    (License, $($arg:tt)*) => {
-        $crate::error::AppError::License(format!($($arg)*))
     };
     (Hotkey, $($arg:tt)*) => {
         $crate::error::AppError::Hotkey(format!($($arg)*))

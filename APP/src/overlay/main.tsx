@@ -1,7 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { VoiceOverlayWindow } from "../components/VoiceOverlayWindow";
-import "../globals.css";
+import "../index.css";
 
 console.log("🎤 [Overlay] ========== OVERLAY WINDOW STARTING ==========");
 console.log("🎤 [Overlay] Location:", window.location.href);

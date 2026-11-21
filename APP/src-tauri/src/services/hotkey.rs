@@ -1,147 +1,84 @@
-use serde::Serialize;
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
-use tauri::{AppHandle, Emitter};
+use std::sync::Mutex;
+
+use tauri::AppHandle;
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
-/// Event payload sent to frontend with shortcut and press state
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct HotkeyEvent {
-    pub shortcut: String,
-    pub is_pressed: bool,
+use crate::services::settings::{self, ACTIONS};
+use crate::services::workflow;
+
+/// Giu phim tat dang dang ky cua tung hanh dong (id hanh dong -> phim).
+/// Moi thao tac chi dong toi mot hanh dong, nen doi phim nay khong lam mat phim kia.
+#[derive(Default)]
+pub struct HotkeyManager {
+    registered: Mutex<HashMap<String, Shortcut>>,
 }
 
-pub struct HotkeyManager {
-    /// Map of shortcut string -> Shortcut for multiple hotkeys
-    registered_hotkeys: Arc<Mutex<HashMap<String, Shortcut>>>,
+/// Chuyen chuoi dang "Ctrl+Shift+R" thanh phim tat cua Tauri.
+pub fn parse_shortcut(text: &str) -> Result<Shortcut, String> {
+    text.trim()
+        .parse::<Shortcut>()
+        .map_err(|e| format!("Phim tat '{}' khong hop le: {}", text, e))
 }
 
 impl HotkeyManager {
-    pub fn new() -> Self {
-        Self {
-            registered_hotkeys: Arc::new(Mutex::new(HashMap::new())),
+    /// Dang ky phim cua moi hanh dong theo cai dat da luu (hoac mac dinh).
+    /// Phim nao loi chi bi ghi log, khong chan cac phim con lai.
+    pub fn apply_stored(&self, app: &AppHandle) {
+        let bindings = settings::load_bindings(app);
+        for action in ACTIONS {
+            let Some(binding) = bindings.get(action) else { continue };
+            match self.set(app, action, Some(&binding.current_binding)) {
+                Ok(()) => log::info!("[Hotkey] {} = {}", action, binding.current_binding),
+                Err(e) => log::error!(
+                    "[Hotkey] Khong dang ky duoc '{}' ({}): {}",
+                    action,
+                    binding.current_binding,
+                    e
+                ),
+            }
         }
     }
 
-    /// Register a global hotkey (supports multiple hotkeys)
-    pub fn register_hotkey(&self, app: &AppHandle, shortcut_str: &str) -> Result<(), String> {
-        log::info!("[Hotkey] Registering hotkey: {}", shortcut_str);
+    /// Tam ngat tat ca phim tat (khi nguoi dung dang bam to hop phim moi trong cai dat).
+    pub fn suspend_all(&self, app: &AppHandle) {
+        for action in ACTIONS {
+            if let Err(e) = self.set(app, action, None) {
+                log::warn!("[Hotkey] Khong tam ngat duoc '{}': {}", action, e);
+            }
+        }
+    }
 
-        // Parse shortcut string
-        let shortcut: Shortcut = shortcut_str.parse().map_err(|e| {
-            log::error!("[Hotkey] Invalid shortcut format: {}", e);
-            format!("Invalid shortcut format: {}", e)
-        })?;
-
-        // Check if already registered (unregister first to avoid duplicate)
-        let mut hotkeys = self
-            .registered_hotkeys
+    /// Gan phim cho mot hanh dong. `None` = go phim cua hanh dong do.
+    /// Neu dang ky phim moi that bai thi hanh dong tro thanh chua co phim; nguoi goi tu khoi phuc.
+    pub fn set(&self, app: &AppHandle, action: &str, shortcut: Option<&str>) -> Result<(), String> {
+        let new = shortcut.map(parse_shortcut).transpose()?;
+        let mut registered = self
+            .registered
             .lock()
             .map_err(|e| format!("Hotkey lock poisoned: {}", e))?;
-        if let Some(old_shortcut) = hotkeys.get(shortcut_str) {
-            log::info!("[Hotkey] Unregistering existing hotkey: {}", shortcut_str);
-            let _ = app.global_shortcut().unregister(old_shortcut.clone());
+
+        if let Some(old) = registered.remove(action) {
+            if Some(old) == new {
+                registered.insert(action.to_string(), old);
+                return Ok(());
+            }
+            if let Err(e) = app.global_shortcut().unregister(old) {
+                log::warn!("[Hotkey] Go phim cu cua '{}' loi: {}", action, e);
+            }
         }
 
-        // Clone app handle for closure
-        let app_clone = app.clone();
-        let _shortcut_clone = shortcut.clone();
-        let shortcut_str_clone = shortcut_str.to_string();
-        let shortcut_str_emit = shortcut_str.to_string(); // For emit
-
-        // Register new hotkey with handler
+        let Some(new) = new else { return Ok(()) };
+        let action_id = action.to_string();
         app.global_shortcut()
-            .on_shortcut(shortcut.clone(), move |_app, _shortcut, event| {
-                // Detect keydown vs keyup using event.state (like Handy project)
-                let is_pressed = event.state == ShortcutState::Pressed;
-
-                log::info!(
-                    "[Hotkey] *** HOTKEY {}: {} ***",
-                    if is_pressed { "PRESSED" } else { "RELEASED" },
-                    shortcut_str_clone
-                );
-
-                // Emit event to frontend with shortcut AND is_pressed flag
-                let payload = HotkeyEvent {
-                    shortcut: shortcut_str_emit.clone(),
-                    is_pressed,
-                };
-                let _ = app_clone.emit("hotkey-pressed", payload);
+            .on_shortcut(new, move |app, _shortcut, event| {
+                workflow::on_hotkey(app, &action_id, event.state == ShortcutState::Pressed);
             })
-            .map_err(|e| {
-                log::error!("[Hotkey] Failed to register: {}", e);
-                format!("Failed to register hotkey: {}", e)
-            })?;
+            .map_err(|e| format!("Khong dang ky duoc phim tat: {}", e))?;
 
-        // Save to state
-        hotkeys.insert(shortcut_str.to_string(), shortcut.clone());
-        log::info!(
-            "[Hotkey] ✓ Hotkey registered successfully: {} (Total: {})",
-            shortcut_str,
-            hotkeys.len()
-        );
-
+        registered.insert(action.to_string(), new);
         Ok(())
     }
-
-    /// Unregister ALL hotkeys
-    pub fn unregister_hotkey(&self, app: &AppHandle) -> Result<(), String> {
-        let mut hotkeys = self
-            .registered_hotkeys
-            .lock()
-            .map_err(|e| format!("Hotkey lock poisoned: {}", e))?;
-
-        if hotkeys.is_empty() {
-            log::info!("[Hotkey] No hotkeys to unregister");
-            return Ok(());
-        }
-
-        log::info!("[Hotkey] Unregistering {} hotkey(s)", hotkeys.len());
-        for (key, shortcut) in hotkeys.iter() {
-            log::info!("[Hotkey] Unregistering: {}", key);
-            let _ = app.global_shortcut().unregister(shortcut.clone());
-        }
-
-        hotkeys.clear();
-        log::info!("[Hotkey] ✓ All hotkeys unregistered");
-        Ok(())
-    }
-
-    /// Get current hotkey (returns first one for backwards compatibility)
-    pub fn get_current_hotkey(&self) -> Option<String> {
-        self.registered_hotkeys.lock().ok()?.keys().next().cloned()
-    }
-
-    /// Get all registered hotkeys
-    #[allow(dead_code)]
-    pub fn get_all_hotkeys(&self) -> Vec<String> {
-        self.registered_hotkeys
-            .lock()
-            .map(|hotkeys| hotkeys.keys().cloned().collect())
-            .unwrap_or_default()
-    }
-
-    /// Check if any hotkey is registered
-    pub fn is_registered(&self) -> bool {
-        self.registered_hotkeys
-            .lock()
-            .map(|hotkeys| !hotkeys.is_empty())
-            .unwrap_or(false)
-    }
-}
-
-impl Default for HotkeyManager {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-/// Setup hotkey event handler (called on app startup)
-/// Note: In Tauri v2, hotkey handlers are attached during registration
-pub fn setup_hotkey_handler(_app: &AppHandle) {
-    // Handler is now attached in register_hotkey() method
-    println!("Hotkey handler initialized");
 }
 
 #[cfg(test)]
@@ -149,9 +86,15 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_hotkey_manager_creation() {
-        let manager = HotkeyManager::new();
-        assert!(!manager.is_registered());
-        assert_eq!(manager.get_current_hotkey(), None);
+    fn parses_default_bindings() {
+        for text in ["Ctrl+Space", "Shift+Space", "Ctrl+Shift+R"] {
+            assert!(parse_shortcut(text).is_ok(), "{} phai hop le", text);
+        }
+    }
+
+    #[test]
+    fn rejects_garbage() {
+        assert!(parse_shortcut("").is_err());
+        assert!(parse_shortcut("Ctrl+").is_err());
     }
 }

@@ -1,6 +1,12 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
+/// Id cac hanh dong co phim tat. Thu tu = thu tu dang ky luc khoi dong.
+pub const ACTION_TRANSCRIBE: &str = "transcribe";
+pub const ACTION_TRANSLATE: &str = "translate";
+pub const ACTION_REPLACE: &str = "replace";
+pub const ACTIONS: [&str; 3] = [ACTION_TRANSCRIBE, ACTION_TRANSLATE, ACTION_REPLACE];
+
 fn default_popup_height() -> f64 {
     100.0
 }
@@ -26,18 +32,6 @@ pub struct Settings {
     // Smart translation properties
     pub primaryLanguage: String,
     pub secondaryLanguage: String,
-
-    // Hotkeys (Plugin-based)
-    pub translateShortcut: String,
-    pub replaceShortcut: String,
-
-    // Win32 Hotkeys (Windows-only, optional)
-    #[serde(default)]
-    pub useWin32Hotkeys: Option<bool>,
-    #[serde(default)]
-    pub win32TranslateShortcut: Option<String>,
-    #[serde(default)]
-    pub win32ReplaceShortcut: Option<String>,
 
     // Popup behavior
     pub autoCloseSeconds: u32,
@@ -73,7 +67,7 @@ pub struct Settings {
     #[serde(default = "default_voice_overlay_bottom_offset")]
     pub voiceOverlayBottomOffset: f64,
 
-    // Keyboard shortcuts (replaces translateShortcut, replaceShortcut)
+    // Phim tat theo tung hanh dong (transcribe / translate / replace)
     #[serde(default)]
     pub bindings: HashMap<String, ShortcutBinding>,
 }
@@ -84,9 +78,9 @@ impl Default for Settings {
 
         // Voice hotkey (transcribe)
         bindings.insert(
-            "transcribe".to_string(),
+            ACTION_TRANSCRIBE.to_string(),
             ShortcutBinding {
-                id: "transcribe".to_string(),
+                id: ACTION_TRANSCRIBE.to_string(),
                 name: "Voice Recording".to_string(),
                 description: "Start/stop voice recording".to_string(),
                 default_binding: "Ctrl+Space".to_string(),
@@ -96,9 +90,9 @@ impl Default for Settings {
 
         // Translate shortcut
         bindings.insert(
-            "translate".to_string(),
+            ACTION_TRANSLATE.to_string(),
             ShortcutBinding {
-                id: "translate".to_string(),
+                id: ACTION_TRANSLATE.to_string(),
                 name: "Translate".to_string(),
                 description: "Translate selected text".to_string(),
                 default_binding: "Shift+Space".to_string(),
@@ -108,9 +102,9 @@ impl Default for Settings {
 
         // Replace shortcut
         bindings.insert(
-            "replace".to_string(),
+            ACTION_REPLACE.to_string(),
             ShortcutBinding {
-                id: "replace".to_string(),
+                id: ACTION_REPLACE.to_string(),
                 name: "Replace".to_string(),
                 description: "Replace selected text with translation".to_string(),
                 default_binding: "Ctrl+Shift+R".to_string(),
@@ -118,26 +112,10 @@ impl Default for Settings {
             },
         );
 
-        // Cancel shortcut (escape during recording)
-        bindings.insert(
-            "cancel".to_string(),
-            ShortcutBinding {
-                id: "cancel".to_string(),
-                name: "Cancel".to_string(),
-                description: "Cancel current operation".to_string(),
-                default_binding: "Escape".to_string(),
-                current_binding: "Escape".to_string(),
-            },
-        );
 
         Self {
             primaryLanguage: "vi".to_string(),
             secondaryLanguage: "en".to_string(),
-            translateShortcut: "Shift+Space".to_string(),
-            replaceShortcut: "Ctrl+Shift+R".to_string(),
-            useWin32Hotkeys: Some(false),
-            win32TranslateShortcut: Some("F5".to_string()),
-            win32ReplaceShortcut: Some("Shift+F5".to_string()),
             autoCloseSeconds: 0,
             rememberPosition: true,
             popupLeft: -1.0,
@@ -169,30 +147,6 @@ impl Settings {
     }
 }
 
-/// Get bindings from settings (for use in hotkey.rs)
-/// This reads from the store directly
-#[allow(dead_code)]
-pub fn get_bindings(_app: &tauri::AppHandle) -> std::collections::HashMap<String, ShortcutBinding> {
-    let settings = Settings::default();
-    // Return default bindings for now - the actual settings are loaded via commands
-    // In a full implementation, we'd read from the store here
-    settings.bindings
-}
-
-/// Get a specific binding by ID
-#[allow(dead_code)]
-pub fn get_binding_by_id(_app: &tauri::AppHandle, id: &str) -> Option<ShortcutBinding> {
-    let settings = Settings::default();
-    settings.bindings.get(id).cloned()
-}
-
-/// Get default bindings
-#[allow(dead_code)]
-pub fn get_default_bindings() -> std::collections::HashMap<String, ShortcutBinding> {
-    let settings = Settings::default();
-    settings.bindings
-}
-
 /// Load full settings from app (helper for commands)
 /// This is a placeholder - actual implementation reads from store
 #[allow(dead_code)]
@@ -209,4 +163,81 @@ pub fn save_settings_to_app(app: &tauri::AppHandle, settings: Settings) -> Resul
     let _ = settings;
     // Actual save happens via commands::settings::save_settings
     Ok(())
+}
+
+/// Doc phim tat tu store: lay mac dinh, chi ghi de phim da luu cho cac hanh dong hop le.
+/// Hanh dong thieu trong store (hoac id la) khong lam hong ket qua.
+pub fn load_bindings(app: &tauri::AppHandle) -> std::collections::HashMap<String, ShortcutBinding> {
+    use tauri_plugin_store::StoreExt;
+
+    let mut bindings = Settings::default().bindings;
+    let stored = app
+        .store("settings.json")
+        .ok()
+        .and_then(|store| store.get("settings"))
+        .and_then(|settings| settings.get("bindings").cloned());
+
+    if let Some(serde_json::Value::Object(map)) = stored {
+        for (id, value) in map {
+            let Some(binding) = bindings.get_mut(&id) else { continue };
+            let Ok(saved) = serde_json::from_value::<ShortcutBinding>(value) else { continue };
+            if !saved.current_binding.trim().is_empty() {
+                binding.current_binding = saved.current_binding;
+            }
+        }
+    }
+
+    resolve_duplicate_bindings(&mut bindings);
+    bindings
+}
+
+/// Moi to hop phim chi dung cho mot hanh dong. Du lieu luu tu ban cu co the bi trung;
+/// hanh dong dung sau (theo thu tu `ACTIONS`) duoc tra ve phim mac dinh.
+fn resolve_duplicate_bindings(bindings: &mut std::collections::HashMap<String, ShortcutBinding>) {
+    use crate::services::hotkey::parse_shortcut;
+
+    let mut taken = Vec::new();
+    for action in ACTIONS {
+        let Some(binding) = bindings.get_mut(action) else { continue };
+        let parsed = parse_shortcut(&binding.current_binding).ok();
+        if let Some(shortcut) = parsed {
+            if taken.contains(&shortcut) {
+                log::debug!(
+                    "[Settings] Phim '{}' cua '{}' bi trung, tra ve mac dinh '{}'",
+                    binding.current_binding,
+                    action,
+                    binding.default_binding
+                );
+                binding.current_binding = binding.default_binding.clone();
+                if let Ok(default_shortcut) = parse_shortcut(&binding.current_binding) {
+                    taken.push(default_shortcut);
+                }
+                continue;
+            }
+            taken.push(shortcut);
+        }
+    }
+}
+
+/// Ghi phim tat vao store, giu nguyen cac truong settings khac.
+pub fn save_bindings(
+    app: &tauri::AppHandle,
+    bindings: &std::collections::HashMap<String, ShortcutBinding>,
+) -> Result<(), String> {
+    use tauri_plugin_store::StoreExt;
+
+    let store = app
+        .store("settings.json")
+        .map_err(|e| format!("Failed to access store: {}", e))?;
+
+    let mut settings = store
+        .get("settings")
+        .and_then(|v| v.as_object().cloned())
+        .unwrap_or_default();
+    let value = serde_json::to_value(bindings)
+        .map_err(|e| format!("Failed to serialize bindings: {}", e))?;
+    settings.insert("bindings".to_string(), value);
+
+    store.set("settings", serde_json::Value::Object(settings));
+    store.save().map_err(|e| format!("Failed to save: {}", e))
 }

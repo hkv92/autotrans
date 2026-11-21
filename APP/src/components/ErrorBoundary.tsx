@@ -1,74 +1,42 @@
-import { AlertCircle, RefreshCw } from 'lucide-react';
-import React from 'react';
-import { ErrorBoundary as ReactErrorBoundary, type FallbackProps } from 'react-error-boundary';
-import { Button } from './ui/button';
+import { AlertCircle, RefreshCw } from "lucide-react";
+import React from "react";
+import { ErrorBoundary as ReactErrorBoundary, type FallbackProps } from "react-error-boundary";
 
-type ErrorFallbackProps = FallbackProps;
-
-function ErrorFallback({ error, resetErrorBoundary }: ErrorFallbackProps) {
+function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
   return (
-    <div className="flex flex-col items-center justify-center min-h-[200px] p-8 space-y-4">
-      <AlertCircle className="w-12 h-12 text-destructive" />
-      <div className="text-center space-y-2">
-        <h2 className="text-lg font-semibold">Đã xảy ra lỗi</h2>
-        <p className="text-sm text-muted-foreground max-w-md">
-          {(error instanceof Error && error.message) || 'Lỗi không xác định'}
+    <div className="h-screen flex flex-col items-center justify-center gap-4 p-8">
+      <AlertCircle className="w-10 h-10 text-red-600" />
+      <div className="text-center">
+        <h2 className="text-[15px] font-bold">Đã xảy ra lỗi</h2>
+        <p className="mt-1 text-[12px] text-gray-500 max-w-md">
+          {(error instanceof Error && error.message) || "Lỗi không xác định"}
         </p>
       </div>
-      <Button
-        onClick={resetErrorBoundary}
-        variant="outline"
-        size="sm"
-        className="gap-2"
-      >
-        <RefreshCw className="w-4 h-4" />
+      <button className="nb-btn text-[12px]" onClick={resetErrorBoundary}>
+        <RefreshCw size={13} />
         Thử lại
-      </Button>
+      </button>
     </div>
   );
 }
 
 interface AppErrorBoundaryProps {
   children: React.ReactNode;
-  fallback?: React.ComponentType<ErrorFallbackProps>;
   onError?: (error: unknown, errorInfo: React.ErrorInfo) => void;
   onReset?: () => void;
 }
 
-export function AppErrorBoundary({
-  children,
-  fallback = ErrorFallback,
-  onError,
-  onReset
-}: AppErrorBoundaryProps) {
+export function AppErrorBoundary({ children, onError, onReset }: AppErrorBoundaryProps) {
   return (
     <ReactErrorBoundary
-      FallbackComponent={fallback}
+      FallbackComponent={ErrorFallback}
       onError={(error, errorInfo) => {
-        console.error('Error caught by boundary:', error, errorInfo);
-        if (onError) {
-          onError(error, errorInfo);
-        }
+        console.error("Error caught by boundary:", error, errorInfo);
+        onError?.(error, errorInfo);
       }}
       onReset={onReset}
     >
       {children}
     </ReactErrorBoundary>
-  );
-}
-
-// Settings-specific error boundary
-export function SettingsErrorBoundary({ children }: { children: React.ReactNode }) {
-  return (
-    <AppErrorBoundary
-      onError={(error) => {
-        console.error('Settings error:', error);
-      }}
-      onReset={() => {
-        window.location.reload();
-      }}
-    >
-      {children}
-    </AppErrorBoundary>
   );
 }

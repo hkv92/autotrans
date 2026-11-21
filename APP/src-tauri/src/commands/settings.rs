@@ -36,26 +36,6 @@ pub async fn get_settings(app: AppHandle) -> Result<Settings, String> {
             .and_then(|v| v.as_str().map(|s| s.to_string()))
             .unwrap_or_else(|| defaults.secondaryLanguage.clone()),
         
-        translateShortcut: settings_obj.get("translateShortcut")
-            .and_then(|v| v.as_str().map(|s| s.to_string()))
-            .unwrap_or_else(|| defaults.translateShortcut.clone()),
-        
-        replaceShortcut: settings_obj.get("replaceShortcut")
-            .and_then(|v| v.as_str().map(|s| s.to_string()))
-            .unwrap_or_else(|| defaults.replaceShortcut.clone()),
-        
-        useWin32Hotkeys: settings_obj.get("useWin32Hotkeys")
-            .and_then(|v| v.as_bool())
-            .or(defaults.useWin32Hotkeys),
-        
-        win32TranslateShortcut: settings_obj.get("win32TranslateShortcut")
-            .and_then(|v| v.as_str().map(|s| s.to_string()))
-            .or_else(|| defaults.win32TranslateShortcut.clone()),
-        
-        win32ReplaceShortcut: settings_obj.get("win32ReplaceShortcut")
-            .and_then(|v| v.as_str().map(|s| s.to_string()))
-            .or_else(|| defaults.win32ReplaceShortcut.clone()),
-        
         autoCloseSeconds: settings_obj.get("autoCloseSeconds")
             .and_then(|v| v.as_u64().map(|n| n as u32))
             .unwrap_or(defaults.autoCloseSeconds),
@@ -112,23 +92,7 @@ pub async fn get_settings(app: AppHandle) -> Result<Settings, String> {
             .and_then(|v| v.as_f64())
             .unwrap_or(defaults.voiceOverlayBottomOffset),
 
-        // Load bindings - deserialize HashMap
-        bindings: settings_obj.get("bindings")
-            .and_then(|v| {
-                let obj = v.as_object()?;
-                let mut map = std::collections::HashMap::new();
-                for (key, val) in obj {
-                    if let Ok(binding) = serde_json::from_value::<crate::services::settings::ShortcutBinding>(val.clone()) {
-                        map.insert(key.clone(), binding);
-                    }
-                }
-                if map.is_empty() {
-                    None
-                } else {
-                    Some(map)
-                }
-            })
-            .unwrap_or_else(|| defaults.bindings.clone()),
+        bindings: crate::services::settings::load_bindings(&app),
     };
     
     // If first run (no settings file), save defaults
@@ -154,9 +118,7 @@ pub async fn get_settings(app: AppHandle) -> Result<Settings, String> {
         log_with_context(log::Level::Info, "Default settings saved successfully", &[]);
     }
     
-    let use_win32 = settings.useWin32Hotkeys.unwrap_or(false).to_string();
     log_with_context(log::Level::Debug, "Settings loaded field-by-field", &[
-        ("useWin32Hotkeys", &use_win32),
         ("primaryLanguage", &settings.primaryLanguage),
         ("is_first_run", &is_first_run.to_string()),
     ]);
@@ -165,10 +127,8 @@ pub async fn get_settings(app: AppHandle) -> Result<Settings, String> {
 }
 
 #[tauri::command]
-pub async fn save_settings(app: AppHandle, settings: Settings) -> Result<(), String> {
-    let use_win32 = settings.useWin32Hotkeys.unwrap_or(false).to_string();
+pub async fn save_settings(app: AppHandle, mut settings: Settings) -> Result<(), String> {
     let tracker = PerfTracker::new("save_settings")
-        .with_context("useWin32Hotkeys", &use_win32)
         .with_context("primaryLanguage", &settings.primaryLanguage);
 
     log::info!("[save_settings] voiceOverlayBottomOffset = {}", settings.voiceOverlayBottomOffset);
@@ -186,6 +146,9 @@ pub async fn save_settings(app: AppHandle, settings: Settings) -> Result<(), Str
     
     // Validate settings before saving
     validate_settings(&settings)?;
+
+    // Phim tat chi doi qua change_binding; bo qua ban cu giao dien gui len
+    settings.bindings = crate::services::settings::load_bindings(&app);
     
     // Serialize and save to nested object (keep format consistent with load)
     let value = serde_json::to_value(&settings)
@@ -229,10 +192,7 @@ pub async fn save_settings(app: AppHandle, settings: Settings) -> Result<(), Str
             error
         })?;
 
-    let use_win32_log = settings.useWin32Hotkeys.unwrap_or(false).to_string();
-    log_with_context(log::Level::Info, "Settings saved and event emitted", &[
-        ("useWin32Hotkeys", &use_win32_log),
-    ]);
+    log_with_context(log::Level::Info, "Settings saved and event emitted", &[]);
     tracker.complete();
     Ok(())
 }
@@ -245,14 +205,6 @@ fn validate_settings(settings: &Settings) -> Result<(), String> {
     }
     if settings.secondaryLanguage.is_empty() {
         return Err("Secondary language cannot be empty".to_string());
-    }
-    
-    // Validate shortcuts
-    if settings.translateShortcut.is_empty() {
-        return Err("Translate shortcut cannot be empty".to_string());
-    }
-    if settings.replaceShortcut.is_empty() {
-        return Err("Replace shortcut cannot be empty".to_string());
     }
     
     // Validate popup dimensions - MINIMAL constraints only (prevent crash)
@@ -295,20 +247,6 @@ fn validate_settings(settings: &Settings) -> Result<(), String> {
 /// Handle side effects when settings change
 async fn handle_settings_changes(_app: &AppHandle, old: &Settings, new: &Settings) {
     // Log what changed
-    if old.useWin32Hotkeys != new.useWin32Hotkeys {
-        log_with_context(log::Level::Info, "Hotkey mode changed", &[
-            ("old", &format!("{:?}", old.useWin32Hotkeys)),
-            ("new", &format!("{:?}", new.useWin32Hotkeys)),
-        ]);
-    }
-    
-    if old.translateShortcut != new.translateShortcut {
-        log_with_context(log::Level::Info, "Translate shortcut changed", &[
-            ("old", &old.translateShortcut),
-            ("new", &new.translateShortcut),
-        ]);
-    }
-    
     if old.autostart != new.autostart {
         log_with_context(log::Level::Info, "Autostart setting changed", &[
             ("enabled", &new.autostart.to_string()),
@@ -347,6 +285,9 @@ pub async fn reset_settings(app: AppHandle) -> Result<Settings, String> {
         log_failed("reset_settings", &error);
         error
     })?;
+
+    // Phim tat da ve mac dinh trong store: dang ky lai cho khop
+    app.state::<crate::services::hotkey::HotkeyManager>().apply_stored(&app);
 
     // Use WindowManager to emit event after reset
     let window_manager = app.state::<WindowManager>();
