@@ -68,6 +68,15 @@ pub async fn toggle_voice_recording(
     }
 }
 
+/// Kiem tra API key Soniox co hoat dong khong (nut kiem tra trong Settings)
+#[tauri::command]
+pub async fn test_soniox_api_key(api_key: String) -> Result<(), String> {
+    if api_key.trim().is_empty() {
+        return Err("Vui lòng nhập API key".to_string());
+    }
+    crate::services::voice_to_text::soniox::test_api_key(&api_key).await
+}
+
 /// Lay danh sach mic devices
 #[tauri::command]
 pub fn get_mic_devices() -> Vec<MicDevice> {

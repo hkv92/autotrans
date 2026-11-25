@@ -19,7 +19,6 @@ export default defineConfig({
       input: {
         main: resolve(__dirname, "index.html"),
         popup: resolve(__dirname, "popup.html"),
-        overlay: resolve(__dirname, "src/overlay/index.html"),
       },
     },
   },

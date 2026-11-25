@@ -66,15 +66,6 @@ impl ClipboardService {
             .set_text(text)
             .map_err(|e| format!("Failed to set clipboard text: {}", e))
     }
-
-    /// Clear clipboard
-    pub fn clear(&self) -> Result<(), String> {
-        self.clipboard
-            .lock()
-            .map_err(|e| format!("Clipboard lock poisoned: {}", e))?
-            .clear()
-            .map_err(|e| format!("Failed to clear clipboard: {}", e))
-    }
 }
 
 impl Default for ClipboardService {
@@ -367,18 +358,5 @@ mod tests {
 
         let retrieved = service.get_text().unwrap();
         assert_eq!(retrieved, test_text);
-    }
-
-    #[test]
-    fn test_clipboard_clear() {
-        let service = ClipboardService::new().unwrap();
-
-        service.set_text("Test").unwrap();
-        service.clear().unwrap();
-
-        // After clear, clipboard should be empty or fail to get
-        let result = service.get_text();
-        // Some systems return empty string, some return error
-        assert!(result.is_err() || result.unwrap().is_empty());
     }
 }

@@ -87,7 +87,7 @@ mod tests {
 
     #[test]
     fn parses_default_bindings() {
-        for text in ["Ctrl+Space", "Shift+Space", "Ctrl+Shift+R"] {
+        for text in ["Ctrl+Space", "Shift+Space", "Ctrl+Shift+Space"] {
             assert!(parse_shortcut(text).is_ok(), "{} phai hop le", text);
         }
     }

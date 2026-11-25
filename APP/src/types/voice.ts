@@ -18,9 +18,3 @@ export type VoiceEvent =
   | { type: "Error"; message: string }
   | { type: "Finished"; final_text: string; was_translated: boolean };
 
-// Thong tin mic device (matching Rust MicDevice - chi co name va is_default)
-export interface MicDevice {
-  name: string;
-  is_default: boolean;
-}
-

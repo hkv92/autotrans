@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
-import { useSettings } from "@/hooks/useSettings";
+import { getBindings, changeBinding, resetBinding, suspendBinding, resumeBinding } from "@/lib/bindings";
 import type { ShortcutBinding } from "@/types/settings";
 
 interface HotkeyInputProps {
@@ -27,7 +27,6 @@ function keyNameFromCode(code: string): string | null {
 
 /** Ô bắt phím tắt: bấm vào, nhấn tổ hợp mới, nhả hết phím thì lưu. Esc hoặc bấm ra ngoài thì hủy. */
 export const HotkeyInput = React.memo(function HotkeyInput({ bindingId }: HotkeyInputProps) {
-  const { getBindings, changeBinding, resetBinding, suspendBinding, resumeBinding } = useSettings();
   const [binding, setBinding] = useState<ShortcutBinding | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRecording, setIsRecording] = useState(false);

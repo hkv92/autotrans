@@ -107,8 +107,8 @@ impl Default for Settings {
                 id: ACTION_REPLACE.to_string(),
                 name: "Replace".to_string(),
                 description: "Replace selected text with translation".to_string(),
-                default_binding: "Ctrl+Shift+R".to_string(),
-                current_binding: "Ctrl+Shift+R".to_string(),
+                default_binding: "Ctrl+Shift+Space".to_string(),
+                current_binding: "Ctrl+Shift+Space".to_string(),
             },
         );
 
@@ -134,35 +134,6 @@ impl Default for Settings {
             bindings,
         }
     }
-}
-
-#[allow(dead_code)] // Helper accessors kept for future use
-impl Settings {
-    pub fn get_binding(&self, id: &str) -> Option<&ShortcutBinding> {
-        self.bindings.get(id)
-    }
-
-    pub fn get_binding_mut(&mut self, id: &str) -> Option<&mut ShortcutBinding> {
-        self.bindings.get_mut(id)
-    }
-}
-
-/// Load full settings from app (helper for commands)
-/// This is a placeholder - actual implementation reads from store
-#[allow(dead_code)]
-pub fn load_settings(app: &tauri::AppHandle) -> Settings {
-    let _ = app;
-    Settings::default()
-}
-
-/// Save settings to app (helper for commands)
-/// This is a placeholder - actual implementation writes to store
-#[allow(dead_code)]
-pub fn save_settings_to_app(app: &tauri::AppHandle, settings: Settings) -> Result<(), String> {
-    let _ = app;
-    let _ = settings;
-    // Actual save happens via commands::settings::save_settings
-    Ok(())
 }
 
 /// Doc phim tat tu store: lay mac dinh, chi ghi de phim da luu cho cac hanh dong hop le.

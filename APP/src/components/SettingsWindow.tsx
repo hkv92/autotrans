@@ -1,7 +1,16 @@
 import { useEffect, useState, useRef, useCallback, type ReactNode } from "react";
 import { enable, disable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { invoke } from "@tauri-apps/api/core";
-import { CheckCircle2, XCircle, Loader2, Languages, Mic, ArrowRight, PlugZap } from "lucide-react";
+import { getCurrentWindow, LogicalSize } from "@tauri-apps/api/window";
+import {
+  CheckCircle2,
+  XCircle,
+  Loader2,
+  Languages,
+  Mic,
+  ArrowRight,
+  PlugZap,
+} from "lucide-react";
 import { useSettings } from "@/contexts/SettingsContext";
 import { TitleBar } from "./TitleBar";
 import { HotkeyInput } from "./HotkeyInput";
@@ -53,20 +62,32 @@ function LanguageSelect({
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <>
-      <label className="text-[12px] font-semibold text-gray-600">{label}</label>
+      <label className="text-[12px] font-semibold text-gray-600 whitespace-nowrap">{label}</label>
       <div className="min-w-0">{children}</div>
     </>
   );
 }
 
-function Group({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
+function Group({
+  icon,
+  title,
+  children,
+  className = "",
+}: {
+  icon: ReactNode;
+  title: string;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <section className="neu-out p-3 flex flex-col gap-2.5 min-w-0">
+    <section className={`neu-out p-2.5 flex flex-col gap-2 min-w-0 ${className}`}>
       <div className="flex items-center gap-1.5 text-[13px] font-bold text-blue-700">
         {icon}
         {title}
       </div>
-      <div className="grid grid-cols-[68px_1fr] gap-x-2 gap-y-2 items-center">{children}</div>
+      <div className="grid flex-1 grid-cols-[84px_1fr] gap-x-2 gap-y-1.5 items-center content-between">
+        {children}
+      </div>
     </section>
   );
 }
@@ -74,6 +95,7 @@ function Group({ icon, title, children }: { icon: ReactNode; title: string; chil
 export function SettingsWindow() {
   const { settings, isLoading, updateSettings } = useSettings();
   const autostartSynced = useRef(false);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   const [micDevices, setMicDevices] = useState<MicDevice[]>([]);
   const [loadingMics, setLoadingMics] = useState(false);
@@ -122,21 +144,13 @@ export function SettingsWindow() {
       setApiKeyError("Vui lòng nhập API key");
       return;
     }
-    if (!settings) {
-      setApiKeyStatus("error");
-      setApiKeyError("Cài đặt chưa tải xong");
-      return;
-    }
 
     setTestingApiKey(true);
     setApiKeyStatus("idle");
     setApiKeyError("");
 
     try {
-      await invoke("save_settings", { settings });
-      await new Promise((resolve) => setTimeout(resolve, 100));
-      await invoke("start_voice_recording");
-      await invoke("stop_voice_recording");
+      await invoke("test_soniox_api_key", { apiKey });
       setApiKeyStatus("success");
     } catch (error) {
       setApiKeyStatus("error");
@@ -163,6 +177,24 @@ export function SettingsWindow() {
     })();
   }, [settings]);
 
+  // Cửa sổ luôn vừa với nội dung: đo chiều cao root rồi đặt lại kích thước cửa sổ
+  const ready = !isLoading && !!settings;
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!ready || !el) return;
+    const win = getCurrentWindow();
+    const fit = () => {
+      const height = Math.ceil(el.getBoundingClientRect().height);
+      win.setSize(new LogicalSize(window.innerWidth, height)).catch((error) => {
+        console.error("Failed to fit window to content:", error);
+      });
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ready]);
+
   if (isLoading || !settings) {
     return (
       <div className="h-screen flex items-center justify-center text-gray-500 text-[13px]">
@@ -185,11 +217,10 @@ export function SettingsWindow() {
   };
 
   return (
-    <div className="h-screen flex flex-col">
+    <div ref={rootRef} className="flex flex-col">
       <TitleBar title="AutoTrans" />
 
-      <main className="flex-1 min-h-0 px-3 pb-3 flex flex-col gap-2.5">
-        <div className="grid grid-cols-2 gap-3 items-start">
+      <main className="px-3 pb-3 grid grid-cols-2 gap-3">
           <Group icon={<Languages size={15} />} title="Dịch">
             <Row label="Ngôn ngữ">
               <div className="flex items-center gap-1.5">
@@ -225,9 +256,23 @@ export function SettingsWindow() {
             <Row label="Thay thế">
               <HotkeyInput bindingId="replace" />
             </Row>
+            <Row label="Phím ghi âm">
+              <HotkeyInput bindingId="transcribe" />
+            </Row>
+            <Row label="Khởi động">
+              <label className="flex items-center gap-2 text-[12px] font-semibold text-gray-600 cursor-pointer">
+                <input
+                  type="checkbox"
+                  className="neu-switch"
+                  checked={settings.autostart}
+                  onChange={(e) => void toggleAutostart(e.target.checked)}
+                />
+                Cùng Windows
+              </label>
+            </Row>
           </Group>
 
-          <Group icon={<Mic size={15} />} title="Ghi âm">
+        <Group icon={<Mic size={15} />} title="Ghi âm">
             <Row label="API Soniox">
               <div className="flex items-center gap-1.5">
                 <input
@@ -307,9 +352,6 @@ export function SettingsWindow() {
                 <span className="text-[12px] font-semibold text-gray-600">Nhấn giữ để nói</span>
               </div>
             </Row>
-            <Row label="Phím ghi âm">
-              <HotkeyInput bindingId="transcribe" />
-            </Row>
             <Row label="Cách đáy (px)">
               <input
                 type="number"
@@ -323,18 +365,7 @@ export function SettingsWindow() {
                 }}
               />
             </Row>
-          </Group>
-        </div>
-
-        <label className="flex items-center justify-end gap-2 text-[12px] font-semibold text-gray-600 cursor-pointer">
-          <input
-            type="checkbox"
-            className="neu-switch"
-            checked={settings.autostart}
-            onChange={(e) => void toggleAutostart(e.target.checked)}
-          />
-          Khởi động cùng Windows
-        </label>
+        </Group>
       </main>
     </div>
   );

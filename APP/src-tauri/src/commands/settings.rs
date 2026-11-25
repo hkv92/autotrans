@@ -1,7 +1,6 @@
 use crate::services::settings::Settings;
-use crate::services::window_manager::WindowManager;
 use crate::services::logger::{log_with_context, log_failed, PerfTracker};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_store::StoreExt;
 
 #[tauri::command]
@@ -183,12 +182,10 @@ pub async fn save_settings(app: AppHandle, mut settings: Settings) -> Result<(),
         }
     }
 
-    // Use WindowManager to emit event to all windows
-    let window_manager = app.state::<WindowManager>();
-    window_manager.emit_to_all("settings-changed", &settings)
+    app.emit("settings-changed", &settings)
         .map_err(|e| {
             let error = format!("Failed to emit settings-changed event: {}", e);
-            log_with_context(log::Level::Warn, "Event emission failed", &[("error", &e)]);
+            log_with_context(log::Level::Warn, "Event emission failed", &[("error", &e.to_string())]);
             error
         })?;
 
@@ -289,12 +286,10 @@ pub async fn reset_settings(app: AppHandle) -> Result<Settings, String> {
     // Phim tat da ve mac dinh trong store: dang ky lai cho khop
     app.state::<crate::services::hotkey::HotkeyManager>().apply_stored(&app);
 
-    // Use WindowManager to emit event after reset
-    let window_manager = app.state::<WindowManager>();
-    window_manager.emit_to_all("settings-changed", &default_settings)
+    app.emit("settings-changed", &default_settings)
         .map_err(|e| {
             let error = format!("Failed to emit settings-changed event: {}", e);
-            log_with_context(log::Level::Warn, "Event emission failed", &[("error", &e)]);
+            log_with_context(log::Level::Warn, "Event emission failed", &[("error", &e.to_string())]);
             error
         })?;
 

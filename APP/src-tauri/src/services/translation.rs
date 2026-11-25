@@ -94,14 +94,6 @@ impl TranslationService {
         }
     }
 
-    /// Detect language of text
-    pub async fn detect_language(&self, text: &str) -> Result<String, String> {
-        if text.is_empty() {
-            return Ok("en".to_string());
-        }
-        Ok(self.translate_with_source(text, "auto", "en").await?.source)
-    }
-
     /// Determine target language based on detected language and smart routing
     /// Logic: VI→EN, EN→VI, Other→VI
     /// Always translate, even if source == target (force translation)

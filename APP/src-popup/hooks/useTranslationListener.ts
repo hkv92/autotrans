@@ -82,8 +82,7 @@ export function useTranslationListener() {
     const unlistenHide = listen("tauri://window-hide", () => {
       const timestamp = Date.now();
       logger.debug(`[POPUP-TIMING ${timestamp}] Window hidden, resetting state`);
-      logger.debug(`[POPUP-TIMING ${timestamp}] BEFORE reset - result:`, result?.translated_text?.substring(0, 50));
-      
+
       // Reset state
       setResult(null);
       setIsVisible(false);
@@ -97,7 +96,6 @@ export function useTranslationListener() {
     const unlistenShow = listen("tauri://window-show", async () => {
       const timestamp = Date.now();
       logger.debug(`[POPUP-TIMING ${timestamp}] Window shown, emitting popup-ready signal`);
-      logger.debug(`[POPUP-TIMING ${timestamp}] CURRENT state - result:`, result?.translated_text?.substring(0, 50), "isVisible:", isVisible);
       await currentWindowRef.current.emit("popup-ready");
       const timestamp2 = Date.now();
       logger.debug(`[POPUP-TIMING ${timestamp2}] Popup ready signal sent (took ${timestamp2 - timestamp}ms)`);

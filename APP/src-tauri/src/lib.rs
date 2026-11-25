@@ -1,17 +1,21 @@
 mod commands;
 mod services;
-mod error;
 
-use commands::{settings, translation, hotkey, clipboard, secure_store, voice_to_text};
+use commands::{settings, hotkey, voice_to_text};
 use services::hotkey::HotkeyManager;
 use services::clipboard::ClipboardService;
-use services::window_manager::WindowManager;
 use tauri::{Manager, menu::{Menu, MenuItem}, tray::{TrayIconBuilder, TrayIconEvent}};
 use tauri_plugin_store::StoreExt;
 use std::sync::Mutex;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Ban release: khong khoi tao logger -> khong tao/ghi app.log, cac lenh log::* thanh no-op
+    if !cfg!(debug_assertions) {
+        initialize_app();
+        return;
+    }
+
     // Initialize logger with file output
     use std::fs;
 
@@ -92,41 +96,16 @@ pub fn run() {
 }
 
 fn initialize_app() {
-    // Initialize secure store encryption key
-    if let Err(e) = services::secure_store::initialize_encryption_key() {
-        log::warn!("Failed to initialize secure store: {}. Secure storage will not be available.", e);
-    } else {
-        log::info!("✅ Secure store initialized");
-    }
-    
     tauri::Builder::default()
-        .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_store::Builder::new().build())
-        .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
-        .plugin({
-            #[cfg(target_os = "macos")]
-            let autostart = tauri_plugin_autostart::init(
-                tauri_plugin_autostart::MacosLauncher::LaunchAgent,
-                Some(vec!["--minimized"]),
-            );
-
-            #[cfg(not(target_os = "macos"))]
-            let autostart = tauri_plugin_autostart::init(
-                tauri_plugin_autostart::MacosLauncher::LaunchAgent, // Param ignored on non-macOS
-                Some(vec!["--minimized"]),
-            );
-
-            autostart
-        })
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent, // Bo qua tren non-macOS
+            Some(vec!["--minimized"]),
+        ))
         .manage(HotkeyManager::default())
         .manage(ClipboardService::new().expect("Failed to initialize clipboard"))
         .setup(|app| {
-            // Initialize Window Manager
-            let window_manager = WindowManager::new(app.handle().clone());
-            app.manage(window_manager);
-            log::info!("✅ Window Manager initialized");
-
             // Initialize Voice-to-Text Pipeline
             let voice_pipeline = services::voice_to_text::VoicePipeline::new(app.handle().clone());
             app.manage(Mutex::new(voice_pipeline));
@@ -433,15 +412,6 @@ fn initialize_app() {
             settings::get_settings,
             settings::save_settings,
             settings::reset_settings,
-            // Secure Store
-            secure_store::secure_store_set,
-            secure_store::secure_store_get,
-            secure_store::secure_store_delete,
-            secure_store::secure_store_has,
-            // Translation
-            translation::translate_text,
-            translation::detect_language,
-            translation::translate_smart,
             // Phim tat
             hotkey::get_bindings,
             hotkey::get_default_bindings,
@@ -449,12 +419,6 @@ fn initialize_app() {
             hotkey::reset_binding,
             hotkey::suspend_binding,
             hotkey::resume_binding,
-            // Clipboard
-            clipboard::get_clipboard_text,
-            clipboard::set_clipboard_text,
-            clipboard::clear_clipboard,
-            clipboard::simulate_paste,
-            clipboard::simulate_copy,
             // Voice-to-Text
             voice_to_text::start_voice_recording,
             voice_to_text::stop_voice_recording,
@@ -462,6 +426,7 @@ fn initialize_app() {
             voice_to_text::get_mic_devices,
             voice_to_text::get_voice_config,
             voice_to_text::save_voice_config,
+            voice_to_text::test_soniox_api_key,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -128,9 +128,3 @@ class Logger {
  * Default logger instance for the application
  */
 export const logger = new Logger();
-
-/**
- * Create a custom logger with specific log level
- * Useful for testing or specific modules
- */
-export const createLogger = (level?: LogLevel) => new Logger(level);
