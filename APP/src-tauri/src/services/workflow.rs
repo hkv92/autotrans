@@ -212,10 +212,7 @@ async fn read_clipboard(app: &AppHandle) -> Result<String, String> {
 
 async fn translate(app: &AppHandle, text: &str) -> Result<TranslationResult, String> {
     let settings = get_settings(app.clone()).await?;
-    let service = TranslationService::new(
-        settings.googleTranslateEndpoint.clone(),
-        settings.requestTimeoutMs as u64,
-    );
+    let service = TranslationService::new(settings.requestTimeoutMs as u64);
     let result = service
         .translate_smart(text.trim(), &settings.primaryLanguage, &settings.secondaryLanguage)
         .await;

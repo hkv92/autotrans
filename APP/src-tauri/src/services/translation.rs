@@ -6,6 +6,16 @@ use std::time::Duration;
 // Chunking constants
 const MAX_CHUNK_SIZE: usize = 4500;
 
+// Free Google endpoints (unofficial). clients5 is primary, client=at is the fallback.
+const CLIENTS5_URL: &str = "https://clients5.google.com/translate_a/t";
+const FALLBACK_URL: &str = "https://translate.google.com/translate_a/single";
+
+/// Translated text plus the source language Google reported.
+struct Translated {
+    text: String,
+    source: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TranslationResult {
     pub original_text: String,
@@ -21,24 +31,19 @@ pub struct TranslationResult {
 
 pub struct TranslationService {
     client: Client,
-    endpoint: String,
     #[allow(dead_code)] // Reserved for future configurable timeout
     timeout_ms: u64,
 }
 
 impl TranslationService {
-    pub fn new(endpoint: String, timeout_ms: u64) -> Self {
+    pub fn new(timeout_ms: u64) -> Self {
         let client = Client::builder()
             .timeout(Duration::from_millis(timeout_ms))
             .user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
             .build()
             .expect("Failed to create HTTP client");
 
-        Self {
-            client,
-            endpoint,
-            timeout_ms,
-        }
+        Self { client, timeout_ms }
     }
 
     /// Translate text from one language to another
@@ -48,39 +53,45 @@ impl TranslationService {
         from_lang: &str,
         to_lang: &str,
     ) -> Result<String, String> {
+        Ok(self.translate_with_source(text, from_lang, to_lang).await?.text)
+    }
+
+    /// Translate text and report the source language Google detected.
+    /// Long text is split into chunks; the source language comes from the first chunk.
+    async fn translate_with_source(
+        &self,
+        text: &str,
+        from_lang: &str,
+        to_lang: &str,
+    ) -> Result<Translated, String> {
         if text.is_empty() {
-            return Ok(String::new());
+            return Ok(Translated { text: String::new(), source: from_lang.to_string() });
         }
 
-        // Handle large text with chunking
-        if text.len() > MAX_CHUNK_SIZE {
-            return self.translate_chunked(text, from_lang, to_lang).await;
+        let mut translated = String::new();
+        let mut source = String::new();
+        for chunk in self.split_text_into_chunks(text, MAX_CHUNK_SIZE) {
+            let part = self.request(&chunk, from_lang, to_lang).await?;
+            if source.is_empty() {
+                source = part.source;
+            }
+            translated.push_str(&part.text);
         }
 
-        // Build URL
-        let url = format!(
-            "{}?client=gtx&sl={}&tl={}&dt=t&q={}",
-            self.endpoint,
-            from_lang,
-            to_lang,
-            urlencoding::encode(text)
-        );
+        Ok(Translated { text: translated, source })
+    }
 
-        // Make request
-        let response = self
-            .client
-            .get(&url)
-            .send()
-            .await
-            .map_err(|e| format!("Request failed: {}", e))?;
-
-        let body = response
-            .text()
-            .await
-            .map_err(|e| format!("Failed to read response: {}", e))?;
-
-        // Parse response
-        self.parse_google_response(&body)
+    /// One chunk: try clients5 first, fall back to client=at if it fails.
+    async fn request(&self, text: &str, from_lang: &str, to_lang: &str) -> Result<Translated, String> {
+        match self.request_clients5(text, from_lang, to_lang).await {
+            Ok(result) => Ok(result),
+            Err(primary_err) => {
+                log::warn!("[Translation] clients5 failed ({}), trying fallback", primary_err);
+                self.request_fallback(text, from_lang, to_lang)
+                    .await
+                    .map_err(|fallback_err| format!("{}; {}", primary_err, fallback_err))
+            }
+        }
     }
 
     /// Detect language of text
@@ -88,27 +99,7 @@ impl TranslationService {
         if text.is_empty() {
             return Ok("en".to_string());
         }
-
-        // Use Google Translate with auto-detect
-        let url = format!(
-            "{}?client=gtx&sl=auto&tl=en&dt=t&q={}",
-            self.endpoint,
-            urlencoding::encode(text)
-        );
-
-        let response = self
-            .client
-            .get(&url)
-            .send()
-            .await
-            .map_err(|e| format!("Request failed: {}", e))?;
-
-        let body = response
-            .text()
-            .await
-            .map_err(|e| format!("Failed to read response: {}", e))?;
-
-        self.extract_detected_language(&body)
+        Ok(self.translate_with_source(text, "auto", "en").await?.source)
     }
 
     /// Determine target language based on detected language and smart routing
@@ -157,12 +148,12 @@ impl TranslationService {
             };
         }
 
-        // Step 1: Detect language
-        log::info!("[Translation] Step 1: Detecting language...");
-        let detected_language = match self.detect_language(text).await {
-            Ok(lang) => {
-                log::info!("[Translation] ✓ Detected language: {}", lang);
-                lang
+        // Step 1: Translate to the primary language; Google reports the source language in the same response
+        log::info!("[Translation] Step 1: Translating to {} (auto-detect)...", primary_language);
+        let first = match self.translate_with_source(text, "auto", primary_language).await {
+            Ok(result) => {
+                log::info!("[Translation] ✓ Detected language: {}", result.source);
+                result
             },
             Err(e) => {
                 return TranslationResult {
@@ -173,11 +164,12 @@ impl TranslationService {
                     target_language: primary_language.to_string(),
                     smart_routing: format!("unknown → {}", primary_language),
                     is_success: false,
-                    error_message: Some(format!("Language detection failed: {}", e)),
+                    error_message: Some(format!("Translation failed: {}", e)),
                     duration_ms: start.elapsed().as_millis() as u64,
                 };
             }
         };
+        let detected_language = first.source.clone();
 
         // Step 2: Determine target language
         let target_language =
@@ -185,18 +177,19 @@ impl TranslationService {
 
         let smart_routing = format!("{} → {}", detected_language, target_language);
 
-        // Step 3: Translate (always translate, even if source == target)
-        log::info!("[Translation] Step 3: Translating {} → {}...", detected_language, target_language);
-        
-        // Force translate even if source == target by using 'auto' as source
-        let source_lang = if detected_language == target_language {
-            log::info!("[Translation] Source == Target, using 'auto' to force translation");
-            "auto"
+        // Step 3: Target is the primary language -> step 1 already has the result.
+        // Otherwise (source is the primary language) translate again to the secondary language.
+        let translated = if target_language == primary_language {
+            log::info!("[Translation] Step 3: Reusing step 1 result ({} → {})", detected_language, target_language);
+            Ok(first.text)
         } else {
-            &detected_language
+            log::info!("[Translation] Step 3: Translating {} → {}...", detected_language, target_language);
+            // Force translate even if source == target by using 'auto' as source
+            let source_lang = if detected_language == target_language { "auto" } else { &detected_language };
+            self.translate(text, source_lang, &target_language).await
         };
-        
-        let translated_text = match self.translate(text, source_lang, &target_language).await
+
+        let translated_text = match translated
         {
             Ok(text) => {
                 log::info!("[Translation] ✓ Translation successful ({} chars)", text.len());
@@ -233,86 +226,112 @@ impl TranslationService {
         result
     }
 
-    /// Parse Google Translate response
-    fn parse_google_response(&self, body: &str) -> Result<String, String> {
+    /// Primary: clients5 (the Chrome dictionary extension endpoint).
+    /// POST keeps long Vietnamese text out of the URL. Response: [["translated","source_lang"]]
+    async fn request_clients5(&self, text: &str, from_lang: &str, to_lang: &str) -> Result<Translated, String> {
+        let response = self
+            .client
+            .post(CLIENTS5_URL)
+            .query(&[("client", "dict-chrome-ex"), ("sl", from_lang), ("tl", to_lang)])
+            .form(&[("q", text)])
+            .send()
+            .await
+            .map_err(|e| format!("clients5 request failed: {}", e))?;
+
+        let body = Self::read_body(response, "clients5").await?;
+        Self::parse_clients5(&body, from_lang)
+    }
+
+    /// Check the HTTP status before reading the body, so a block page (429) is reported as such.
+    async fn read_body(response: reqwest::Response, name: &str) -> Result<String, String> {
+        let status = response.status();
+        if !status.is_success() {
+            return Err(format!("{} returned HTTP {}", name, status.as_u16()));
+        }
+        response
+            .text()
+            .await
+            .map_err(|e| format!("{} failed to read response: {}", name, e))
+    }
+
+    /// Two response shapes: sl=auto gives [["translated","source"]],
+    /// an explicit sl gives ["translated"] with no source (the caller already knows it).
+    fn parse_clients5(body: &str, from_lang: &str) -> Result<Translated, String> {
         let json: Value =
-            serde_json::from_str(body).map_err(|e| format!("JSON parse error: {}", e))?;
+            serde_json::from_str(body).map_err(|e| format!("clients5 JSON parse error: {}", e))?;
+        let items = json.as_array().ok_or("clients5 invalid response format")?;
 
-        let translations = json
-            .get(0)
-            .and_then(|arr| arr.as_array())
-            .ok_or("Invalid response format")?;
-
-        let mut result = String::new();
-        for item in translations {
-            if let Some(translated) = item.get(0).and_then(|v| v.as_str()) {
-                result.push_str(translated);
+        let mut text = String::new();
+        let mut source = String::new();
+        for item in items {
+            if let Some(part) = item.as_str() {
+                text.push_str(part);
+                continue;
+            }
+            if let Some(part) = item.get(0).and_then(|v| v.as_str()) {
+                text.push_str(part);
+            }
+            if source.is_empty() {
+                if let Some(lang) = item.get(1).and_then(|v| v.as_str()) {
+                    source = lang.to_string();
+                }
             }
         }
 
-        Ok(result)
-    }
-
-    /// Extract detected language from response
-    fn extract_detected_language(&self, body: &str) -> Result<String, String> {
-        let json: Value =
-            serde_json::from_str(body).map_err(|e| format!("JSON parse error: {}", e))?;
-
-        // Detected language is at index 2
-        if let Some(lang) = json.get(2).and_then(|v| v.as_str()) {
-            Ok(lang.to_string())
-        } else {
-            Ok("en".to_string()) // Fallback
+        if text.is_empty() {
+            return Err("clients5 response has no translation".to_string());
         }
-    }
-
-    /// Translate large text with chunking
-    async fn translate_chunked(
-        &self,
-        text: &str,
-        from_lang: &str,
-        to_lang: &str,
-    ) -> Result<String, String> {
-        let chunks = self.split_text_into_chunks(text, MAX_CHUNK_SIZE);
-
-        let mut translated_chunks = Vec::new();
-
-        for chunk in chunks {
-            let translated = self.translate_single(&chunk, from_lang, to_lang).await?;
-            translated_chunks.push(translated);
+        if source.is_empty() {
+            if from_lang == "auto" {
+                return Err("clients5 response has no source language".to_string());
+            }
+            source = from_lang.to_string();
         }
-
-        Ok(translated_chunks.join(""))
+        Ok(Translated { text, source })
     }
 
-    /// Translate single chunk
-    async fn translate_single(
-        &self,
-        text: &str,
-        from_lang: &str,
-        to_lang: &str,
-    ) -> Result<String, String> {
-        let url = format!(
-            "{}?client=gtx&sl={}&tl={}&dt=t&q={}",
-            self.endpoint,
-            from_lang,
-            to_lang,
-            urlencoding::encode(text)
-        );
-
+    /// Fallback: client=at. Only GET works (POST returns an HTML error page).
+    /// Response: {"sentences":[{"trans":"..."}, ...],"src":"vi"}
+    async fn request_fallback(&self, text: &str, from_lang: &str, to_lang: &str) -> Result<Translated, String> {
         let response = self
             .client
-            .get(&url)
+            .get(FALLBACK_URL)
+            .query(&[
+                ("client", "at"),
+                ("dt", "t"),
+                ("dt", "ld"),
+                ("dj", "1"),
+                ("sl", from_lang),
+                ("tl", to_lang),
+                ("q", text),
+            ])
             .send()
             .await
-            .map_err(|e| format!("Request failed: {}", e))?;
+            .map_err(|e| format!("fallback request failed: {}", e))?;
 
-        let body = response
-            .text()
-            .await
-            .map_err(|e| format!("Failed to read response: {}", e))?;
+        let body = Self::read_body(response, "fallback").await?;
+        Self::parse_fallback(&body)
+    }
 
-        self.parse_google_response(&body)
+    fn parse_fallback(body: &str) -> Result<Translated, String> {
+        let json: Value =
+            serde_json::from_str(body).map_err(|e| format!("fallback JSON parse error: {}", e))?;
+        let sentences = json
+            .get("sentences")
+            .and_then(|v| v.as_array())
+            .ok_or("fallback invalid response format")?;
+
+        let text: String = sentences
+            .iter()
+            .filter_map(|s| s.get("trans").and_then(|v| v.as_str()))
+            .collect();
+        let source = json
+            .get("src")
+            .and_then(|v| v.as_str())
+            .ok_or("fallback response has no source language")?
+            .to_string();
+
+        Ok(Translated { text, source })
     }
 
     /// Split text into chunks while preserving line breaks
@@ -371,10 +390,7 @@ impl TranslationService {
 
 impl Default for TranslationService {
     fn default() -> Self {
-        Self::new(
-            "https://translate.googleapis.com/translate_a/single".to_string(),
-            30000,
-        )
+        Self::new(30000)
     }
 }
 
@@ -395,6 +411,51 @@ mod tests {
         let text = "a".repeat(5000);
         let chunks = service.split_text_into_chunks(&text, 4500);
         assert!(chunks.len() > 1);
+    }
+
+    #[test]
+    fn test_parse_clients5() {
+        // sl=auto: source language comes from the response
+        let parsed = TranslationService::parse_clients5(r#"[["I'm learning.\nIt is nice!","vi"]]"#, "auto").unwrap();
+        assert_eq!(parsed.text, "I'm learning.\nIt is nice!");
+        assert_eq!(parsed.source, "vi");
+
+        // explicit sl: response is a flat list and the source is the one we asked for
+        let parsed = TranslationService::parse_clients5(r#"["I'm learning.\nIt is nice!"]"#, "vi").unwrap();
+        assert_eq!(parsed.text, "I'm learning.\nIt is nice!");
+        assert_eq!(parsed.source, "vi");
+        assert!(TranslationService::parse_clients5(r#"["x"]"#, "auto").is_err());
+
+        // Block page (HTML) must be an error, not a panic
+        assert!(TranslationService::parse_clients5("<html>Sorry...</html>", "auto").is_err());
+    }
+
+    #[test]
+    fn test_parse_fallback() {
+        let body = r#"{"sentences":[{"trans":"I'm learning.\n","orig":"a"},{"trans":"It is nice!","orig":"b"}],"src":"vi"}"#;
+        let parsed = TranslationService::parse_fallback(body).unwrap();
+        assert_eq!(parsed.text, "I'm learning.\nIt is nice!");
+        assert_eq!(parsed.source, "vi");
+        assert!(TranslationService::parse_fallback("<html>Sorry...</html>").is_err());
+    }
+
+    /// Hits the real Google endpoints. Run with: cargo test live_ -- --ignored --nocapture
+    #[tokio::test]
+    #[ignore]
+    async fn live_translate_smart_routing() {
+        let service = TranslationService::default();
+        for (text, expected_source, expected_target) in [
+            ("Tôi đang học lập trình.\nHôm nay trời đẹp quá!", "vi", "en"),
+            ("How are you today?", "en", "vi"),
+            ("今日はいい天気ですね", "ja", "vi"),
+        ] {
+            let r = service.translate_smart(text, "vi", "en").await;
+            println!("{} -> {} | {}", r.smart_routing, r.translated_text.replace('\n', "\\n"), r.duration_ms);
+            assert!(r.is_success, "{:?}", r.error_message);
+            assert_eq!(r.source_language, expected_source);
+            assert_eq!(r.target_language, expected_target);
+            assert!(!r.translated_text.is_empty());
+        }
     }
 
     #[test]
