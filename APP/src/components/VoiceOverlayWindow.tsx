@@ -72,7 +72,7 @@ export function VoiceOverlayWindow() {
   };
 
   return (
-    <div className="neu-pop m-1 px-4 py-3">
+    <div className="neu-pop px-4 py-3">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <span className={`neu-dot ${dotClass(recordingState)}`} />

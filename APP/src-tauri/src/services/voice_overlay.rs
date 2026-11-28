@@ -1,6 +1,11 @@
 use tauri::{AppHandle, Manager, WebviewWindowBuilder};
 use tauri_plugin_store::StoreExt;
 
+/// Kich thuoc cua so overlay (logical px). Rong hon the ben trong de co cho cho bong do,
+/// neu khong bong bi cat thang o mep cua so.
+const OVERLAY_WIDTH: f64 = 400.0;
+const OVERLAY_HEIGHT: f64 = 230.0;
+
 /// Tao overlay window (goi 1 lan khi app khoi dong)
 /// Window se tu dong resize theo noi dung
 pub fn create_voice_overlay(app_handle: &AppHandle) {
@@ -14,8 +19,7 @@ pub fn create_voice_overlay(app_handle: &AppHandle) {
     )
     .title("Voice Recording")
     .resizable(false)
-    // Set initial size nho de tranh window qua lon khi tinh toan vi tri
-    .inner_size(320.0, 120.0)
+    .inner_size(OVERLAY_WIDTH, OVERLAY_HEIGHT)
     .shadow(false) // Tat shadow de tranh vien ngoai
     .maximizable(false)
     .minimizable(false)
@@ -26,6 +30,8 @@ pub fn create_voice_overlay(app_handle: &AppHandle) {
     .skip_taskbar(true)
     .transparent(true)
     .focused(false)
+    // Khong bao gio nhan focus: o nhap cua nguoi dung giu focus de Ctrl+V dan dung cho
+    .focusable(false)
     .visible(false); // An mac dinh
 
     // Set vi tri ngay khi tao window
@@ -61,9 +67,8 @@ fn calculate_initial_position(app_handle: &AppHandle) -> Option<(f64, f64)> {
         serde_json::from_value(settings_value.clone()).ok()?;
     let bottom_offset = settings.voiceOverlayBottomOffset;
 
-    // Dung kich thuoc mac dinh 320x120
-    let overlay_width = 320.0;
-    let overlay_height = 120.0;
+    let overlay_width = OVERLAY_WIDTH;
+    let overlay_height = OVERLAY_HEIGHT;
 
     // Giua man hinh ngang, cach day man hinh theo config
     let x = monitor_x + (monitor_width - overlay_width) / 2.0;

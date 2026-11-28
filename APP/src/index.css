@@ -272,11 +272,23 @@ html[data-overlay="voice"] body,
 html[data-overlay="voice"] #root {
   background: transparent;
 }
+/* thẻ nằm giữa đáy cửa sổ, chừa lề xung quanh để bóng đổ không bị cắt ở mép cửa sổ */
+html[data-overlay="voice"] #root {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 40px 36px;
+  box-sizing: border-box;
+}
 .neu-pop {
+  width: 100%;
   background: var(--neu-bg);
-  border: 1px solid rgba(100, 116, 139, 0.35);
+  border: 1px solid var(--rim);
   border-radius: 22px;
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
+  box-shadow:
+    0 14px 30px -6px rgba(15, 23, 42, 0.22),
+    0 4px 10px rgba(15, 23, 42, 0.08),
+    inset 1px 1px 0 var(--neu-light);
 }
 
 @keyframes neu-pulse {
