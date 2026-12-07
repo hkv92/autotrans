@@ -10,6 +10,8 @@ import {
   Mic,
   ArrowRight,
   PlugZap,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { useSettings } from "@/contexts/SettingsContext";
 import { TitleBar } from "./TitleBar";
@@ -103,6 +105,7 @@ export function SettingsWindow() {
   const [testingApiKey, setTestingApiKey] = useState(false);
   const [apiKeyStatus, setApiKeyStatus] = useState<"idle" | "success" | "error">("idle");
   const [apiKeyError, setApiKeyError] = useState("");
+  const [showApiKey, setShowApiKey] = useState(false);
 
   const loadMicDevices = useCallback(async () => {
     if (loadingMics) return;
@@ -206,6 +209,11 @@ export function SettingsWindow() {
   const voice = settings.voice;
   const translationOn = voice?.translation_enabled ?? true;
 
+  const maskApiKey = (key: string) => {
+    if (!key || key.length < 8) return key;
+    return `${key.slice(0, 4)}•••${key.slice(-4)}`;
+  };
+
   const toggleAutostart = async (enabled: boolean) => {
     try {
       if (enabled) await enable();
@@ -276,12 +284,22 @@ export function SettingsWindow() {
             <Row label="API Soniox">
               <div className="flex items-center gap-1.5">
                 <input
-                  type="password"
+                  type="text"
                   className="nb-input"
                   placeholder="API key..."
-                  value={voice?.soniox_api_key || ""}
+                  value={showApiKey ? (voice?.soniox_api_key || "") : maskApiKey(voice?.soniox_api_key || "")}
                   onChange={(e) => updateVoiceConfig({ soniox_api_key: e.target.value })}
+                  onFocus={() => setShowApiKey(true)}
+                  onBlur={() => setShowApiKey(false)}
                 />
+                <button
+                  className="neu-icon"
+                  title={showApiKey ? "Ẩn API key" : "Hiện API key"}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => setShowApiKey(!showApiKey)}
+                >
+                  {showApiKey ? <EyeOff size={13} /> : <Eye size={13} />}
+                </button>
                 <button
                   className="neu-icon"
                   title="Kiểm tra kết nối"
