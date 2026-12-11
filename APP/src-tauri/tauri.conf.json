@@ -35,7 +35,7 @@
         "visible": false,
         "decorations": false,
         "alwaysOnTop": false,
-        "skipTaskbar": false
+        "skipTaskbar": true
       }
     ],
     "security": {

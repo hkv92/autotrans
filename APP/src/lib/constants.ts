@@ -11,7 +11,7 @@ export const TIMING = {
 export const DEFAULT_SETTINGS = {
   primaryLanguage: 'vi',
   secondaryLanguage: 'en',
-  autoCloseSeconds: 0,
+  autoCloseSeconds: 30,
   locked: true,
   pinned: true,
 } as const;

@@ -116,7 +116,7 @@ impl Default for Settings {
         Self {
             primaryLanguage: "vi".to_string(),
             secondaryLanguage: "en".to_string(),
-            autoCloseSeconds: 0,
+            autoCloseSeconds: 30,
             rememberPosition: true,
             popupLeft: -1.0,
             popupTop: -1.0,
